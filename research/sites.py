@@ -1,4 +1,5 @@
 """Validate a private Baja campsite roster and build offline GeoJSON and map files."""
+import argparse
 import csv
 import gzip
 import hashlib
@@ -11,6 +12,7 @@ from urllib.parse import urlsplit
 from urllib.request import Request, urlopen
 
 from evaluate import distance
+from outlook import atomic_write, outlook
 
 DATA = Path(__file__).resolve().parents[1] / "data"
 ROOT = DATA / "sites"
@@ -20,9 +22,11 @@ FEES = {"free_verified", "free_reported", "variable", "paid", "unknown"}
 
 
 def validate(r):
+    if r.get("forecast_point") not in (None, "", "rounded"):
+        raise ValueError("Use rounded or leave forecast_point empty")
     if not r.get("name") or not re.fullmatch(r"bcs?-[a-z0-9-]+", r["id"]):
         raise ValueError("Check unique slug and name")
-    if r["state"].lower() != r["id"].split("-")[0] or r["coast"] not in {"Gulf","Pacific","Inland"}:
+    if r["state"] != r["id"].split("-")[0].upper() or r["coast"] not in {"Gulf","Pacific","Inland"}:
         raise ValueError("State or coast")
     if not (22.7 <= float(r["lat"]) <= 32.85 and -118.7 <= float(r["lon"]) <= -109.1):
         raise ValueError("Outside Baja bounds or coordinates reversed")
@@ -80,8 +84,9 @@ def overlay(folder):
                                     status["stations"][k]["status"] == "recent"}
 
 
-def build(folder=ROOT):
+def build(folder=ROOT, refresh=False):
     rows = read_sites(folder/"campsites.csv")
+    forecast = outlook(folder, rows, refresh)
     as_of, stations = overlay(folder.parent/"archive")
     features = []
     for r in rows:
@@ -91,14 +96,27 @@ def build(folder=ROOT):
             r.update(nearest_recent=key, station_km=round(km,1), station_check_utc=as_of)
         features.append(dict(type="Feature", id=r["id"], properties=r,
                              geometry=dict(type="Point", coordinates=list(reversed(loc)))))
-    (folder/"campsites.geojson").write_text(json.dumps(
-        dict(type="FeatureCollection", features=features),ensure_ascii=False,indent=2), encoding="utf-8")
     template = Path(__file__).with_name("sites.html").read_text(encoding="utf-8")
-    payload = dict(sites=rows, shapes=background(folder), stations=stations, asof=as_of)
+    template = template.replace("/* WIND_MODULE */", Path(__file__).with_name("wind.js").read_text(encoding="utf-8"))
+    payload = dict(sites=rows, shapes=background(folder), stations=stations, asof=as_of, forecast=forecast)
     page = template.replace("__CATALOG__",json.dumps(payload,ensure_ascii=False).replace("<","\\u003c"))
-    (folder/"index.html").write_text(page,encoding="utf-8")
+    atomic_write(folder/"campsites.geojson", json.dumps(
+        dict(type="FeatureCollection", features=features),ensure_ascii=False,indent=2).encode())
+    atomic_write(folder/"index.html", page.encode())
     print(len(rows),"locations and",len(stations),"recent stations as of",as_of)
+    if forecast:
+        print("IFS initialization", forecast["init"], "retrieved", forecast["fetched"],
+              "sites", len(forecast["data"]), "hours per site", forecast["hours"])
+        if forecast["failed"]:
+            print("Refresh incomplete. Kept the last validated forecast.")
+            return 1
+    else:
+        print("No forecasts embedded. Enable rounded weather points and run with --refresh.")
+        return int(refresh)
+    return 0
 
 
 if __name__ == "__main__":
-    build()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--refresh", action="store_true", help="Fetch the latest eligible full IFS cycle")
+    raise SystemExit(build(refresh=parser.parse_args().refresh))

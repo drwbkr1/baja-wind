@@ -4,6 +4,8 @@
 !/research/
 !/research/*.py
 !/research/sites.html
+!/research/wind.js
+!/research/test_wind.js
 !/research/*.md
 !/research/summary/
 !/research/summary/*.csv

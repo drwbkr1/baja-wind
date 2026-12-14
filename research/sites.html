@@ -15,7 +15,7 @@ button,input,select{font:inherit;color:inherit;background:#fffefa;border:1px sol
 button,select,label{cursor:pointer}button:hover{background:#eef5ef}button:focus-visible,a:focus-visible{outline:3px solid #d18335}
 input[type=checkbox]{accent-color:#12675f}input[type=search]{flex:1;min-width:174px}
 nav{margin-bottom:16px}nav label{font-size:13px}
-.grid{display:grid;gap:16px;grid-template-columns:minmax(280px,1.2fr) minmax(250px,.86fr) minmax(280px,1fr)}
+.grid{display:grid;gap:14px;grid-template-columns:minmax(240px,1fr) minmax(245px,.86fr) minmax(395px,1.22fr)}
 .grid>section,.grid>article{height:clamp(540px,calc(100vh - 245px),850px);background:#fffefa;border:1px solid #d5dbd2;border-radius:14px;overflow:auto}
 section#map{background:#daeae9;position:relative;overflow:hidden;isolation:isolate}
 svg{width:100%;height:100%;display:block;touch-action:none;cursor:grab}svg:active{cursor:grabbing}
@@ -33,12 +33,50 @@ article{padding:20px}p{margin:6px 0 11px}a{color:#146458;text-underline-offset:3
 .dot{display:inline-block;border-radius:50%;width:10px;height:10px;margin-right:4px}
 #legend{margin:13px 0;gap:16px;font-size:13px}
 .note{border-top:1px solid #cfdad6;padding-top:12px;font-size:13px;color:#44605d}
+#edition{display:block;text-align:right;color:#17675a;font-size:14px;font-weight:650}
+#edition.warn,.wind-warning{color:#9e411d;background:#fcf0dd;padding:6px;border-radius:7px}
+#list .forecast-line{font-size:13px;color:#075e58;font-weight:650;margin-top:6px}
+#list .forecast-line i{color:#a64c27;font-style:normal}
+#count{z-index:1}#count small{display:block;font-weight:500}
+#detail{padding:17px;scrollbar-gutter:stable}
+#detail h2{font-size:clamp(24px,2.1vw,32px)}
+#tabs{display:flex;padding:3px;background:#edf1e9;border-radius:10px;margin:14px 0}
+#tabs button{width:50%;border:0;padding:6px;font-weight:600;font-size:14px;background:transparent}
+#tabs button[aria-pressed=true]{background:#fffefa;box-shadow:0 1px 4px #1232}
+.forecast-title,.today,.forecast-key,.day-label,.readout{display:flex;align-items:center;justify-content:space-between;gap:4px;flex-wrap:wrap}
+.forecast-title strong{font:normal 23px Georgia,serif}
+.forecast-title span,.grid-info{color:#476662;font-size:12px}
+.today{width:100%;padding:8px 9px;margin:10px 0 12px;font-size:13px;border-color:#d1ddd6}
+.today[aria-pressed=true]{border-color:#146458;background:#e5f4ed}
+.forecast-key{font-size:12px;justify-content:start;gap:10px;font-weight:600}
+.forecast-key span:first-child,.readout span:first-of-type{color:#09685d}
+.forecast-key span:last-of-type,.readout span:last-of-type{color:#a34a23}
+.forecast-key span:before{content:"";display:inline-block;width:13px;border-top:2px solid;vertical-align:middle;margin-right:4px}
+.forecast-key span:last-of-type:before{border-top-style:dashed}
+.forecast-key small{margin-left:auto;font-weight:400}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:6px 0 14px}
+.week button{display:grid;justify-items:center;padding:6px 0;border:1px solid #dce2d8;line-height:1.35;font-size:12px}
+.week button b{color:#09685d;font-size:19px;margin-top:4px;font-variant-numeric:tabular-nums}
+.week button em{font-style:normal;font-size:14px;color:#a34a23}
+.week button[aria-pressed=true]{border-color:#146458;box-shadow:inset 0 0 0 1px #146458;background:#e5f4ed}
+.week button:hover{background:#edf5ef}
+svg.plot{cursor:crosshair;height:auto;fill:#4c6664;font-size:12px;margin-top:4px;touch-action:pan-y}
+.readout{font-size:14px;font-weight:650;font-variant-numeric:tabular-nums}
+.scrub{width:100%;padding:0;margin:7px 0 12px;accent-color:#146458;cursor:pointer}
+#wind details{border-top:1px solid #dce2d8;font-size:13px}
+#wind summary{cursor:pointer;font-weight:650;padding:8px 0;color:#17675a}
+#wind table{width:100%;border-collapse:collapse;text-align:right;font-size:12px;font-variant-numeric:tabular-nums}
+#wind td,#wind th{padding:5px 2px;border-bottom:1px solid #e5e8e1}
+#wind :is(th,td):first-child{text-align:left}
+.grid-info{margin:0 0 10px}
+.wind-warning{font-size:13px;margin-bottom:6px}
+@media(min-width:1001px) and (max-width:1400px){nav{gap:7px}nav select,nav button{font-size:13px;padding:8px 6px}nav label{font-size:12px}input[type=search]{font-size:14px;min-width:135px}#detail{padding:14px}}
 @media(max-width:1000px){.grid{grid-template-columns:1fr 1fr}.grid>article{height:auto;grid-column:1/-1}.grid>section{height:470px}}
 @media(max-width:630px){.grid{display:flex;flex-direction:column;gap:9px}.grid>section{height:400px}.grid>section#panel{height:215px}nav{gap:6px}nav>*{max-width:100%}input[type=search]{flex-basis:100%}main{padding:16px}header small{display:none}article{padding:15px}#legend{gap:9px}}
 </style>
 <main>
 <header><div><div class="kicker">BAJA WIND &nbsp; / &nbsp; PRIVATE FIELD GUIDE</div><h1>Campsite atlas</h1></div>
-<small id="meta"></small></header>
+<div><span id="edition"></span><small id="meta"></small></div></header>
 <nav>
 <input type="search" id="q" placeholder="Town or campsite" aria-label="Find a place">
 <select id="price" aria-label="Fee evidence"><option value="">All fees · free first</option><option value="free">All free leads</option><option value="free_verified">Host lists free</option><option value="free_reported">Reported free</option><option value="paid">Paid options</option><option value="unclear">Variable or unknown</option></select>
@@ -59,7 +97,8 @@ article{padding:20px}p{margin:6px 0 11px}a{color:#146458;text-underline-offset:3
 <div class="note">Free refers to the reported price only. Confirm overnight van access, stay limits and any reserve fees before relying on a location. Area pins are approximate. The map shows geographic proximity only. <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth</a> boundaries · Station layer from SMN, SEMAR and IEM.</div>
 </main>
 <script>
-const {sites,shapes,stations,asof}=__CATALOG__;
+/* WIND_MODULE */
+const {sites,shapes,stations,asof,forecast}=__CATALOG__;
 const $=id=>document.getElementById(id),svg=$('geo');
 const fees={free_verified:['Host lists free','#006657'],free_reported:['Reported free','#147b86'],paid:['Paid','#6d568d'],variable:['Variable','#af5526'],unknown:['Unknown','#606864']};
 const kind={campground:'Campground',dispersed:'Informal camping',host:'Host arrangement',overnight:'Short stop'};
@@ -71,6 +110,12 @@ const pt=([lon,lat])=>[(lon+118.25)*54,(33.6-lat)*61];
 const xy=s=>pt([s.lon,s.lat]);
 const dot=c=>'<i class="dot" style="background:'+c+'"></i>';
 let visible=[],selected,cx=270,cy=345,zoom=1;
+let outlook=Wind.build(forecast,sites),day=1,tab=forecast?'wind':'about';
+function edition(){
+ $('edition').textContent=outlook.message;
+ $('edition').classList.toggle('warn',outlook.warning);
+}
+edition();
 $('meta').textContent=sites.length+' locations · Sources checked '+sites.map(s=>s.checked_on).sort().at(-1);
 $('legend').innerHTML=Object.values(fees).map(([n,c])=>'<span>'+dot(c)+n+'</span>').join('')+'<span>○ Area pin &nbsp; ● Site pin &nbsp; + Station</span>';
 let land='';
@@ -107,6 +152,35 @@ function fit(){
  }
  draw();
 }
+function compare(){
+ $('count').textContent=visible.length+' of '+sites.length+' locations';
+ if(!forecast)return;
+ const label=document.createElement('small');
+ label.textContent=(day?'Daytime mean':outlook.stale?'Saved hours':'Remaining hours')+' · peak gust · mph';
+ $('count').append(label);
+ for(const b of $('list').children){
+  const d=outlook.bySite[b.dataset.id]?.days[day];
+  const line=b.querySelector('.forecast-line');
+  line.innerHTML=d?d.month+' '+d.day+' &nbsp; '+Wind.num(d.mean)+' mph · <i>Gust '+Wind.num(d.peak)+'</i>':'Wind unavailable';
+ }
+}
+function showTab(which){
+ tab=which;
+ for(const b of $('tabs').children)b.setAttribute('aria-pressed',String(b.dataset.tab===tab));
+ $('wind').hidden=tab!=='wind';$('about').hidden=tab!=='about';
+}
+function displayWind(){
+ if(!selected)return;
+ Wind.show($('wind'),outlook,selected,day,chosen=>{
+  day=chosen;compare();displayWind();
+  $('wind').querySelector('[data-day="'+day+'"]')?.focus({preventScroll:true});
+ });
+ if(outlook.warning){
+  const note=document.createElement('div');note.className='wind-warning';
+  note.textContent=outlook.stale?'Saved outlook only. Check the forecast date before using it.':'Update failed. Showing the last saved forecast.';
+  $('wind').prepend(note);
+ }
+}
 function choose(s,move=false){
  selected=s;
  for(let b of $('list').children)b.setAttribute('aria-pressed',String(b.dataset.id===s?.id));
@@ -119,10 +193,13 @@ function choose(s,move=false){
  const urls=[s.source_url,...(s.check_url?s.check_url.split('|'):[])];
  $('detail').innerHTML='<div class="kicker">'+esc(s.state)+' &nbsp; / &nbsp; '+esc(s.coast.toUpperCase())+'</div><h2>'+esc(s.name)+'</h2>'+
  '<div>'+esc(s.region)+' · '+kind[s.kind]+'</div><span class="badge" style="color:'+c+'">'+f+'</span><span class="badge" style="color:'+(s.review==='hold'?'#a24521':'#5c6555')+'">'+review[s.review]+'</span>'+
- '<p>'+esc(s.fee_detail)+'</p><h3>Overnight evidence</h3><p>'+esc(s.overnight_evidence)+'</p><h3>Before going</h3><p>'+esc(s.access_notes)+'</p>'+
+ '<div id="tabs"><button data-tab="wind">Wind outlook</button><button data-tab="about">Campsite details</button></div>'+
+ '<div id="wind"></div><div id="about"><p>'+esc(s.fee_detail)+'</p><h3>Overnight evidence</h3><p>'+esc(s.overnight_evidence)+'</p><h3>Before going</h3><p>'+esc(s.access_notes)+'</p>'+
  '<h3>'+(s.precision==='site'?'Site pin':'Approximate area')+'</h3>'+s.lat.toFixed(5)+', '+s.lon.toFixed(5)+' · '+link('https://www.google.com/maps/search/?api=1&query='+s.lat+','+s.lon,'View map')+
  (s.nearest_recent?'<h3>Nearest station with recent readings</h3>'+esc(stations[s.nearest_recent].name)+' · '+s.station_km+' km<br><small>As of '+asof.slice(0,10)+' UTC. Exposure may differ.</small>':'')+
- '<h3>Source notes</h3>'+urls.map((u,i)=>'<div>'+link(u,new URL(u).hostname.replace(/^www\./,''))+(i?'':' · '+esc(s.source_date))+'</div>').join('');
+ '<h3>Source notes</h3>'+urls.map((u,i)=>'<div>'+link(u,new URL(u).hostname.replace(/^www\./,''))+(i?'':' · '+esc(s.source_date))+'</div>').join('')+'</div>';
+ for(const b of $('tabs').children)b.onclick=()=>showTab(b.dataset.tab);
+ displayWind();showTab(tab);
  $('detail').scrollTop=0;draw();
 }
 function render(){
@@ -134,9 +211,8 @@ function render(){
  (!p||s.fee_status===p||(p==='free'&&s.fee_status.startsWith('free'))||(p==='unclear'&&['variable','unknown'].includes(s.fee_status))));
  const rank=s=>s.review==='hold'?6:Object.keys(fees).indexOf(s.fee_status), order=$('order').value;
  visible.sort((a,b)=>(order==='free'?rank(a)-rank(b):0)||(order==='north'?a.lat-b.lat:b.lat-a.lat));
- $('count').textContent=visible.length+' of '+sites.length+' locations';
- $('list').innerHTML=visible.map(s=>'<button data-id="'+s.id+'"><strong>'+esc(s.name)+'</strong><small>'+esc(s.region)+' · '+esc(s.coast)+'</small><span>'+dot(fees[s.fee_status][1])+fees[s.fee_status][0]+' · '+(s.review==='hold'?'On hold':s.precision==='area'?'Area pin':'Site pin')+'</span></button>').join('');
- $('panel').scrollTop=0;choose(visible[0]);fit();
+ $('list').innerHTML=visible.map(s=>'<button data-id="'+s.id+'"><strong>'+esc(s.name)+'</strong><small>'+esc(s.region)+' · '+esc(s.coast)+'</small><span>'+dot(fees[s.fee_status][1])+fees[s.fee_status][0]+' · '+(s.review==='hold'?'On hold':s.precision==='area'?'Area pin':'Site pin')+'</span><span class="forecast-line"></span></button>').join('');
+ compare();$('panel').scrollTop=0;choose(visible[0]);fit();
 }
 for(const id of ['q','coast','price','stay','state','order','skip','exact'])$(id).oninput=render;
 $('reset').onclick=()=>{for(let id of ['q','coast','state','price','stay'])$(id).value='';$('order').value='free';$('skip').checked=$('exact').checked=$('wx').checked=false;render()};
@@ -154,4 +230,12 @@ svg.onpointerup=e=>{if(drag?.[4]&&Math.hypot(e.clientX-drag[0],e.clientY-drag[1]
 svg.onpointercancel=()=>drag=null;
 if(location.hash==='#free-camping'){$('price').value='free';$('stay').value='camp';$('skip').checked=true}
 render();
+// A saved page may stay open overnight. Re-evaluate local dates and freshness each hour.
+let lastHour=Math.floor(Date.now()/3600000);
+setInterval(()=>{
+ const hour=Math.floor(Date.now()/3600000);
+ if(hour!==lastHour){
+  lastHour=hour;outlook=Wind.build(forecast,sites);edition();compare();displayWind();
+ }
+},60000);
 </script></html>

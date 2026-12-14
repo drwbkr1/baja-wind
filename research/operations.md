@@ -33,14 +33,24 @@ Only future targets at capture can support prospective verification. Earlier tar
 Keep the canonical roster at `data/sites/campsites.csv`. It uses UTF-8 and a header row. Each row needs the following columns.
 
 ```csv
-id,name,state,region,coast,lat,lon,precision,fee_status,fee_detail,overnight_evidence,access_notes,source_url,source_date,check_url,checked_on,kind,review
+id,name,state,region,coast,lat,lon,precision,fee_status,fee_detail,overnight_evidence,access_notes,source_url,source_date,check_url,checked_on,kind,review,forecast_point
 ```
 
 - Use stable IDs prefixed with `bc-` or `bcs-`, states BC or BCS and Pacific, Gulf or Inland. Store WGS84 decimal degrees. A `site` point identifies a named facility or reported pin. An `area` point is a geographic reference only. Neither guarantees access.
 - `free_verified` means an operator advertises free camping or RV parking. `free_reported` records traveler evidence. `paid`, `variable` and `unknown` keep other arrangements distinct. Overnight permission, vehicle suitability, required purchases, protected-area charges and stay length need separate confirmation.
 - Use `kind` values campground, host, dispersed or overnight. Set `review` to check_local, confirm_host or hold. Hold indicates a specific unresolved concern. These categories describe leads, not a booking or permission.
 - Cite the primary source in `source_url`, identify its date or mark it undated, put additional URLs in `check_url` separated by vertical bars, and keep the review date in ISO format. Preserve contradictory evidence.
+- Leave `forecast_point` blank or omit the column to keep a pin out of weather requests. For published locations, set it to `rounded` to include both coordinates rounded to 0.01° in requests to Open-Meteo. Rounding still reveals the general location. Keep personal travel history separate. Names, notes and IDs stay local.
 
-Run `python research/sites.py` after edits or to refresh the station overlay. The first build downloads [Natural Earth](https://www.naturalearthdata.com/) boundaries. The generated `data/sites/index.html` is self-contained and works offline. External references and map links need internet access. The companion `campsites.geojson` uses longitude then latitude. It includes the nearest recent station by great-circle distance at build time. The overlay is a snapshot and updates when rebuilt. The archive collector never reads the site list.
+## Seven-day wind outlook
+
+Run `python research/sites.py --refresh` to update the forecast, station overlay and local files. The owner's six-hour job tries this after each station collection, even when the station command fails. The first build downloads [Natural Earth](https://www.naturalearthdata.com/) boundaries. Run `python research/sites.py` without the flag for a cached rebuild after that. Changing the set of weather coordinates requires a new download.
+
+Open or reload `data/sites/index.html` in a browser. The map, forecasts and details work offline. External references and map links need internet access. The companion `campsites.geojson` uses longitude then latitude and includes the nearest recent station by great-circle distance at build time. The archive collector never reads the site list.
+
+- **Timing.** The atlas requests the latest 00 or 12 UTC [ECMWF IFS run](https://open-meteo.com/en/docs/single-runs-api) at least six hours old. The shorter cycles cannot cover the whole week. The 216 hourly values start at initialization, allowing time for publication and local calendar boundaries. The heading shows the model run in UTC. The source section shows when it was saved.
+- **Comparison.** Select any day in the wind panel. The list shows the mean 10 m speed and highest gust value among the eight hourly samples from 9 AM through 4 PM in each site's time zone. The separate button for today includes every hour from the current hour through 11 PM. BC uses America/Tijuana and BCS uses America/Mazatlan. Local dates may differ around midnight. Speeds are in mph. The hourly table gives wind direction as the bearing it comes from. Forecasts leave the list order and access flags unchanged.
+- **Resolution.** The [IFS product](https://open-meteo.com/en/docs/ecmwf-api) reports gusts over the preceding three hours. A gust can therefore reflect conditions before the selected period. The provider interpolates the hourly timeline from coarser steps beyond hour 90. The atlas displays the distance to the chosen land grid point and flags shared grid points. A 9 km forecast can miss wind shelter at individual sites. The station overlay is for context only.
+- **Recovery.** The private `data/sites/forecasts` folder holds compressed responses, request URLs, timestamps and SHA-256 checksums. Repeated calls reuse valid snapshots. A failed refresh returns a nonzero exit code and shows a warning with the last valid matching snapshot. Without a matching snapshot the failed refresh leaves the previous atlas in place. At 24 hours after initialization, the page flags the saved outlook and preserves the original dates. Reload after the next successful refresh to see new values.
 
 Private downloads, site coordinates, the map, SQLite files and future trip logs stay outside Git. Only the generic tools, methods and previously published aggregate pilot results are tracked.

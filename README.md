@@ -2,7 +2,7 @@
 
 Can a seven-day wind forecast help a van camper choose between a few days here and a few days farther down the Baja California peninsula?
 
-**Stage 2 · Research archive and campsite atlas.** The project now captures individual forecasts and overlapping station reports and builds an offline atlas from a private roster. Campsite recommendations, routing and terrain models are still in design.
+**Stage 3 · Seven-day campsite forecasts.** The offline atlas shows wind speed, gusts and direction for the rest of today and the next seven local days. Pick a day to compare daytime winds across the list. The research archive separately pairs forecasts with station reports. Campsite recommendations, routing and terrain models are still in design.
 
 [Read the study](research/feasibility.md) · [Station coverage](research/summary/coverage.csv) · [Three-day comparisons](research/summary/pairs.csv) · [Baselines](research/summary/baseline.csv)
 
@@ -13,10 +13,12 @@ Use Python 3.12 with the standard library. The [collection and atlas guide](rese
 ```sh
 python research/collect.py
 python research/collect.py --verify
-python research/sites.py
+python research/sites.py --refresh
 ```
 
-The first command captures due weather data. The second audits the local archive. The last builds an offline site browser and GeoJSON using a private CSV. Cloning the repository does not install a schedule or include actual campsites. Public station coordinates are the only locations used in forecast requests.
+The first command captures due station data. The second audits the local archive. The last builds `data/sites/index.html` and a GeoJSON file from a private CSV. Only sites marked `forecast_point=rounded` send coordinates rounded to 0.01° to Open-Meteo. The station archive uses public station coordinates. Cloning the repository does not install a schedule or include actual campsites.
+
+After the first download, run `python research/sites.py` to rebuild from cached data. Open the HTML file directly in a modern browser. Reload it after a refresh. The atlas flags shared model points and shows the distance from each pin to the forecast grid point.
 
 ## First result
 
@@ -30,9 +32,10 @@ Python 3.12, standard library only. The tests use synthetic cases and the public
 
 ```sh
 python -m unittest discover -s research -v
+node --test research/test_wind.js
 ```
 
-To collect a snapshot and evaluate the pilot, run these commands in order. Use a fresh folder for new observations. The 90-day reports roll forward. **Exact reconstruction requires the original December 14 snapshot**, which is stored privately. Fresh reports will eventually lack the study dates. The scoring script is specific to the study period and station roster.
+Node.js is only needed to run the browser calculation tests. To collect a snapshot and evaluate the pilot, run these commands in order. Use a fresh folder for new observations. The 90-day reports roll forward. **Exact reconstruction requires the original December 14 snapshot**, which is stored privately. Fresh reports will eventually lack the study dates. The scoring script is specific to the study period and station roster.
 
 ```sh
 python research/acquire.py data/pilot obs
