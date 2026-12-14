@@ -1,0 +1,9 @@
+*
+!/.gitignore
+!/README.md
+!/research/
+!/research/*.py
+!/research/*.md
+!/research/summary/
+!/research/summary/*.csv
+!/research/summary/*.svg

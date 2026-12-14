@@ -1,0 +1,71 @@
+# Can a 9 km wind forecast guide campsite selection in Baja?
+
+**Exploratory study · 14 December 2026**
+
+Use ECMWF IFS as regional guidance and test whether local adjustments improve decisions. The evidence supports building a station benchmark. It does not yet support ranking individual coves by shelter or promising skill on a 1 km grid.
+
+## What the data support
+
+| Question | Decision | Evidence and limitation |
+|---|---|---|
+| Can we match real reports to individual model runs? | Yes | 3,882 daytime speed matches at ten pilot sites, including 2,638 at six main sites. |
+| Can we recommend moving on a small predicted advantage? | Withhold | Only 15 of 32 comparisons favored the right site for gaps below 2 mph within 200 km. |
+| Can we learn a correction for a known station? | Test further | A simple offset helped all six stations on later dates. A time-of-day average was stronger overall. |
+| Can we infer shelter at a new beach? | Unresolved | Too few verified pairs within the same cell. Sensor exposure, site representativeness and seasonal transfer need independent checks. |
+| Can we verify a change in camper comfort? | Unresolved | Weather stations measure wind. Comfort requires separate field labels and credible observations of alternatives. |
+
+## Observations we could actually retrieve
+
+The [SMN SIVEA portal](https://smn.conagua.gob.mx/tools/GUI/sivea_v3/sivea.php) returned 29 catalog entries from the two states, including a duplicate Los Cabos entry. We retrieved 28 distinct rolling station reports containing UTC timestamps and fields for wind speed, gusts and direction. [Coverage by station](summary/coverage.csv) counts available values at the selected times. Of 28 reports, 23 had at least 400 of 448 speed readings. Two of those showed zero in at least 446 hours. Mexican station coverage merits further investigation, particularly along the central peninsula.
+
+Missingness matters. Mexicali EMA had no usable speed in the selected hours, one station had duplicate timestamps, and some files contained extreme spikes outside the chosen hours. SIVEA's local timestamps were unsuitable for assuming a uniform local clock. All joins used UTC.
+
+Six airports supplied [6,142 routine reports](summary/airports.csv) in the same 56 days through [IEM](https://mesonet.agron.iastate.edu/request/download.phtml?network=MX__ASOS). Only 17 included a numeric gust. Missing gusts remain unknown. Airport reports are a secondary resource and were excluded from scoring. Near-coincident reports from multiple feeds require identity checks before counting them as independent sensors.
+
+[CICESE's La Paz network](https://ualp.cicese.mx/condiciones-ambientales-observadas-en-la-bahia-de-la-paz/) lists coastal sites including El Mogote and San Evaristo. Catalog dates vary. File access and usable overlapping wind histories remain unverified. That network is the first follow-up for local exposure contrasts. We have not established unrestricted redistribution rights for station data.
+
+## Experiment
+
+1. Retrieve each Monday 00 UTC [IFS run](https://open-meteo.com/en/docs/single-runs-api) for October 5 through November 23, 2026. Use the 9 km model, land grid selection, and leads 0–167 hours. Record the returned grid coordinates. The [provider interpolates to hourly output](https://open-meteo.com/en/docs/ecmwf-api) after native spacing changes to three hours beyond lead 90 and six hours beyond lead 144. The day-seven curve therefore has limited timing detail.
+2. Match October 5 through November 29 at 16–23 UTC, eight daytime samples per date. This common clock approximates waking hours and omits the late afternoon in some locations. Use the station report in the first minute of each hour and exclude duplicated hours. Compare the reported value with the model's 10 m speed. A station sample can differ from an hourly mean. Mask missing, negative or implausible speeds above 150 km/h, gusts above 200 km/h and directions outside 0–360°. These are screening choices, not complete instrument quality control.
+3. The main convenience sample includes Cabo Pulmo, Todos Santos, La Paz, San Quintín, Playas Rosarito and San Felipe. Four other locations remain diagnostic. Loreto and Los Cabos have partial coverage. Bahía de Loreto lists an elevation of −25 m and Cabo San Lucas lists 322 m. Both need siting checks before serving as beach proxies. These selections were exploratory, made after inspecting coverage and metadata. [All ten results](summary/stations.csv) remain visible.
+4. For days 1–3 and 4–6 of each run, average the 24 daytime forecasts per station before checking observations. Compare each pair using common observed hours with at least six per day. Score the sign of the speed difference. Day seven enters the hourly scores only. The 200 km straight-line filter illustrates geographic sensitivity. It includes four pairs separated by 77–119 km, with no routing or access inference.
+5. The verification targets are later instrument reports from a separate source. Earlier observations at the same sites may have influenced initialization. Instrument lineage, averaging periods, siting and sensor height remain unverified. The cases share stations, weather events and initializations. Counts are descriptive and cannot be interpreted as independent trials or probabilities for a trip.
+
+## How often did IFS pick the calmer station?
+
+| Absolute difference in predicted three-day means | All six stations, all pairs | Pairs within 200 km | Within 200 km, all 24 observations |
+|---|---:|---:|---:|
+| Under 2 mph | 57/125 | 15/32 | 14/28 |
+| 2 to under 4 mph | 30/60 | 6/14 | 6/13 |
+| At least 4 mph | 29/36 | 7/11 | 6/10 |
+
+[All 221 comparisons](summary/pairs.csv) include 57 within 200 km. Nineteen of 240 possible comparisons failed coverage. Among larger predicted gaps, 22 of 25 comparisons beyond 200 km were correct. This accounts for much of the stronger pooled result. The exploratory bins should not become alert thresholds.
+
+[Hourly scores](summary/lead.csv) show 2.56 mph mean absolute error on day one and 3.06 mph on day seven. Over all days, speeds were 1.03 mph too low on average. Absolute error reached 5 mph in 448 of 2,638 matches. The model tended to underestimate at Todos Santos and overestimate at La Paz. This matters when comparing those two destinations.
+
+### Two local checks
+
+- **San Felipe** — An extra SMN–SEMAR pair 4.29 km apart mapped to separate grid points. Absolute forecast differences stayed below 1.2 mph in all 14 eligible windows. Only [3 of 14](summary/san_felipe.csv) orderings agreed with the reports. The forecast always favored the same station. Most differences were small and sensor comparability is unresolved. This example is separate from the six-station table.
+- **Loreto** — Two listed locations 0.51 km apart received identical speed series. Their 113 matched hours had a median absolute difference of 7.87 mph. The elevation flag, missing periods and uncertain siting make this a data quality investigation. It cannot identify terrain effects.
+
+## How much can a simple correction help?
+
+Estimate an additive station offset and a separate station-by-hour mean on October 5–November 1. Apply both to November 2–29 at the same stations. Clamp corrected speeds at zero. [Per-station results](summary/baseline.csv) give approximate hour-weighted mean absolute errors of 2.83 mph for raw IFS, 2.50 mph after correction and 2.37 mph for the hour-of-day mean alone. The average by hour has no information about the upcoming weather. Its strong result makes it an important benchmark. This split checks later dates at known sites only. It does not validate interpolation to a new beach.
+
+## The next experiment
+
+**Research question.** On unseen stretches of coast, do terrain and wind direction improve the choice of a calm three-day window beyond raw IFS, common local patterns and simple forecast correction?
+
+1. Extend snapshots across winter and spring. Preserve model initialization, retrieval time, grid coordinates, source version, validity time and every issued decision. Preserve overlapping SIVEA reports before expiry. Check for revisions, duplicates, station moves, stuck sensors, changes of units, and unexpected timestamps. Confirm sensor heights and gust averaging windows before comparing gusts.
+2. Build a private catalog covering both coasts, sheltered coves and exposed headlands. Record beach orientation, feasible parking headings, openness by compass sector, access notes, and driving distances. Keep parking orientation distinct from coastline geometry. A van can turn within the same parking area.
+3. Add terrain height above the site along upwind rays at several distances, slope, shoreline normal and over-water fetch. Encode forecast direction with east and north components. Fit a regularized residual model first, then compare a tree model with and without terrain. [La Paz wind research](https://doi.org/10.1007/s10546-014-9908-4) motivates testing hour and season, and [terrain downscaling research](https://doi.org/10.1002/2016JD025593) motivates testing exposure.
+4. Keep neighboring sites, shared forecast cells and overlapping verification windows together. Reserve complete coastal sectors and later weeks. Separate train and test by at least the seven-day horizon. Fit transformations only on training data. For new sites, include a transferable regional hour-of-day baseline. Local offsets need prior site histories. Report by coast, lead, wind regime and site with uncertainty grouped by weather episodes. Keep this pilot in development data.
+5. Collect simultaneous, comparably mounted readings at exposed and sheltered locations with documented sensor height and clearance from the van. Co-locate instruments before separating them, then swap positions to check sensor bias. With one moving van, log comfort at the visited site independently of the app. That alone cannot establish outcomes at the sites passed over.
+6. Evaluate wind error, missed windy afternoons, pairwise ordering and comfortable daytime hours gained per extra driving hour. Against a stay-put policy, count unnecessary moves and changes to issued plans. Advance the model only if held-out improvements persist across sectors and do not increase serious misses. Define comfort and the minimum worthwhile gain before opening the test data.
+
+### Proposed planner behavior
+
+Prioritize comfortable daytime stretches. Give quieter nights less weight and distinguish occasional gusts from sustained wind. Include staying in place. Favor the current direction of travel without enforcing an itinerary. Refresh forecasts silently and keep an issued plan stable through the intended review date unless the selected site deteriorates materially. A marginal change in a competitor never triggers an interruption. Cache the last outlook and show its age. The urgency rule and comfort limits still require calibration.
+
+The offline explorer is for inspecting the study. The travel planner, recurring collection, weather alerts, terrain corrections and route recommendations have not been deployed.
