@@ -2,7 +2,9 @@
 
 Can a seven-day wind forecast help a van camper choose between a few days here and a few days farther down the Baja California peninsula?
 
-**Stage 3 · Seven-day campsite forecasts.** The offline atlas shows wind speed, gusts and direction for the rest of today and the next seven local days. Pick a day to compare daytime winds across the list. The research archive separately pairs forecasts with station reports. Campsite recommendations, routing and terrain models are still in design.
+**Stage 4 · Wind comfort.** The offline atlas shows wind speed, gusts and direction for the rest of today and the next seven local days. Pick a date to compare [Daytime and General comfort](research/operations.md#wind-comfort) across the campsite list. The research archive separately pairs forecasts with station reports. Campsite recommendations, routing and terrain models are still in design.
+
+Daytime covers 9 AM to 5 PM local time. General gives those hours 75% of the weight by default. Both scores run from 0 to 100, with higher values indicating calmer conditions. **Score settings** previews how changing your wind and gust preferences affects the selected date. Switch to **Wind** to see the forecast in mph. These are provisional preference scores and have yet to be tested against campers' experience.
 
 [Read the study](research/feasibility.md) · [Station coverage](research/summary/coverage.csv) · [Three-day comparisons](research/summary/pairs.csv) · [Baselines](research/summary/baseline.csv)
 

@@ -78,3 +78,108 @@ test('fresh window rolls at local midnight and old snapshots retain actual dates
     assert.equal(old.bySite.south.days[0].date,'Dec 31, 2026');
   }
 });
+
+function calm(date) {
+  const fc=example(date);
+  for(const cell of Object.values(fc.data)){
+    cell.speed.fill(0);
+    cell.gust.fill(0);
+  }
+  return fc;
+}
+function setMph(cell,lead,wind,gust) {
+  cell.speed[lead]=wind*1.609344;
+  cell.gust[lead]=gust*1.609344;
+}
+const close=(actual,expected)=>assert.ok(Number.isFinite(actual)&&Math.abs(actual-expected)<1e-9,
+  `expected ${expected}, got ${actual}`);
+
+test('calm full days score 100, while the remainder has no daily scores',()=>{
+  const [today,day]=atCapture(calm()).bySite.south.days;
+  assert.equal(today.comfort.general,null);
+  assert.equal(today.comfort.daytime,null);
+  assert.equal(today.hours[0].score,100);
+  assert.equal(day.comfort.general,100);
+  assert.equal(day.comfort.daytime,100);
+  assert.equal(day.comfort.comfortable,8);
+});
+
+test('separate wind and gust caps, unrounded comfort cutoff and shared grid scores',()=>{
+  const fc=calm(), cell=fc.data.south;
+  const midnight=atCapture(fc).bySite.south.days[1].hours[0].lead;
+  for(const [hour,wind,gust] of [[8,10,15],[9,9,15],[10,9.04,15],[11,0,60],[16,22,25],[17,60,80]])
+    setMph(cell,midnight+hour,wind,gust);
+  const {south,nearby}=atCapture(fc).bySite;
+  const {hours,comfort}=south.days[1];
+  for(const [hour,score] of [[8,75],[9,80],[10,79.8],[11,75],[16,15],[17,0]])close(hours[hour].score,score);
+  assert.equal(comfort.comfortable,5);
+  assert.deepEqual(comfort.longest,{start:12,end:16});
+  close(comfort.daytime,649.8/8);
+  close(comfort.other,1475/16);
+  close(comfort.general,.75*649.8/8+.25*1475/16);
+  assert.deepEqual(comfort,nearby.days[1].comfort);
+});
+
+test('tuning thresholds and daytime weight recomputes the same forecast',()=>{
+  const fc=calm(), cell=fc.data.south;
+  const start=atCapture(fc).bySite.south.days[1].hours[9].lead;
+  for(let i=0;i<8;i++)setMph(cell,start+i,10,20);
+  const tuned=Wind.build(fc,sites,Date.parse(fc.fetched),{wind:8,gust:18,daytime:60});
+  const c=tuned.bySite.south.days[1].comfort;
+  close(c.daytime,88);
+  close(c.general,92.8);
+  close(atCapture(fc).bySite.south.days[1].comfort.general,77.5);
+});
+
+test('missing wind or gust never counts as calm, even outside daytime',()=>{
+  for(const [hour,field] of [[9,'speed'],[16,'gust'],[17,'speed'],[23,'gust']]){
+    const fc=calm();
+    fc.data.south[field][atCapture(fc).bySite.south.days[1].hours[hour].lead]=null;
+    const {hours,comfort}=atCapture(fc).bySite.south.days[1];
+    assert.equal(hours[hour].score,null);
+    assert.equal(comfort.general,null);
+    assert.equal(comfort.daytime,hour<17?null:100);
+    assert.equal(comfort.comfortable,hour<17?null:8);
+  }
+});
+
+test('clock changes keep eight daytime samples and weight every other elapsed hour',()=>{
+  for(const [date,n] of [['2026-03-07',15],['2026-10-31',17]]){
+    const fc=calm(date), hours=atCapture(fc).bySite.north.days[1].hours;
+    setMph(fc.data.north,hours.find(h=>h.hour===9).lead,10,15);
+    setMph(fc.data.north,hours.at(-1).lead,60,80);
+    const c=atCapture(fc).bySite.north.days[1].comfort;
+    close(c.daytime,100-25/8);
+    close(c.other,100-100/n);
+    close(c.general,.75*(100-25/8)+.25*(100-100/n));
+  }
+});
+
+test('scores respond monotonically and malformed stored settings fall back to defaults',()=>{
+  assert.deepEqual(Wind.settings(null),Wind.defaults);
+  assert.deepEqual(Wind.settings({wind:0,gust:100,daytime:87}),Wind.defaults);
+  assert.deepEqual(Wind.settings({wind:6,gust:'12',daytime:90}),{wind:6,gust:15,daytime:90});
+  for(let speed=0;speed<=30;speed++){
+    for(let gust=0;gust<=50;gust++){
+      const score=Wind.scoreHour({speed,gust});
+      assert.ok(score>=0&&score<=100);
+      assert.ok(Wind.scoreHour({speed:speed+1,gust})<=score);
+      assert.ok(Wind.scoreHour({speed,gust:gust+1})<=score);
+    }
+  }
+});
+
+test('one brief gust has less impact than repeated high values or a windy afternoon',()=>{
+  const fc=calm(), cell=fc.data.south;
+  const first=atCapture(fc).bySite.south.days[1].hours[9].lead;
+  const stats=()=>atCapture(fc).bySite.south.days[1].comfort;
+  setMph(cell,first,5,40);
+  const single=stats();
+  close(single.daytime,100-25/8);
+  for(let i=0;i<8;i++)setMph(cell,first+i,5,40);
+  assert.ok(stats().daytime<single.daytime);
+  assert.equal(stats().longest,null);
+  for(let i=0;i<8;i++)setMph(cell,first+i,20,40);
+  close(stats().daytime,0);
+  close(stats().general,25);
+});

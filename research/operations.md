@@ -54,3 +54,22 @@ Open or reload `data/sites/index.html` in a browser. The map, forecasts and deta
 - **Recovery.** The private `data/sites/forecasts` folder holds compressed responses, request URLs, timestamps and SHA-256 checksums. Repeated calls reuse valid snapshots. A failed refresh returns a nonzero exit code and shows a warning with the last valid matching snapshot. Without a matching snapshot the failed refresh leaves the previous atlas in place. At 24 hours after initialization, the page flags the saved outlook and preserves the original dates. Reload after the next successful refresh to see new values.
 
 Private downloads, site coordinates, the map, SQLite files and future trip logs stay outside Git. Only the generic tools, methods and previously published aggregate pilot results are tracked.
+
+## Wind comfort
+
+Select **Comfort** for seven days of scores or **Wind** for daytime means and peak gusts in mph. Select a day to update the list and chart. The panel also shows the highest gust for the full local date. The remaining hours today receive individual scores only. This keeps short evening windows separate from complete dates.
+
+Both scores use the same hourly scale. Start at 100 and subtract two penalties using unrounded mph.
+
+| Hourly input | Default threshold | Deduction above threshold | Maximum deduction |
+|---|---:|---:|---:|
+| 10 m wind speed | 5 mph | 5 points per mph | 75 |
+| 10 m gust | 15 mph | 1 point per mph | 25 |
+
+For example, a 10 mph wind with a 20 mph gust scores 70. The gust penalty is smaller to reflect tolerance for occasional gusts. Consecutive gust values may reflect one event because the forecast windows overlap. The score does not estimate the number of gusts.
+
+- **Daytime** averages the eight hourly scores from 9 AM through 4 PM local time. The atlas counts hours scoring at least 80 and shows the longest consecutive stretch, taking the earliest in a tie. An hour just below 80 that would otherwise round to 80 displays as `<80`.
+- **General** combines the Daytime score with the mean of all remaining hours on that same date, including early morning and evening. The default weights are 75% and 25%. A Daytime score of 70 with an average of 90 for the other hours gives 75 overall. Averaging each period first preserves the weights when local clocks change.
+- **Score settings** adjusts the thresholds and daytime weight for all sites. Apply saves just those three values in browser storage where available. Defaults restores the original values in the preview. Apply confirms the change. Settings stay in the current tab when storage is unavailable. No forecast request is needed. While viewing a partial day the preview uses the next full date.
+
+The scores describe forecast wind preferences. They leave the station study, site access flags, list order and travel plans unchanged. A shared grid point can hide differences in shelter. Scores are uncalibrated and cannot establish safety, a probability of comfort or a worthwhile reason to move. For future evaluation, record the model run, profile and scoring version alongside the prediction and collect independent comfort observations before inspecting the score.

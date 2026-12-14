@@ -8,8 +8,58 @@ const Wind = (() => {
       weekday:'short',hour:'numeric',hourCycle:'h23',timeZoneName:'shortOffset'})]));
   const mph = x => x == null ? null : x / 1.609344;
   const num = x => x == null ? '—' : Math.round(x);
+  const decimal = x => Number.isFinite(x) ? x.toFixed(1) : '—';
   const direction = deg => deg == null ? '—' : compass[Math.round(deg/22.5)%16];
   const time = h => (h%12||12)+(h<12?' AM':' PM');
+  const isDay = h => h.hour>=9 && h.hour<17;
+  const defaults = Object.freeze({wind:5, gust:15, daytime:75});
+  const comfortCutoff = 80;
+  // A displayed 80 must agree with the count of hours at or above the cutoff.
+  const hourLabel = value => value!=null && value<comfortCutoff && num(value)===comfortCutoff
+    ? '&lt;'+comfortCutoff : num(value);
+  function settings(profile) {
+    const read=(key,min,max,step=1)=>{
+      const value=profile?.[key];
+      return Number.isInteger(value)&&value>=min&&value<=max&&value%step===0 ? value : defaults[key];
+    };
+    return {wind:read('wind',2,12),gust:read('gust',10,30),daytime:read('daytime',50,90,5)};
+  }
+  // Scores express preferences. Only round for display, after aggregating.
+  function scoreHour(h,p=defaults) {
+    if(![h.speed,h.gust].every(v=>Number.isFinite(v)&&v>=0))return null;
+    const windLoss=Math.min(75,5*Math.max(0,h.speed-p.wind));
+    const gustLoss=Math.min(25,Math.max(0,h.gust-p.gust));
+    return 100-windLoss-gustLoss;
+  }
+  function comfort(hours,partial,p) {
+    const result={daytime:null,general:null,other:null,comfortable:null,longest:null};
+    if(partial)return result;
+    const day=hours.filter(isDay),other=hours.filter(h=>!isDay(h));
+    const mean=xs=>xs.every(h=>Number.isFinite(h.score)) ?
+      xs.reduce((sum,h)=>sum+h.score,0)/xs.length : null;
+    if(day.length===8&&day.every((h,i)=>h.hour===i+9))result.daytime=mean(day);
+    if(result.daytime!==null){
+      let length=0,best=0;
+      result.comfortable=0;
+      for(const h of day){
+        if(h.score<comfortCutoff){length=0;continue}
+        result.comfortable++;
+        length++;
+        if(length>best){
+          best=length;
+          result.longest={start:h.hour+1-length,end:h.hour+1};
+        }
+      }
+    }
+    // A local date can contain 23 or 25 hours at the BC clock change.
+    const complete=hours.length>=23&&hours.length<=25&&hours[0].hour===0&&hours.at(-1).hour===23&&
+      hours.every((h,i)=>i===0||h.utc-hours[i-1].utc===HOUR);
+    if(complete)result.other=mean(other);
+    if(result.daytime!==null&&result.other!==null){
+      result.general=(p.daytime*result.daytime+(100-p.daytime)*result.other)/100;
+    }
+    return result;
+  }
   function local(ms,state) {
     const p=Object.fromEntries(fmt[state].formatToParts(ms).map(part=>[part.type,part.value]));
     return {date:p.month+' '+p.day+', '+p.year,weekday:p.weekday,day:p.day,month:p.month,
@@ -21,8 +71,9 @@ const Wind = (() => {
     return {mean:speed.length ? speed.reduce((a,b)=>a+b)/speed.length : null,
       peak:gust.length ? Math.max(...gust) : null};
   }
-  function build(fc,sites,clock=Date.now()) {
+  function build(fc,sites,clock=Date.now(),profile=defaults) {
     if(!fc)return {bySite:{},message:'No saved forecast',warning:true};
+    const prefs=settings(profile);
     const init=Date.parse(fc.init), fetched=Date.parse(fc.fetched);
     const badClock=clock<fetched-300000;
     const age=(clock-init)/HOUR;
@@ -48,7 +99,9 @@ const Wind = (() => {
       days.length=Math.min(days.length,8);
       for(const [i,d] of days.entries()){
         // The remainder of the current day may contain no more daylight hours.
-        const period=i===0?d.hours:d.hours.filter(h=>h.hour>=9&&h.hour<17);
+        const period=i===0?d.hours:d.hours.filter(isDay);
+        for(const h of d.hours)h.score=scoreHour(h,prefs);
+        d.comfort=comfort(d.hours,i===0,prefs);
         Object.assign(d,summary(period));
       }
       bySite[s.id]={days,km:g.km,shares:groups.get(key)};
@@ -56,7 +109,7 @@ const Wind = (() => {
     const reason=badClock?'Check device time':age>=fc.hours?'Expired forecast':stale?'Old forecast':
       fc.failed?'Refresh failed':'';
     const message=(reason?reason+' · ':'')+'IFS 9 km · '+fc.init.slice(0,10)+' · '+fc.init.slice(11,16)+' UTC';
-    return {bySite,message,warning:!!reason,stale,fetched,init};
+    return {bySite,message,warning:!!reason,stale,fetched,init,prefs};
   }
 
   function scale(hours) {
@@ -71,7 +124,7 @@ const Wind = (() => {
     for(const v of [0,top/2,top]){
       content+='<text x="20" y="'+(y(v)+4)+'" text-anchor="end">'+v+'</text><path d="M30 '+y(v)+' H385" stroke="#d9e1df"/>';
     }
-    const day=hours.map((h,i)=>h.hour>=9&&h.hour<17?i:-1).filter(i=>i>=0);
+    const day=hours.map((h,i)=>isDay(h)?i:-1).filter(i=>i>=0);
     if(day.length)content+='<rect x="'+(x(day[0])-5)+'" y="8" width="'+(x(day.at(-1))-x(day[0])+10)+'" height="109" fill="#d4e7d9" opacity=".55"/>';
     if(hours.length>1){
       content+='<path d="'+path('speed')+' L385 117 L30 117Z" fill="#08736b" opacity=".12"/>';
@@ -85,42 +138,66 @@ const Wind = (() => {
     return '<svg class="plot" viewBox="0 0 414 145" role="img" aria-label="Hourly wind and gusts in mph. Daytime highlighted.">'+content+'</svg>';
   }
 
-  function show(panel,model,site,offset,onDay) {
+  function breakdown(day,partial) {
+    const c=day.comfort;
+    const settingsButton='<button type="button" class="adjust">Score settings</button>';
+    if(partial)return '<div class="score-note">Partial day · hourly scores only. '+settingsButton+'</div>';
+    const meter=(label,key)=>'<div class="measure '+key+'"><div>'+label+' <b>'+num(c[key])+'</b></div>'+
+      '<div class="track"><div style="width:'+(c[key]??0)+'%"></div></div></div>';
+    let stretch=c.comfortable===null?'Daytime data incomplete':c.comfortable+' of 8 daytime hours score '+comfortCutoff+'+';
+    if(c.longest)stretch+='<br>Longest stretch · '+time(c.longest.start)+' – '+time(c.longest.end);
+    return '<div class="score-bars" aria-label="Wind comfort out of 100">'+meter('Daytime','daytime')+meter('General','general')+'</div>'+
+      '<div class="score-note"><span>'+stretch+'</span>'+settingsButton+'</div>';
+  }
+  function show(panel,model,site,offset,onDay,view='comfort',onView,onAdjust) {
     const fc=model.bySite[site.id];
     if(!fc){panel.textContent='No wind forecast saved for this location.';return}
     const days=fc.days, day=days[offset];
     if(!day){panel.textContent='No outlook available for that day.';return}
-    const today=days[0], hours=day.hours, axes=scale(hours);
+    const today=days[0], hours=day.hours;
+    const axes=hours.every(h=>h.score!==null)?scale(hours):null;
     const offsets=[...new Set(hours.map(h=>h.offset))].join(' → ');
-    const cards=days.slice(1).map((d,i)=>
-      '<button data-day="'+(i+1)+'" aria-pressed="'+(offset===i+1)+'" aria-label="'+d.date+', mean '+num(d.mean)+' mph, gust '+num(d.peak)+' mph">'+
-      '<span>'+d.weekday+'</span><small>'+d.day+'</small><b>'+num(d.mean)+'</b><em>'+num(d.peak)+'</em></button>').join('');
+    const scores=view==='comfort';
+    const cards=days.slice(1).map((d,i)=>{
+      const first=num(scores?d.comfort.daytime:d.mean),second=num(scores?d.comfort.general:d.peak);
+      const description=scores?'daytime '+first+', general '+second+' out of 100':'mean '+first+' mph, gust '+second+' mph';
+      return '<button data-day="'+(i+1)+'" aria-pressed="'+(offset===i+1)+'" aria-label="'+d.date+', '+description+'">'+
+        '<span>'+d.weekday+'</span><small>'+d.day+'</small><b>'+first+'</b><em>'+second+'</em></button>';
+    }).join('');
     const prior=model.stale?'Saved remainder':'Rest of today';
-    panel.innerHTML='<div class="forecast-title"><strong>Seven-day wind</strong><span>mph · '+offsets+'</span></div>'+
+    const peak=summary(hours).peak;
+    panel.innerHTML='<div class="forecast-title"><strong>Seven-day outlook</strong><div class="switch" role="group" aria-label="Week display">'+
+      '<button data-view="comfort" aria-pressed="'+scores+'">Comfort</button><button data-view="wind" aria-pressed="'+!scores+'">Wind</button></div></div>'+
       '<button class="today" data-day="0" aria-pressed="'+(offset===0)+'">'+prior+' · '+today.month+' '+today.day+
       '<b>'+num(today.mean)+' mph &nbsp;·&nbsp; gust '+num(today.peak)+'</b></button>'+
-      '<div class="forecast-key"><span>Daytime mean</span><span>Peak gust</span><small>9 AM – 5 PM</small></div>'+
-      '<div class="week">'+cards+'</div>'+
-      '<div class="day-label"><strong>'+day.weekday+', '+day.month+' '+day.day+'</strong><small>Local time · '+hours.length+(hours.length===1?' hour':' hours')+'</small></div>'+
-      chart(hours,axes)+'<div class="readout" aria-live="polite"></div>'+
-      '<input class="scrub" type="range" min="0" max="'+(hours.length-1)+'" aria-label="Hourly wind time">'+
-      '<details><summary>Hourly forecast</summary><table><thead><tr><th>Local</th><th>Wind</th><th>From</th><th>Gust</th></tr></thead><tbody>'+
-      hours.map(h=>'<tr><td>'+time(h.hour)+' '+h.offset+'</td><td>'+h.speed.toFixed(1)+'</td><td>'+direction(h.direction)+' '+h.direction+'°</td><td>'+h.gust.toFixed(1)+'</td></tr>').join('')+
+      (scores?'<div class="forecast-key scores"><span>Daytime</span><span>General</span><small>0–100 · higher is calmer</small></div>':
+        '<div class="forecast-key"><span>Daytime mean</span><span>Peak gust</span><small>9 AM – 5 PM · mph</small></div>')+
+      '<div class="week '+(scores?'scores':'')+'">'+cards+'</div>'+
+      '<div class="day-label"><strong>'+day.weekday+', '+day.month+' '+day.day+'</strong><small>'+(offset?'Full day':'Remaining hours')+' · peak gust '+num(peak)+' mph</small></div>'+
+      breakdown(day,offset===0)+
+      '<div class="forecast-key"><span>Wind</span><span>Gust</span><small>mph · '+offsets+' · '+hours.length+(hours.length===1?' hour':' hours')+'</small></div>'+
+      (axes?chart(hours,axes)+'<div class="readout" aria-live="polite"></div>'+
+      '<input class="scrub" type="range" min="0" max="'+(hours.length-1)+'" aria-label="Hourly wind time">':'<p>Incomplete hourly forecast. See available hours below.</p>')+
+      '<details><summary>Hourly forecast &amp; comfort</summary><table><thead><tr><th>Local</th><th>Wind</th><th>From</th><th>Gust</th><th>Score</th></tr></thead><tbody>'+
+      hours.map(h=>'<tr><td>'+time(h.hour)+' '+h.offset+'</td><td>'+decimal(h.speed)+'</td><td>'+direction(h.direction)+' '+h.direction+'°</td><td>'+decimal(h.gust)+'</td><td>'+hourLabel(h.score)+'</td></tr>').join('')+
       '</tbody></table></details><div class="grid-info">Model point '+fc.km.toFixed(1)+' km from pin'+
       (fc.shares.length>1?' · Shared by '+fc.shares.length+' locations':'')+'</div>'+
       '<details class="method"><summary>Forecast source and limits</summary>'+
       '<p>10 m wind from <a href="https://open-meteo.com/en/docs/ecmwf-api" target="_blank" rel="noopener">ECMWF IFS via Open-Meteo</a>. Saved '+new Date(model.fetched).toISOString().slice(0,16).replace('T',' ')+' UTC.</p>'+
-      '<p>Day cards use eight hourly samples from 9 AM through 4 PM. The first button covers the remaining local hours, including the current hour. Gust values cover the preceding three hours. Direction is where the wind comes from.</p>'+
+      '<p>Daytime uses eight hourly samples from 9 AM through 4 PM. General also includes the other hours of the same date. The first button covers the remaining local hours, including the current hour. Gust values cover the preceding three hours. Direction is where the wind comes from.</p>'+
       '<p>Times beyond model hour 90 include interpolation. The model uses 3-hour steps, then 6-hour steps beyond hour 144. Regional guidance may miss local shelter.</p>'+
       '<p>Modified ECMWF data · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></p></details>';
     for(const b of panel.querySelectorAll('[data-day]'))b.onclick=()=>onDay(Number(b.dataset.day));
+    for(const b of panel.querySelectorAll('[data-view]'))b.onclick=()=>onView(b.dataset.view);
+    panel.querySelector('.adjust').onclick=onAdjust;
+    if(!axes)return;
     const slider=panel.querySelector('.scrub'),plot=panel.querySelector('.plot');
     function pick(i){
       const h=hours[i], x=axes.x(i), y=axes.y;
       plot.querySelector('#cursor').innerHTML='<path stroke="#748c87" d="M'+x+' 8V117"/>'+
         '<circle cx="'+x+'" cy="'+y(h.speed)+'" r="4" fill="#08736b"/><circle cx="'+x+'" cy="'+y(h.gust)+'" r="3.5" fill="#b4532c"/>';
       const label=time(h.hour)+(offsets===h.offset?'':' '+h.offset);
-      panel.querySelector('.readout').innerHTML='<strong>'+label+'</strong> <span>'+h.speed.toFixed(1)+' mph from '+direction(h.direction)+'</span> <span>Gust '+h.gust.toFixed(1)+'</span>';
+      panel.querySelector('.readout').innerHTML='<strong>'+label+'</strong> <span>'+decimal(h.speed)+' mph from '+direction(h.direction)+'</span> <span>Gust '+decimal(h.gust)+'</span> <b>Score '+hourLabel(h.score)+'</b>';
       slider.value=i;slider.setAttribute('aria-valuetext',time(h.hour)+' '+h.offset);
     }
     slider.disabled=hours.length===1;
@@ -132,6 +209,6 @@ const Wind = (() => {
     };
     pick(offset===0?0:Math.max(0,hours.findIndex(h=>h.hour===12)));
   }
-  return {build,show,num,direction,local};
+  return {build,show,num,direction,local,defaults,settings,scoreHour,comfortCutoff};
 })();
 if(typeof module!=='undefined')module.exports=Wind;
