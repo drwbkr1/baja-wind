@@ -183,3 +183,49 @@ test('one brief gust has less impact than repeated high values or a windy aftern
   close(stats().daytime,0);
   close(stats().general,25);
 });
+
+function ranking(rows) {
+  const model={bySite:{}};
+  const camps=rows.map(([id,daytime,general,extra={}])=>{
+    const d={date:'Jan 1',comfort:{daytime,general}};
+    model.bySite[id]={cell:id,days:[null,d]};
+    return {id,kind:'dispersed',review:'check_local',fee_status:'free_reported',
+      precision:'area',shore:'beach',...extra};
+  });
+  const top=(mode='daytime',day=1)=>Wind.shortlist(camps,model,day,mode).picks.map(s=>s.id);
+  return {model,camps,top};
+}
+
+test('rank only full forecasts for eligible camps, one per cell, with no automatic reordering of input',()=>{
+  const {model,camps,top}=ranking([
+    ['a',93,91],['b',96,90],['c',95,89],['d',90,92],['e',94,88],
+    ['hold',100,100,{review:'hold'}],['host',100,100,{review:'confirm_host'}],
+    ['stop',100,100,{kind:'overnight'}],['missing',null,null],['optout',100,100]
+  ]);
+  model.bySite.c.cell='b';
+  delete model.bySite.optout;
+  assert.deepEqual(top(),['b','e','a']);
+  assert.deepEqual(top('general'),['d','a','b']);
+  assert.equal(camps[0].id,'a');
+  assert.deepEqual(top('daytime',0),[]);
+  model.stale=true;
+  assert.deepEqual(top(),[]);
+  model.stale=false;
+  model.warning=true;
+  assert.deepEqual(top(),[]);
+  model.warning=false;
+  model.bySite.a.days[1].date='Jan 2';
+  assert.deepEqual(top(),[]);
+  assert.deepEqual(Wind.shortlist([],model,1,'daytime').picks,[]);
+});
+
+test('tie breaks use displayed scores and the free beach filter requires explicit evidence',()=>{
+  const {camps,top}=ranking([
+    ['other',90.4,89,{shore:'other'}],['beach',89.8,90],['paid',90,90,{fee_status:'paid'}],
+    ['unclear',80,80,{fee_status:'variable'}],['old',91,95,{review:'hold'}],
+    ['lot',95,95,{kind:'overnight'}],['host',97,96,{kind:'host'}],
+    ['no-tag',79,80,{shore:undefined}],['verified',81,82,{fee_status:'free_verified',kind:'campground'}]
+  ]);
+  assert.deepEqual(top(),['beach','other','paid']);
+  assert.deepEqual(camps.filter(Wind.freeBeach).map(s=>s.id),['beach','verified']);
+});

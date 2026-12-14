@@ -104,12 +104,40 @@ const Wind = (() => {
         d.comfort=comfort(d.hours,i===0,prefs);
         Object.assign(d,summary(period));
       }
-      bySite[s.id]={days,km:g.km,shares:groups.get(key)};
+      bySite[s.id]={days,km:g.km,cell:key,shares:groups.get(key)};
     }
     const reason=badClock?'Check device time':age>=fc.hours?'Expired forecast':stale?'Old forecast':
       fc.failed?'Refresh failed':'';
     const message=(reason?reason+' · ':'')+'IFS 9 km · '+fc.init.slice(0,10)+' · '+fc.init.slice(11,16)+' UTC';
     return {bySite,message,warning:!!reason,stale,fetched,init,prefs};
+  }
+
+  const camping = s=>s.kind==='campground'||s.kind==='dispersed';
+  const free = s=>['free_verified','free_reported'].includes(s.fee_status);
+  const freeBeach = s=>s.shore==='beach'&&free(s)&&camping(s)&&s.review==='check_local';
+  function shortlist(sites,model,day,metric) {
+    if(!day)return {picks:[],reason:'Choose a full day to compare comfort. Today has hourly scores only.'};
+    if(model.stale||model.warning)return {picks:[],reason:'Top picks paused. Refresh the forecast to compare current conditions.'};
+    const candidates=sites.filter(s=>camping(s)&&s.review==='check_local'&&
+      Number.isFinite(model.bySite[s.id]?.days[day]?.comfort[metric]));
+    if(!candidates.length)return {picks:[],reason:'No eligible camping spots in these results. Try changing a filter.'};
+    const date=s=>model.bySite[s.id].days[day];
+    if(new Set(candidates.map(s=>date(s).date)).size>1)
+      return {picks:[],reason:'Local dates differ across states. Choose a single state to compare the same date.'};
+    const score=s=>Math.round(date(s).comfort[metric]);
+    // The user can change the comparison without automatically choosing a different site.
+    candidates.sort((a,b)=>score(b)-score(a)||Number(freeBeach(b))-Number(freeBeach(a))||
+      Number(free(b))-Number(free(a))||Number(b.precision==='site')-Number(a.precision==='site')||
+      a.id.localeCompare(b.id));
+    const cells=new Set(),picks=[];
+    for(const s of candidates){
+      const grid=model.bySite[s.id].cell;
+      if(cells.has(grid))continue;
+      cells.add(grid);
+      picks.push(s);
+      if(picks.length===3)break;
+    }
+    return {picks,reason:''};
   }
 
   function scale(hours) {
@@ -209,6 +237,6 @@ const Wind = (() => {
     };
     pick(offset===0?0:Math.max(0,hours.findIndex(h=>h.hour===12)));
   }
-  return {build,show,num,direction,local,defaults,settings,scoreHour,comfortCutoff};
+  return {build,show,num,direction,local,defaults,settings,scoreHour,comfortCutoff,camping,freeBeach,shortlist};
 })();
 if(typeof module!=='undefined')module.exports=Wind;

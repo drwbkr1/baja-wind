@@ -87,7 +87,8 @@ class Sites(unittest.TestCase):
                    source_date="undated",source_url="https://example.org",check_url="",checked_on="2026-12-14")
         sites.validate(row)
         sites.validate(row | dict(forecast_point="rounded"))
-        for change in [dict(forecast_point="exact"),dict(state="bc"),
+        sites.validate(row | dict(shore="beach"))
+        for change in [dict(forecast_point="exact"),dict(state="bc"),dict(shore="Gulf"),
                        dict(precision="exact"),dict(lon="31",lat="-115"),dict(fee_status="free"),
                        dict(source_url=""),dict(check_url="file:///invalid"),dict(overnight_evidence="")]:
             with self.assertRaises(ValueError):

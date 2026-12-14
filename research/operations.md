@@ -33,7 +33,7 @@ Only future targets at capture can support prospective verification. Earlier tar
 Keep the canonical roster at `data/sites/campsites.csv`. It uses UTF-8 and a header row. Each row needs the following columns.
 
 ```csv
-id,name,state,region,coast,lat,lon,precision,fee_status,fee_detail,overnight_evidence,access_notes,source_url,source_date,check_url,checked_on,kind,review,forecast_point
+id,name,state,region,coast,lat,lon,precision,fee_status,fee_detail,overnight_evidence,access_notes,source_url,source_date,check_url,checked_on,kind,review,forecast_point,shore
 ```
 
 - Use stable IDs prefixed with `bc-` or `bcs-`, states BC or BCS and Pacific, Gulf or Inland. Store WGS84 decimal degrees. A `site` point identifies a named facility or reported pin. An `area` point is a geographic reference only. Neither guarantees access.
@@ -42,6 +42,18 @@ id,name,state,region,coast,lat,lon,precision,fee_status,fee_detail,overnight_evi
 - Cite the primary source in `source_url`, identify its date or mark it undated, put additional URLs in `check_url` separated by vertical bars, and keep the review date in ISO format. Preserve contradictory evidence.
 - Leave `forecast_point` blank or omit the column to keep a pin out of weather requests. For published locations, set it to `rounded` to include both coordinates rounded to 0.01° in requests to Open-Meteo. Rounding still reveals the general location. Keep personal travel history separate. Names, notes and IDs stay local.
 
+- Set `shore` to `beach` when the source identifies a beachside location. Use `other` or leave it blank otherwise. A coastline, lagoon, bluff or waterfront town alone is insufficient. The tag identifies the setting. It never authorizes driving or sleeping on sand.
+
+## Top wind picks
+
+Select a full date and **Daytime** or **General** to compare up to three camping leads in the filtered results. The matching numbers on the map identify the picks. Click a card to view that camp. **Picks first** places them above the rest of the list, which retains free-first ordering. Selecting another scoring metric changes the comparison while keeping the open camp in view.
+
+Only campgrounds and dispersed camps marked `check_local` with a usable forecast qualify. A hold, short parking stop or host arrangement stays out of the picks. **Free beach camps** additionally requires a beach tag and `free_verified` or `free_reported`. Each card indicates the source of the fee claim. Always check current fees, road conditions and authorized overnight parking in the site details and with local managers.
+
+Rank by the displayed whole-number score. Ties favor free beach camps, then other free camps, site pins, and finally stable IDs. Show one representative per returned forecast grid point. Pause ranking when the forecast is stale, missing or failed, for the partial date, and when sites span different local dates at midnight. The atlas still displays available saved forecasts.
+
+The comparison does not know the van's location, distance by road, or whether moving would be worthwhile. A high rank means relatively favorable forecast wind within this search. Small score gaps can be forecast noise. No alerts or travel decisions are issued.
+
 ## Seven-day wind outlook
 
 Run `python research/sites.py --refresh` to update the forecast, station overlay and local files. The owner's six-hour job tries this after each station collection, even when the station command fails. The first build downloads [Natural Earth](https://www.naturalearthdata.com/) boundaries. Run `python research/sites.py` without the flag for a cached rebuild after that. Changing the set of weather coordinates requires a new download.
@@ -49,7 +61,7 @@ Run `python research/sites.py --refresh` to update the forecast, station overlay
 Open or reload `data/sites/index.html` in a browser. The map, forecasts and details work offline. External references and map links need internet access. The companion `campsites.geojson` uses longitude then latitude and includes the nearest recent station by great-circle distance at build time. The archive collector never reads the site list.
 
 - **Timing.** The atlas requests the latest 00 or 12 UTC [ECMWF IFS run](https://open-meteo.com/en/docs/single-runs-api) at least six hours old. The shorter cycles cannot cover the whole week. The 216 hourly values start at initialization, allowing time for publication and local calendar boundaries. The heading shows the model run in UTC. The source section shows when it was saved.
-- **Comparison.** Select any day in the wind panel. The list shows the mean 10 m speed and highest gust value among the eight hourly samples from 9 AM through 4 PM in each site's time zone. The separate button for today includes every hour from the current hour through 11 PM. BC uses America/Tijuana and BCS uses America/Mazatlan. Local dates may differ around midnight. Speeds are in mph. The hourly table gives wind direction as the bearing it comes from. Forecasts leave the list order and access flags unchanged.
+- **Comparison.** Select any day in the wind panel. The list shows the mean 10 m speed and highest gust value among the eight hourly samples from 9 AM through 4 PM in each site's time zone. The separate button for today includes every hour from the current hour through 11 PM. BC uses America/Tijuana and BCS uses America/Mazatlan. Local dates may differ around midnight. Speeds are in mph. The hourly table gives wind direction as the bearing it comes from. Forecasts leave access flags unchanged.
 - **Resolution.** The [IFS product](https://open-meteo.com/en/docs/ecmwf-api) reports gusts over the preceding three hours. A gust can therefore reflect conditions before the selected period. The provider interpolates the hourly timeline from coarser steps beyond hour 90. The atlas displays the distance to the chosen land grid point and flags shared grid points. A 9 km forecast can miss wind shelter at individual sites. The station overlay is for context only.
 - **Recovery.** The private `data/sites/forecasts` folder holds compressed responses, request URLs, timestamps and SHA-256 checksums. Repeated calls reuse valid snapshots. A failed refresh returns a nonzero exit code and shows a warning with the last valid matching snapshot. Without a matching snapshot the failed refresh leaves the previous atlas in place. At 24 hours after initialization, the page flags the saved outlook and preserves the original dates. Reload after the next successful refresh to see new values.
 
@@ -72,4 +84,4 @@ For example, a 10 mph wind with a 20 mph gust scores 70. The gust penalty is sma
 - **General** combines the Daytime score with the mean of all remaining hours on that same date, including early morning and evening. The default weights are 75% and 25%. A Daytime score of 70 with an average of 90 for the other hours gives 75 overall. Averaging each period first preserves the weights when local clocks change.
 - **Score settings** adjusts the thresholds and daytime weight for all sites. Apply saves just those three values in browser storage where available. Defaults restores the original values in the preview. Apply confirms the change. Settings stay in the current tab when storage is unavailable. No forecast request is needed. While viewing a partial day the preview uses the next full date.
 
-The scores describe forecast wind preferences. They leave the station study, site access flags, list order and travel plans unchanged. A shared grid point can hide differences in shelter. Scores are uncalibrated and cannot establish safety, a probability of comfort or a worthwhile reason to move. For future evaluation, record the model run, profile and scoring version alongside the prediction and collect independent comfort observations before inspecting the score.
+The scores describe forecast wind preferences. They leave the station study, site access flags and travel plans unchanged. A shared grid point can hide differences in shelter. Scores are uncalibrated and cannot establish safety, a probability of comfort or a worthwhile reason to move. For future evaluation, record the model run, profile and scoring version alongside the prediction and collect independent comfort observations before inspecting the score.

@@ -5,9 +5,9 @@
 <title>Baja Wind • Campsite atlas</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f8f7f2;color:#193836;font:15px/1.48 system-ui,sans-serif}
-main{max-width:1600px;margin:auto;padding:22px 3vw}
+main{max-width:1600px;margin:auto;padding:15px 3vw}
 header,nav,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-header{justify-content:space-between;margin-bottom:14px}
+header{justify-content:space-between;margin-bottom:10px}
 h1,h2{font:normal clamp(29px,3vw,43px)/1.1 Georgia,serif;margin:4px 0}
 h2{font-size:30px;overflow-wrap:anywhere}h3{font-size:14px;margin:18px 0 4px}
 small,.kicker{font-size:12px;color:#476662}.kicker{font-weight:750;letter-spacing:1.8px}
@@ -16,7 +16,7 @@ button,select,label{cursor:pointer}button:hover{background:#eef5ef}button:focus-
 input[type=checkbox]{accent-color:#12675f}input[type=search]{flex:1;min-width:174px}
 nav{margin-bottom:16px}nav label{font-size:13px}
 .grid{display:grid;gap:14px;grid-template-columns:minmax(240px,1fr) minmax(245px,.86fr) minmax(395px,1.22fr)}
-.grid>section,.grid>article{height:clamp(540px,calc(100vh - 245px),850px);background:#fffefa;border:1px solid #d5dbd2;border-radius:14px;overflow:auto}
+.grid>section,.grid>article{height:clamp(490px,calc(100vh - 335px),850px);background:#fffefa;border:1px solid #d5dbd2;border-radius:14px;overflow:auto}
 section#map{background:#daeae9;position:relative;overflow:hidden;isolation:isolate}
 svg{width:100%;height:100%;display:block;touch-action:none;cursor:grab}svg:active{cursor:grabbing}
 #tools{position:absolute;top:14px;right:14px;display:flex;gap:4px}
@@ -106,6 +106,43 @@ svg.plot{cursor:crosshair;height:auto;fill:#4c6664;font-size:12px;margin-top:4px
 .actions button{font-size:14px;padding:7px 11px}
 .actions button[type=submit]{background:#116458;color:#fff;border-color:#116458}
 #restore{margin-right:auto;border-color:transparent;color:#116458;padding-left:0}
+#recommend{margin-bottom:14px}
+.pick-tools,.pick-name,.pick-stats,.pick-heading,.pick-controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.pick-tools{justify-content:space-between;margin:0 0 9px;padding-top:10px;border-top:1px solid #d5dbd2}
+.pick-tools h2{font-size:25px}
+.pick-tools select,.pick-tools button{font-size:13px;font-weight:600;padding:6px 10px}
+.pick-tools .switch{background:#e1e9df}
+#beaches{display:inline-flex;align-items:center;gap:7px;border-color:#96bcb4;color:#075e58}
+#beaches[aria-pressed=true]{color:white;background:#12675f;border-color:#12675f}
+#beaches svg{width:19px;height:17px;cursor:pointer;touch-action:auto}
+#beachCount{background:#d9eee9;color:#075e58;border-radius:10px;padding:0 6px}
+#how{color:#275d58;background:transparent;text-decoration:underline;text-underline-offset:3px;border:0;padding-inline:3px;font-weight:500}
+#method{background:#eef2eb;padding:9px 14px;margin:0 0 10px;border-radius:9px;color:#345953;font-size:13px}
+#winners{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+#winners:empty{display:none}
+.pick-card{display:flex;align-items:center;gap:11px;text-align:left;border-radius:12px;background:#fffefa;padding:13px;border-color:#cddbd2;box-shadow:0 2px 4px #25473808}
+.pick-card:hover{background:#edf5ef;border-color:#40837b}
+.pick-card[aria-pressed=true]{background:#e4f2ea;box-shadow:inset 0 0 0 1px #17675a;border-color:#17675a}
+.place{display:grid;place-items:center;flex:none;background:#164f49;color:white;border-radius:50%;width:28px;height:28px;font-size:15px;font-weight:650}
+.pick-name{display:block;min-width:0;flex:1}
+.pick-name strong{display:block;font-size:15px;line-height:1.22;overflow-wrap:anywhere}
+.pick-name small{display:block;margin-top:4px;line-height:1.35}
+.pick-stats{gap:8px;flex-wrap:nowrap;justify-content:end;text-align:center}
+.pick-stats span{display:grid;font-size:11px;font-weight:550}
+.pick-stats b{font-size:23px;line-height:1.15;font-weight:550;letter-spacing:-.8px;font-variant-numeric:tabular-nums}
+.pick-stats .lead{font-weight:750}
+.pick-stats .lead b{font-weight:800}
+#why{color:#425f5a;background:#edf1e9;border-radius:8px;font-size:14px;padding:12px}
+#why:empty{display:none}
+.back-picks{display:none}
+.comfort-caption{font-size:12px;color:#486863}
+#list .pair{font-size:13px;margin-top:7px;gap:7px 14px}
+#list .pair strong{font-size:17px}
+#list button[aria-pressed=true] .pair{border-color:#c6ded7}
+#list .pair .lead{text-decoration:underline;text-underline-offset:3px}
+@media(max-width:1130px){.pick-card{gap:7px;padding:10px}.pick-name strong{font-size:14px}.pick-stats b{font-size:21px}.place{width:24px;height:24px;font-size:13px}.pick-stats{gap:5px}}
+@media(max-width:1000px){.back-picks{display:inline-block;float:right;font-size:12px;padding:4px 9px}.pick-card{display:grid;grid-template-columns:26px 1fr;align-content:start}.pick-stats{grid-column:1/-1;justify-content:space-evenly;align-self:end}.pick-stats span{display:flex;align-items:baseline;gap:4px}.pick-tools{gap:6px}.pick-controls,.pick-heading{gap:7px}}
+@media(max-width:760px){#winners{grid-template-columns:1fr;gap:6px}.pick-card{display:flex;gap:9px}.pick-stats span{display:grid;gap:0}.pick-stats{gap:8px;align-self:center}.pick-heading,.pick-controls{justify-content:space-between;width:100%}.pick-tools h2{font-size:22px}.pick-tools select,.pick-tools button{padding:5px 7px;font-size:12px}.pick-name small{margin-top:2px}.comfort-caption{display:none}#how{font-size:12px}#beaches{gap:4px}#beaches svg{display:none}}
 @media(max-width:460px){#detail{padding:12px;scrollbar-gutter:auto}.forecast-title strong{font-size:19px}.switch button{padding:5px 7px}.forecast-key{gap:5px}.week{gap:3px}.week button b{font-size:17px}.week.scores button em{font-size:14px}.readout{font-size:12px}.adjust{padding:5px}.score-note{gap:6px}#preferences{padding:16px}}
 @media(min-width:1001px) and (max-width:1400px){nav{gap:7px}nav select,nav button{font-size:13px;padding:8px 6px}nav label{font-size:12px}input[type=search]{font-size:14px;min-width:135px}#detail{padding:14px}}
 @media(max-width:1000px){.grid{grid-template-columns:1fr 1fr}.grid>article{height:auto;grid-column:1/-1}.grid>section{height:470px}}
@@ -114,13 +151,27 @@ svg.plot{cursor:crosshair;height:auto;fill:#4c6664;font-size:12px;margin-top:4px
 <main>
 <header><div><div class="kicker">BAJA WIND &nbsp; / &nbsp; PRIVATE FIELD GUIDE</div><h1>Campsite atlas</h1></div>
 <div><span id="edition"></span><small id="meta"></small></div></header>
+<section id="recommend" aria-labelledby="pickTitle">
+<div class="pick-tools">
+<div class="pick-heading"><h2 id="pickTitle">Top wind picks</h2>
+<select id="pickDay" aria-label="Comparison date"></select>
+<span class="comfort-caption">Comfort out of 100</span></div>
+<div class="pick-controls">
+<div class="switch" role="group" aria-label="Rank by comfort score">
+<button data-rank="daytime" aria-pressed="true">Daytime</button><button data-rank="general" aria-pressed="false">General</button></div>
+<button id="beaches" aria-pressed="false"><svg viewBox="0 0 22 18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M1 12Q3.5 9 6 12T11 12T16 12T21 12M1 16Q3.5 13 6 16T11 16T16 16T21 16M6 8a5 5 0 0 1 10 0"/></svg>Free beach camps <span id="beachCount"></span></button>
+<button id="how" aria-controls="method" aria-expanded="false">How picks work</button>
+</div></div>
+<div id="method" hidden>We compare full local dates and show up to three camps with the highest selected comfort scores, one per forecast grid point. A tie favors free beach camps, then other free camps and more precise pins. Daytime covers 9 AM–5 PM. General includes all hours, with extra weight on daytime. A score of 100 is calmest. Small gaps can be forecast noise. Parking stops, host arrangements and holds stay out of the picks. Confirm overnight access and current fees before you go.</div>
+<div id="winners" aria-live="polite"></div><div id="why" role="status"></div>
+</section>
 <nav>
 <input type="search" id="q" placeholder="Town or campsite" aria-label="Find a place">
-<select id="price" aria-label="Fee evidence"><option value="">All fees · free first</option><option value="free">All free leads</option><option value="free_verified">Host lists free</option><option value="free_reported">Reported free</option><option value="paid">Paid options</option><option value="unclear">Variable or unknown</option></select>
+<select id="price" aria-label="Fee evidence"><option value="">All fees</option><option value="beach">Free beach camps</option><option value="free">All free leads</option><option value="free_verified">Host lists free</option><option value="free_reported">Reported free</option><option value="paid">Paid options</option><option value="unclear">Variable or unknown</option></select>
 <select id="stay" aria-label="Stay type"><option value="">All stays</option><option value="camp">Camping leads</option><option value="dispersed">Informal camping</option><option value="campground">Campgrounds</option><option value="overnight">Short stops</option><option value="host">Host arrangements</option></select>
 <select id="coast" aria-label="Coast"><option value="">All coasts</option><option>Pacific</option><option>Gulf</option><option>Inland</option></select>
 <select id="state" aria-label="State"><option value="">Both states</option><option value="BC">Baja California</option><option value="BCS">Baja California Sur</option></select>
-<select id="order" aria-label="Sort"><option value="free">Free first</option><option value="south">North to south</option><option value="north">South to north</option></select>
+<select id="order" aria-label="Sort"><option value="picks">Picks first</option><option value="free">Free first</option><option value="south">North to south</option><option value="north">South to north</option></select>
 <label><input type="checkbox" id="skip"> Hide holds</label><label><input type="checkbox" id="exact"> Site pins only</label>
 <button id="reset">Reset</button></nav>
 <div class="grid">
@@ -167,7 +218,7 @@ const link=(url,title)=>'<a href="'+esc(url)+'" target="_blank" rel="noopener no
 const pt=([lon,lat])=>[(lon+118.25)*54,(33.6-lat)*61];
 const xy=s=>pt([s.lon,s.lat]);
 const dot=c=>'<i class="dot" style="background:'+c+'"></i>';
-let visible=[],selected,cx=270,cy=345,zoom=1;
+let visible=[],selected,cx=270,cy=345,zoom=1,picks=[],metric='daytime';
 const profileKey='baja.wind.preferences.v1';
 let prefs=Wind.defaults,canStore=false;
 try{
@@ -181,7 +232,7 @@ function edition(){
 }
 edition();
 $('meta').textContent=sites.length+' locations · Sources checked '+sites.map(s=>s.checked_on).sort().at(-1);
-$('legend').innerHTML=Object.values(fees).map(([n,c])=>'<span>'+dot(c)+n+'</span>').join('')+'<span>○ Area pin &nbsp; ● Site pin &nbsp; + Station</span>';
+$('legend').innerHTML='<span>①–③ Wind picks</span>'+Object.values(fees).map(([n,c])=>'<span>'+dot(c)+n+'</span>').join('')+'<span>○ Area pin &nbsp; ● Site pin &nbsp; + Station</span>';
 let land='';
 for(const [code,g] of Object.entries(shapes)){
  const paths=g.type==='Polygon'?[g.coordinates]:g.coordinates;
@@ -190,6 +241,27 @@ for(const [code,g] of Object.entries(shapes)){
 }
 land+='<g id="oceans" fill="#557a79" font-family="Georgia" font-style="italic" font-size="18" text-anchor="middle"><text x="101" y="410">Pacific Ocean</text><text transform="translate(354 280) rotate(60)">Gulf of California</text></g>';
 svg.innerHTML='<g id="surface"><g>'+land+'</g><g id="marker"></g></g>';
+// Offset only the numbered labels when nearby picks would cover each other.
+// Distances here are in the map's viewBox units after zooming.
+function labelOffsets(){
+ const point=s=>{const [x,y]=xy(s);return [270+(x-cx)*zoom,345+(y-cy)*zoom]};
+ const centers=picks.map(point),placed=[];
+ const offsets=new Map();
+ if(selected&&!picks.includes(selected))placed.push(point(selected));
+ for(const [i,[x,y]] of centers.entries()){
+  const near=centers.some(([a,b],j)=>j!==i&&Math.hypot(x-a,y-b)<39);
+  const side=i%2?1:-1;
+  const choices=[[side*43,0],[-side*43,0],[0,-43],[0,43],[-43,-36],[43,-36],[-43,36],[43,36]];
+  if(!near)choices.unshift([0,0]);
+  const [dx,dy]=choices.find(([u,v])=>{
+   const a=x+u,b=y+v;
+   return a>=20&&a<=520&&b>=20&&b<=670&&placed.every(([c,d])=>Math.hypot(a-c,b-d)>=40)&&
+    centers.every(([c,d],j)=>i===j||Math.hypot(a-c,b-d)>=26);
+  })||[0,0];
+  placed.push([x+dx,y+dy]);offsets.set(picks[i],[dx,dy]);
+ }
+ return offsets;
+}
 function draw(){
  $('oceans').style.display=zoom===1 && cx===270 && cy===345?'':'none';
  $('surface').setAttribute('transform','translate(270,345) scale('+zoom+') translate('+(-cx)+','+(-cy)+')');
@@ -198,11 +270,20 @@ function draw(){
   const [x,y]=xy(s);
   pins+='<path transform="translate('+x+' '+y+') scale('+1/zoom+')" d="M-6 0H6M0 -6V6" stroke="#263b4e" stroke-width="2.6"><title>'+esc(k)+'</title></path>';
  }
- for(const s of [...visible].sort((a,b)=>Number(a===selected)-Number(b===selected))){
+ const offsets=labelOffsets(),priority=s=>s===selected?5:picks.includes(s)?3-picks.indexOf(s):0;
+ for(const s of [...visible].sort((a,b)=>priority(a)-priority(b))){
   const [x,y]=xy(s), c=fees[s.fee_status][1],active=selected===s;
-  pins+='<g data-id="'+s.id+'" transform="translate('+x+' '+y+') scale('+1/zoom+')"><title>'+esc(s.name)+'</title>'+
+  const rank=picks.indexOf(s)+1;
+  pins+='<g data-id="'+s.id+'" transform="translate('+x+' '+y+') scale('+1/zoom+')"><title>'+esc(s.name)+'</title>';
+  if(rank){
+   const [dx,dy]=offsets.get(s);
+   if(dx||dy)pins+='<path d="M0 0L'+dx+' '+dy+'" stroke="#164f49" stroke-width="2"/><circle r="4" fill="#164f49" stroke="white"/>';
+   pins+='<g transform="translate('+dx+' '+dy+')"><circle r="16" fill="#164f49" stroke="'+(active?'#f2b261':'#fff')+'" stroke-width="'+(active?4:2)+'"/>'+
+    '<text y="6" text-anchor="middle" fill="white" font-size="18" font-weight="700">'+rank+'</text></g>';
+  }else pins+=
     (active?'<circle r="12" fill="#fff" stroke="#1b3937" stroke-width="2.5"/>':'')+
-    '<circle r="7.5" fill="white"/><circle r="5" fill="'+(s.precision==='area'?'white':c)+'" stroke="'+c+'" stroke-width="3"/></g>';
+    '<circle r="7.5" fill="white"/><circle r="5" fill="'+(s.precision==='area'?'white':c)+'" stroke="'+c+'" stroke-width="3"/>';
+  pins+='</g>';
  }
  $('marker').innerHTML=pins;
 }
@@ -216,7 +297,29 @@ function fit(){
  }
  draw();
 }
+function updatePicks(){
+ const {picks:leaders,reason}=Wind.shortlist(visible,outlook,day,metric);
+ picks=leaders;
+ const reference=picks[0]||visible.find(s=>outlook.bySite[s.id]);
+ const days=(outlook.bySite[reference?.id]||Object.values(outlook.bySite)[0])?.days||[];
+ $('pickDay').innerHTML=days.map((d,i)=>'<option value="'+i+'">'+(i?d.weekday+', ':'Partial · ')+d.month+' '+d.day+'</option>').join('');
+ $('pickDay').disabled=!days.length;
+ $('pickDay').value=day;
+ $('why').textContent=reason;
+ $('beaches').setAttribute('aria-pressed',String($('price').value==='beach'));
+ for(const b of document.querySelectorAll('[data-rank]'))b.setAttribute('aria-pressed',String(metric===b.dataset.rank));
+ $('winners').innerHTML=picks.map((s,i)=>{
+  const c=outlook.bySite[s.id].days[day].comfort;
+  const stats=['daytime','general'].map(k=>'<span class="'+k+(k===metric?' lead':'')+'">'+
+   '<b>'+Wind.num(c[k])+'</b>'+(k==='daytime'?'Daytime':'General')+'</span>').join('');
+  return '<button class="pick-card" data-id="'+s.id+'" aria-pressed="'+(s===selected)+'">'+
+   '<span class="place">'+(i+1)+'</span><span class="pick-name"><strong>'+esc(s.name)+'</strong>'+
+   '<small>'+esc(s.region)+' · '+fees[s.fee_status][0]+(s.shore==='beach'?' · Beachside':'')+'</small></span>'+
+   '<span class="pick-stats">'+stats+'</span></button>';
+ }).join('');
+}
 function compare(){
+ updatePicks();
  $('count').textContent=visible.length+' of '+sites.length+' locations';
  if(!forecast)return;
  const label=document.createElement('small');
@@ -226,8 +329,14 @@ function compare(){
   const d=outlook.bySite[b.dataset.id]?.days[day];
   const line=b.querySelector('.forecast-line');
   line.innerHTML=d?d.month+' '+d.day+' &nbsp; '+Wind.num(d.mean)+' mph · <i>Gust '+Wind.num(d.peak)+'</i>':'Wind unavailable';
-  b.querySelector('.pair').innerHTML=day&&d?'<b class="daytime">Daytime <strong>'+Wind.num(d.comfort.daytime)+'</strong></b>'+
-    '<b class="general">General <strong>'+Wind.num(d.comfort.general)+'</strong></b>':'';
+  b.querySelector('.pair').innerHTML=day&&d?'<b class="daytime'+(metric==='daytime'?' lead':'')+'">Daytime <strong>'+Wind.num(d.comfort.daytime)+'</strong></b>'+
+    '<b class="general'+(metric==='general'?' lead':'')+'">General <strong>'+Wind.num(d.comfort.general)+'</strong></b>':'';
+ }
+ if($('order').value==='picks'){
+  // Base order is free first. Promote the same three locations shown on the map.
+  const rows=new Map([...$('list').children].map(b=>[b.dataset.id,b]));
+  for(const s of [...picks,...visible.filter(s=>!picks.includes(s))])$('list').append(rows.get(s.id));
+  $('panel').scrollTop=0;
  }
 }
 function showTab(which){
@@ -238,7 +347,7 @@ function showTab(which){
 function displayWind(){
  if(!selected)return;
  Wind.show($('wind'),outlook,selected,day,chosen=>{
-  day=chosen;compare();displayWind();
+  day=chosen;compare();draw();displayWind();
   $('wind').querySelector('[data-day="'+day+'"]')?.focus({preventScroll:true});
  },weekView,view=>{
   weekView=view;displayWind();
@@ -285,7 +394,7 @@ $('prefForm').onsubmit=e=>{
 };
 function choose(s,move=false){
  selected=s;
- for(let b of $('list').children)b.setAttribute('aria-pressed',String(b.dataset.id===s?.id));
+ for(const parent of [$('list'),$('winners')])for(const b of parent.children)b.setAttribute('aria-pressed',String(b.dataset.id===s?.id));
  if(!s){$('detail').textContent='No matching stops. Try removing a filter.';draw();return}
  if(move){
   const [x,y]=xy(s);
@@ -293,7 +402,7 @@ function choose(s,move=false){
  }
  const [f,c]=fees[s.fee_status];
  const urls=[s.source_url,...(s.check_url?s.check_url.split('|'):[])];
- $('detail').innerHTML='<div class="kicker">'+esc(s.state)+' &nbsp; / &nbsp; '+esc(s.coast.toUpperCase())+'</div><h2>'+esc(s.name)+'</h2>'+
+ $('detail').innerHTML='<button class="back-picks">↑ Top picks</button><div class="kicker">'+esc(s.state)+' &nbsp; / &nbsp; '+esc(s.coast.toUpperCase())+(s.shore==='beach'?' &nbsp; / &nbsp; BEACHSIDE':'')+'</div><h2>'+esc(s.name)+'</h2>'+
  '<div>'+esc(s.region)+' · '+kind[s.kind]+'</div><span class="badge" style="color:'+c+'">'+f+'</span><span class="badge" style="color:'+(s.review==='hold'?'#a24521':'#5c6555')+'">'+review[s.review]+'</span>'+
  '<div id="tabs"><button data-tab="wind">Wind outlook</button><button data-tab="about">Campsite details</button></div>'+
  '<div id="wind"></div><div id="about"><p>'+esc(s.fee_detail)+'</p><h3>Overnight evidence</h3><p>'+esc(s.overnight_evidence)+'</p><h3>Before going</h3><p>'+esc(s.access_notes)+'</p>'+
@@ -301,6 +410,7 @@ function choose(s,move=false){
  (s.nearest_recent?'<h3>Nearest station with recent readings</h3>'+esc(stations[s.nearest_recent].name)+' · '+s.station_km+' km<br><small>As of '+asof.slice(0,10)+' UTC. Exposure may differ.</small>':'')+
  '<h3>Source notes</h3>'+urls.map((u,i)=>'<div>'+link(u,new URL(u).hostname.replace(/^www\./,''))+(i?'':' · '+esc(s.source_date))+'</div>').join('')+'</div>';
  for(const b of $('tabs').children)b.onclick=()=>showTab(b.dataset.tab);
+ $('detail').querySelector('.back-picks').onclick=()=>$('recommend').scrollIntoView();
  displayWind();showTab(tab);
  $('detail').scrollTop=0;draw();
 }
@@ -310,14 +420,39 @@ function render(){
  (!stay||s.kind===stay||(stay==='camp'&&['dispersed','campground'].includes(s.kind)))&&
  (!$('coast').value||s.coast===$('coast').value)&&(!$('state').value||s.state===$('state').value)&&
  (!$('exact').checked||s.precision==='site')&&(!$('skip').checked||s.review!=='hold')&&
- (!p||s.fee_status===p||(p==='free'&&s.fee_status.startsWith('free'))||(p==='unclear'&&['variable','unknown'].includes(s.fee_status))));
+ (!p||s.fee_status===p||(p==='beach'&&Wind.freeBeach(s))||(p==='free'&&s.fee_status.startsWith('free'))||(p==='unclear'&&['variable','unknown'].includes(s.fee_status))));
  const rank=s=>s.review==='hold'?6:Object.keys(fees).indexOf(s.fee_status), order=$('order').value;
- visible.sort((a,b)=>(order==='free'?rank(a)-rank(b):0)||(order==='north'?a.lat-b.lat:b.lat-a.lat));
+ visible.sort((a,b)=>(order==='free'||order==='picks'?rank(a)-rank(b):0)||(order==='north'?a.lat-b.lat:b.lat-a.lat));
  $('list').innerHTML=visible.map(s=>'<button data-id="'+s.id+'"><strong>'+esc(s.name)+'</strong><small>'+esc(s.region)+' · '+esc(s.coast)+'</small><span>'+dot(fees[s.fee_status][1])+fees[s.fee_status][0]+' · '+(s.review==='hold'?'On hold':s.precision==='area'?'Area pin':'Site pin')+'</span><span class="forecast-line"></span><span class="pair"></span></button>').join('');
- compare();$('panel').scrollTop=0;choose(visible[0]);fit();
+ compare();$('panel').scrollTop=0;choose(order==='picks'&&picks.length?picks[0]:visible[0]);fit();
 }
+$('beachCount').textContent=sites.filter(Wind.freeBeach).length;
+$('beaches').title='All reported or host-listed free beach camps before regional filters. Verify overnight access.';
+$('beaches').onclick=()=>{
+ const active=$('price').value==='beach';
+ $('price').value=active?'':'beach';
+ if(!active){$('stay').value='';$('order').value='picks'}
+ render();
+};
+$('how').onclick=()=>{
+ $('method').hidden=!$('method').hidden;
+ $('how').setAttribute('aria-expanded',String(!$('method').hidden));
+};
+for(const b of document.querySelectorAll('[data-rank]'))b.onclick=()=>{
+ metric=b.dataset.rank;compare();draw();
+};
+$('pickDay').onchange=()=>{day=Number($('pickDay').value);compare();draw();displayWind()};
+$('winners').onclick=e=>{
+ const b=e.target.closest('button');
+ if(!b)return;
+ tab='wind';
+ choose(picks.find(s=>s.id===b.dataset.id),true);
+ const current=$('list').querySelector('[aria-pressed=true]');
+ $('panel').scrollTop=current.offsetTop-$('list').offsetTop;
+ if(matchMedia('(max-width:1000px)').matches)$('detail').scrollIntoView();
+};
 for(const id of ['q','coast','price','stay','state','order','skip','exact'])$(id).oninput=render;
-$('reset').onclick=()=>{for(let id of ['q','coast','state','price','stay'])$(id).value='';$('order').value='free';$('skip').checked=$('exact').checked=$('wx').checked=false;render()};
+$('reset').onclick=()=>{for(let id of ['q','coast','state','price','stay'])$(id).value='';$('order').value='picks';$('skip').checked=$('exact').checked=$('wx').checked=false;metric='daytime';day=1;render()};
 $('list').onclick=e=>{let b=e.target.closest('button');if(b)choose(visible.find(s=>s.id===b.dataset.id),true)};
 $('wx').onchange=draw;$('fit').onclick=fit;
 $('plus').onclick=()=>{if(selected){[cx,cy]=xy(selected)} zoom=Math.min(60,zoom*2);draw()};
@@ -330,12 +465,17 @@ svg.onpointerup=e=>{if(drag?.[4]&&Math.hypot(e.clientX-drag[0],e.clientY-drag[1]
  const b=$('list').querySelector('[aria-pressed=true]');$('panel').scrollTop=b.offsetTop-$('list').offsetTop;
 }drag=null};
 svg.onpointercancel=()=>drag=null;
-if(location.hash==='#free-camping'){$('price').value='free';$('stay').value='camp';$('skip').checked=true}
-render();
+function loadAtlas(){
+ if(location.hash==='#free-camping'){$('price').value='free';$('stay').value='camp';$('skip').checked=true}
+ if(location.hash==='#free-beaches'){$('price').value='beach';$('stay').value='';$('order').value='picks'}
+ render();
+}
+window.addEventListener('hashchange',loadAtlas);
+loadAtlas();
 // A saved page may stay open overnight. Re-evaluate local dates and freshness each hour.
 let lastHour=Math.floor(Date.now()/3600000);
 function refreshScores(){
- outlook=Wind.build(forecast,sites,Date.now(),prefs);edition();compare();displayWind();
+ outlook=Wind.build(forecast,sites,Date.now(),prefs);edition();compare();draw();displayWind();
 }
 setInterval(()=>{
  const hour=Math.floor(Date.now()/3600000);

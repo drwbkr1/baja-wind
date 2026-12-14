@@ -22,6 +22,8 @@ FEES = {"free_verified", "free_reported", "variable", "paid", "unknown"}
 
 
 def validate(r):
+    if r.get("shore") not in (None, "", "beach", "other"):
+        raise ValueError("Use beach or other for shore")
     if r.get("forecast_point") not in (None, "", "rounded"):
         raise ValueError("Use rounded or leave forecast_point empty")
     if not r.get("name") or not re.fullmatch(r"bcs?-[a-z0-9-]+", r["id"]):
