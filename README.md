@@ -2,9 +2,21 @@
 
 Can a seven-day wind forecast help a van camper choose between a few days here and a few days farther down the Baja California peninsula?
 
-**Stage 1 · Feasibility study.** The repository contains a station data collector, an evaluation of archived ECMWF forecasts and an offline research viewer. Campsite recommendations, routing and terrain models are still in design.
+**Stage 2 · Research archive and campsite atlas.** The project now captures individual forecasts and overlapping station reports and builds an offline atlas from a private roster. Campsite recommendations, routing and terrain models are still in design.
 
 [Read the study](research/feasibility.md) · [Station coverage](research/summary/coverage.csv) · [Three-day comparisons](research/summary/pairs.csv) · [Baselines](research/summary/baseline.csv)
+
+## Current tools
+
+Use Python 3.12 with the standard library. The [collection and atlas guide](research/operations.md) describes the schedule, quality flags, private files and field definitions.
+
+```sh
+python research/collect.py
+python research/collect.py --verify
+python research/sites.py
+```
+
+The first command captures due weather data. The second audits the local archive. The last builds an offline site browser and GeoJSON using a private CSV. Cloning the repository does not install a schedule or include actual campsites. Public station coordinates are the only locations used in forecast requests.
 
 ## First result
 
@@ -32,7 +44,7 @@ python research/explore.py data/pilot
 
 Open `data/pilot/explore.html` offline. Select a station and initialization to compare each daytime hour. The underlying `matched.csv` includes forecast features and observation columns. Keep both files private.
 
-To save a single available forecast by initialization time, use the following command with the desired UTC cycle. No scheduler runs in this repository.
+To save a single available forecast for the original pilot panel, use the following command with the desired UTC cycle. The continuous archive uses a separate database and a broader panel.
 
 ```sh
 python research/acquire.py data/pilot run --run 2026-12-14T12:00
@@ -45,5 +57,6 @@ Each download has a URL, UTC acquisition time, byte count and SHA-256 digest in 
 - Mexico's Servicio Meteorológico Nacional, CONAGUA, and SEMAR via [SIVEA](https://smn.conagua.gob.mx/tools/GUI/sivea_v3/sivea.php).
 - Modified ECMWF forecast data, ECMWF IFS via [Open-Meteo](https://open-meteo.com/en/docs/single-runs-api), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Transformations include grid selection, hourly interpolation by the provider, unit conversion, pairing and aggregation.
 - Airport observations via the [Iowa Environmental Mesonet](https://mesonet.agron.iastate.edu/request/download.phtml?network=MX__ASOS).
+- The offline map uses [Natural Earth state boundaries](https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-admin-1-states-provinces/) at 1:10 million scale.
 
 Source-specific terms apply. Raw station reports are excluded pending redistribution review.

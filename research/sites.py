@@ -1,0 +1,104 @@
+"""Validate a private Baja campsite roster and build offline GeoJSON and map files."""
+import csv
+import gzip
+import hashlib
+import json
+import re
+import sqlite3
+from datetime import date
+from pathlib import Path
+from urllib.parse import urlsplit
+from urllib.request import Request, urlopen
+
+from evaluate import distance
+
+DATA = Path(__file__).resolve().parents[1] / "data"
+ROOT = DATA / "sites"
+BASE = "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_10m_admin_1_states_provinces.geojson"
+CODES = {"MX-BCS","MX-BCN","MX-SON","MX-SIN","US-CA","US-AZ"}
+FEES = {"free_verified", "free_reported", "variable", "paid", "unknown"}
+
+
+def validate(r):
+    if not r.get("name") or not re.fullmatch(r"bcs?-[a-z0-9-]+", r["id"]):
+        raise ValueError("Check unique slug and name")
+    if r["state"].lower() != r["id"].split("-")[0] or r["coast"] not in {"Gulf","Pacific","Inland"}:
+        raise ValueError("State or coast")
+    if not (22.7 <= float(r["lat"]) <= 32.85 and -118.7 <= float(r["lon"]) <= -109.1):
+        raise ValueError("Outside Baja bounds or coordinates reversed")
+    if r["fee_status"] not in FEES or r["precision"] not in {"site","area"}:
+        raise ValueError("Fee or coordinate precision")
+    if r["kind"] not in {"host","campground","overnight","dispersed"} or r["review"] not in {
+            "hold","confirm_host","check_local"}:
+        raise ValueError("Stay or review type")
+    if not all(r[f].strip() for f in ("fee_detail","access_notes","overnight_evidence","source_date","region")):
+        raise ValueError("Missing evidence")
+    date.fromisoformat(r["checked_on"])
+    links = [r["source_url"]] + (r["check_url"].split("|") if r["check_url"] else [])
+    for link in links:
+        parts = urlsplit(link)
+        if parts.scheme not in {"http","https"} or not parts.hostname:
+            raise ValueError("Invalid source")
+
+
+def read_sites(file):
+    with file.open(encoding="utf-8-sig", newline="") as handle:
+        records = list(csv.DictReader(handle))
+    if not records or len({r["id"] for r in records}) != len(records):
+        raise ValueError("Expected distinct campsite IDs")
+    for r in records:
+        validate(r)
+        for col in ["lat","lon"]:
+            r[col] = float(r[col])
+    return records
+
+
+def background(folder):
+    path = folder/"base.json"
+    if not path.exists():
+        with urlopen(Request(BASE, headers={"Accept-Encoding":"gzip"}),timeout=60) as response:
+            data = response.read()
+        if data[:2] == b"\x1f\x8b":
+            data = gzip.decompress(data)
+        shapes = {f["properties"]["iso_3166_2"]: f["geometry"] for f in json.loads(data)["features"]
+                  if f["properties"].get("iso_3166_2") in CODES}
+        if set(shapes) != CODES:
+            raise ValueError("Unexpected map geometry")
+        path.write_text(json.dumps(dict(url=BASE,sha256=hashlib.sha256(data).hexdigest(),shapes=shapes)),
+                        encoding="utf-8")
+    return json.loads(path.read_text(encoding="utf-8"))["shapes"]
+
+
+def overlay(folder):
+    archive = folder/"wind.sqlite3"
+    if not archive.exists() or not (folder/"status.json").exists():
+        return "", {}
+    with sqlite3.connect(archive.as_uri()+"?mode=ro",uri=True) as db:
+        panel = json.loads(db.execute("SELECT info FROM raw WHERE key='panel'").fetchone()[0])
+    status = json.loads((folder/"status.json").read_text())
+    return status["finished_utc"], {k:s for k,s in panel.items() if
+                                    status["stations"][k]["status"] == "recent"}
+
+
+def build(folder=ROOT):
+    rows = read_sites(folder/"campsites.csv")
+    as_of, stations = overlay(folder.parent/"archive")
+    features = []
+    for r in rows:
+        loc = (r["lat"], r["lon"])
+        if stations:
+            km, key = min((distance(loc, (s["lat"], s["lon"])), k) for k,s in stations.items())
+            r.update(nearest_recent=key, station_km=round(km,1), station_check_utc=as_of)
+        features.append(dict(type="Feature", id=r["id"], properties=r,
+                             geometry=dict(type="Point", coordinates=list(reversed(loc)))))
+    (folder/"campsites.geojson").write_text(json.dumps(
+        dict(type="FeatureCollection", features=features),ensure_ascii=False,indent=2), encoding="utf-8")
+    template = Path(__file__).with_name("sites.html").read_text(encoding="utf-8")
+    payload = dict(sites=rows, shapes=background(folder), stations=stations, asof=as_of)
+    page = template.replace("__CATALOG__",json.dumps(payload,ensure_ascii=False).replace("<","\\u003c"))
+    (folder/"index.html").write_text(page,encoding="utf-8")
+    print(len(rows),"locations and",len(stations),"recent stations as of",as_of)
+
+
+if __name__ == "__main__":
+    build()
