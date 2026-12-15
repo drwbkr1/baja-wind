@@ -28,6 +28,8 @@ The [airport clock study](airport_screen.md) found no qualifying pair with the p
 
 A [separate CICESE archive](coastal_minutes.md) supplies overlapping minute reports for channels ENSB and SNQL. The [location review](coastal_identity.md) found that the SNQL chart and catalogs place it in different research groups. Keep its actual location unresolved. Ensenada offers a possible test of a local contrast within one model cell. Confirm instrument independence, siting, units, averaging, timing and permitted use before scoring either channel.
 
+The [Ensenada simulation](contrast.md) tested whether two existing terrain corrections could distinguish the port from the dam when given identical winds. At 10 mph none of the 16 directions retained a consistent ordering across all the tested shifts within the training ranges. The port coordinate also fell on water in the shoreline mask. These are limitations on applying the models. The actual ordering remains unmeasured.
+
 ## Experiment
 
 1. Retrieve each Monday 00 UTC [IFS run](https://open-meteo.com/en/docs/single-runs-api) for October 5 through November 23, 2026. Use the 9 km model, land grid selection, and leads 0–167 hours. Record the returned grid coordinates. The [provider interpolates to hourly output](https://open-meteo.com/en/docs/ecmwf-api) after native spacing changes to three hours beyond lead 90 and six hours beyond lead 144. The day-seven curve therefore has limited timing detail.

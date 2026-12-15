@@ -9,6 +9,12 @@
 5. Collect more independent weather episodes and locations before calibrating the atlas wind examples. The autumn replay had just two changes in which station was calmer. Seek cases with larger changes and simultaneous measurements, then compare comfortable hours after travel against staying.
 6. Compare the assumed detours and setup times in the [second drive study](drive_study.md) with actual trip evidence if it becomes available. Look for cases where camps that share a model point offer different shelter. Keep unverified routes out of operational recommendations.
 
+## 2026-12-15 UTC · Stage 26 · A forecast tie in Ensenada
+
+**Finding.** At a simulated 10 mph, two frozen models favored the same Ensenada site for 15 of 16 directions. Five retained the same ordering across both coordinate and direction changes. All five needed inputs outside a geographic training range in at least one case. The shoreline mask puts the port catalog point on water. [Restricting the calculation to land](contrast.md) also left zero directions meeting both tests at 10 mph.
+
+**Checks and decision.** We wrote the [design](contrast_design.md) before extracting the profiles. The individual feature and land checks followed the main result. A second calculation reproduced 2,400 simulated differences and range checks. The two sites' outcomes remain reserved. Seek dated siting evidence, especially at the harbor. Keep the existing atlas rule for shared forecast cells.
+
 ## 2026-12-15 UTC · Stage 25 · Returning to a saved forecast
 
 **Finding.** After a simulated two-day sleep the open atlas still showed three ranked picks until the next timer check. On reload, selecting the historical partial day brought back a reference to today.

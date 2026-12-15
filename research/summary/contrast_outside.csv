@@ -1,0 +1,13 @@
+speed_mph,fit,site,sectors,horizon_outside,ocean_outside,either_outside
+5,six,port,16,0,0,0
+5,six,dam,16,0,0,0
+5,omit_cabo_pulmo,port,16,0,0,0
+5,omit_cabo_pulmo,dam,16,0,0,0
+10,six,port,16,0,4,4
+10,six,dam,16,3,0,3
+10,omit_cabo_pulmo,port,16,0,14,14
+10,omit_cabo_pulmo,dam,16,6,0,6
+15,six,port,16,0,4,4
+15,six,dam,16,4,1,4
+15,omit_cabo_pulmo,port,16,2,14,14
+15,omit_cabo_pulmo,dam,16,9,1,9

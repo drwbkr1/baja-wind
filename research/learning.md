@@ -752,3 +752,32 @@ for now in [download, next_check, cutoff]:
 At 18 UTC the file is one hour old and the run is 18 hours old. The noon run has reached the six-hour waiting period. Only a successful download can confirm it is available. At midnight the file is seven hours old and the model run is 24 hours old, so comparisons pause.
 
 Change the download to 16 UTC. Which output column changes? Try a noon run as well. The [atlas](operations.md#checking-a-saved-forecast) uses these same time differences across midnight and the new year. A recorded refresh failure pauses comparisons earlier.
+
+## 27. When do two models agree outside their training range?
+
+Two fitted models see the same hypothetical wind at the Ensenada port and dam. Each also sees a measure of the hills and ocean in the direction the wind comes from. If both models choose the same calmer site, how often were **all** those geographic inputs inside their training ranges?
+
+Run this from the project root. The [first table](summary/contrast_summary.csv) counts wind directions. The [second](summary/contrast_outside.csv) breaks the range failures down by model, location and feature.
+
+```python
+import csv
+from pathlib import Path
+
+def read_counts(name):
+    path = Path("research/summary") / ("contrast_" + name + ".csv")
+    with path.open(encoding="utf-8") as source:
+        return list(csv.DictReader(source))
+
+for row in read_counts("summary"):
+    agree = int(row["same_sign"])
+    inside = int(row["nominal_in_range"])
+    print(row["speed_mph"], "mph", agree, "agreements,", agree - inside, "outside")
+
+for row in read_counts("outside"):
+    if row["speed_mph"] == "10" and row["site"] == "port":
+        print(row["fit"], "ocean outside", row["ocean_outside"], "of", row["sectors"])
+```
+
+At 10 mph, 14 of 15 agreements required extrapolation at the original coordinates. Dropping Cabo Pulmo from training changed the port’s ocean count from four to 14. These counts can overlap with failures at the dam. Adding them would double count some directions.
+
+Try the same calculation using `joint` and `joint_in_range`. These require the same ordering even after shifting the coordinates and wind direction. Which speed still has cases left? Check the [figure](summary/contrast.svg). The [study](contrast.md) explains why agreement alone cannot tell us whether the models chose correctly.

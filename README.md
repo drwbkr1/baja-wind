@@ -2,6 +2,8 @@
 
 Can a seven-day wind forecast help a van camper choose between a few days here and a few days farther down the Baja California peninsula?
 
+**Stage 26 · Would terrain break a forecast tie?** In an [Ensenada simulation](research/contrast.md), two corrections favored the same site for 15 of 16 wind directions at 10 mph. Only five kept that choice when we varied the positions and direction. All five required extrapolation somewhere in the test. The atlas still excludes same-cell moves. [See the figure](research/summary/contrast.svg) or [try the Python exercise](research/learning.md#27-when-do-two-models-agree-outside-their-training-range).
+
 **Stage 25 · Is this forecast still useful?** Open the [forecast age](research/operations.md#checking-a-saved-forecast) at the top of the atlas. After 18 hours a newer run may be available. At 24 hours the atlas pauses rankings and new plans. Returning to a sleeping tab checks the clock again. The map and your saved decision remain available offline. [Try a late download in Python](research/learning.md#26-how-old-is-a-forecast-downloaded-an-hour-ago).
 
 **Stage 24 · Which station is this?** The [coastal metadata check](research/coastal_identity.md) found two positions 503 km apart for the San Quintín weather channel. That changes which stations count as nearby. Ensenada's position agrees across the reviewed pages, but measurement details and reuse terms still need confirmation. [Compare the three entries in Python](research/learning.md#25-is-a-missing-location-a-match).

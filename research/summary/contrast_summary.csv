@@ -1,0 +1,4 @@
+speed_mph,sectors,raw_ties,direction_ties,port_calmer,dam_calmer,same_sign,nominal_in_range,nominal_2mph,positions,directions,joint,joint_in_range,joint_2mph_in_range
+5,16,16,16,7,8,15,15,0,11,7,5,4,0
+10,16,16,16,7,8,15,1,2,11,7,5,0,0
+15,16,16,16,7,8,15,0,6,11,7,5,0,0
