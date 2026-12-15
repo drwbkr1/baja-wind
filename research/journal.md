@@ -6,6 +6,15 @@
 2. Track forecast eligibility against the frozen [winter protocol](protocol.md) and report attrition at follow-up.
 3. Preserve Ensenada for a new location test. Check sensor exposure and continuity at Santa Rosalía, and seek a second coastal network with accessible simultaneous observations. Keep future geographic testing separate from the winter benchmark.
 4. Address geographic gaps and validate road entrances and travel assumptions. Keep drive times unknown until then.
+5. Test whether simultaneous observations support more realistic wind examples. Measure how often a forecast change affects the decision using the same dates and camps.
+
+## 2026-12-15 UTC · Stage 10 · How much would 2 mph matter?
+
+**Atlas.** A proposed move now shows the [hours gained or lost](operations.md#what-if-the-wind-is-off-by-2-mph) if the starting camp is calmer or the destination windier. Each example changes hourly winds and gusts at one end of the trip. A saved move retains the original comparison. A complete pre-departure check can show the same examples for a new forecast.
+
+**Evidence.** In the [autumn replay](stability.md#how-much-would-2-mph-matter), 19 of 20 moves fell short in at least one example. Thirteen of the 19 still qualified in the next forecast. The [Python exercise](learning.md#10-would-a-small-wind-change-undo-the-move) shows how to count the overlap. This illustrative adjustment has no role in issuing a plan or triggering a warning.
+
+**Checks.** Reproduced all three original replay schedules. Across 21,240 simulated comparisons with different preferences and travel choices, the previous planner and this version agreed on every decision. A separate calculation from hourly wind and gusts matched 22,521 rows across 4,672 opening moves and 2,835 qualifying updates. These are repeated software checks on the same archive. Desktop and phone previews covered setup changes, a better competitor, saved settings after reload, incomplete or conflicting data and a persistent wind warning. The collection schedule and winter protocol are unchanged.
 
 ## 2026-12-15 UTC · Additional coastal stations
 

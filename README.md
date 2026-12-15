@@ -2,13 +2,15 @@
 
 Can a seven-day wind forecast help a van camper choose between a few days here and a few days farther down the Baja California peninsula?
 
-**Stage 9 · Still worth the drive?** After saving a move, reload the atlas with a newer forecast. Choose **View plan → Check before leaving** to see whether staying has become more appealing. The [trip check](research/operations.md#check-before-leaving) keeps your original camps, dates and settings. It shows what changed without sending another alert or replacing your plan.
+**Stage 10 · What if the wind is off by 2 mph?** When the planner suggests a move, open the [wind comparison](research/operations.md#what-if-the-wind-is-off-by-2-mph) to see how much comfortable time you would gain if it were calmer here or windier there. Each example explains which requirement the trip would miss. These are hypothetical changes. They leave your plan and alerts alone.
 
 To start a plan, choose **Compare camps** or **Plan from here**. The [relocation planner](research/operations.md#stable-relocation-plans) compares your current camp with free camps within 100 km over the next three full days by default. The comfortable hours table compares staying with both departure dates for the same destination. Choose **Wait one day** to keep the first day here and compare the remaining dates.
 
 When wind favors a move, review the access notes and tell the planner when you expect to be set up. It subtracts comfortable hours you would miss. If the remaining gain is too small, it recommends staying.
 
 Leave the time unknown to compare early and late arrival. There is no automatic routing. **Save plan** keeps the decision through changes in daily rankings. Reload the updated atlas to check for a major forecast decline or changes to the site's access information.
+
+After saving a move, choose **View plan → Check before leaving** to see whether staying has become more appealing in a newer forecast. The [trip check](research/operations.md#check-before-leaving) keeps your original camps, dates and settings.
 
 The [offline road study](research/roads.md) explains why road proximity alone is insufficient for a van trip. Its optional tools test connectivity separately from the operational atlas.
 
@@ -53,6 +55,8 @@ The [coastal station screen](research/station_screen.md) found two more candidat
 The [decision replay](research/stability.md) used 64 historical forecasts across eight autumn weeks. In 152 simulated comparisons with alternatives, choosing the highest Daytime score changed the selected camp 28 times after 12 hours. A fresh planner comparison changed it nine times. Six proposed moves became stays as conditions at the starting camp improved.
 
 Across all 192 saved scenarios, including those without an alternative, the main twice-daily schedule triggered nine early reviews. Checking once each morning triggered three. The [weekly counts](research/summary/stability.csv) and [Python exercise](research/learning.md#6-how-often-does-a-new-forecast-change-the-choice) show how the forecasts changed. No camper outcomes were observed.
+
+In a [follow-up comparison](research/stability.md#how-much-would-2-mph-matter), 19 of 20 proposed moves fell short in at least one of the two hypothetical wind examples. Only six fell short in the next forecast. Try the [Python exercise](research/learning.md#10-would-a-small-wind-change-undo-the-move) to see why we keep this information separate from warnings.
 
 ## Prospective station study
 

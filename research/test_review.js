@@ -313,3 +313,32 @@ test('a warning survives a better later forecast without replacing the trip or d
   assert.equal(P.checkMove(warning,camps,null,now).state,'unavailable');
   assert.deepEqual(warning,copy);
 });
+
+test('latest what-ifs use original settings and leave every saved comparison unchanged',()=>{
+  const entry=early({arrival:byNoon});
+  const frozen=structuredClone(entry);
+  const model=build(0,issued,{b:7,c:1},{wind:12,gust:30,daytime:50});
+  const result=P.checkMove(entry,camps,model,issued);
+  assert.equal(result.state,'full');
+  assert.equal(result.outcome,'enough');
+  assert.ok(P.readableTest(entry.plan,result.windTest));
+  assert.deepEqual(result.windTest.forecast,{low:21,high:21,result:'passes'});
+  assert.deepEqual(result.windTest.windier,{low:0,high:0,result:'hours'});
+  assert.equal(entry.plan.windTest.windier.result,'passes');
+  assert.deepEqual(entry,frozen);
+});
+
+test('suppress new examples for a warning, shortfall, incomplete data or a partial travel day',()=>{
+  const entry=early();
+  const later=issued+12*HOUR;
+  const current=wind=>build(0,issued,wind);
+  const withWarning=P.assess(entry,camps,current({b:24}),issued).entry;
+  assert.ok(withWarning.flag);
+  const missing=current({});
+  missing.bySite.a.days[1].hours[9].speed=null;
+  for(const [saved,model,now] of [[entry,current({a:5}),issued],[entry,missing,issued],
+      [entry,build(1,later),later],[withWarning,current({b:24}),issued]]){
+    const result=P.checkMove(saved,camps,model,now);
+    assert.equal(result.windTest,undefined);
+  }
+});

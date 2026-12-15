@@ -86,6 +86,7 @@ function follow(sites,frames,plan) {
 function episode(sites,frames,origin,mornings) {
   const [start,next]=frames;
   const plan=choice(sites,start,origin);
+  if(plan.kind==='move')assert(P.readableTest(plan,plan.windTest),'Missing wind scenarios');
   const first=compare(plan,choice(sites,next,origin));
   let morning;
   if(mornings){
@@ -98,7 +99,7 @@ function episode(sites,frames,origin,mornings) {
   }
   return {init:iso(plan.init),simulated:iso(plan.issued),dates:plan.dates,reviewAt:iso(plan.reviewAt),
     origin,homeCell:plan.home.cell,kind:plan.kind,target:plan.target,cell:P.destination(plan).cell,
-    alternatives:plan.alternatives.length,first,...follow(sites,frames,plan),morning};
+    alternatives:plan.alternatives.length,windTest:plan.windTest,first,...follow(sites,frames,plan),morning};
 }
 
 function run({sites,weeks,delays}) {

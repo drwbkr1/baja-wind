@@ -40,12 +40,15 @@ const Planner = (W => {
       daytime:avg(daily.map(d=>d.daytime)),general:avg(daily.map(d=>d.general)),
       hours:daily.reduce((n,d)=>n+d.hours,0)};
   }
-  function summarize(s,cell,days,start){
+  function scoresForDays(days,start){
     const daily=days.map((d,i)=>({date:d.date,daytime:d.comfort.daytime,general:d.comfort.general,
       hours:d.comfort.comfortable,wind:d.mean,gust:d.peak,
       slots:i<2?d.hours.filter(h=>h.hour>=9&&h.hour<17&&h.score>=W.comfortCutoff).map(h=>h.hour):undefined}));
-    return {id:s.id,name:s.name,cell,pin:pin(s),fee:s.fee_status,coast:s.coast,precision:s.precision,daily,
-      firstComfort:daily[start].slots,evidence:evidence(s),...totals(daily.slice(start))};
+    return {daily,firstComfort:daily[start].slots,...totals(daily.slice(start))};
+  }
+  function summarize(s,cell,days,start){
+    return {id:s.id,name:s.name,cell,pin:pin(s),fee:s.fee_status,coast:s.coast,precision:s.precision,
+      evidence:evidence(s),...scoresForDays(days,start)};
   }
   const validHour=h=>Number.isInteger(h)&&h>=9&&h<=17;
   const validSlots=xs=>Array.isArray(xs)&&xs.length<=8&&
@@ -86,6 +89,47 @@ const Planner = (W => {
     const backtrack=(options.direction==='south'&&north>.1)||(options.direction==='north'&&north<-.1);
     const cost=.05*km+(backtrack?5:0);
     return {...away,km,backtrack,cost,...tests(home,away,cost,options.wait?1:0)};
+  }
+  // Two separate what-ifs for the same proposed move. Never rank another camp
+  // or feed either case into a decision, the hourly baseline or a review.
+  const shiftMph=2;
+  function windTest(periods,grids,prefs,cost,by){
+    const days=periods[0].length;
+    if(!periods.every(period=>period.length===days&&period.every(d=>d.hours.every(h=>
+      Number.isFinite(h.speed)&&Number.isFinite(h.gust)&&h.speed>=0&&h.gust>=0))))return;
+    function shifted(period,delta){
+      const daily=period.map(d=>{
+        const hours=d.hours.map(h=>{
+          const speed=Math.max(0,h.speed+delta),gust=Math.max(0,h.gust+delta);
+          return {...h,score:W.scoreHour({speed,gust},prefs)};
+        });
+        return {...d,hours,comfort:W.comfort(hours,false,prefs)};
+      });
+      return scoresForDays(daily,0);
+    }
+    function row(home,away){
+      const {misses,hoursGained}=tests(home,away,cost,0);
+      const net=h=>hoursGained-away.firstComfort.filter(t=>t<h).length;
+      const low=net(by??17),high=net(by??9);
+      return {low,high,result:misses[0]||(high<days?'travel':low<days?'conditional':'passes')};
+    }
+    const [here,there]=periods.map(ds=>scoresForDays(ds,0));
+    return {mph:shiftMph,km:grids.map(g=>Number.isFinite(g.km)&&g.km>=0?g.km:null),
+      forecast:row(here,there),calmer:row(shifted(periods[0],-shiftMph),there),
+      windier:row(here,shifted(periods[1],shiftMph))};
+  }
+  // An unreadable optional snapshot must never invalidate a saved decision.
+  function readableTest(p,t){
+    if(p.kind!=='move'||t?.mph!==shiftMph||!Array.isArray(t.km)||t.km.length!==2||
+       !t.km.every(k=>k===null||Number.isFinite(k)&&k>=0))return false;
+    const reasons=['already-comfortable','destination','daytime','general','hours','consistency','worse-day'];
+    const n=remaining(p),timed=!!p.options.arrival;
+    return [t.forecast,t.calmer,t.windier].every((r,i)=>{
+      if(!Number.isInteger(r?.low)||!Number.isInteger(r.high)||r.low < -8*n||r.high>8*n||
+         r.low>r.high||r.high-r.low>(timed?0:8))return false;
+      if(i&&reasons.includes(r.result))return true;
+      return r.result===(r.high<n?'travel':r.low<n?'conditional':'passes')&&(i>0||r.high>=n);
+    });
   }
   // Compare the same candidate over one fixed window. No change to the issued choice.
   function timing(p){
@@ -145,7 +189,13 @@ const Planner = (W => {
       if(trip.net<count)best.misses.push('travel');
     }
     const move=!!best&&!best.misses.length;
-    return {kind:!best?'watch':move?'move':'stay',target:move?best.id:origin.id,options:o,home,dates,alternatives,excluded};
+    const plan={kind:!best?'watch':move?'move':'stay',target:move?best.id:origin.id,options:o,home,dates,alternatives,excluded};
+    if(move){
+      const grids=[source,model.bySite[best.id]];
+      plan.windTest=windTest([period.slice(start),matching(grids[1],dates.slice(start))],
+        grids,model.prefs,best.cost,o.arrival?.hour);
+    }
+    return plan;
   }
 
   // Only an explicit user action issues a plan. Keep its comparison and hourly baseline intact.
@@ -373,10 +423,13 @@ const Planner = (W => {
     const misses=partial?[]:tests(updated[0],updated[1],best.cost,0).misses;
     if(current.high-current.stay<required&&!misses.includes('hours'))misses.push(by?'travel':'hours');
     const outcome=misses.length?'short':current.low-current.stay<required?'conditional':'enough';
-    return {state:partial?'remaining':'full',original,current,required,outcome,misses,
-      review:!!entry.flag||status.state==='worse',init:model.init,first,
-      scores:partial?null:updated.map(s=>({daytime:s.daytime,general:s.general}))};
+    const review=!!entry.flag||status.state==='worse';
+    const result={state:partial?'remaining':'full',original,current,required,outcome,misses,
+      review,init:model.init,first,scores:partial?null:updated.map(s=>({daytime:s.daytime,general:s.general}))};
+    if(!partial&&!review&&!misses.length)
+      result.windTest=windTest(periods,grids,p.prefs,best.cost,by);
+    return result;
   }
-  return {defaults,eligible,evaluate,issue,assess,checkMove,destination,valid,validEntry,distance,travel,timing,departure,remaining};
+  return {defaults,eligible,evaluate,issue,assess,checkMove,destination,valid,validEntry,distance,travel,timing,departure,remaining,readableTest};
 })(typeof module!=='undefined'?require('./wind.js'):Wind);
 if(typeof module!=='undefined')module.exports=Planner;

@@ -267,3 +267,33 @@ for station in sorted(new):
 The two candidates have 48 and zero usable comparisons. All 48 involve the same Ensenada instrument, so an error there could affect the entire group. Santa Rosalía has hourly readings but lacks a qualifying partner within 200 km. It could still help test individual wind speeds.
 
 Try adding `if row["within_100km"] != "1": continue` inside the loop before counting. Ensenada now contributes 16. In the [distance table](summary/station_counts.csv), look at the `mixed` rows for a 10 km coastline limit. Why does the number of pairs change with search radius while `disjoint` stays at one? If two candidates ever appear together, summing the counter would credit their pair twice. Count rows separately when you need the number of comparisons.
+
+## 10. Would a small wind change undo the move?
+
+At the default settings an hour with 7 mph wind and a 15 mph gust scores 90. Increase the wind alone to 9 mph and it still scores 80, just enough to count as comfortable. Increase the gust to 17 mph too and the score drops to 78. You lose a whole comfortable hour in the table even though the score changed only two more points.
+
+How often did changing one camp by 2 mph make a proposed move fall short? Use the [weekly counts](summary/wind_test.csv) from the [autumn replay](stability.md#how-much-would-2-mph-matter). Run this from the project root.
+
+```python
+import csv
+from pathlib import Path
+
+with Path("research/summary/wind_test.csv").open(encoding="utf-8") as stream:
+    weeks = list(csv.DictReader(stream))
+
+def total(column):
+    return sum(int(row[column]) for row in weeks)
+
+# A move can fall short in both examples. Count that move only once.
+either = total("calmer_short") + total("windier_short") - total("both_short")
+assert either == total("either_short")
+print("Moves", total("moves"))
+print("Fell short in an example", either)
+print("Fell short in the next forecast", total("next_short"))
+print("Fell short in an example but passed next time",
+      either - total("either_and_next_short"))
+```
+
+The four answers are 20, 19, 6 and 13. Find the week starting October 12. All four moves fell short in an example, yet all four still qualified in the next forecast. What would an automatic veto have done that week?
+
+The next forecast is another prediction. To find out whether you would actually have gained comfortable hours, you would need measurements at both camps over the same dates. Several simulated moves share forecast points, so counting more moves need not give you more independent evidence.

@@ -23,8 +23,12 @@ function simulation(speed=()=>5,state='BC',shared=false){
 test('fresh advice can flip when home improves without triggering a review',()=>{
   const data=simulation((id,i)=>id==='a'&&!i?15:5);
   const original=structuredClone(data);
-  for(const {rows:[a]} of R.run(data).series){
+  for(const {rows:[a,b]} of R.run(data).series){
     assert.equal(a.kind,'move');
+    assert.equal(a.windTest.calmer.result,'passes');
+    assert.equal(a.windTest.windier.result,'passes');
+    assert.equal(b.kind,'stay');
+    assert.equal(b.windTest,undefined);
     assert.equal(a.first.kind,'stay');
     assert.deepEqual([a.first.homeHours,a.first.updatedHomeHours],[0,24]);
     assert(a.first.originalMoveMisses.includes('hours'));

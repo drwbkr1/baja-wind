@@ -260,6 +260,37 @@ def weekly_csv(report):
     return output.getvalue()
 
 
+def wind_test_csv(report):
+    """Supplemental comparison of two what-ifs with the next forecast for the original route."""
+    primary = report["series"][0]
+    collect.require(primary["delay"]==10 and not report["manifest"]["omitted_weeks"]
+                    and len(primary["weekly"])==WEEKS,"Need all weeks for the wind tests")
+    output = io.StringIO()
+    writer = csv.writer(output,lineterminator="\n")
+    writer.writerow(["week_utc","moves","cell_pairs","calmer_short","windier_short","both_short",
+                     "either_short","arrival_only","next_short","either_and_next_short"])
+    for week,summary in sorted(primary["weekly"].items()):
+        moves = [r for r in primary["rows"] if r["init"][:19]==week[:19] and r["kind"]=="move"]
+        collect.require(len(moves)==summary["move"],"Incomplete move roster")
+        counts = Counter()
+        for row in moves:
+            test = row["windTest"]
+            collect.require(test["mph"]==2,"Unexpected wind adjustment")
+            a,b = (test[k]["result"] for k in ("calmer","windier"))
+            calmer,windier = (x not in ("passes","conditional") for x in (a,b))
+            later = bool(row["first"]["originalMoveMisses"])
+            counts["calmer"] += calmer
+            counts["windier"] += windier
+            counts["both"] += calmer and windier
+            counts["either"] += calmer or windier
+            counts["arrival"] += not (calmer or windier) and "conditional" in (a,b)
+            counts["next"] += later
+            counts["overlap"] += (calmer or windier) and later
+        writer.writerow([week[:10],len(moves),summary["move_cell_pairs_by_week"],
+                         *[counts[k] for k in ("calmer","windier","both","either","arrival","next","overlap")]])
+    return output.getvalue()
+
+
 def describe(report):
     m = report["manifest"]
     print(m["camps"],"camps.",m["points"],"rounded points.",m["cells"],"model cells.")
@@ -285,6 +316,7 @@ def main():
     actions.add_argument("--fetch",action="store_true",help="Collect missing issues in the private snapshot")
     actions.add_argument("--save",action="store_true",help="Keep a private report with simulated decisions")
     actions.add_argument("--weekly",action="store_true",help="Print complete, aggregate weekly counts as CSV")
+    actions.add_argument("--wind-test",action="store_true",help="Print aggregate 2 mph scenarios as CSV")
     args = parser.parse_args()
     if args.fetch:
         return fetch(ROOT)
@@ -292,10 +324,10 @@ def main():
         parser.error("Private snapshot missing. Read research/stability.md before using --fetch.")
     report = replay(ROOT)
     m = report["manifest"]
-    if args.weekly:
+    if args.weekly or args.wind_test:
         if m["omitted_weeks"]:
             parser.error("Weekly export requires the complete snapshot.")
-        print(weekly_csv(report),end="")
+        print(wind_test_csv(report) if args.wind_test else weekly_csv(report),end="")
         return 0
     describe(report)
     if args.save:

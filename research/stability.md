@@ -10,6 +10,22 @@ The opening decisions across all 192 scenarios were 132 stays, 20 potential move
 
 In one case, staying rose from 10 to 21 comfortable hours and moving slipped from 24 to 23. A camper reviewing only the destination would see little reason to reconsider. Checking the starting camp before departure could spare a drive. Offering that check on demand would preserve the preference for quiet updates. The experiment does not establish the value of sending an extra alert.
 
+### How much would 2 mph matter?
+
+In a follow-up, we kept the 20 opening moves from the main replay and tested the [two wind examples](operations.md#what-if-the-wind-is-off-by-2-mph) separately. For every hour of the same three dates, reduce wind and gusts by 2 mph at the starting camp, or increase both by 2 mph at the destination. Keep the original destination even if a different one now looks better. We chose this round number to illustrate how a small change can cross a comfort threshold. We have no calibration for errors at campsites.
+
+| Original move fails a requirement | Moves out of 20 |
+|---|---:|
+| Calmer starting camp | 19 |
+| Windier destination | 16 |
+| Both examples separately | 16 |
+| At least one example | 19 |
+| Next forecast for the same two camps | 6 |
+
+With setup time unknown, a move counts as falling short only if even a 9 AM setup fails. The [weekly table](summary/wind_test.csv) records a separate `arrival_only` count if neither example fails outright but at least one needs an early setup. There were no such cases in this replay. The last column counts moves that failed in at least one example and in Monday's 12 UTC forecast. All six next-forecast shortfalls were in that group. **Thirteen other moves that fell short in an example still passed in the next forecast.**
+
+These 20 camp-weeks represent 19 distinct ordered pairs of forecast cells counted once per week. Several share weather or the same endpoint. The examples shift one camp all day and night while holding the other fixed. Forecast updates can change both camps by different amounts each hour. These counts describe sensitivity to our preferences. They cannot predict a camper's experience or establish the value of cancelling a trip. We kept the comparison optional and the alert rules unchanged.
+
 ### When did plans ask for a review?
 
 | Simulated use | Plans with an early review out of 192 | Distinct planned cells counted once per week |
@@ -76,14 +92,15 @@ To rerun from the original private snapshot with Python 3.12 and Node.js, use th
 ```sh
 python research/stability.py
 python research/stability.py --weekly
+python research/stability.py --wind-test
 python research/stability.py --save
 ```
 
-The last command writes a private, content-addressed JSON report under `data/experiments/stability-v1`. It includes scenario identifiers, model points, dates, hourly counts, the first alert, settings, software versions, input hashes and source code hashes. Keep it and the snapshot out of Git. Only the aggregate CSV is intended for publication.
+The last command writes a private, content-addressed JSON report under `data/experiments/stability-v1`. It includes scenario identifiers, model points, dates, hourly counts, wind examples, the first alert, settings, software versions, input hashes and source code hashes. Keep it and the snapshot out of Git. Only the aggregate CSVs are intended for publication.
 
 For a **new private acquisition**, prepare the [private catalog](operations.md) first. Run `python research/stability.py --fetch` only if the provider's [terms](https://open-meteo.com/en/terms) and usage limits permit the workload. The command sends only unique weather points rounded to 0.01° for eligible camping leads marked `forecast_point=rounded`. The study supports one batch of up to 40 points per issue. Rerunning acquisition with the same catalog skips existing validated files. A changed roster or damaged file stops the run. Keep the original snapshot intact. A fresh download can differ from the published experiment.
 
 * Each saved response includes its actual retrieval time, source, request, initialization and response digest. Simulated clocks are passed to the atlas modules in memory. No historical reply enters the operational forecast cache, decision storage or station archive.
 * Check the query and response sequence, UTC timestamps, 216 hourly leads, units, geographic alignment, and agreement within each shared grid cell. Require the same grid assignment throughout the study. Wind and gusts arrive in km/h and the atlas converts them to mph.
 * Preserve every scheduled issue in the manifest. A missing issue excludes its entire week and produces a nonzero exit. Incomplete snapshots cannot produce the weekly CSV. Invalid files or mismatched comparisons stop the replay.
-* The aggregate table derives from modified ECMWF data via Open-Meteo under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Exact numerical reconstruction requires the original private panel and forecast replies.
+* The aggregate tables derive from modified ECMWF data via Open-Meteo under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Exact numerical reconstruction requires the original private panel and forecast replies.

@@ -106,6 +106,21 @@ For a specific trip, select the first full hour you expect to have free at the d
 
 If the remaining gain falls below the number of dates at the destination, the planner favors staying. It never applies one trip's arrival estimate to another alternative. Changing the leading camp, origin or date clears the time. Each new comparison starts without an arrival estimate. Only an explicit save replaces an existing plan.
 
+### What if the wind is off by 2 mph?
+
+Open this section below **Set up by** when the planner favors moving. Read **Move − stay** as the extra comfortable daytime hours you would gain after travel. A negative value means staying gives you more time. If setup is unknown, the range runs from 5 PM to 9 AM setup, with the lower gain first. **Depends on arrival** means an early setup works but a late one falls short.
+
+The first row uses the forecast. The next two ask separate questions about the same trip.
+
+* **2 mph calmer here** subtracts 2 mph from each hourly wind speed and gust at your current camp, with a minimum of zero. The destination keeps its forecast.
+* **2 mph windier there** adds 2 mph to each hourly wind speed and gust at the destination. Your current camp keeps its forecast.
+
+The atlas converts km/h to mph before making these changes. It recalculates Daytime, General and comfortable hours from the travel date through the last date, including night winds in General. Waiting a day leaves the shared first day out of the difference. The same settings, distance, backtracking penalty and setup assumption apply throughout. A row shows the first failed requirement. Even a gain of several hours can come with too small a Daytime improvement to justify the distance.
+
+We chose 2 mph to illustrate sensitivity. Actual errors can differ by hour, affect both camps together or be much larger. The distances to model points describe the grid geometry. Neither the distances nor the examples give the odds of a forecast error. The examples never change the ranking, issue an alert or replace a decision.
+
+New saved moves keep the original rows locally in an optional `windTest` field, included in private exports. Older plans without that field still open. A missing or malformed example leaves the plan usable. **Check before leaving** can show a separate table for a newer forecast when all travel dates are still complete, the move still qualifies for at least one allowed setup time and there is no wind warning. The new rows use the saved preferences and stay out of decision history.
+
 ### Check before leaving
 
 While you are still at the starting camp, open **View plan → Check before leaving** on a saved move. Use **Review plan** if the atlas shows a wind warning. The check runs locally with the forecast embedded in this file. Reload an updated atlas in the same browser to get a newer issue.

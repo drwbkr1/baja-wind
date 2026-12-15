@@ -167,6 +167,31 @@ const tripPlanner=(()=>{
       '<small>'+(p.options.arrival?'Both trips assume setup by '+clock(p.options.arrival.hour)+'.':
         'Ranges cover setup from 9 AM to 5 PM.')+' Waiting includes the first day here. Each trip must also pass the wind tests.</small></div>';
   }
+  function windTest(p,t,latest=false){
+    if(!Planner.readableTest(p,t))return '';
+    const labels={passes:'Meets tests',conditional:'Depends on arrival',travel:'Too few hours after travel',
+      'already-comfortable':'Daytime already 80+ here',destination:'Destination below 60',daytime:'Daytime gain too small',
+      general:'General gain too small',hours:'Too few extra hours',consistency:'Too few better days',
+      'worse-day':'One day gets worse'};
+    const short=r=>!['passes','conditional'].includes(r.result);
+    const heading=short(t.calmer)&&short(t.windier)?'The move falls short in both examples.':
+      short(t.calmer)?'The move falls short if it’s calmer here.':short(t.windier)?'The move falls short if it’s windier there.':
+      [t.calmer,t.windier].some(r=>r.result==='conditional')?'The outcome depends on arrival time.':
+      'The move still qualifies in both examples.';
+    const signed=n=>n>0?'+'+n:n<0?'−'+(-n):'0';
+    const row=(label,r)=>'<tr><th scope="row">'+label+'</th><td>'+signed(r.low)+
+      (r.high!==r.low?' to '+signed(r.high):'')+' h</td><td>'+labels[r.result]+'</td></tr>';
+    const offsets=t.km.every(Number.isFinite)?' Model points are '+t.km[0].toFixed(1)+' km from the current pin and '+
+      t.km[1].toFixed(1)+' km from the destination pin.':'';
+    return '<details class="wind-test"><summary>What if the wind is off by 2 mph?<span>'+heading+'</span></summary>'+
+      '<p>Each example shifts wind and gusts at one camp for every hour from the travel date onward.</p>'+
+      '<table aria-label="Wind scenarios for this move"><thead><tr><th>Scenario</th><th>Move − stay</th><th>Move test</th></tr></thead><tbody>'+
+      row(latest?'Latest forecast':'Forecast',t.forecast)+row('2 mph calmer here',t.calmer)+row('2 mph windier there',t.windier)+'</tbody></table>'+
+      '<p>Positive hours favor moving. Negative hours favor staying. '+(p.options.arrival?'Setup by '+clock(p.options.arrival.hour)+'.':
+        'Ranges show late (5 PM) to early (9 AM) setup.')+' All move tests still apply.</p>'+
+      '<small>Local shelter can differ from the regional forecast.'+offsets+
+      ' These examples don’t estimate the odds or change your plan.</small></details>';
+  }
   function verdict(p,editing=false){
     const best=p.alternatives[0],move=p.kind==='move';
     const headline=move?moveTitle(p,best.name):best?'Stay at '+p.home.name:'No comparable camp found';
@@ -179,7 +204,7 @@ const tripPlanner=(()=>{
       (p.options.wait?'<p class="wait-note">'+short(p.dates[0])+' at '+esc(p.home.name)+'. Scores below cover '+span(p)+' only.</p>':'')+
       '<div class="compare-cards">'+card(p.home,'Current camp',best&&!move,p)+(best?card(best,move?'Wind pick':'Best alternative',move,p):'')+'</div>'+
       '<p class="trip-reason">'+esc(why)+'</p>'+
-      travel(p,editing)+timing(p)+
+      travel(p,editing)+windTest(p,p.windTest)+timing(p)+
       (move||p.options.arrival?'<div class="trip-caution">'+
         (best.coast!==p.home.coast?'Different coasts or regions. ':'')+
         (best.precision==='area'?'Approximate destination. ':'')+
@@ -242,6 +267,7 @@ const tripPlanner=(()=>{
       row('Move minus stay',gain(a),gain(b))+'</tbody></table>'+
       (partial?'<p>Only full hours still ahead count in both columns. The travel day has begun, so full-day scores and the other move tests are unavailable.</p>':
         '<small>Latest if staying · '+score(r.scores[0])+'<br>Latest if moving · '+score(r.scores[1])+'</small>')+
+      windTest(p,r.windTest,true)+
       '<small>IFS '+utc(r.init)+' · Saved plan unchanged. Check drive time and access locally.</small>';
   }
   function view(){
@@ -286,6 +312,7 @@ const tripPlanner=(()=>{
   let previewed=null,arrival=null;
   function preview(){
     previewed=null;
+    const keepTestOpen=$('verdict').querySelector('.wind-test')?.open;
     const shortTrip=Number($('duration').value)<3;
     if(shortTrip)$('depart').value='first';
     $('depart').disabled=shortTrip;
@@ -300,6 +327,8 @@ const tripPlanner=(()=>{
     previewed=JSON.stringify([p.dates,p.target,outlook.init,p.options,prefs]);
     result.innerHTML=verdict(p,true)+'<div class="trip-actions"><small>Review '+short(p.dates.at(-1))+' · 5 PM local</small>'+
       '<button id="savePlan" class="main-action">'+(history.length?'Replace saved plan':p.alternatives.length?'Save plan':'Watch this camp')+'</button></div>'+breakdown(p);
+    const test=result.querySelector('.wind-test');
+    if(test&&keepTestOpen)test.open=true;
     if($('settledBy'))$('settledBy').onchange=event=>{
       const hour=Number(event.target.value);
       arrival=hour?{origin:o.origin,destination:p.alternatives[0].id,date:leaveDay(p),hour}:null;

@@ -156,3 +156,27 @@ class Stability(unittest.TestCase):
         self.assertEqual(report["moves_no_hour_gain_held"],2)
         self.assertEqual(report["no_gain_cell_pairs_by_week"],1)
         self.assertEqual(report["first_loss_four_held"],2)
+
+    def test_wind_test_counts_overlap_and_separates_arrival_from_shortfall(self):
+        weeks = list(st.schedule())[::st.ISSUES]
+        weekly = {d.isoformat():dict(move=0,move_cell_pairs_by_week=0) for d in weeks}
+        first = next(iter(weekly))
+        weekly[first].update(move=3,move_cell_pairs_by_week=2)
+
+        def move(a,b,misses):
+            return dict(kind="move",init=first,first=dict(originalMoveMisses=misses),
+                        windTest=dict(mph=2,calmer=dict(result=a),windier=dict(result=b)))
+
+        rows = [move("hours","destination",["hours"]),move("conditional","passes",["general"]),
+                move("passes","daytime",[]),dict(init=first,kind="stay")]
+        report = dict(manifest=dict(omitted_weeks=[]),series=[dict(delay=10,weekly=weekly,rows=rows)])
+        table = list(csv.reader(io.StringIO(st.wind_test_csv(report))))
+        self.assertEqual(len(table),st.WEEKS+1)
+        self.assertEqual(table[1],[first[:10],"3","2","1","2","1","2","1","2","1"])
+        self.assertEqual(table[2][1:],["0"]*9)
+        rows.pop(0)
+        with self.assertRaisesRegex(ValueError,"Incomplete move roster"):
+            st.wind_test_csv(report)
+        report["manifest"]["omitted_weeks"].append(first)
+        with self.assertRaisesRegex(ValueError,"all weeks"):
+            st.wind_test_csv(report)
