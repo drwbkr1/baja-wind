@@ -882,3 +882,28 @@ for row in rows:
 The number with a comparison rises from 20 to 22 of the same 27 starts. A **watch** means there was no qualifying alternative. A **stay** means an alternative was available but the move test failed. Both new comparisons favored staying. We checked the individual transitions privately because identical totals can hide a different mix of decisions.
 
 Change `"beach"` to `"free"`. The count stays at 23. The new beach evidence concerns an area that already qualified under the broader free filter. Both runs used the same forecast and dates, a 100 km straight-line radius and a different forecast cell for each alternative relative to the starting camp. These counts measure choices in the catalog. They cannot establish whether a drive was possible or a forecast was accurate.
+
+## 32. How many camps share the top score?
+
+Three cards can hide equally good options for two reasons. The atlas shows one card per forecast point and stops after three. Open the [score summary](summary/top_scores.csv) for the December 15, 2026 12 UTC forecast. Each row covers one local date, search and comfort measure with default preferences.
+
+```python
+import csv
+
+with open("research/summary/top_scores.csv", encoding="utf-8") as file:
+    rows = list(csv.DictReader(file))
+
+for row in rows:
+    if row["scope"] != "all" or row["metric"] != "daytime":
+        continue
+    camps = int(row["top_camps"])
+    points = int(row["top_points"])
+    shown = int(row["top_camps_on_cards"])
+    print(row["local_date"], "tied" if camps > 1 else "one leader",
+          "sharing a point beyond its first camp", camps - points,
+          "points beyond the cards", points - shown)
+```
+
+On December 19 there are seven camps at 100 across six points. One extra camp shares a point and three more points fall beyond the cards. The [expanded list](operations.md#when-camps-tie) shows all seven. Try `"free_beach"` instead of `"all"`. On December 20 the two leaders use one forecast point. How many distinct predictions do those two camps contribute?
+
+All seven dates come from one model run. Nearby camps can share the same wind series and consecutive days can share the same weather event. A score of 100 can include mild wind. It means the forecast met the chosen comfort thresholds or rounded up to full credit.

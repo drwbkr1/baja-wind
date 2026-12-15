@@ -297,6 +297,36 @@ test('tie breaks use displayed scores and the free beach filter requires explici
   assert.deepEqual(Wind.beachSummary(camps,false,true).rows.map(s=>s.id),['beach','paid','unclear','verified']);
 });
 
+test('all camps tied at the displayed top score remain discoverable across and within forecast points',()=>{
+  const {camps,model,top}=ranking([
+    ['first',99.6,84],['paid',99.7,84,{fee_status:'paid'}],['third',99.5,81],
+    ['second',100,88],['shared',99.6,84],['lower',99.49,96],['held',100,100,{review:'hold'}]
+  ]);
+  model.bySite.shared.cell='first';
+  const compare=(rows=camps,metric='daytime')=>Wind.shortlist(rows,model,1,metric);
+  assert.deepEqual(top(),['first','second','third']);
+  const tie=compare().tie;
+  assert.deepEqual([tie.score,tie.count],[100,5]);
+  assert.deepEqual(tie.points.map(group=>group.map(s=>s.id)),[['first','shared'],['second'],['third'],['paid']]);
+  assert.deepEqual(compare([...camps].reverse()).tie,tie);
+  assert.equal(compare(camps,'general').tie,null);
+  const pair=compare(camps.filter(s=>['shared','first','lower'].includes(s.id)));
+  assert.equal(pair.tie.points.length,1);
+  assert.deepEqual(pair.picks.map(s=>s.id),['first','lower']);
+});
+
+test('never present a tie during a pause or across mismatched dates',()=>{
+  const {model,camps}=ranking([['a',83,82],['b',83,82],['missing',null,null]]);
+  const tied=(day=1)=>Wind.shortlist(camps,model,day,'general').tie;
+  assert.equal(tied().count,2);
+  assert.equal(tied(0),undefined);
+  model.warning=true;
+  assert.equal(tied(),undefined);
+  model.warning=false;
+  model.bySite.b.days[1].date='Jan 2';
+  assert.equal(tied(),undefined);
+});
+
 test('beach counts follow the selected region and pin type independently of wind coverage and fees',()=>{
   const {camps}=ranking([
     ['reported',null,null],['listed',90,85,{fee_status:'free_verified',kind:'campground'}],

@@ -106,6 +106,12 @@ Rank by the displayed whole-number score. Ties favor free beach camps, then othe
 
 A high rank means relatively favorable forecast wind within this search. Small score gaps can be forecast noise. Daily picks never change a saved plan.
 
+### When camps tie
+
+If two or more camps share the highest displayed score for the selected date and measure, expand the line below the picks. It includes every eligible leader in this search, even if the three cards are full. Select a name to open its forecast and locate its pin. The numbers on the map stay with the original cards.
+
+**Shared forecast point** groups camps using the same model wind series. Two camps can share a point even if their actual exposure differs. The planner skips drives between them. Different points can also have equal scores because we round to whole numbers and give full credit to a range of calm conditions. Check hourly gusts, access and drive time before choosing between tied camps. Browsing this list leaves a saved plan intact.
+
 ### Finding beach camps
 
 **Free beach camps** counts leads matching your text, state, coast, stay type and pin filters. It previews the free beach filter even when you are looking at paid camps. Select it to see the fee evidence and number of area pins. Those pins mark a general area where a source describes beach camping. The actual overnight space for a van may be farther inland. Selecting the button again restores all fee categories. The other filters and sort order stay in place.

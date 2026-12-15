@@ -6,12 +6,14 @@ The offline atlas compares Daytime and General comfort, accounts for driving and
 
 [Plan a stay](research/operations.md#stable-relocation-plans) · [Check a forecast](research/operations.md#checking-a-saved-forecast) · [Explore the evidence](research/feasibility.md) · [Learn with Python](research/learning.md)
 
+**Stage 31 · Which camps tie for the best score?** Open the [tie below the picks](research/operations.md#when-camps-tie) to see every camp sharing the top displayed score. The atlas groups camps that share one forecast point. In one seven-day outlook, seven camps tied for first on the same day. [Count the ties in Python](research/learning.md#32-how-many-camps-share-the-top-score).
+
 **Stage 30 · Are there free beach camps in this search?** The [free beach count](research/operations.md#finding-beach-camps) follows your map filters. When it reaches zero, you can include approximate pins or check beaches with other fees where available. A new review of one existing area gave two more starting camps a comparison within 100 km. Both favored staying. [Explore the counts in Python](research/learning.md#31-how-many-starting-camps-gained-a-comparison).
 
-**Stage 29 · Do the stored winds match the downloads?** The [offline archive audit](research/operations.md#checking-forecast-values) compares every accepted forecast row with the original response, including the station, grid point and target time. [Try changing a single value in Python](research/learning.md#30-can-a-wind-change-without-changing-the-row-count).
-
 <details>
-<summary>Earlier releases · stages 13–28</summary>
+<summary>Earlier releases · stages 13–29</summary>
+
+**Stage 29 · Do the stored winds match the downloads?** The [offline archive audit](research/operations.md#checking-forecast-values) compares every accepted forecast row with the original response, including the station, grid point and target time. [Try changing a single value in Python](research/learning.md#30-can-a-wind-change-without-changing-the-row-count).
 
 **Stage 28 · What did we plan before the update failed?** Open **Review plan** for the [saved dates and camps](research/operations.md#reading-a-saved-plan-offline). **Notes** opens each camp's access details. The original scores stay folded away during review. **Forecast details** explains how to recover when the atlas can't compare camps. [Try a travel day across two time zones](research/learning.md#29-when-does-the-drive-check-end).
 

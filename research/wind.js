@@ -174,7 +174,19 @@ const Wind = (() => {
       picks.push(s);
       if(picks.length===3)break;
     }
-    return {picks,reason:''};
+    // The three numbered cards can omit another camp with the same displayed
+    // score, either at a shared point or beyond the three-card limit.
+    const best=score(picks[0]),groups=new Map();
+    let count=0;
+    for(const s of candidates){
+      if(score(s)!==best)break;
+      const cell=model.bySite[s.id].cell;
+      if(!groups.has(cell))groups.set(cell,[]);
+      groups.get(cell).push(s);
+      count++;
+    }
+    const tie=count>1?{score:best,count,points:[...groups.values()]}:null;
+    return {picks,reason:'',tie};
   }
 
   function scale(hours) {
