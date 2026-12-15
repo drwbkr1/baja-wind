@@ -28,6 +28,31 @@ function expect(kind,input) {
   if(kind!=='unavailable')assert.equal(result.target,kind==='move'?'b':'a');
 }
 
+test('nearby uses the fixed center regardless of result filters and never mutates the catalog',()=>{
+  const [[a,b]]=scenario(), hidden={...b,review:'hold'};
+  const sites=[b,a,hidden,{...a,lat:null}], copy=structuredClone(sites);
+  assert.deepEqual(P.nearby(sites,a,25),[a]);
+  assert.deepEqual(P.nearby([b,hidden],a,50),[b,hidden]);
+  assert.deepEqual(P.nearby(sites,hidden,100),[]);
+  assert.deepEqual(P.nearby(sites,null,50),[]);
+  assert.deepEqual(P.nearby(sites,a,'50'),[]);
+  assert.deepEqual(P.boundary(a,0),[]);
+  assert.deepEqual(P.boundary({...a,lon:NaN},25),[]);
+  assert.deepEqual(sites,copy);
+});
+
+test('radius outline and search distance use the same scale in every direction',()=>{
+  const [[a]]=scenario();
+  for(const radius of P.radii){
+    const ring=P.boundary(a,radius);
+    assert.equal(ring.length,72);
+    for(const p of ring)assert.ok(Math.abs(P.distance(a,p)-radius)<1e-8);
+    const edge=a.lat+radius*180/(Math.PI*6371);
+    const inside={...a,lat:edge-1e-8},outside={...a,lat:edge+1e-8};
+    assert.deepEqual(P.nearby([inside,outside],a,radius),[inside]);
+  }
+});
+
 test('compare tomorrow through day three across New Year without changing inputs',()=>{
   const args=scenario({b:d=>d>=1&&d<=3?7:25});
   const before=structuredClone(args);

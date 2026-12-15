@@ -1,0 +1,19 @@
+# How often does another beach take the lead before a weekend?
+
+**Autumn development replay · December 15, 2026 UTC.** Fix the comparison before computing new weekend rankings. The original [decision replay](stability.md), [drive study](drive_study.md), December [stay example](operations.md#comparing-a-whole-stay) and geographic coverage counts are known. These weeks have been used before. No independent registration, unused test sample or validation claim.
+
+## Local choices
+
+Use the drive study's original 64 verified land IFS issues, eight blocks of Monday 00 through Thursday 12 UTC starting October 5, and its fixed access review. Require all issues and grid assignments. Keep its 23 eligible camping leads as possible search centers. Use only the 12 free beach leads from that review for the picks. Keep the center in the results if it qualifies. No new locations, retrospective changes to beach tags or private trips. Share the atlas distance and ranking calculations.
+
+For each center keep every qualifying pin within **100 km** straight line, then repeat separately at **200 km**. Count searches with zero points, one point (including shared points) or multiple forecast points. Only sets with two or more distinct model points offer a forecast choice. The primary comparison gives each distinct set of forecast points one vote per week. If multiple centers see the same set, use the first center by stable ID, fixed before scoring. Keep the actual camps for that center, including shared points and the production tie rules. Also report all qualifying centers to show the effect of repeated searches. Coverage is known to favor the south. Check and report geographic support.
+
+## Timeline
+
+- Fix Friday through Sunday of the issue week in each site's local calendar. Simulate opening each forecast ten hours after initialization. Keep actual retrieval times in the private manifest. Every candidate must have the same complete dates, wind and gust coverage and model point in all eight runs. Use atlas defaults.
+- Use Monday 00 UTC as the early forecast. Compare its first three-day Daytime card with the latest three-day Daytime choice on **Thursday 12 UTC** before the weekend. Also compare after 12 hours and count transitions across all seven updates. Distinguish a change of first point from a previous winner still tied for best at the displayed score.
+- Baseline for the same Friday–Sunday decision is the first card for Friday alone from Monday 00 UTC. Judge both early choices on the later three-day outlook. Use the same eligibility, selected dates and preferences. No switching en route or using later wind to break initial ties.
+- For each early choice report how often it remains among the later displayed leaders, its mean shortfall in displayed three-day Daytime points relative to that later first card, and the signed change in daytime hours reaching 80 if taking the later first card instead. Count how often the later choice offers at least three extra hours and how often it offers fewer. Treat three hours as an illustration based on the planner's hours test. No driving costs or other move tests apply. Separately count how often the original three-day pick itself loses at least four such hours versus its initial forecast.
+- Count cases that lose the first position during the week but finish first again. Report week totals, preserve all zero counts and separate the two radii and weighting schemes. Compare by model point throughout. These searches share points and weather. Avoid independent-trial intervals and extrapolation to other regions or winter.
+
+Every outcome here compares forecasts for fixed dates. The last forecast cannot establish what wind occurred or whether changing camps would help. No changes to alert or move rules, no winter scoring, no observation downloads. Keep identifiers and location data private.

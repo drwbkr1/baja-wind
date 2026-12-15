@@ -146,6 +146,22 @@ svg.plot{cursor:crosshair;height:auto;fill:#4c6664;font-size:12px;margin-top:4px
 #beaches[aria-pressed=true]{color:white;background:#12675f;border-color:#12675f}
 #beaches svg{width:19px;height:17px;cursor:pointer;touch-action:auto}
 #beachCount{background:#d9eee9;color:#075e58;border-radius:10px;padding:0 6px}
+#nearby{border-color:#96bcb4;color:#075e58}
+#nearby[aria-expanded=true]{color:white;background:#12675f}
+#nearBar{background:#eaf1eb;border:1px solid #c7dcd2;border-radius:10px;padding:10px 12px;margin-bottom:10px}
+#nearBar:not([hidden]){display:flex;gap:8px 12px;align-items:center;flex-wrap:wrap}
+#nearBar label{display:flex;align-items:center;gap:7px;font-size:14px;font-weight:600;min-width:0}
+#nearBar select{min-width:0;font-size:14px;padding:6px 9px}
+#nearBar small{flex:1 0 190px;color:#315952;font-size:13px}
+#nearBar .camp-choice{max-width:100%}
+#nearBar button{border:0;background:transparent;text-decoration:underline;font-size:13px;padding:5px}
+.proximity{font-weight:650;color:#854415}
+@media(max-width:760px){
+ #nearBar .camp-choice{order:-1;width:100%}
+ #nearCenter{flex:1}
+ #nearBar small{order:2;flex-basis:100%}
+ #nearBar button{margin-left:auto}
+}
 #beachInfo{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap;margin:0 0 10px;font-size:14px;color:#315952;line-height:1.4}
 #beachInfo:empty{display:none}
 #beachInfo button{font-size:13px;font-weight:650;color:#075e58;border-color:#96bcb4;padding:8px 12px}
@@ -371,8 +387,16 @@ button.from-here{padding:4px 8px;color:#116458;background:#edf4ee;margin:6px 0 0
 <div class="switch" role="group" aria-label="Rank by comfort score">
 <button data-rank="daytime" aria-pressed="true">Daytime</button><button data-rank="general" aria-pressed="false">General</button></div>
 <button id="beaches" aria-pressed="false"><svg viewBox="0 0 22 18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M1 12Q3.5 9 6 12T11 12T16 12T21 12M1 16Q3.5 13 6 16T11 16T16 16T21 16M6 8a5 5 0 0 1 10 0"/></svg>Free beach camps <span id="beachCount"></span></button>
+<button id="nearby" aria-controls="nearBar" aria-expanded="false">Near a camp</button>
 <button id="how" aria-controls="method" aria-expanded="false">How picks work</button>
 </div></div>
+<div id="nearBar" hidden>
+<label class="camp-choice">From <select id="nearCenter" aria-label="Camp at the center of the search"></select></label>
+<label>Within <select id="nearKm" aria-label="Straight-line search radius"></select></label>
+<small id="nearStatus" role="status"></small>
+<button id="clearQuery" hidden>Clear search text</button>
+<button id="clearNear">All distances</button>
+</div>
 <div id="method" hidden>Choose a start date and one to seven full days. We average the daily scores before rounding, giving each day equal weight. The lowest day shows where that average can hide a windy spell. Select a day in the outlook to inspect it without changing a multi-day stay.<br>We show up to three camps, one per forecast point. A tie favors free beach camps, then other free camps and more precise pins. Daytime covers 9 AM–5 PM. General includes all hours, with extra weight on daytime. A score of 100 is calmest. Small gaps can be forecast noise. Parking stops, host arrangements and holds stay out of the picks. Confirm overnight access and current fees before you go.</div>
 <div id="stayCaption" role="status"></div>
 <div id="beachInfo" role="status" tabindex="-1"></div>
@@ -442,6 +466,16 @@ const pt=([lon,lat])=>[(lon+118.25)*54,(33.6-lat)*61];
 const xy=s=>pt([s.lon,s.lat]);
 const dot=c=>'<i class="dot" style="background:'+c+'"></i>';
 let visible=[],selected,cx=270,cy=345,zoom=1,picks=[],metric='daytime';
+let center=null,ring=[];
+$('nearCenter').innerHTML='<option value="">Choose a camp</option>'+sites.filter(Planner.eligible)
+ .sort((a,b)=>b.lat-a.lat).map(s=>'<option value="'+esc(s.id)+'">'+esc(s.name)+' · '+esc(s.region)+'</option>').join('');
+$('nearKm').innerHTML=Planner.radii.map(n=>'<option value="'+n+'">'+n+' km</option>').join('');
+$('nearKm').value=Planner.defaults.radius;
+function proximity(s){
+ if(!center)return '';
+ const km=Planner.distance(center,s);
+ return '<b class="proximity">'+(center===s?'Search center':(km<1?'&lt;1':Math.round(km))+' km direct')+'</b> · ';
+}
 const profileKey='baja.wind.preferences.v1';
 let prefs=Wind.defaults,canStore=false;
 try{
@@ -492,12 +526,13 @@ for(const [code,g] of Object.entries(shapes)){
  land+='<path d="'+d+'" fill="'+(code.startsWith('MX-BC')?'#fbf6e6':'#e6e9da')+'" fill-rule="evenodd" stroke="#a5b7aa" stroke-width=".8" vector-effect="non-scaling-stroke"/>';
 }
 land+='<g id="oceans" fill="#557a79" font-family="Georgia" font-style="italic" font-size="18" text-anchor="middle"><text x="101" y="410">Pacific Ocean</text><text transform="translate(354 280) rotate(60)">Gulf of California</text></g>';
-svg.innerHTML='<g id="surface"><g>'+land+'</g><g id="marker"></g></g>';
+svg.innerHTML='<g id="surface"><g>'+land+'</g><g id="searchArea" pointer-events="none"></g><g id="marker"></g></g>';
 // Offset only the numbered labels when nearby picks would cover each other.
 // Distances here are in the map's viewBox units after zooming.
 function labelOffsets(){
  const point=s=>{const [x,y]=xy(s);return [270+(x-cx)*zoom,345+(y-cy)*zoom]};
  const centers=picks.map(point),placed=[];
+ if(center&&!picks.includes(center))placed.push(point(center));
  const offsets=new Map();
  if(selected&&!picks.includes(selected))placed.push(point(selected));
  for(const [i,[x,y]] of centers.entries()){
@@ -517,6 +552,9 @@ function labelOffsets(){
 function draw(){
  $('oceans').style.display=zoom===1 && cx===270 && cy===345?'':'none';
  $('surface').setAttribute('transform','translate(270,345) scale('+zoom+') translate('+(-cx)+','+(-cy)+')');
+ $('searchArea').innerHTML=center?
+  '<path d="M'+ring.map(p=>p.join(',')).join('L')+'Z" fill="#157b6b" fill-opacity=".07" stroke="#12675f" stroke-width="2" stroke-dasharray="6 5" vector-effect="non-scaling-stroke"/>'+
+  '<circle cx="'+xy(center)[0]+'" cy="'+xy(center)[1]+'" r="'+20/zoom+'" stroke="#ad5716" stroke-width="2.5" fill="#fff1d8" vector-effect="non-scaling-stroke"/>':'';
  let pins='';
  if($('wx').checked)for(const [k,s] of Object.entries(stations)){
   const [x,y]=xy(s);
@@ -540,8 +578,8 @@ function draw(){
  $('marker').innerHTML=pins;
 }
 function fit(){
- let pts=visible.map(xy);
- if(pts.length===0||visible.length===sites.length){cx=270;cy=345;zoom=1}
+ let pts=center?ring:visible.map(xy);
+ if(pts.length===0||(!center&&visible.length===sites.length)){cx=270;cy=345;zoom=1}
  else {
   let xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);
   cx=(Math.max(...xs)+Math.min(...xs))/2;cy=(Math.max(...ys)+Math.min(...ys))/2;
@@ -562,7 +600,7 @@ function showTie(tie){
  $('tieTitle').innerHTML=tie.count+' camps tied at '+tie.score+' for '+metricName+
   ' <small>· '+n+' forecast point'+(n===1?'':'s')+'</small>';
  const button=s=>'<button data-id="'+s.id+'" aria-pressed="'+(s===selected)+'"><strong>'+esc(s.name)+
-  '</strong><small>'+esc(s.region)+' · '+fees[s.fee_status][0]+' · '+pinLabel(s)+'</small></button>';
+  '</strong><small>'+proximity(s)+esc(s.region)+' · '+fees[s.fee_status][0]+' · '+pinLabel(s)+'</small></button>';
  $('tiedList').innerHTML=tie.points.map(group=>group.length===1?button(group[0]):
   '<div class="shared"><small>Shared forecast point</small>'+group.map(button).join('')+'</div>').join('');
 }
@@ -603,7 +641,7 @@ function updatePicks(){
    '<b>'+Wind.num(c[k])+'</b>'+(k==='daytime'?'Daytime':'General')+'</span>').join('');
   return '<button class="pick-card" data-id="'+s.id+'" aria-pressed="'+(s===selected)+'">'+
    '<span class="place">'+(i+1)+'</span><span class="pick-name"><strong>'+esc(s.name)+'</strong>'+
-   '<small>'+esc(s.region)+' · '+fees[s.fee_status][0]+' · '+pinLabel(s)+'</small>'+stayLine(p)+'</span>'+
+   '<small>'+proximity(s)+esc(s.region)+' · '+fees[s.fee_status][0]+' · '+pinLabel(s)+'</small>'+stayLine(p)+'</span>'+
    '<span class="pick-stats">'+stats+'</span></button>';
  }).join('');
 }
@@ -724,8 +762,9 @@ function choose(s,move=false){
  const [f,c]=fees[s.fee_status];
  const urls=[s.source_url,...(s.check_url?s.check_url.split('|'):[])];
  $('detail').innerHTML='<button class="back-picks">↑ Top picks</button><div class="kicker">'+esc(s.state)+' &nbsp; / &nbsp; '+esc(s.coast.toUpperCase())+(s.shore==='beach'?' &nbsp; / &nbsp; '+beachLabel(s).toUpperCase():'')+'</div><h2>'+esc(s.name)+'</h2>'+
- '<div>'+esc(s.region)+' · '+kind[s.kind]+'</div><span class="badge" style="color:'+c+'">'+f+'</span><span class="badge" style="color:'+(s.review==='hold'?'#a24521':'#5c6555')+'">'+review[s.review]+'</span>'+
+ '<div>'+proximity(s)+esc(s.region)+' · '+kind[s.kind]+'</div><span class="badge" style="color:'+c+'">'+f+'</span><span class="badge" style="color:'+(s.review==='hold'?'#a24521':'#5c6555')+'">'+review[s.review]+'</span>'+
  (Planner.eligible(s)?'<button class="from-here" id="fromHere">Plan from here</button>':'')+
+ (Planner.eligible(s)&&s!==center?'<button class="from-here" id="findNearby">Search nearby</button>':'')+
  '<div id="tabs"><button data-tab="wind">Wind outlook</button><button data-tab="about">Campsite details</button></div>'+
  (s.review==='hold'?'<div class="access-update"><strong>Excluded from new plans</strong><p>'+esc(s.access_notes)+'</p></div>':'')+
  '<div id="wind"></div><div id="about">'+
@@ -738,6 +777,7 @@ function choose(s,move=false){
  '<h3>Source notes</h3><small>Checked '+esc(s.checked_on)+'</small>'+urls.map((u,i)=>'<div>'+link(u,new URL(u).hostname.replace(/^www\./,''))+(i?'':' · '+esc(s.source_date))+'</div>').join('')+'</div>';
  for(const b of $('tabs').children)b.onclick=()=>showTab(b.dataset.tab);
  if($('fromHere'))$('fromHere').onclick=()=>tripPlanner.edit(s.id);
+ if($('findNearby'))$('findNearby').onclick=()=>openNear(s);
  $('detail').querySelector('.back-picks').onclick=()=>$('recommend').scrollIntoView();
  displayWind();showTab(tab);
  $('detail').scrollTop=0;draw();
@@ -776,9 +816,32 @@ function showBeachInfo(b,price){
   'Beach camps · all fees ('+b.total+')',()=>$('price').value='beach_all');
  if(!b.hiddenAreas&&!b.total)message.textContent+=' Try a different area or stay type.';
 }
+function openNear(s){
+ $('nearBar').hidden=false;
+ $('nearby').setAttribute('aria-expanded','true');
+ $('nearCenter').value=Planner.eligible(s)?s.id:'';
+ render();
+ $('recommend').scrollIntoView({block:'start'});
+ $('nearCenter').focus({preventScroll:true});
+}
+function closeNear(){
+ $('nearBar').hidden=true;
+ $('nearby').setAttribute('aria-expanded','false');
+ $('nearCenter').value='';
+ $('nearKm').value=Planner.defaults.radius;
+}
+$('clearNear').onclick=()=>{closeNear();render();$('nearby').focus()};
+$('clearQuery').onclick=()=>{$('q').value='';render();$('nearCenter').focus()};
+$('nearby').onclick=()=>{if($('nearBar').hidden)openNear(selected);else $('clearNear').click()};
+$('nearCenter').onchange=$('nearKm').onchange=()=>render();
 function render(){
  const p=$('price').value,stay=$('stay').value;
- const matches=sites.filter(s=>norm([s.name,s.region,s.id].join(' ')).includes(norm($('q').value.trim())) &&
+ center=$('nearBar').hidden?null:sites.find(s=>s.id===$('nearCenter').value);
+ $('clearQuery').hidden=!$('q').value.trim();
+ const radius=Number($('nearKm').value);
+ ring=center?Planner.boundary(center,radius).map(xy):[];
+ const within=center?Planner.nearby(sites,center,radius):sites;
+ const matches=within.filter(s=>norm([s.name,s.region,s.id].join(' ')).includes(norm($('q').value.trim())) &&
  (!stay||s.kind===stay||(stay==='camp'&&Wind.camping(s)))&&
  (!$('coast').value||s.coast===$('coast').value)&&(!$('state').value||s.state===$('state').value)&&
  (!$('skip').checked||s.review!=='hold'));
@@ -789,7 +852,11 @@ function render(){
  (!p||s.fee_status===p||(p==='free'&&s.fee_status.startsWith('free'))||(p==='unclear'&&['variable','unknown'].includes(s.fee_status))));
  const rank=s=>s.review==='hold'?6:Object.keys(fees).indexOf(s.fee_status), order=$('order').value;
  visible.sort((a,b)=>(order==='free'||order==='picks'?rank(a)-rank(b):0)||(order==='north'?a.lat-b.lat:b.lat-a.lat));
- $('list').innerHTML=visible.map(s=>'<button data-id="'+s.id+'"><strong>'+esc(s.name)+'</strong><small>'+esc(s.region)+' · '+esc(s.coast)+'</small><span>'+dot(fees[s.fee_status][1])+fees[s.fee_status][0]+' · '+(s.review==='hold'?'On hold':s.precision==='area'?'Area pin':'Site pin')+'</span><span class="forecast-line"></span><span class="pair"></span></button>').join('');
+ $('nearStatus').textContent=center?
+   'Orange ring marks '+center.name+'. '+(visible.includes(center)?'':'Filters hide the center camp. ')+
+   'Straight-line distances. Check the roads.':'Choose a camp to limit results by distance.';
+ $('nearKm').disabled=!center;
+ $('list').innerHTML=visible.map(s=>'<button data-id="'+s.id+'"><strong>'+esc(s.name)+'</strong><small>'+proximity(s)+esc(s.region)+' · '+esc(s.coast)+'</small><span>'+dot(fees[s.fee_status][1])+fees[s.fee_status][0]+' · '+(s.review==='hold'?'On hold':s.precision==='area'?'Area pin':'Site pin')+'</span><span class="forecast-line"></span><span class="pair"></span></button>').join('');
  compare();$('panel').scrollTop=0;choose(order==='picks'&&picks.length?picks[0]:visible[0]);fit();
 }
 $('beaches').title='Free beach leads matching the current search, region, stay type and pin filters. Verify overnight access.';
@@ -821,7 +888,7 @@ $('winners').onclick=$('tiedList').onclick=e=>{
  else if($('ties').open)$('detail').scrollIntoView({block:'nearest'});
 };
 for(const id of ['q','coast','price','stay','state','order','skip','exact'])$(id).oninput=render;
-$('reset').onclick=()=>{for(let id of ['q','coast','state','price','stay'])$(id).value='';$('order').value='picks';$('skip').checked=$('exact').checked=$('wx').checked=false;metric='daytime';day=1;pickLength=1;render()};
+$('reset').onclick=()=>{closeNear();for(let id of ['q','coast','state','price','stay'])$(id).value='';$('order').value='picks';$('skip').checked=$('exact').checked=$('wx').checked=false;metric='daytime';day=1;pickLength=1;render()};
 $('list').onclick=e=>{let b=e.target.closest('button');if(b)choose(visible.find(s=>s.id===b.dataset.id),true)};
 $('wx').onchange=draw;$('fit').onclick=fit;
 $('plus').onclick=()=>{if(selected){[cx,cy]=xy(selected)} zoom=Math.min(60,zoom*2);draw()};

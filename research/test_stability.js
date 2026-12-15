@@ -3,6 +3,7 @@ const test=require('node:test');
 const assert=require('node:assert/strict');
 const R=require('./stability.js');
 const D=require('./drive_study.js');
+const L=require('./local_picks.js');
 
 function simulation(speed=()=>5,state='BC',shared=false){
   const a={id:'a',name:'A',state,lat:29,lon:-114,kind:'dispersed',
@@ -20,6 +21,30 @@ function simulation(speed=()=>5,state='BC',shared=false){
   })];
   return {sites,weeks,delays:[10,8,11]};
 }
+
+test('local weekend uses Friday through Sunday on every issue and keeps the Friday baseline',()=>{
+  const {sites,weeks}=simulation((id,i,h)=>id==='a'?(h<128?5:17):7);
+  const frames=L.weekend(weeks[0],sites);
+  const comparison=L.search(frames,sites,sites[0],100);
+  assert.equal(comparison.friday,'a');
+  assert.deepEqual(comparison.leaders,Array(8).fill('b'));
+  for(const f of frames){
+    assert.deepEqual(f.dates,['Nov 6, 2026','Nov 7, 2026','Nov 8, 2026']);
+    assert.equal(f.forecasts.a.hours,8);
+    assert.equal(f.forecasts.b.hours,24);
+  }
+  weeks[0][6].data.a.gust[50]=null;
+  assert.throws(()=>L.weekend(weeks[0],sites));
+});
+
+test('two camps sharing one forecast do not count as alternative weekend forecasts',()=>{
+  const {sites,weeks}=simulation(undefined,'BC',true);
+  const frames=L.weekend(weeks[0],sites);
+  const comparison=L.search(frames,sites,sites[0],100);
+  assert.equal(comparison.points.length,1);
+  assert.equal(comparison.ids.length,2);
+  assert.equal(comparison.leaders,undefined);
+});
 
 test('second drive is the nearest other passing trip, chosen before the next issue',()=>{
   const data=simulation(id=>id==='a'?15:5);

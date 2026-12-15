@@ -10,6 +10,16 @@
 6. Compare the assumed detours and setup times in the [second drive study](drive_study.md) with actual trip evidence if it becomes available. Test [setup cutoffs](stability.md#when-does-a-move-depend-on-early-setup) on more weather events. Keep unverified routes out of operational recommendations.
 7. Verify what each station's wind and gust reports represent before extending the [sampling study](sampling.md) to comfort. Keep individual reports and score both the ranking and the size of the advantage. Evaluate the effect of shared weather and of losing southern observations.
 
+8. Recheck [local weekend choices](local_picks.md) with a broader set of northern beach leads once access and overnight evidence support them. Separate changes at the original camp from changes in the relative ranking. Look for independent observations covering both alternatives before judging the value of switching.
+
+## 2026-12-15 UTC · Stage 36 · Searching near a camp
+
+**Change.** The [nearby search](operations.md#searching-near-a-camp) keeps one center while the camper browses. The list, map, free beach count, ties and wind picks use the same straight-line radius. In the December 15 12 UTC outlook, centering on the leading beach for December 19–22 narrowed 14 free beach leads to five within 100 km. Clearing the text search leaves the other filters in place.
+
+**Evidence.** In a [fixed weekend replay](local_picks.md), the original leader finished first again after losing the lead in 20 of 56 searches. By Thursday, a new leader offered three or more extra qualifying hours in seven searches. Choosing for Friday alone matched Thursday’s top score more often than choosing for the whole weekend, but incurred a larger average shortfall. These eight autumn weekends compare revised forecasts. All searches with multiple forecast points were in the south. Keep the existing relocation and review rules.
+
+**Checks.** Recalculated 768 forecast windows from hourly wind and gust values in Python. All 2,160 first cards and 368 search memberships agreed with the replay. Two runs produced the same private record and all 32 [public rows](summary/local_picks.csv) reproduced. Checked the live catalog across all 27 centers and six radii, including 11,664 boundary points. Offline browser tests from 320 to 1,366 pixels covered hidden centers, empty searches, map clicks, resets, saved plans and forecast failures. All 16,038 planner comparisons matched Stage 35.
+
 ## 2026-12-15 UTC · Stage 35 · Ranking camps for the full stay
 
 **Change.** [Top wind picks](operations.md#comparing-a-whole-stay) compares one through seven full dates, defaulting to one. Each day has equal weight. Multi-day cards show average scores, comfortable daytime hours and the lowest daily score. Inspecting that day leaves the comparison in place. Planning still starts tomorrow, even when browsing later dates. The first comparison can use the selected stay length.

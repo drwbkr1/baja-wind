@@ -24,6 +24,24 @@ const Planner = (W => {
       Math.cos(a.lat*rad)*Math.cos(b.lat*rad)*Math.sin((a.lon-b.lon)*rad/2)**2;
     return 12742*Math.asin(Math.min(1,Math.sqrt(h)));
   }
+  // Browse around a fixed camp even if a fee or coast filter hides the center.
+  // The center qualifies for the results only under the same filters as other pins.
+  function nearby(sites,center,radius){
+    if(!eligible(center)||!point(center)||!radii.includes(radius))return [];
+    return sites.filter(s=>point(s)&&distance(center,s)<=radius);
+  }
+  // Sample the straight-line limit on the same sphere as distance(), then
+  // project those positions in the map. Membership never uses screen pixels.
+  function boundary(center,radius){
+    if(!eligible(center)||!point(center)||!radii.includes(radius))return [];
+    const rad=Math.PI/180,lat=center.lat*rad,d=radius/6371;
+    return Array.from({length:72},(_,i)=>{
+      const bearing=i*5*rad;
+      const y=Math.asin(Math.sin(lat)*Math.cos(d)+Math.cos(lat)*Math.sin(d)*Math.cos(bearing));
+      const dx=Math.atan2(Math.sin(bearing)*Math.sin(d)*Math.cos(lat),Math.cos(d)-Math.sin(lat)*Math.sin(y));
+      return {lat:y/rad,lon:center.lon+dx/rad};
+    });
+  }
   function validOptions(o){
     return Number.isInteger(o.days)&&o.days>=2&&o.days<=7&&Number.isFinite(o.radius)&&o.radius>0&&o.radius<=300&&
       ['free','beach','all'].includes(o.scope)&&['north','south','either'].includes(o.direction)&&
@@ -688,7 +706,7 @@ const Planner = (W => {
       result.windTest=windTest(periods,grids,p.prefs,best.cost,by);
     return result;
   }
-  return {defaults,radii,eligible,evaluate,widen,issue,assess,checkMove,destination,valid,validEntry,distance,travel,timing,
+  return {defaults,radii,eligible,evaluate,widen,issue,assess,checkMove,destination,valid,validEntry,distance,nearby,boundary,travel,timing,
     departure,remaining,setupCutoff,readableTest,roadLimit,minimumRoad,daylight,windReview,savedTrip,driveClosed};
 })(typeof module!=='undefined'?require('./wind.js'):Wind);
 if(typeof module!=='undefined')module.exports=Planner;

@@ -1002,3 +1002,32 @@ On December 20, the arrival day's top pick scores 100. Over three days it averag
 Change the scope to `"all"` and check the last row. The three-day score rises to 95 and the gain reaches 11 hours. Would a longer drive or a camping fee change your choice?
 
 Both columns compare the same dates. Each averages unrounded daily scores and rounds once for display. The two `low` columns give the lowest daily score at each pick. A `same_point` value of 1 means both picks used the same model point. When ranking by General, the hour counts still describe daytime. The five overlapping windows share a single forecast. These are potential hours before travel and setup. We have no measured comfort outcome for these camps.
+
+## 37. How often did the first pick come back?
+
+You chose a beach on Monday for a Friday through Sunday stay. By Tuesday, another forecast point leads. Would you change plans right away? Use the [weekly counts](summary/local_picks.csv) from the [weekend replay](local_picks.md) to see how often the first pick came back.
+
+Run this from the project root. Each week appears four times. Keep the 100 km rows that count each distinct set of nearby forecast points once. Two camps can show the same set of alternatives.
+
+```python
+import csv
+
+with open("research/summary/local_picks.csv", encoding="utf-8") as stream:
+    weeks = [row for row in csv.DictReader(stream)
+             if row["radius_km"] == "100" and row["weight"] == "sets"]
+
+def total(column):
+    return sum(int(week[column]) for week in weeks)
+
+searches = total("n")
+returned = total("returned")
+different = total("last_different")
+print("Stayed first", searches - returned - different)
+print("Back in first by Thursday", returned)
+print("Different point first on Thursday", different)
+print("New leader offers 3+ extra daytime hours", total("last_gain_three"))
+```
+
+You should see **23, 20, 13 and 7**. The first three counts divide the 56 searches into separate groups. The fourth counts a benefit under Thursday’s forecast. Which group could those seven belong to? If two cards use the same forecast point, they have the same hours.
+
+Change `"100"` to `"200"`. Why does the number of searches fall when the circle gets bigger? Look at `multiple` and `sets` in the first week. The same 15 centers have a choice, but more centers now see identical alternatives. These searches share weather. We still have only eight weekends.

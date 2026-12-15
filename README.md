@@ -6,12 +6,14 @@ The offline atlas compares Daytime and General comfort, accounts for driving and
 
 [Plan a stay](research/operations.md#stable-relocation-plans) · [Check a forecast](research/operations.md#checking-a-saved-forecast) · [Explore the evidence](research/feasibility.md) · [Learn with Python](research/learning.md)
 
-**Stage 35 · Which beach looks best for the whole stay?** [Top wind picks](research/operations.md#comparing-a-whole-stay) now compares one to seven full days. See each camp's average scores, comfortable daytime hours and lowest day. In one forecast, the leading free beach for Sunday offered 12 comfortable hours through Tuesday. The three-day pick offered 20. [Explore the difference in Python](research/learning.md#36-does-the-first-day-pick-still-win).
+**Stage 36 · Which beaches are close enough to consider?** Choose [Near a camp](research/operations.md#searching-near-a-camp) to limit the map and wind picks to a straight-line radius. In an [autumn replay](research/local_picks.md), the early favorite lost first place and came back in 20 of 56 searches. [Count the reversals in Python](research/learning.md#37-how-often-did-the-first-pick-come-back).
 
-**Stage 34 · Which wind reading was available?** The [offline audit](research/operations.md#checking-observation-history) checks each stored observation and correction against the original downloads. It also checks that stations with unresolved locations stay out of geographic analysis. [Try a late correction in Python](research/learning.md#35-which-reading-was-available).
+**Stage 35 · Which beach looks best for the whole stay?** [Top wind picks](research/operations.md#comparing-a-whole-stay) compares one to seven full days. See each camp's average scores, comfortable daytime hours and lowest day. In one forecast, the leading free beach for Sunday offered 12 comfortable hours through Tuesday. The three-day pick offered 20. [Explore the difference in Python](research/learning.md#36-does-the-first-day-pick-still-win).
 
 <details>
-<summary>Earlier releases · stages 13–33</summary>
+<summary>Earlier releases · stages 13–34</summary>
+
+**Stage 34 · Which wind reading was available?** The [offline audit](research/operations.md#checking-observation-history) checks each stored observation and correction against the original downloads. It also checks that stations with unresolved locations stay out of geographic analysis. [Try a late correction in Python](research/learning.md#35-which-reading-was-available).
 
 **Stage 33 · Would the wind advantage last?** In a [station study](research/sampling.md), checking six readings per hour kept the same location ahead in all 14 complete comparisons. Three leads crossed the three-hour threshold. [Compare the forecasts](research/summary/sampling.svg) or [explore the counts in Python](research/learning.md#34-did-the-three-hour-lead-hold).
 
@@ -73,7 +75,7 @@ After saving a move, choose **View plan → Check before leaving** to see whethe
 
 The [offline road study](research/roads.md) explains why road proximity alone is insufficient for a van trip. Its optional tools test connectivity separately from the operational atlas.
 
-The [three daily wind picks](research/operations.md#top-wind-picks) let you explore the forecast independently. Select a pick to locate it on the map. Choose **Free beach camps** to narrow the comparison to beachside camping leads with reports of no charge. The search radius always uses straight-line distance. Confirm driving time, vehicle access, fees and overnight permission locally.
+Select a [wind pick](research/operations.md#top-wind-picks) to locate it on the map. Combine **Free beach camps** with **Near a camp** to find beachside leads with reports of no charge within 25 to 300 km of your chosen camp. The search radius uses straight-line distance. Confirm driving time, vehicle access, fees and overnight permission locally.
 
 [Daytime](research/operations.md#wind-comfort) covers 9 AM to 5 PM local time. General gives those hours 75% of the weight by default. Both scores run from 0 to 100, with higher values indicating calmer conditions. **Score settings** previews how changing your wind and gust preferences affects the selected date. Switch to **Wind** to see the forecast in mph. These are provisional preference scores and have yet to be tested against campers' experience.
 
