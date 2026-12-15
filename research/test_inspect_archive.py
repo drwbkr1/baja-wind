@@ -11,8 +11,8 @@ from unittest.mock import patch
 
 import collect
 from collect import SCHEMA
-from inspect_archive import inspect, main, show
-from quality import AUDIT_SCHEMA
+from inspect_archive import gap_pattern, inspect, main, partial_issues, show
+from quality import AUDIT_SCHEMA, IncompleteForecast, describe, log_rejection
 
 
 def utc(hour, minute=0, second=0):
@@ -137,6 +137,80 @@ class CollectionClock(unittest.TestCase):
         self.assertIn("Forecast cycles due now 1", message)
         self.assertEqual(self.path.read_bytes(), before)
 
+    def reject(self, hour, when, first_missing=73):
+        end = 145 if hour in (6,18) else 168
+        names = list(collect.roster(self.db))
+        missing = {k:{field:list(range(first_missing,end)) for field in collect.FIELDS} for k in names}
+        exc = IncompleteForecast(missing)
+        log_rejection(self.db, "ifs/"+utc(hour), b"partial", "local", when, exc, stations=names)
+        return describe(exc)
+
+    def test_incomplete_cycle_then_acceptance_keeps_both_times_and_exact_error(self):
+        key = "ifs/"+utc(6)
+        reason = self.reject(6,utc(12,1))
+        report = json.dumps({"errors":{key:reason},"forecast_backlog":1})
+        with self.db:
+            self.db.execute("INSERT INTO collection_runs VALUES (2,?,?,'incomplete',?)",
+                            (utc(12),utc(12,2),report))
+        before = self.path.read_bytes()
+        status, text = self.check(self.t+timedelta(hours=7),2)
+        self.assertEqual(status["due"],1)
+        self.assertIn("leads 73-144 (72 hours each)",text)
+        self.assertIn("No accepted receipt",text)
+        self.assertNotIn(reason,text)
+        out = io.StringIO()
+        with redirect_stdout(out):
+            show(inspect(self.folder))
+        self.assertEqual(out.getvalue().count(reason),1)
+        self.assertEqual(self.path.read_bytes(),before)
+        self.reject(6,utc(13,4),121)
+        with self.db:
+            collect.record(self.db,key,b"complete","local",self.t+timedelta(hours=8),{})
+            self.db.execute("INSERT INTO collection_runs VALUES (3,?,?,'held','{}')",(utc(14),utc(14)))
+        status, text = self.check(self.t+timedelta(hours=9),0)
+        self.assertEqual(status["due"],0)
+        self.assertIn("incomplete responses 2 first "+utc(12,1)+" last "+utc(13,4),text)
+        self.assertIn("leads 121-144 (24 hours each)",text)
+        self.assertIn("Accepted on retry at "+utc(14),text)
+        self.assertNotIn("No accepted receipt",text)
+
+    def test_latest_network_failure_or_different_issue_does_not_get_hidden(self):
+        self.reject(6,utc(12,5))
+        with self.db:
+            collect.record(self.db,"ifs/"+utc(12),b"other","local",self.t+timedelta(hours=12),{})
+            report = json.dumps({"errors":{"ifs/"+utc(6):"TimeoutError"}})
+            self.db.execute("INSERT INTO collection_runs VALUES (2,?,?,'incomplete',?)",
+                            (utc(18),utc(18),report))
+        status, text = self.check(self.t+timedelta(hours=13),2)
+        self.assertEqual(status["batch"],[utc(6)])
+        self.assertIn("TimeoutError",text)
+        self.assertIn("No accepted receipt",text)
+        self.assertNotIn("Accepted on retry",text)
+
+    def test_untrustworthy_clock_and_older_database(self):
+        self.reject(6,utc(12,5))
+        panel = collect.roster(self.db)
+        with self.assertRaisesRegex(ValueError,"clock"):
+            partial_issues(self.db,self.t,panel)
+        rows = partial_issues(self.db,self.t+timedelta(hours=7),{"different":{}})
+        self.assertIsNone(rows[0]["pattern"])
+        self.assertIn("IncompleteForecast",rows[0]["reason"])
+        with self.db:
+            self.db.execute("DROP TABLE quarantine")
+        self.assertEqual(partial_issues(self.db,self.t,panel),[])
+
+    def test_three_distinct_issues_ignore_observation_and_other_rejections(self):
+        for day in range(4):
+            stamp = (self.first-timedelta(days=day+1)).isoformat()
+            self.reject(12,utc(18,day))
+            with self.db:
+                self.db.execute("UPDATE quarantine SET source_key=? WHERE id=?",("ifs/"+stamp,day+1))
+        log_rejection(self.db,"obs/A",b"x","local",utc(18,7),ValueError("bad sensor"))
+        log_rejection(self.db,"ifs/"+utc(12),b"y","local",utc(18,8),ValueError("bad grid"))
+        rows = partial_issues(self.db,self.t+timedelta(hours=13),collect.roster(self.db))
+        self.assertEqual([r["first"] for r in rows],[utc(18,3),utc(18,2),utc(18,1)])
+        self.assertIn("leads 73-167 (95 hours each)",rows[0]["pattern"])
+
     def test_gap_behind_newer_acceptance_and_retry_order(self):
         with self.db:
             collect.record(self.db, "ifs/"+utc(12), b"ok", "local", self.t+timedelta(hours=12), {})
@@ -186,3 +260,29 @@ class CollectionClock(unittest.TestCase):
         self.assertEqual(s["state"], "unknown")
         self.assertNotIn("cycles due now 0", message)
         self.assertFalse(self.db.execute("SELECT 1 FROM sqlite_master WHERE name='settings'").fetchone())
+
+
+class GapSummary(unittest.TestCase):
+    def test_missing_leads_are_validated_individually_and_compared_with_exact_error(self):
+        def explain(missing, reason=None):
+            info = dict(stations=["A","B"],missing_required_leads=missing)
+            return gap_pattern(info, reason or describe(IncompleteForecast(missing)),datetime(2026,12,14))
+        for wrong in [[-1],[168],[3,3],[22,1],[True]]:
+            self.assertIsNone(explain({"A":{collect.FIELDS[0]:wrong}}))
+        self.assertIsNone(explain({"A":{collect.FIELDS[2]:[0]}}))
+        self.assertIsNone(explain({"C":{collect.FIELDS[0]:[1]}}))
+        self.assertIsNone(explain({"A":{"unknown":[3]}}))
+        self.assertIsNone(explain({"A":{collect.FIELDS[0]:[1]}},"different error"))
+        self.assertIsNone(gap_pattern({},"missing",datetime(2026,12,14)))
+
+    def test_partial_coverage_never_infers_a_common_tail_from_first_gap_and_count(self):
+        for missing in [
+            {"A":{key:[166,167] for key in collect.FIELDS}},
+            {s:{collect.FIELDS[0]:[166,167]} for s in "AB"},
+            {s:{key:[165,167] for key in collect.FIELDS} for s in "AB"},
+            {s:{key:([165,166] if s=="A" else [165,167]) for key in collect.FIELDS} for s in "AB"}
+        ]:
+            info = dict(stations=["A","B"],missing_required_leads=missing)
+            note = gap_pattern(info,describe(IncompleteForecast(missing)),datetime(2026,12,14))
+            self.assertIn("field and lead patterns",note)
+            self.assertNotIn("hours each",note)

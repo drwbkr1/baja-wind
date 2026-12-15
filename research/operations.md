@@ -32,6 +32,16 @@ Run `python research/inspect_archive.py --check` from the project root. The chec
 
 The full inspector preserves its usual exit behavior. It can display an incomplete run successfully. A zero queue cannot establish that the schedule launched a task, that all forecast rows are intact or that the next provider request will succeed. Check the scheduler’s run history alongside the actual receipts to establish unattended operation.
 
+### Incomplete forecast history
+
+The offline check includes the three most recently recorded IFS issues with missing required values. Repeated rejections of one initialization occupy one entry. Each entry gives the first and last incomplete receipt times, the latest gap and any accepted receipt for that exact initialization. A later issue can arrive while an earlier one is still missing. Use the queue above for all outstanding work.
+
+The short report gives a single range only when **every requested station and all three fields** lack exactly the same consecutive leads through the required end. For 00 and 12 UTC starts, that end is lead 167. For 06 and 18 UTC starts, it is lead 144. An initial missing gust is allowed. For other gaps the report counts distinct combinations of field and missing hours. Use `python research/inspect_archive.py` to include the station errors. The original full lists remain in `quarantine.info`. Timeouts and other errors from the latest attempt stay visible separately.
+
+For example, the December 15 12 UTC issue first reached the collector at 18:00:30 UTC with hours 73 through 167 missing in all three fields at all 34 panel entries. That is 95 missing hours per field at each location. No partial data entered the forecast table. A matching gap across the panel can be consistent with a run still being published. The gap alone cannot identify its cause.
+
+The six-hour eligibility rule schedules a request. [Open-Meteo's update guide](https://open-meteo.com/en/docs/model-updates) describes delays between servers and recommends allowing ten minutes after reported availability. Check the actual receipt on retry. Use only the accepted download time for research eligibility. The station check covers a 168-hour request. The private atlas validates a separate 216-hour forecast.
+
 ## Recovery and station holds
 
 Each collector invocation records a row in `collection_runs`, including a call when nothing is due. Use `started_utc`, `finished_utc`, `outcome` and the saved JSON report to compare runs. A `started` row with no finish is inconclusive. Check the process before retrying. An exception that aborts the run can leave yesterday's status file in place. Check the run ID and time. A completed manual invocation alone cannot demonstrate that the local scheduler fired.

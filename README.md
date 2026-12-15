@@ -2,7 +2,16 @@
 
 Can a seven-day wind forecast help a van camper choose between a few days here and a few days farther down the Baja California peninsula?
 
+The offline atlas compares Daytime and General comfort, accounts for driving and setup, and keeps a saved decision stable through small changes. The public repository includes the application code and research results. The campsite list, generated atlas, forecast archive and travel decisions stay private.
+
+[Plan a stay](research/operations.md#stable-relocation-plans) · [Check a forecast](research/operations.md#checking-a-saved-forecast) · [Explore the evidence](research/feasibility.md) · [Learn with Python](research/learning.md)
+
+**Stage 27 · Did the forecast finish arriving?** The [archive check](research/operations.md#incomplete-forecast-history) groups missing hours across stations and shows when the same forecast was later accepted. The collector still requires a complete run. [Try a partial forecast in Python](research/learning.md#28-did-all-stations-lose-the-same-hours).
+
 **Stage 26 · Would terrain break a forecast tie?** In an [Ensenada simulation](research/contrast.md), two corrections favored the same site for 15 of 16 wind directions at 10 mph. Only five kept that choice when we varied the positions and direction. All five required extrapolation somewhere in the test. The atlas still excludes same-cell moves. [See the figure](research/summary/contrast.svg) or [try the Python exercise](research/learning.md#27-when-do-two-models-agree-outside-their-training-range).
+
+<details>
+<summary>Earlier releases · stages 13–25</summary>
 
 **Stage 25 · Is this forecast still useful?** Open the [forecast age](research/operations.md#checking-a-saved-forecast) at the top of the atlas. After 18 hours a newer run may be available. At 24 hours the atlas pauses rankings and new plans. Returning to a sleeping tab checks the clock again. The map and your saved decision remain available offline. [Try a late download in Python](research/learning.md#26-how-old-is-a-forecast-downloaded-an-hour-ago).
 
@@ -30,7 +39,11 @@ Can a seven-day wind forecast help a van camper choose between a few days here a
 
 **Stage 13 · What if there’s no other free beach nearby?** You can [watch the current camp](research/operations.md#when-no-camp-matches) or try a wider radius. The planner shows how many camps each change would add. It checks for other free camps nearby before offering paid options. Trying a different search leaves your saved plan intact.
 
-The private atlas now has 57 locations, including 27 planning candidates and 13 free beach leads. Adding a northern beach gave two more starting camps a comparison on the same three dates. Both comparisons favored staying. See [how we counted](research/learning.md#14-did-the-new-camps-fill-a-gap).
+</details>
+
+## Using the atlas
+
+The private atlas has 57 locations, including 27 planning candidates and 13 free beach leads. Adding a northern beach gave two more starting camps a comparison on the same three dates. Both comparisons favored staying. See [how we counted](research/learning.md#14-did-the-new-camps-fill-a-gap).
 
 **Can the van get there?** Each wind pick distinguishes a site pin from an approximate area. Check the approach and overnight evidence before entering a road distance. If details change after you save a plan, [Review plan](research/operations.md#when-to-review) shows what changed at each affected camp. Wind warnings remain visible during an access review.
 

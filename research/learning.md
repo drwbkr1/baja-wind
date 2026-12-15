@@ -781,3 +781,29 @@ for row in read_counts("outside"):
 At 10 mph, 14 of 15 agreements required extrapolation at the original coordinates. Dropping Cabo Pulmo from training changed the port’s ocean count from four to 14. These counts can overlap with failures at the dam. Adding them would double count some directions.
 
 Try the same calculation using `joint` and `joint_in_range`. These require the same ordering even after shifting the coordinates and wind direction. Which speed still has cases left? Check the [figure](summary/contrast.svg). The [study](contrast.md) explains why agreement alone cannot tell us whether the models chose correctly.
+
+## 28. Did all stations lose the same hours?
+
+Imagine two stations with speed, direction and gust fields. A full research forecast needs leads 0 through 167, apart from an optional first gust. In this example each field is missing three hours. Is it the same three hours?
+
+```python
+fields = ("speed", "direction", "gust")
+gaps = {(station, field): (165, 166, 167)
+        for station in ("north", "south") for field in fields}
+
+def consecutive_end(gaps):
+    patterns = set(gaps.values())
+    if len(patterns) != 1:
+        return False
+    hours = next(iter(patterns))
+    return hours == tuple(range(hours[0], 168))
+
+print(consecutive_end(gaps))
+gaps["south", "gust"] = (162, 166, 167)
+print(consecutive_end(gaps))
+print(sum(len(hours) for hours in gaps.values()))
+```
+
+The total stays at 18 missing values, but the second answer changes to false. The [archive check](operations.md#incomplete-forecast-history) compares each recorded list and checks the station roster and fields before grouping errors.
+
+In a real download, leads 73 through 167 were missing throughout the panel. Why are there 95 missing hours? Count both endpoints. If a later retry fills the gap, when could the complete forecast first have supported a decision? Use its actual successful receipt time.

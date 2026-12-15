@@ -9,6 +9,14 @@
 5. Collect more independent weather episodes and locations before calibrating the atlas wind examples. The autumn replay had just two changes in which station was calmer. Seek cases with larger changes and simultaneous measurements, then compare comfortable hours after travel against staying.
 6. Compare the assumed detours and setup times in the [second drive study](drive_study.md) with actual trip evidence if it becomes available. Look for cases where camps that share a model point offer different shelter. Keep unverified routes out of operational recommendations.
 
+## 2026-12-15 UTC · Stage 27 · An incomplete forecast across the entire panel
+
+**Finding.** A manual check at the six-hour eligibility boundary found that all 34 station locations lacked required speed, direction and gusts from lead 73 through 167 on the 12 UTC issue. The collector quarantined the response. The separate campsite refresh failed validation and the atlas retained its complete 00 UTC run. Browser checks with saved test decisions confirmed that the atlas paused recommendations while preserving the original stay, watch and move plans.
+
+**Change.** The [offline inspector](operations.md#incomplete-forecast-history) shows the three most recent distinct issues with partial receipts and any later acceptance. A common range requires matching lead lists across the entire panel. The full error remains available. The [exercise](learning.md#28-did-all-stations-lose-the-same-hours) illustrates why a count alone cannot establish a shared gap.
+
+**Checks.** An independent read of the quarantined payload verified all 102 missing-hour lists. Running the inspector left the database and status file hashes unchanged. Synthetic retries checked repeated rejections, a different accepted issue and a complete response for the correct issue. The schedule, eligibility rule and acceptance checks are unchanged.
+
 ## 2026-12-15 UTC · Stage 26 · A forecast tie in Ensenada
 
 **Finding.** At a simulated 10 mph, two frozen models favored the same Ensenada site for 15 of 16 directions. Five retained the same ordering across both coordinate and direction changes. All five needed inputs outside a geographic training range in at least one case. The shoreline mask puts the port catalog point on water. [Restricting the calculation to land](contrast.md) also left zero directions meeting both tests at 10 mph.

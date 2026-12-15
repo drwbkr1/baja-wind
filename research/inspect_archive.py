@@ -9,6 +9,7 @@ import sqlite3
 import sys
 
 import collect
+from quality import IncompleteForecast, describe
 
 HOME = Path(__file__).resolve().parents[1] / "data" / "archive"
 
@@ -103,6 +104,70 @@ def collection_status(db, panel, latest, run, checked):
                 latest_eligible=collect.stamp(last), next_eligible_utc=collect.stamp(last+2*collect.SIX))
 
 
+def gap_pattern(info, reason, init):
+    """Compact only exact, validated station/field patterns. Keep the full error on ambiguity."""
+    stations, missing = info.get("stations"), info.get("missing_required_leads")
+    if not isinstance(stations, list) or not isinstance(missing, dict) or not missing:
+        return None
+    if (not all(isinstance(s, str) for s in stations) or len(set(stations)) != len(stations)
+            or not missing.keys() <= set(stations)):
+        return None
+    horizon = 145 if init.hour in (6,18) else 168
+    patterns = Counter()
+    for fields in missing.values():
+        if not isinstance(fields, dict) or not fields or not fields.keys() <= set(collect.FIELDS):
+            return None
+        for name, leads in fields.items():
+            if (not isinstance(leads, list) or not leads or
+                    any(type(h) is not int or not 0<=h<horizon for h in leads) or
+                    sorted(set(leads)) != leads or (name==collect.FIELDS[2] and leads[0]==0)):
+                return None
+            patterns[name,tuple(leads)] += 1
+    if reason != describe(IncompleteForecast(missing)):
+        return None
+    affected = f"{len(missing)} of {len(stations)} stations"
+    # A common missing suffix is consistent with a partial publication, but cannot prove its cause.
+    first = min(leads[0] for field,leads in patterns)
+    tail = tuple(range(first,horizon))
+    if all(patterns[field,tail]==len(stations) for field in collect.FIELDS):
+        return (f"{affected} missing speed, direction and gusts at leads "
+                f"{first}-{horizon-1} ({len(tail)} hours each)")
+    return (f"{affected} affected, {len(patterns)} field and lead patterns. "
+            "See the full report for station details.")
+
+
+def partial_issues(db, checked, panel):
+    """Last three distinct issues with rejected fields, including any later accepted receipt."""
+    if not db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='quarantine'").fetchone():
+        return []
+    records = db.execute("""
+        WITH issues AS (
+            SELECT source_key, count(*) AS attempts, min(fetched_utc) AS first_seen, max(id) AS last_id
+            FROM quarantine WHERE source_key LIKE 'ifs/%' AND reason LIKE 'IncompleteForecast %'
+            GROUP BY source_key ORDER BY last_id DESC LIMIT 3
+        )
+        SELECT i.source_key, i.attempts, i.first_seen, q.fetched_utc, q.reason, q.info, r.fetched_utc
+        FROM issues i JOIN quarantine q ON q.id=i.last_id
+        LEFT JOIN raw r ON r.key=i.source_key ORDER BY i.last_id DESC""")
+    result = []
+    for key, attempts, first, last, reason, raw, accepted in records:
+        init = datetime.fromisoformat(key[4:])
+        times = [init, datetime.fromisoformat(first), datetime.fromisoformat(last)]
+        if accepted:
+            times.append(datetime.fromisoformat(accepted))
+        times.append(checked)
+        if (any(t.tzinfo for t in times) or times!=sorted(times) or
+                init!=collect.latest_eligible(init+collect.SIX)):
+            raise ValueError("Inconsistent incomplete forecast clock for "+key)
+        info = json.loads(raw)
+        pattern = None
+        if isinstance(info,dict) and info.get("stations")==list(panel):
+            pattern = gap_pattern(info, reason, init)
+        result.append(dict(key=key, attempts=attempts, first=first, last=last, accepted=accepted,
+                           pattern=pattern, reason=reason))
+    return result
+
+
 def inspect(folder=HOME, *, check_only=False):
     path = (Path(folder) / "wind.sqlite3").resolve()
     if not path.is_file():
@@ -125,7 +190,8 @@ def inspect(folder=HOME, *, check_only=False):
                 run = dict(latest)
                 run["report"] = json.loads(run["report"] or "{}")
         status = collection_status(db, panel, as_of, run, checked)
-        summary = dict(as_of=as_of, last_obs=last_obs, run=run, collection=status)
+        summary = dict(as_of=as_of, last_obs=last_obs, run=run, collection=status,
+                       partial=partial_issues(db,checked,panel))
         if check_only:
             return summary
         cycles = [dict(row) for row in db.execute(CYCLES)]
@@ -143,7 +209,7 @@ def inspect(folder=HOME, *, check_only=False):
     return dict(summary, cycles=cycles, flags=flags, **totals)
 
 
-def show_collection(data):
+def show_collection(data, *, full=False):
     current = data["collection"]
     print("All times UTC. Collection checked", current["checked_utc"])
     if current["state"] == "unknown":
@@ -162,6 +228,18 @@ def show_collection(data):
             print("Held today and excluded from daily requests", ", ".join(current["held"]))
     print("Latest accepted receipt", data["as_of"] or "none")
     print("Latest accepted observation download", data["last_obs"] or "unknown")
+    summarized = set()
+    for issue in data.get("partial", []):
+        print("IFS",issue["key"][4:],"incomplete responses",issue["attempts"],
+              "first",issue["first"],"last",issue["last"])
+        print("  Latest gap |",issue["pattern"] or issue["reason"])
+        if full and issue["pattern"]:
+            print(" ",issue["reason"])
+        if issue["accepted"]:
+            print("  Accepted on retry at",issue["accepted"])
+        else:
+            print("  No accepted receipt for this issue.")
+        summarized.add((issue["key"],issue["reason"]))
     run = data["run"]
     if run:
         print("Latest collection attempt", run["id"], run["started_utc"], run["outcome"],
@@ -171,7 +249,8 @@ def show_collection(data):
         if report.get("core_flags"):
             print("Core station flags", ", ".join(report["core_flags"]))
         for source, reason in report.get("errors", {}).items():
-            print(source, reason)
+            if (source,reason) not in summarized:
+                print(source, reason)
         if "error" in report:
             print("Collection aborted", report["error"])
         for station, reason in report.get("identity_holds", {}).items():
@@ -185,7 +264,7 @@ def show_collection(data):
 
 
 def show(data):
-    show_collection(data)
+    show_collection(data, full=True)
     cycles, counts = data["cycles"], Counter(data["flags"].values())
     if not cycles:
         print("No accepted forecast cycles yet. Coverage unavailable.")
