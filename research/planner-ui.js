@@ -10,7 +10,11 @@ const tripPlanner=(()=>{
   const clock=h=>(h%12||12)+(h<12?' AM':' PM');
   const risk=(p,a=p.alternatives[0])=>Planner.detourRisk(layers.detours,p.home.id,a);
   const riskLabel={over:'Detour risk',split:'Map checks disagree'};
-  const moveTitle=(p,name)=>(p.options.arrival&&p.options.road?.km?'Consider moving to ':'Wind favors ')+name+
+  // The search and the drive comparison can pick different representatives of one forecast.
+  const sharedDrive=p=>p.kind==='move'&&p.alternatives[0].cell&&p.alternatives.slice(1).find(a=>
+    a.cell===p.alternatives[0].cell&&a.misses?.length===0);
+  const leadIn=p=>sharedDrive(p)?'Drive to check · ':'Wind favors ';
+  const moveTitle=(p,name)=>(p.options.arrival&&p.options.road?.km?'Consider moving to ':leadIn(p))+name+
     (p.options.wait?' on '+leaveDay(p).split(',')[0]:'');
   const affected=(p,flag)=>flag&&p.options.wait&&flag.date===p.dates[0]?p.home:Planner.destination(p);
   const fee=s=>fees[s.fee]?.[0]||'Confirm fee';
@@ -68,6 +72,14 @@ const tripPlanner=(()=>{
       access:'This camp is unavailable for new plans.'
     };
     if(skipped)return why[skipped]?prefix+why[skipped]:'';
+    const shared=sharedDrive(p);
+    if(shared&&p.alternatives.some(a=>a.id===first.id&&a.cell===shared.cell&&!a.misses.length)){
+      const lead=p.alternatives[0];
+      const other=first.id===lead.id?shared:p.alternatives.find(a=>a.id===first.id);
+      return lead.name+' and '+other.name+' share a forecast. '+
+        (lead.km<other.km?lead.name+' is closer in a straight line. ':'')+
+        'Compare road distances, access and setup times before choosing.';
+    }
     if(first.id===p.target)return prefix+'The first wind pick is also the drive to check for '+dates+'.';
     const alt=p.alternatives.find(a=>a.id===first.id);
     if(!alt)return '';
@@ -89,17 +101,20 @@ const tripPlanner=(()=>{
     }
     if(!home)return;
     const options=homeOptions(),p=Planner.evaluate(sites,outlook,options);
-    const title=p.kind==='move'?'Wind favors '+p.alternatives[0].name:
+    const title=p.kind==='move'?leadIn(p)+p.alternatives[0].name:
       p.kind==='watch'?'No comparable camp nearby':p.kind==='stay'?
         (p.home.daytime>=80?'Stay here · strong daytime average':'Stay here · too little gain'):'Comparison unavailable';
     const scope=options.scope==='beach'?'free beach camps':'free camps';
     const caution=p.kind==='move'&&risk(p);
     const target=p.kind==='move'&&byId(p.target);
+    const shared=sharedDrive(p);
+    const rank=shared?picks.findIndex(s=>s!==target&&outlook.bySite[s.id]?.cell===shared.cell)+1:0;
     const hidden=target&&!visible.includes(target);
     const dates=p.dates?pickDates({days:outlook.bySite[home.id].days.slice(1,options.days+1)}):'';
     const note=p.reason||(dates+' · '+scope+' within '+options.radius+' km direct'+
       (hidden?' · Hidden by filters':'')+
       (caution?' · '+riskLabel[caution]+' · Check road km':
+       shared?(rank?' · Shares forecast with pick '+rank:' · Shared forecast')+' · Compare access':
        p.kind==='move'?' · Check drive and access':noComfort(p)?' · No calm daytime hours at 80+':''));
     if(last){
       extra.hidden=false;
@@ -116,7 +131,7 @@ const tripPlanner=(()=>{
           if(hidden)seeMore('about',1,target);
           else{choose(target,true);reveal(target)}
         };
-        $('tripTitle').replaceChildren('Wind favors ',link);
+        $('tripTitle').replaceChildren(leadIn(p),link);
       }
       $('tripStatus').textContent=note;
     }
@@ -392,7 +407,7 @@ const tripPlanner=(()=>{
         ' General points over '+Planner.remaining(p)+' days.':reasons[best.misses[0]];
     }
     if(archived&&!best)why='No other camp qualified in this comparison.';
-    const label=p.options.drive?'Your selection':move?'Wind pick':p.options.road||p.options.arrival?'Drive checked':'Best alternative';
+    const label=p.options.drive?'Your selection':move?(sharedDrive(p)?'Selected drive':'Wind pick'):p.options.road||p.options.arrival?'Drive checked':'Best alternative';
     return '<div class="trip-row"><h3 tabindex="-1">'+esc(invalidDistance?'Check the distance':headline)+'</h3><small>'+span(p)+'</small></div>'+
       (move&&!p.version&&!invalidDistance&&!p.options.road?'<div class="road-preview">'+esc(roadSummary(p))+
         ' <button type="button" id="enterRoad" aria-controls="roadKm">Enter road km</button></div>'+detourNote(p):'')+
@@ -743,7 +758,9 @@ const tripPlanner=(()=>{
       const setup=hour?'Setup by '+clock(hour):'Setup unknown';
       const shared=choices.some(b=>b!==a&&b.cell===a.cell);
       const across=[initial.home.coast,a.coast].sort().join('/')==='Gulf/Pacific';
-      const label=[esc(fee(a)),across?'Opposite coast':'',shared?'Shares a forecast with another drive':''].filter(Boolean).join(' · ');
+      const note=shared&&choices.length>2?'Shares a forecast with another drive':
+        a.precision==='area'?'Area pin':'Site pin';
+      const label=[esc(fee(a)),across?'Opposite coast':'',note].filter(Boolean).join(' · ');
       const open=index?'<button type="button" class="drive-row" data-drive="'+esc(a.id)+'">':'<div class="drive-row selected">';
       return open+'<span class="drive-name">'+(index?'':'<small>Selected</small>')+esc(a.name)+'</span>'+
         '<span class="drive-gain'+(caution?' caution':'')+'">'+(range?'<span>'+range+'</span> ':'')+'<small>'+status+'</small></span>'+
@@ -751,7 +768,10 @@ const tripPlanner=(()=>{
         '<br><span>'+setup+'</span> · '+label+'</small>'+(index?'</button>':'</div>');
     };
     const rows=choices.map(option).join('');
-    return '<details class="drive-list" id="driveList"><summary>Compare another drive ('+(choices.length-1)+')</summary>'+
+    const shared=sharedDrive(initial);
+    const title=shared&&choices.length===2?'Same forecast · Compare both drives':'Compare another drive ('+(choices.length-1)+')';
+    return '<details class="drive-list" id="driveList"><summary>'+title+'</summary>'+
+      (shared&&choices.length>2?'<p>'+esc(choices[0].name)+' and '+esc(shared.name)+' share a wind forecast. Check access to each camp separately.</p>':'')+
       '<p><strong>Gain over staying after setup</strong> · Staying gives '+initial.home.hours+' h at 80+. A move needs at least +'+days+' h.</p>'+
       '<small>'+(ranged?'The low end assumes 5 PM setup, the high end 9 AM. ':'')+
       'Use destination time and one-way road km. Choose a camp to check its drive.</small>'+rows+

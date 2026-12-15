@@ -14,7 +14,15 @@
 
 10. Check real one-way distances for the repeated [shortcut disagreements](shortcuts.md) and five-day detour cases. Keep track of entrance location, direction of travel and trip date. Test for missed detours on a comparison sample without warnings before changing any decisions.
 
-11. Prioritize the two [area pins](approaches.md) whose alternative road positions would change a rounded forecast request. Establish where the overnight space actually is. Only then compare an independently verified alternative position with the original forecast point.
+11. Seek a second dated overnight position at the remaining [priority beach](approaches.md) and confirm current entrances at both. Check the two same-forecast drives in the [overnight study](overnights.md) against actual road distances and arrival windows. Keep any future paired wind measurements separate from this retrospective sample.
+
+## 2026-12-15 UTC · Stage 45 · Two beaches, one forecast
+
+The [new comparison](operations.md#compare-another-drive) explains when two drives share a forecast. A revised area reference and beach tag increased the free beach list from 14 to 15 eligible leads within the existing 57 records. The correction preserved all rounded forecast requests. We rebuilt the local road views and detour checks and clarified three approach notes. There is no new permission or drive estimate.
+
+Across 16,038 settings on the December 15 12 UTC issue, 22 proposed moves switched between the same two beaches under the free beach filter. No action changed. One default five-day beach comparison switched. The two destinations shared a forecast. The default all-free comparison held at every origin. An earlier saved move to the other beach stayed in place. Saved decisions with changed access evidence retained their original details for review.
+
+The separate [overnight replay](overnights.md) held the earlier roster fixed. Four reported positions on three beaches gave five distinct rounded requests. Neither grid setting showed any change in returned weather within a pair. Checked raw values and matching controls, reproduced the planner in Python, inspected the printed coordinate entries and tested both drive options and saved plans across six offline browser sizes. [Exercise 45](learning.md#45-does-a-new-request-mean-a-new-forecast) separates repeated comparisons from distinct openings. No changes to the collection schedule, winter protocol or score rules.
 
 ## 2026-12-15 UTC · Stage 44.1 · Why the first pick can differ from the drive
 

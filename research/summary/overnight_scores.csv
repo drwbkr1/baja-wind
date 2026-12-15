@@ -1,0 +1,3 @@
+mode,areas,reports,cases,distinct_queries,query_areas,query_reports,query_cases,point_areas,point_reports,point_cases,hourly_areas,hourly_reports,hourly_cases,daytime_changes,daytime_max_abs,general_changes,general_max_abs,hours_changes,hours_max_abs
+land,3,4,28,5,2,3,21,0,0,0,0,0,0,0,0.0,0,0.0,0,0
+nearest,3,4,28,5,2,3,21,0,0,0,0,0,0,0,0.0,0,0.0,0,0

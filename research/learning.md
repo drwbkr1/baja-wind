@@ -1241,3 +1241,29 @@ for row in rows:
 For five days, 14 of 31 complete choices change a request. Group by unique starting camp and destination, keeping the direction, and three of ten complete trips change. The changed requests repeatedly involve the same pins. Only four of the 11 distinct trips even have a mapped road within 250 m of each pin.
 
 Try `"3"` for duration and then `"mon"` for opening days. Which counts can be added across issues? Why would two different rounded requests still return identical wind speeds? See the [forecast point comparison](grid_choice.md).
+
+## 45. Does a new request mean a new forecast?
+
+The [overnight study](overnights.md) compares a beach pin and a place where someone actually camped. The weather service takes rounded coordinates and returns the forecast for a model point. Several coordinates can lead to one point.
+
+Run this from the repository root. The [first table](summary/overnight_scores.csv) counts locations and forecasts. The [second](summary/overnight_openings.csv) counts decisions.
+
+```python
+import csv
+
+def read_rows(name):
+    with open(f"research/summary/overnight_{name}.csv", encoding="utf-8", newline="") as source:
+        return list(csv.DictReader(source))
+
+scores = read_rows("scores")
+trips = read_rows("openings")
+for s in scores:
+    mode = s["mode"]
+    print(mode, s["query_reports"], "changed requests from", s["reports"], "overnight reports")
+    print(s["point_cases"], "different model points in", s["cases"], "forecast comparisons")
+    row = next(t for t in trips if t["mode"] == mode and t["scenario"] == "both")
+    assert int(row["unique_exposed"]) <= int(row["exposed"]) <= int(row["comparisons"])
+    print(row["unique_changed"], "changed decisions in", row["unique_exposed"], "distinct openings")
+```
+
+An opening combines one starting camp with one forecast issue. With land selection there were 756 comparisons, but the altered camp could enter the decision in only 105. Some compared two reports for the same beach or tested multiple beaches from one starting camp. Counting each opening once leaves 77. Try replacing `"both"` with `"position"` or `"weather"`. Which comparison could still change if the provider returned identical winds at every pair of positions?

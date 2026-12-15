@@ -278,6 +278,8 @@ Choose **Rule out this drive for this comparison** to stay even if the distance 
 
 When at least two camps pass the wind tests at their direct distances, open **Compare another drive** below the score cards. If a road estimate, veto or late setup favors staying, **See other drives** beside the decision opens the same list. You can always save the stay.
 
+When the two qualifying camps share a forecast, open **Same forecast · Compare both drives**. The home preview calls the destination a **Drive to check**. A different camp can represent that same forecast among the three wind picks. Open **Menu → How picks work** for an explanation when the first pick is one of the two. Check both approaches. An area pin is approximate, and a shorter straight line can lead to a longer drive. Read the [overnight comparison](overnights.md) for an example.
+
 The top row shows your selection. Compare the **gain over staying after setup** with the minimum above the list. A range gives the late and early setup outcomes when the time is unknown. If the move depends on timing, the row shows the last qualifying setup hour in destination time. Each drive has its own road estimate, one-way Daytime cutoff, fee status and setup details. An overlong drive can still have positive hours. The distance test applies separately.
 
 For example, with three comfortable hours here and a two-day window, a move needs at least five comfortable hours after setup. One camp might offer eight before travel but only four after a 1 PM setup, a gain of one. A second camp with six hours before travel could retain five with setup by 10 AM, a gain of two. Check which arrival times are realistic. The [road study](road_choices.md) explains why the atlas leaves road estimates to you.

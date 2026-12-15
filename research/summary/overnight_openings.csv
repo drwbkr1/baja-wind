@@ -1,0 +1,7 @@
+mode,scenario,comparisons,exposed,options,order,action,switched,decision,unique_openings,unique_exposed,unique_changed,changed_areas
+land,position,756,105,0,0,0,0,0,189,77,0,0
+land,weather,756,105,0,0,0,0,0,189,77,0,0
+land,both,756,105,0,0,0,0,0,189,77,0,0
+nearest,position,756,112,0,0,0,0,0,189,84,0,0
+nearest,weather,756,112,0,0,0,0,0,189,84,0,0
+nearest,both,756,112,0,0,0,0,0,189,84,0,0
