@@ -2,11 +2,19 @@
 
 ## Roadmap
 
-1. Verify the existing schedule against actual unattended collection receipts. Show forecasts due now separately from the backlog recorded at the previous attempt. Manual recovery is verified.
+1. Verify the existing schedule against actual unattended collection receipts and scheduler history. Use the current queue to spot gaps. Manual recovery is verified.
 2. Track forecast eligibility against the frozen [winter protocol](protocol.md) and report attrition at follow-up.
 3. Preserve Ensenada for a new location test. Check the CICESE instruments, terms, units and averaging periods before designing a comparison within the shared grid cell. Confirm exposure, reporting continuity and timing for the possible Loreto airport and Santa Rosalía comparison. Seek additional geographic groups for testing grid selection. Keep this separate from the winter benchmark.
 4. Seek independent overnight evidence for the remaining northern free beach gaps. Check entrances, travel assumptions and whether close camps with different land cells actually experience the modeled wind contrast.
 5. Collect more independent weather episodes and locations before calibrating the atlas wind examples. The autumn replay had just two changes in which station was calmer. Seek cases with larger changes and simultaneous measurements, then compare comfortable hours after travel against staying.
+
+## 2026-12-15 UTC · Stage 21 · What came due since the last attempt?
+
+**Problem.** The last collector report showed zero outstanding cycles at 00:34 UTC. At 16:47 UTC two more runs were due. Both were recovered manually. The [read-only check](operations.md#is-collection-due) now compares accepted receipts with the current UTC clock, shows daily requests and separates the previous attempt from the new queue.
+
+**Research impact.** The 00 and 06 UTC forecasts had 5,134 and 4,556 station-hour speeds still in the future at retrieval. Under a hypothetical receipt exactly six hours after initialization those counts would have been 5,474 and 4,692. The difference of 476 counts forecast records. Multiple runs can cover the same weather. This calculation assumes immediate availability at eligibility and does not establish when the provider actually published the data. The [Python exercise](learning.md#22-when-does-zero-backlog-go-out-of-date) shows why receipt times matter.
+
+**Checks.** We reconstructed the pre-recovery state on a disposable copy, compared 973 one-minute checks to the original timestamps and replayed the two saved responses offline. All 66 accepted receipt keys, times and hashes matched after replay. We preserved the live archive and schedule. The [airport study](airport_screen.md) reproduced all four tables. An unattended run still needs separate evidence.
 
 ## 2026-12-15 UTC · Stage 20 · Matching airport and coastal reports
 

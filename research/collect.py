@@ -141,15 +141,39 @@ def setup(db):
         record(db, "panel", raw, url, when, dict(sorted(panel.items())))
 
 
+def latest_eligible(t):
+    """Most recent six-hour issue after allowing six hours for publication."""
+    cutoff = t-SIX
+    return cutoff.replace(hour=(cutoff.hour//6)*6, minute=0, second=0, microsecond=0)
+
+
 def due_cycles(t, first, saved, failures=None):
-    # Wait six hours for provider processing. Always prioritize the most recent issue.
-    last = (t-SIX).replace(hour=((t-SIX).hour//6)*6, minute=0, second=0, microsecond=0)
+    last = latest_eligible(t)
     start = first if first is not None else last-3*SIX
     missing = [last-i*SIX for i in range((last-start)//SIX+1) if stamp(last-i*SIX) not in saved]
     if failures and len(missing)>8:
         # A repeatedly unavailable issue must not monopolize recovery after downtime.
         missing[1:] = sorted(missing[1:], key=lambda dt: failures.get(stamp(dt), ""))
     return missing[:8], max(0, len(missing)-8)
+
+
+def forecast_queue(db, t, first):
+    """Read accepted keys and retry history. Return the next batch and deferred count."""
+    saved = {key[4:] for key, in db.execute("SELECT key FROM raw WHERE key LIKE 'ifs/%'")}
+    failures = {key[4:]:attempted for key,attempted in db.execute(
+        "SELECT source_key,max(at_utc) FROM events WHERE outcome='error' AND source_key LIKE 'ifs/%' GROUP BY source_key")}
+    return due_cycles(t, first, saved, failures)
+
+
+def observation_queue(db, t, panel):
+    """Yield missing daily keys and whether the collector already handled a hold."""
+    for k in ["IEM"]+[s for s in panel if s not in AIRPORTS]:
+        key = "obs/"+k+"/"+t.date().isoformat()
+        if exists(db, key):
+            continue
+        handled = k in holds(db) and db.execute(
+            "SELECT 1 FROM events WHERE source_key=? AND outcome='held'", (key,)).fetchone() is not None
+        yield k, key, handled
 
 
 def parse_run(data, init, panel):
@@ -357,20 +381,12 @@ def collect_due(db, folder, t, run_id):
         first = due_cycles(t, None, set())[0][-1]
         db.execute("INSERT OR IGNORE INTO settings VALUES ('first',?)", (stamp(first),))
     first = datetime.fromisoformat(db.execute("SELECT value FROM settings WHERE key='first'").fetchone()[0])
-    saved = {key[4:] for key, in db.execute("SELECT key FROM raw WHERE key LIKE 'ifs/%'")}
-    failures = {key[4:]:attempted for key,attempted in db.execute(
-        "SELECT source_key,max(at_utc) FROM events WHERE outcome='error' AND source_key LIKE 'ifs/%' GROUP BY source_key")}
-    todo, remaining = due_cycles(t, first, saved, failures)
+    todo, remaining = forecast_queue(db, t, first)
     for init in todo:
         attempt("ifs/"+stamp(init), lambda: save_run(db, init, panel))
     held_sources = []
-    for k in ["IEM"]+[s for s in panel if s not in AIRPORTS]:
-        key = "obs/"+k+"/"+t.date().isoformat()
-        if exists(db,key):
-            continue
-        held = k in holds(db)
-        if not (held and db.execute("SELECT 1 FROM events WHERE source_key=? AND outcome='held'",
-                                   (key,)).fetchone()):
+    for k, key, handled in observation_queue(db, t, panel):
+        if not handled:
             attempt(key, lambda: save_obs(db, k, panel, t))
         if k in holds(db):
             held_sources.append(key)

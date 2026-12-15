@@ -610,3 +610,34 @@ for row in rows:
 With the earlier match, both pairs pass 15 windows. MMLP (La Paz) has one partial window and MMLT (Loreto) has twelve. What happens if you require twelve **complete** windows? Now try twelve **passing** windows and drop halfway reports. Look for a pair whose eligibility changes with the clock rule.
 
 Each row reuses the same dates. The [figure](summary/airport_matches.svg) groups windows by coverage. We still need to check what period each wind reading represents before using it to evaluate a forecast.
+
+## 22. When does zero backlog go out of date?
+
+At 00:34 UTC on December 15, the archive had every eligible forecast. Two more runs became eligible before the next manual collection. Try this small reconstruction of those two records. Times are UTC. The six-hour allowance tells us when the collector can request a forecast. Only a receipt tells us when the forecast actually arrived.
+
+```python
+from datetime import datetime, timedelta
+
+def clock(hour, minute=0, second=0):
+    return datetime(2026, 12, 15, hour, minute, second)
+
+received = {clock(0): clock(16, 47, 25), clock(6): clock(16, 47, 21)}
+delay = timedelta(hours=6)
+
+for now in [clock(0, 34), clock(6), clock(16, 47), clock(16, 47, 22), clock(16, 48)]:
+    due = [start.hour for start, arrival in received.items()
+           if start + delay <= now < arrival]
+    print(now.time(), "missing issue hours", due)
+
+for start, arrival in received.items():
+    first_chance = start + delay
+    targets = [start + timedelta(hours=h) for h in range(24)]
+    elapsed = sum(first_chance < target <= arrival for target in targets)
+    print(start.time(), "targets that passed during the wait", elapsed)
+```
+
+At 16:47:22 the 06 UTC run had arrived. The older 00 UTC run was still missing. Checking only the latest initialization would hide that gap.
+
+The second loop counts ten hourly targets for the 00 run and four for the 06 run. All 34 stations had speed forecasts for these hours. That gives 476 forecast records across both runs. Some concern the same place and time. Why does a target exactly at receipt count as elapsed?
+
+Use the [collection check](operations.md#is-collection-due) for the live archive. The example above only explains timing. It does not read the archive or start a download.

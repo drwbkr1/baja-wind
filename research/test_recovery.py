@@ -10,6 +10,7 @@ import json
 import unittest
 
 import collect as c
+from inspect_archive import inspect
 
 
 class Recovery(unittest.TestCase):
@@ -71,6 +72,8 @@ class Recovery(unittest.TestCase):
             self.assertEqual(self.count("forecast"), 0)
         self.assertEqual(self.count("quarantine_body"), 1)
         self.assertEqual(self.count("quarantine"), 2)
+        pending = inspect(self.folder, check_only=True)["collection"]
+        self.assertEqual((pending["batch"], pending["state"]), ([c.stamp(self.init)], "review"))
         info, body = self.db.execute("""SELECT info,compressed FROM quarantine
                                        JOIN quarantine_body USING (sha256) LIMIT 1""").fetchone()
         self.assertEqual(gzip.decompress(body), partial)
@@ -83,7 +86,9 @@ class Recovery(unittest.TestCase):
             self.assertEqual(self.db.execute("SELECT fetched_utc FROM raw WHERE key LIKE 'ifs/%'").fetchone()[0],
                              c.stamp(self.now+timedelta(hours=1)))
             code, report = self.collect(lambda url:self.fail("Fetched an accepted source again"))
+            recovered = inspect(self.folder, check_only=True)["collection"]
         self.assertEqual((code,report["added"],self.count("forecast")), (0,0,336))
+        self.assertEqual((recovered["due"], recovered["daily"], recovered["state"]), (0, [], "caught_up"))
         self.assertEqual(self.count("quarantine"), 2)
         self.assertEqual([r[0] for r in self.db.execute("SELECT outcome FROM collection_runs ORDER BY id")],
                          ["incomplete","incomplete","ok","ok"])

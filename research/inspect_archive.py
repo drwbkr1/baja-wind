@@ -8,6 +8,8 @@ from pathlib import Path
 import sqlite3
 import sys
 
+import collect
+
 HOME = Path(__file__).resolve().parents[1] / "data" / "archive"
 
 # One row per model run. A forecast retrieved after its target cannot count.
@@ -68,7 +70,40 @@ def station_flags(db, panel, as_of):
     return flags
 
 
-def inspect(folder=HOME):
+def collection_status(db, panel, latest, run, checked):
+    """Plan a read-only check at the current UTC clock, separate from receipt-time coverage."""
+    status = dict(checked_utc=collect.stamp(checked), state="unknown")
+    tables = {name for name, in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+    if not panel or not {"settings", "events", "station_holds"} <= tables:
+        return dict(status, reason="Missing station panel or collection metadata")
+    row = db.execute("SELECT value FROM settings WHERE key='first'").fetchone()
+    if not row or not row[0]:
+        return dict(status, reason="Missing first forecast initialization")
+    first = datetime.fromisoformat(row[0])
+    last = collect.latest_eligible(checked)
+    if first.tzinfo or first > last or first != collect.latest_eligible(first+collect.SIX):
+        return dict(status, reason="Check first initialization and UTC clock")
+    stamps = [latest]
+    if run:
+        stamps.extend([run["started_utc"], run["finished_utc"]])
+    if any(t and t > status["checked_utc"] for t in stamps):
+        return dict(status, reason="Archive contains times beyond the current UTC clock")
+
+    batch, deferred = collect.forecast_queue(db, checked, first)
+    daily, held = [], []
+    for source, _, handled in collect.observation_queue(db, checked, panel):
+        (held if handled else daily).append(source)
+    # A run in progress may already have written some or all of its receipts.
+    if not run or not run["finished_utc"] or run["outcome"] not in ("ok", "held"):
+        state = "review"
+    else:
+        state = "due" if batch or deferred or daily else "caught_up"
+    return dict(status, state=state, batch=[collect.stamp(t) for t in batch],
+                deferred=deferred, due=len(batch)+deferred, daily=daily, held=held,
+                latest_eligible=collect.stamp(last), next_eligible_utc=collect.stamp(last+2*collect.SIX))
+
+
+def inspect(folder=HOME, *, check_only=False):
     path = (Path(folder) / "wind.sqlite3").resolve()
     if not path.is_file():
         raise FileNotFoundError(f"No station archive at {path}")
@@ -76,12 +111,12 @@ def inspect(folder=HOME):
     with closing(sqlite3.connect(path.as_uri() + "?mode=ro", uri=True)) as db:
         db.row_factory = sqlite3.Row
         db.execute("BEGIN")
-        panel = db.execute("SELECT info FROM raw WHERE key='panel'").fetchone()
-        cycles = [dict(row) for row in db.execute(CYCLES)]
+        row = db.execute("SELECT info FROM raw WHERE key='panel'").fetchone()
+        checked = collect.now()
+        panel = json.loads(row[0]) if row else {}
         as_of, last_obs = db.execute("""
             SELECT max(fetched_utc), max(CASE WHEN key LIKE 'obs/%' THEN fetched_utc END)
             FROM raw""").fetchone()
-        flags = station_flags(db, json.loads(panel[0]), as_of) if panel else {}
         run = None
         if db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='collection_runs'").fetchone():
             latest = db.execute("""SELECT id,started_utc,finished_utc,outcome,report
@@ -89,6 +124,12 @@ def inspect(folder=HOME):
             if latest:
                 run = dict(latest)
                 run["report"] = json.loads(run["report"] or "{}")
+        status = collection_status(db, panel, as_of, run, checked)
+        summary = dict(as_of=as_of, last_obs=last_obs, run=run, collection=status)
+        if check_only:
+            return summary
+        cycles = [dict(row) for row in db.execute(CYCLES)]
+        flags = station_flags(db, panel, as_of) if panel else {}
         if not run and (not panel or not cycles):
             raise ValueError("Archive needs a station panel and at least one forecast cycle")
         first = min((row["fetched_utc"] for row in cycles), default=as_of)
@@ -99,25 +140,53 @@ def inspect(folder=HOME):
             totals["all"].update(values)
             if flags[station] == "recent":
                 totals["screened"].update(values)
-    return dict(as_of=as_of, last_obs=last_obs, cycles=cycles, flags=flags, run=run, **totals)
+    return dict(summary, cycles=cycles, flags=flags, **totals)
 
 
-def show(data):
-    cycles, counts = data["cycles"], Counter(data["flags"].values())
-    print("All times UTC. Latest accepted receipt", data["as_of"] or "none")
+def show_collection(data):
+    current = data["collection"]
+    print("All times UTC. Collection checked", current["checked_utc"])
+    if current["state"] == "unknown":
+        print("Current work unknown.", current["reason"])
+    else:
+        print("Forecast cycles due now", current["due"], "through", current["latest_eligible"])
+        if current["batch"]:
+            print("Next batch in request order", ", ".join(current["batch"]))
+        if current["deferred"]:
+            print("Additional cycles after this batch", current["deferred"])
+        print("Next forecast becomes eligible", current["next_eligible_utc"])
+        print("Daily observation requests due now", len(current["daily"]))
+        if current["daily"]:
+            print("Pending sources", ", ".join(current["daily"]))
+        if current["held"]:
+            print("Held today and excluded from daily requests", ", ".join(current["held"]))
+    print("Latest accepted receipt", data["as_of"] or "none")
     print("Latest accepted observation download", data["last_obs"] or "unknown")
     run = data["run"]
     if run:
         print("Latest collection attempt", run["id"], run["started_utc"], run["outcome"],
               "finished", run["finished_utc"] or "unknown")
         report = run["report"]
-        print("Outstanding forecast cycles", report.get("forecast_backlog","unknown"))
+        print("Forecast backlog at that attempt", report.get("forecast_backlog","unknown"))
+        if report.get("core_flags"):
+            print("Core station flags", ", ".join(report["core_flags"]))
         for source, reason in report.get("errors", {}).items():
             print(source, reason)
         if "error" in report:
             print("Collection aborted", report["error"])
         for station, reason in report.get("identity_holds", {}).items():
             print("Location excluded", station, reason)
+    if run and not run["finished_utc"]:
+        print("No finish recorded. Check the collector process before retrying.")
+    elif current["state"] == "review":
+        print("Review the latest attempt. No successful finish confirmed.")
+    elif current["state"] == "due":
+        print("Collection due. Check for an active collector before starting a manual recovery.")
+
+
+def show(data):
+    show_collection(data)
+    cycles, counts = data["cycles"], Counter(data["flags"].values())
     if not cycles:
         print("No accepted forecast cycles yet. Coverage unavailable.")
         return
@@ -147,11 +216,18 @@ def show(data):
     print("This snapshot measures coverage only. Current flags cannot select historical training data.")
 
 
-def main():
+def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--folder", type=Path, default=HOME, help="Folder containing wind.sqlite3")
+    parser.add_argument("--check", action="store_true",
+                        help="Show only collection status. Exit 2 for pending work or a run needing review.")
+    args = parser.parse_args(argv)
     try:
-        show(inspect(parser.parse_args().folder))
+        data = inspect(args.folder, check_only=args.check)
+        if args.check:
+            show_collection(data)
+            return {"caught_up": 0, "unknown": 1, "due": 2, "review": 2}[data["collection"]["state"]]
+        show(data)
     except (OSError, sqlite3.Error, ValueError, KeyError) as exc:
         print("Station archive unavailable.", exc, file=sys.stderr)
         return 1

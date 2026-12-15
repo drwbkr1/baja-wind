@@ -14,6 +14,24 @@ Run `python research/collect.py` from the project root. The command is designed 
 - A station gets a flag if it lacks a valid speed in 24 hours or its valid speeds in 48 hours are all zero. These checks do not establish calibration or site quality. Collector errors, pending forecast gaps and flags on any of the six pilot sites cause nonzero exit. Other station flags remain visible in `status.json`.
 - Retrying skips completed keys and reattempts missing ones. Avoid simultaneous writers. Run `python research/collect.py --verify` for a database, digest and forecast row-count check. Use SQLite's backup API for a consistent backup when a writer might be active.
 
+## Is collection due?
+
+Run `python research/inspect_archive.py --check` from the project root. The check reads a consistent snapshot of `wind.sqlite3` and the current UTC clock. It needs no connection, skips the hourly coverage calculation and leaves the database and `status.json` untouched. Use `--folder PATH` to inspect another archive. The full inspector shows the same summary before the coverage results.
+
+**Forecast cycles due now** counts every missing accepted forecast from the archive’s first configured initialization through the latest eligible issue. A 06 UTC run becomes eligible at 12 UTC. A rejected response remains due even if saved in quarantine. The inspector shares the collector’s request order and eight-cycle limit. Deferred cycles count toward the total. The next eligibility time tells you when another issue enters the queue. The local scheduler has its own clock.
+
+**Daily observation requests** reset at midnight UTC. The six airports use one IEM request. Each other station has its own daily key. A held source can be due for inspection again on a new date. Once the collector records the hold for that date, the inspector lists it separately. The accepted receipt count excludes that held response.
+
+**Forecast backlog at that attempt** is historical. For example, at 00:34 UTC on December 15 the previous attempt showed zero. By 16:47 UTC the 00 and 06 UTC runs were due. Manual collection recovered both at their actual receipt times. At 16:48 UTC the next issue would become eligible at 18 UTC. No collector run is inferred from the passage of time.
+
+| Exit from `--check` | Meaning | Response |
+|---|---|---|
+| 0 | No requests due and the last attempt finished successfully, possibly with a known non-core hold | See the regular inspector for station flags and `collect.py --verify` for integrity. |
+| 1 | Cannot establish the queue, for example because the archive lacks the first issue setting or contains future receipts | Check the selected archive, UTC clock and setup. The full inspector can still show coverage for older archives. |
+| 2 | Work is due or the latest attempt needs review | Review the latest errors and core flags. Check whether a collector is running before manual recovery. |
+
+The full inspector preserves its usual exit behavior. It can display an incomplete run successfully. A zero queue cannot establish that the schedule launched a task, that all forecast rows are intact or that the next provider request will succeed. Check the scheduler’s run history alongside the actual receipts to establish unattended operation.
+
 ## Recovery and station holds
 
 Each collector invocation records a row in `collection_runs`, including a call when nothing is due. Use `started_utc`, `finished_utc`, `outcome` and the saved JSON report to compare runs. A `started` row with no finish is inconclusive. Check the process before retrying. An exception that aborts the run can leave yesterday's status file in place. Check the run ID and time. A completed manual invocation alone cannot demonstrate that the local scheduler fired.

@@ -1,14 +1,17 @@
 """Offline station-hour coverage tests with a small disposable archive."""
 from contextlib import closing, redirect_stdout
+from datetime import datetime, timedelta
 import io
 import json
 from pathlib import Path
 import sqlite3
 from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 
+import collect
 from collect import SCHEMA
-from inspect_archive import inspect, show
+from inspect_archive import inspect, main, show
 from quality import AUDIT_SCHEMA
 
 
@@ -89,3 +92,97 @@ class Inspect(unittest.TestCase):
             show(inspect(self.folder))
         self.assertIn("TimeoutError", out.getvalue())
         self.assertIn("No accepted forecast cycles", out.getvalue())
+
+
+class CollectionClock(unittest.TestCase):
+    def setUp(self):
+        tmp = TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.folder = Path(tmp.name)
+        self.path = self.folder / "wind.sqlite3"
+        self.db = collect.connect(self.folder)
+        self.addCleanup(self.db.close)
+        self.t = datetime(2026, 12, 14, 6)
+        self.first = self.t - timedelta(hours=6)
+        panel = dict.fromkeys(["A", "B", *collect.AIRPORTS], {})
+        with self.db:
+            self.db.execute("CREATE TABLE settings (key TEXT PRIMARY KEY, value TEXT)")
+            self.db.execute("INSERT INTO settings VALUES ('first',?)", (utc(0),))
+            collect.record(self.db, "panel", b"panel", "local", self.t, panel)
+            collect.record(self.db, "ifs/"+utc(0), b"raw", "local", self.t, {})
+            for source in ("IEM", "A"):
+                collect.record(self.db, "obs/"+source+"/2026-12-14", b"obs", "local", self.t, {})
+            self.db.execute("INSERT INTO station_holds VALUES ('B',?,'location')", (utc(6),))
+            self.db.execute("INSERT INTO events VALUES (?, 'obs/B/2026-12-14','held','held')", (utc(6),))
+            self.db.execute("INSERT INTO collection_runs VALUES (1,?,?,'held',?)",
+                            (utc(6), utc(6), json.dumps({"forecast_backlog": 0})))
+
+    def check(self, when, code):
+        output = io.StringIO()
+        with patch("collect.now", return_value=when), redirect_stdout(output), \
+                patch("collect.fetch", side_effect=AssertionError("Network access")):
+            self.assertEqual(main(["--folder", str(self.folder), "--check"]), code, output.getvalue())
+            status = inspect(self.folder, check_only=True)["collection"]
+        return status, output.getvalue()
+
+    def test_new_cycle_at_exact_boundary_despite_empty_last_report(self):
+        before = self.path.read_bytes()
+        boundary = self.t + timedelta(hours=6)
+        old, _ = self.check(boundary-timedelta(seconds=1), 0)
+        self.assertEqual((old["due"], old["next_eligible_utc"]), (0, utc(12)))
+        current, message = self.check(boundary, 2)
+        self.assertEqual(current["batch"], [utc(6)])
+        self.assertEqual(current["next_eligible_utc"], utc(18))
+        self.assertIn("Forecast backlog at that attempt 0", message)
+        self.assertIn("Forecast cycles due now 1", message)
+        self.assertEqual(self.path.read_bytes(), before)
+
+    def test_gap_behind_newer_acceptance_and_retry_order(self):
+        with self.db:
+            collect.record(self.db, "ifs/"+utc(12), b"ok", "local", self.t+timedelta(hours=12), {})
+            self.db.execute("INSERT INTO events VALUES (?,?,'error','rejected')", (utc(14), "ifs/"+utc(6)))
+        s, _ = self.check(self.t+timedelta(hours=12), 2)
+        self.assertEqual(s["batch"], [utc(6)])
+        s, _ = self.check(self.t+timedelta(days=3), 2)
+        self.assertEqual((s["due"], s["deferred"], len(s["batch"])), (11, 3, 8))
+        self.assertEqual(s["batch"][0], "2026-12-17T00:00:00")
+        self.assertNotIn(utc(6), s["batch"])
+
+    def test_daily_batch_and_hold_reset_on_utc_date(self):
+        s, _ = self.check(self.t, 0)
+        self.assertEqual((s["held"], s["daily"]), (["B"], []))
+        s, _ = self.check(self.t+timedelta(hours=18), 2)
+        self.assertEqual(s["daily"], ["IEM", "A", "B"])
+        self.assertEqual(s["held"], [])
+        self.assertEqual(s["batch"], [utc(18), utc(12), utc(6)])
+        with self.db:
+            self.db.execute("DELETE FROM raw WHERE key='obs/A/2026-12-14'")
+        s, _ = self.check(self.t, 2)
+        self.assertEqual((s["daily"], s["due"]), (["A"], 0))
+
+    def test_unfinished_aborted_and_core_failure_are_not_clear(self):
+        with self.db:
+            self.db.execute("INSERT INTO collection_runs VALUES (2,?,NULL,'started',NULL)", (utc(6),))
+        s, message = self.check(self.t, 2)
+        self.assertEqual(s["state"], "review")
+        self.assertIn("Check the collector process", message)
+        for state, report, expected in (("aborted", {"error": "TimeoutError"}, "TimeoutError"),
+                                         ("incomplete", {"core_flags": ["A"]}, "Core station flags A")):
+            with self.db:
+                self.db.execute("UPDATE collection_runs SET outcome=?,finished_utc=?,report=? WHERE id=2",
+                                (state, utc(6), json.dumps(report)))
+            self.assertIn(expected, self.check(self.t, 2)[1])
+
+    def test_legacy_clock_and_future_receipt_do_not_give_false_zero(self):
+        with self.db:
+            self.db.execute("UPDATE raw SET fetched_utc=? WHERE key='panel'", (utc(7),))
+        self.assertIn("beyond the current UTC clock", self.check(self.t, 1)[1])
+        with self.db:
+            self.db.execute("UPDATE settings SET value=? WHERE key='first'", (utc(1),))
+        self.assertIn("first initialization", self.check(self.t+timedelta(hours=1), 1)[1])
+        with self.db:
+            self.db.execute("DROP TABLE settings")
+        s, message = self.check(self.t, 1)
+        self.assertEqual(s["state"], "unknown")
+        self.assertNotIn("cycles due now 0", message)
+        self.assertFalse(self.db.execute("SELECT 1 FROM sqlite_master WHERE name='settings'").fetchone())

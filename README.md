@@ -2,6 +2,8 @@
 
 Can a seven-day wind forecast help a van camper choose between a few days here and a few days farther down the Baja California peninsula?
 
+**Stage 21 · Is the archive caught up?** Run `python research/inspect_archive.py --check` to [see what is due now](research/operations.md#is-collection-due). The last attempt can show zero backlog even after more forecasts become available. The offline check lists the next batch, any remaining cycles, pending observation requests and the next eligibility time. [Try the timing example in Python](research/learning.md#22-when-does-zero-backlog-go-out-of-date).
+
 **Stage 20 · Could Loreto fill a gap in the wind observations?** The [airport study](research/airport_screen.md) matched Loreto airport with Santa Rosalía within five minutes in 410 of 448 daytime slots. Fifteen of 16 three-day windows passed the coverage rule, but just three had all 24 readings. [Compare the two pairs](research/summary/airport_matches.svg) or [explore the missing hours in Python](research/learning.md#21-how-much-wind-data-can-a-passing-window-lack). The study measures availability. Forecast accuracy at these locations is still unknown.
 
 **Stage 19 · When did moving help?** In a [replay of 22 station comparisons](research/move_study.md), the land forecast suggested six moves away from the usually calmer station with a predicted improvement above 2 mph. Five led to more wind. From the other station all four suggested moves helped, but staying missed some wind relief in 16 cases. [See the tradeoff](research/summary/move_study.svg) or [try different margins in Python](research/learning.md#20-what-does-a-stricter-rule-cost). The planner still uses comfort and travel effort.
@@ -50,7 +52,7 @@ python research/sites.py --refresh
 
 The first command captures due station data. The second audits the local archive. The last builds `data/sites/index.html` and a GeoJSON file from a private CSV. Only sites marked `forecast_point=rounded` send coordinates rounded to 0.01° to Open-Meteo. The station archive uses public station coordinates. Cloning the repository does not install a schedule or include actual campsites.
 
-**Collection health.** Run `python research/inspect_archive.py` for a read-only walkthrough of forecast availability and observation coverage. The collector retains incomplete station responses separately, logs each attempt and excludes unresolved station locations from geographic analysis. See [recovery and station holds](research/operations.md#recovery-and-station-holds) before interpreting a clean integrity check.
+**Collection health.** Run `python research/inspect_archive.py` for the current queue plus a read-only walkthrough of forecast availability and observation coverage. The collector retains incomplete station responses separately, logs each attempt and excludes unresolved station locations from geographic analysis. See [recovery and station holds](research/operations.md#recovery-and-station-holds) before interpreting a clean integrity check.
 
 After the first download, run `python research/sites.py` to rebuild from cached data. Open the HTML file directly in a modern browser. Reload it after a refresh. The atlas flags shared model points and shows the distance from each pin to the forecast grid point.
 
