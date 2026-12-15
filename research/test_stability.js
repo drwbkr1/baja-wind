@@ -1,0 +1,103 @@
+// Run without a private campaign, local clock, network or saved browser state.
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const R=require('./stability.js');
+
+function simulation(speed=()=>5,state='BC',shared=false){
+  const a={id:'a',name:'A',state,lat:29,lon:-114,kind:'dispersed',
+    fee_status:'free_reported',review:'check_local',precision:'site',coast:'Gulf'};
+  const sites=[a,{...a,id:'b',name:'B',lat:29.1}];
+  const weeks=[Array.from({length:8},(_,i)=>{
+    const t=Date.parse('2026-11-02T00:00:00Z')+12*i*3600000;
+    const data={};
+    for(const s of sites){
+      const series=Array.from({length:216},(_,j)=>speed(s.id,i,12*i+j)*1.609344);
+      data[s.id]={lat:shared?a.lat:s.lat,lon:s.lon,km:0,speed:series,
+        gust:series.map(x=>Math.max(x,15*1.609344)),direction:series.map(()=>270)};
+    }
+    return {init:new Date(t).toISOString(),hours:216,data};
+  })];
+  return {sites,weeks,delays:[10,8,11]};
+}
+
+test('fresh advice can flip when home improves without triggering a review',()=>{
+  const data=simulation((id,i)=>id==='a'&&!i?15:5);
+  const original=structuredClone(data);
+  for(const {rows:[a]} of R.run(data).series){
+    assert.equal(a.kind,'move');
+    assert.equal(a.first.kind,'stay');
+    assert.deepEqual([a.first.homeHours,a.first.updatedHomeHours],[0,24]);
+    assert(a.first.originalMoveMisses.includes('hours'));
+    assert.deepEqual([a.first.top,a.first.newTop],['b','a']);
+    assert(a.checks.every(c=>c.state==='held'&&c.before===c.after));
+    assert.equal(a.review,null);
+  }
+  assert.deepEqual(data,original);
+});
+
+test('Daytime rank swaps independently of the recommendation',()=>{
+  const data=simulation((id,i)=>id==='a'?7:i?6:8);
+  const [row]=R.run(data).series[0].rows;
+  assert.deepEqual([row.kind,row.first.kind],['stay','stay']);
+  assert.deepEqual([row.first.top,row.first.newTop],['a','b']);
+  assert.equal(row.checks[0].remaining,24);
+  assert.equal(row.checks.at(-1).remaining,3);
+});
+
+test('same-cell watch is separate and the first alert survives a recovery',()=>{
+  const data=simulation((id,i)=>i===2?15:5,'BCS',true);
+  const {rows}=R.run(data).series[0];
+  for(const row of rows){
+    assert.equal(row.kind,'watch');
+    assert.equal(row.review.index,2);
+    assert.equal(row.review.type,'daytime');
+    assert.equal(row.review.hours,8);
+    assert.equal(row.review.simulated,'2026-11-03T10:00:00.000Z');
+    assert.equal(row.checks[1].after,0);
+    assert.equal(row.checks[2].after,row.checks[2].before);
+    assert(row.checks.slice(1).every(c=>c.state==='worse'));
+    assert.equal(row.checks.at(-1).remaining,2);
+  }
+});
+
+test('a night warning is distinct from a daytime hour loss',()=>{
+  const data=simulation((id,i,h)=>i===1&&[32,33].includes(h)?22:5);
+  const [row]=R.run(data).series[0].rows;
+  assert.equal(row.review.type,'consecutive');
+  assert.equal(row.review.secondHour,'2026-11-03T09:00:00.000Z');
+  assert.equal(row.checks[0].after,24);
+  assert.equal(row.morning.simulated,'2026-11-02T16:00:00.000Z');
+  assert.equal(row.morning.checks.length,3);
+  assert.equal(row.morning.review,null);
+});
+
+test('morning checks follow only 00 UTC runs and compare remaining daytime hours',()=>{
+  const data=simulation((id,i,h)=>i===2&&h>=40?16:5);
+  const [row]=R.run(data).series[0].rows;
+  assert.equal(row.review.index,2);
+  assert.equal(row.morning.review.index,1);
+  assert.equal(row.morning.review.init,row.review.init);
+  assert.equal(row.morning.review.simulated,'2026-11-03T16:00:00.000Z');
+  assert.deepEqual(row.morning.checks.map(c=>c.remaining),[24,16,8]);
+});
+
+test('an earlier check can still catch a severe interval in progress',()=>{
+  const data=simulation((id,i,h)=>i===3&&[44,45].includes(h)?23:5);
+  const [usual,early,later]=R.run(data).series;
+  assert.equal(early.rows[0].review.index,3);
+  assert.equal(usual.rows[0].review,null);
+  assert.equal(later.rows[0].review,null);
+});
+
+test('fail on missing cycles, incomparable dates, changing cells or an incomplete forecast',()=>{
+  const data=simulation();
+  data.weeks[0].splice(3,1);
+  assert.throws(()=>R.run(data));
+  const changed=simulation();
+  changed.weeks[0][1].data.b.lat+=0.1;
+  assert.throws(()=>R.run(changed),/grid changed/);
+  const gap=simulation();
+  gap.weeks[0][3].data.b.speed[12]=null;
+  assert.throws(()=>R.run(gap),/interruption/);
+  assert.throws(()=>R.compare({dates:['a']},{dates:['b']}),/dates changed/);
+});

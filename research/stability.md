@@ -1,0 +1,89 @@
+# How often would we change our minds?
+
+A camper can lose a good afternoon by chasing the best score. A camper can also lose a good afternoon by ignoring a worsening forecast. The [offline replay](stability.py) tests these two problems separately with real forecasts and hypothetical decisions.
+
+## Autumn findings
+
+**A new favorite and a warning about the saved camp are different events.** In 152 scenarios with a choice, the highest Daytime camp changed 28 times after 12 hours. Running the full planner again changed the recommendation nine times. Only two scenarios changed under both rules. Neither count measures trips taken or trips saved.
+
+The opening decisions across all 192 scenarios were 132 stays, 20 potential moves and 40 watches. Every initial move still offered some additional comfortable time in the next forecast, before travel. In six cases the starting camp improved enough for a fresh comparison to favor staying. In two others a stay became a potential move. One move switched destinations for an extra 0.8 Daytime points. All nine changes involved a different model cell.
+
+In one case, staying rose from 10 to 21 comfortable hours and moving slipped from 24 to 23. A camper reviewing only the destination would see little reason to reconsider. Checking the starting camp before departure could spare a drive. Offering that check on demand would preserve the preference for quiet updates. The experiment does not establish the value of sending an extra alert.
+
+### When did plans ask for a review?
+
+| Simulated use | Plans with an early review out of 192 | Distinct planned cells counted once per week |
+|---|---:|---:|
+| Each issue after 10 hours, main comparison | 9 | 7 |
+| Each issue after 8 hours | 17 | 13 |
+| Each issue after 11 hours | 9 | 7 |
+| Once each morning | 3 | 2 |
+
+In the main comparison, two reviews occurred on the first update and seven later. All nine came from two consecutive hours of severe deterioration. These were different scenarios from the nine fresh recommendation changes. The 192 scenarios represented 153 distinct planned cells when counted separately each week. All three morning alerts occurred in the final week and also appeared under the main schedule.
+
+The earlier checks added eight reviews. All eight were daytime declines with four hours left in the afternoon. Two hours later only two hours remained, below the three-hour minimum. In seven cases the first update removed at least four comfortable hours without triggering an immediate review. The hour count and the wind score answer different questions.
+
+**Keep the thresholds provisional.** One week accounted for 13 of the 28 Daytime changes. Weather, locations and comparison sets repeat. No observation tells us which plan actually felt better or which of the extra warnings would have been useful.
+
+## What can a 9 km forecast distinguish here?
+
+The 24 eligible leads used 24 rounded weather points but only 21 distinct IFS cells. The median distance from a catalog pin to the returned grid point was 6.6 km. Four were more than 9 km away, with a maximum of 13.7 km. The provider selected land cells. Some catalog pins represent areas.
+
+| Straight-line distance | Unordered pairs | Pairs sharing one forecast cell |
+|---|---:|---:|
+| Up to 10 km | 3 | 2 |
+| Up to 20 km | 10 | 3 |
+| Up to 100 km | 46 | 3 |
+
+The rows are cumulative and precede fee and direction filters. A shared cell cannot resolve a difference in shelter. Separate cells allow a comparison but tell us nothing about its accuracy at the two sites. This small convenience sample supports keeping the atlas's shared-cell exclusion. It cannot estimate how frequently the problem occurs along the whole peninsula.
+
+## Design
+
+This is a retrospective development study. The eight weeks start on Mondays from October 5 through November 23, 2026, within the autumn pilot period. Each week uses eight [ECMWF IFS runs via Open-Meteo](https://open-meteo.com/en/docs/single-runs-api), every 12 hours from Monday 00 UTC through Thursday 12 UTC. All decisions cover Tuesday through Thursday in local time. No winter observations, saved user decisions, travel history or actual trip outcomes enter the replay.
+
+We froze one private catalog and used it for every week. It describes camping leads at the time of this experiment. It cannot establish their historical availability. Each eligible camp takes a turn as the starting point. The default planner allows reported or verified free alternatives up to 100 km away in a straight line. It excludes alternatives in the starting forecast cell. It permits either travel direction and both coasts, leaving setup time unknown and departure on the first date. This measures the initial wind comparison before any travel adjustment. No route is inferred.
+
+### Would a fresh comparison change the destination?
+
+Compare Monday's two model runs. Hold the three dates, settings, eligible alternatives and model points fixed. Count changes in the selected camp under each rule.
+
+* **Highest Daytime** chooses the largest unrounded three-day mean, including the current site. Exact ties favor staying, then the nearer site and then its identifier. This benchmark ignores the General score, travel costs and the size of the advantage.
+* **Fresh planner** issues a separate recommendation from the same origin on the second run. A change may be a move becoming a stay, a stay becoming a move or a different destination for a move.
+* **Saved plan** inspects the original decision for deterioration. It cannot automatically change the destination. Counting its lack of automatic switches as a performance improvement would be circular. We measure how often it requests review and how often it holds when a fresh comparison would differ.
+
+Compare the first two runs only. Starting a new three-day plan on Tuesday would shift the dates. Watch cases lack an eligible alternative. Exclude them from switches, retain them for deterioration monitoring. The fresh comparisons never replace the plans under review.
+
+### Would the saved plan ask for a review?
+
+The [replay adapter](stability.js) runs the same [hourly scoring](wind.js) and [planner](planner.js) code as the atlas. It simulates access ten hours after each initialization. At each of the seven later runs it checks the original camp choice, settings and remaining hours until the scheduled review at 5 PM Thursday. An alert persists, so we count only its first appearance. The two [review rules](operations.md#stable-relocation-plans) address a large decline across a daytime period or two consecutive severe declines, including overnight hours.
+
+A separate calculation counts the remaining daytime hours scoring at least 80 in each forecast, using identical hours for the two counts. Losing four comfortable hours in the first update is a descriptive half-day check. Crossing the threshold by a fraction can remove hours from the count. This alone need not trigger an alert. For an initial move we also check whether it still passes the original tests and whether the new forecast promises any extra comfortable hours over staying at home.
+
+Repeat the checks at eight and eleven hours after initialization. These are sensitivity checks on the same forecasts. An additional exploratory schedule opens the atlas once at 16 UTC each day, 8 or 9 AM locally. It uses the latest available 00 UTC run under the ten-hour assumption. It starts with an identical plan and sees three later runs. A short-lived change between morning visits may go unseen. The schedules describe hypothetical use. They cannot establish the actual historical publication time or when anyone would have opened the atlas.
+
+### What counts as evidence?
+
+Each camp-week is a scenario. Neighbors can share forecasts, destinations and regional weather. We report the number of distinct planned forecast cells each week and count a cell only once within that week if several plans trigger review there. The eight travel windows do not overlap. The weather can still be related across weeks. We use descriptive counts with no independent-trial assumptions, significance tests or extrapolation to winter.
+
+The review threshold and the 80-point cutoff express preferences. Neither an alert nor a later forecast establishes what actually happened. A comparison against measured wind and independent camping outcomes is needed to assess whether alerts helped, whether changes were missed and whether packing up paid off.
+
+## Reproduce the replay
+
+Read [the weekly counts](summary/stability.csv) or try the [Python exercise](learning.md#6-how-often-does-a-new-forecast-change-the-choice) without private data. The first column gives Monday's initialization date. The switch counts use `compared`. The alert counts use `plans`. The column `both_schedules` counts plans that triggered at least one alert under both the ten-hour and morning-only schedules, even if at different times.
+
+To rerun from the original private snapshot with Python 3.12 and Node.js, use these commands from the project root. They run offline.
+
+```sh
+python research/stability.py
+python research/stability.py --weekly
+python research/stability.py --save
+```
+
+The last command writes a private, content-addressed JSON report under `data/experiments/stability-v1`. It includes scenario identifiers, model points, dates, hourly counts, the first alert, settings, software versions, input hashes and source code hashes. Keep it and the snapshot out of Git. Only the aggregate CSV is intended for publication.
+
+For a **new private acquisition**, prepare the [private catalog](operations.md) first. Run `python research/stability.py --fetch` only if the provider's [terms](https://open-meteo.com/en/terms) and usage limits permit the workload. The command sends only unique weather points rounded to 0.01° for eligible camping leads marked `forecast_point=rounded`. The study supports one batch of up to 40 points per issue. Rerunning acquisition with the same catalog skips existing validated files. A changed roster or damaged file stops the run. Keep the original snapshot intact. A fresh download can differ from the published experiment.
+
+* Each saved response includes its actual retrieval time, source, request, initialization and response digest. Simulated clocks are passed to the atlas modules in memory. No historical reply enters the operational forecast cache, decision storage or station archive.
+* Check the query and response sequence, UTC timestamps, 216 hourly leads, units, geographic alignment, and agreement within each shared grid cell. Require the same grid assignment throughout the study. Wind and gusts arrive in km/h and the atlas converts them to mph.
+* Preserve every scheduled issue in the manifest. A missing issue excludes its entire week and produces a nonzero exit. Incomplete snapshots cannot produce the weekly CSV. Invalid files or mismatched comparisons stop the replay.
+* The aggregate table derives from modified ECMWF data via Open-Meteo under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Exact numerical reconstruction requires the original private panel and forecast replies.

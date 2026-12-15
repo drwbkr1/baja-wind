@@ -10,6 +10,8 @@
 !/research/planner-ui.js
 !/research/test_planner.js
 !/research/test_review.js
+!/research/stability.js
+!/research/test_stability.js
 !/research/*.md
 !/research/summary/
 !/research/summary/*.csv

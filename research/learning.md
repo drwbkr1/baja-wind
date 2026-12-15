@@ -131,3 +131,34 @@ print("Wait one day", outdoor_hours(1))
 ```
 
 The totals are 8, 16 and 21. Waiting preserves eight hours at home and costs three hours on the second morning. Both trips end on the same date. Try changing the setup time. The [planner](planner.js) also checks wind scores, losses on individual days and travel effort. The largest total alone cannot decide whether to pack up.
+
+
+## 6. How often does a new forecast change the choice?
+
+In one simulated trip, the forecast for the starting camp improved from 10 to 21 comfortable hours over three days. The destination slipped from 24 to 23. The fresh planner would stay. The saved plan saw only a slight decline where the camper intended to go. Both answers follow their rules. Which comparison would you want to see before packing up?
+
+Try this exercise from the project root. It uses only the [weekly totals](summary/stability.csv) and the Python standard library.
+
+```python
+import csv
+from pathlib import Path
+
+with Path("research/summary/stability.csv").open(encoding="utf-8") as data:
+    weeks = list(csv.DictReader(data))
+
+def total(column):
+    return sum(int(week[column]) for week in weeks)
+
+print("With alternatives", total("compared"))
+print("Highest Daytime changed", total("daytime_changes"))
+print("Fresh planner changed", total("fresh_changes"))
+print("Changed while the saved plan held", total("changed_without_review"))
+print("All plans monitored", total("plans"))
+print("Early reviews", total("reviews"))
+print("Reviews on morning checks", total("morning_reviews"))
+print("Reviews on both schedules", total("both_schedules"))
+```
+
+A watch means the starting camp had no qualifying alternative. That camp can still get windier. Verify that `total("compared") + total("watch") == total("plans")`. Compare `reviews` with `reviewed_cell_weeks` to see how often plans shared the same weather signal. Inspect one week at a time before drawing conclusions from the total.
+
+For the next step, follow [the replay](stability.md) from `prepare` in [Python](stability.py) to `episode` and `follow` in [JavaScript](stability.js). The former assembles validated forecast issues. The latter use the atlas's own decision rules. Can you explain why a different morning routine changes the review count even though the underlying forecasts are identical?

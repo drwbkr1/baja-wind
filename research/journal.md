@@ -4,8 +4,16 @@
 
 1. Verify the existing schedule against actual unattended collection receipts. Manual recovery is verified.
 2. Track forecast eligibility against the frozen [winter protocol](protocol.md) and report attrition at follow-up.
-3. Test the stability of decisions over consecutive forecast issues. Keep drive times unknown until road entrances and travel assumptions can be validated.
+3. Test an optional pre-departure check of the original move against staying. Preserve the saved destination and avoid extra alerts. Keep drive times unknown until road entrances and travel assumptions can be validated.
 4. Address geographic gaps, evaluate directional exposure and test transfer across coastal sectors. Advance a correction only when it helps decisions on held-out data.
+
+## 2026-12-15 UTC · Autumn decision replay
+
+**Research only.** Replayed [Stage 8](https://github.com/drwbkr1/baja-wind/commit/0c78615e11ce0bd76559d51738494901f3118d60) on 64 historical IFS runs over eight weeks. A fresh recommendation changed in 9 of 152 comparisons, versus 28 for the highest Daytime score. Six moves became stays as the starting camp improved. The nine early reviews in the main simulation were in different scenarios from the nine changes. See the [study](stability.md), [weekly totals](summary/stability.csv) and [learning companion](learning.md#6-how-often-does-a-new-forecast-change-the-choice).
+
+**Checks.** Rebuilt the private report twice from the original responses and obtained identical bytes. An independent Python calculation used the raw hourly fields, a separate distance calculation and system time zone offsets. It reproduced choices, remaining comfortable hours and first alerts for 4,608 simulated updates across four schedules. These checks reuse the same 192 scenarios. The study contains no prospective scores and no observed campsite outcomes.
+
+**Decision.** Leave saved-plan behavior and collection unchanged. Test how to show an updated travel benefit on request without treating an improving home forecast as an emergency. Resolve the practical value of afternoon alerts with independent evidence before adjusting the three-hour rule.
 
 ## 2026-12-15 UTC · Stage 8 · Compare departure dates
 

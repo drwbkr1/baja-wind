@@ -38,6 +38,12 @@ In eight weeks of autumn 2026, a 9 km forecast had a mean absolute error of **2.
 
 This pilot measures wind speeds at selected weather stations. Campsite shelter, winter performance and the benefit of changing locations remain open questions.
 
+## Would the next forecast change the plan?
+
+The [decision replay](research/stability.md) used 64 historical forecasts across eight autumn weeks. In 152 simulated comparisons with alternatives, choosing the highest Daytime score changed the selected camp 28 times after 12 hours. A fresh planner comparison changed it nine times. Six proposed moves became stays as conditions at the starting camp improved.
+
+Across all 192 saved scenarios, including those without an alternative, the main twice-daily schedule triggered nine early reviews. Checking once each morning triggered three. The [weekly counts](research/summary/stability.csv) and [Python exercise](research/learning.md#6-how-often-does-a-new-forecast-change-the-choice) show how the forecasts changed. No camper outcomes were observed.
+
 ## Prospective station study
 
 The [winter protocol](research/protocol.md) fixes four training weeks, a week of separation and four test weeks before the first eligible forecast on December 21, 2026. It compares raw IFS with simple corrections and checks whether forecasts detect changes in which station is calmer. There are no winter results yet.
@@ -55,10 +61,10 @@ Python 3.12, standard library only. The tests use synthetic cases and the public
 
 ```sh
 python -m unittest discover -s research -v
-node --test research/test_wind.js research/test_planner.js research/test_review.js
+node --test research/test_wind.js research/test_planner.js research/test_review.js research/test_stability.js
 ```
 
-Node.js is only needed to run the browser calculation tests. To collect a snapshot and evaluate the pilot, run these commands in order. Use a fresh folder for new observations. The 90-day reports roll forward. **Exact reconstruction requires the original December 14 snapshot**, which is stored privately. Fresh reports will eventually lack the study dates. The scoring script is specific to the study period and station roster.
+Node.js runs the browser calculation tests and the retrospective decision replay. To collect a snapshot and evaluate the station pilot, run these commands in order. Use a fresh folder for new observations. The 90-day reports roll forward. **Exact reconstruction requires the original December 14 snapshot**, which is stored privately. Fresh reports will eventually lack the study dates. The scoring script is specific to the study period and station roster.
 
 ```sh
 python research/acquire.py data/pilot obs
