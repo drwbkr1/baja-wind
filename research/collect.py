@@ -8,6 +8,7 @@ import json
 import math
 import sqlite3
 import time
+from collections import Counter
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from urllib.error import HTTPError
@@ -264,9 +265,10 @@ def replay_forecasts(db, checked):
 
 
 def verify_archive(db):
-    """Operational audit. The winter protocol keeps its own eligible-issue comparison."""
+    """Offline operational audit. Keep winter enrollment and scoring separate."""
     verify(db)
-    return replay_forecasts(db, now())
+    checked = now()
+    return replay_forecasts(db, checked), replay_observations(db, checked)
 
 
 def parse_sivea(data, k, meta):
@@ -318,6 +320,106 @@ def clean(rows, fetched):
     return [r for k,r in unique.items() if k not in conflicts], len(conflicts)
 
 
+def observation_url(k, panel, t, gap, refresh):
+    if k == "IEM":
+        days = max(90 if refresh else 7, gap + 1)
+        return metar_url(t - timedelta(days=days), t + timedelta(days=1))
+    return SIVEA + "getReporteEstacion.php?" + urlencode(
+        dict(tipo=3 if refresh else 2, nombre_estacion=panel[k]["name"]))
+
+
+def observation_receipt(record, panel, previous, checked):
+    """Check one daily source against the roster, request, clock and receipt metadata."""
+    key, fetched, url, packed, metadata = record
+    _, k, label = key.split("/")
+    require(k == "IEM" or (k in panel and k not in AIRPORTS), key + " unknown observation source")
+    day, when = datetime.fromisoformat(label), datetime.fromisoformat(fetched)
+    require(label == day.date().isoformat() and when.tzinfo is None and fetched == stamp(when)
+            and day <= when <= checked, key + " invalid receipt time")
+    info = json.loads(metadata)
+    require(isinstance(info, dict) and "days_since_fetch" in info, key + " incomplete metadata")
+    gap, last = info["days_since_fetch"], previous.get(k)
+    if last is None:
+        require(gap is None, key + " missing previous receipt")
+        gap = 90
+    else:
+        # The key dates the start of collection. A download may finish after midnight.
+        latest_start = min(when, day + timedelta(days=1, seconds=-1))
+        require(type(gap) is int and max(0, (day - last).days) <= gap <= (latest_start - last).days,
+                key + " inconsistent receipt sequence")
+    previous[k] = when
+    # A quiet station can trigger a longer request even after a recent fetch.
+    modes = (True,) if gap >= 6 or day.day == 1 else (False, True)
+    allowed = {observation_url(k, panel, day, gap, mode): mode for mode in modes}
+    require(url in allowed, key + " observation request mismatch")
+    data = gzip.decompress(packed)
+    parsed = parse_metar(data) if k == "IEM" else parse_sivea(data, k, panel[k])
+    rows, conflicts = clean(parsed, when)
+    require(rows or (k != "IEM" and allowed[url]), key + " empty report without long station request")
+    require(all(r[0] in panel for r in rows), key + " station outside panel")
+    for field, value in (("rows", len(rows)), ("conflicts", conflicts),
+                         ("latest", max((r[1] for r in rows), default=None))):
+        require(field in info and type(info[field]) is type(value) and info[field] == value,
+                f"{key} {field} mismatch")
+    return rows, conflicts
+
+
+def check_observation_sources(db):
+    """Historical receipts survive a location hold. They must remain excluded."""
+    bad = db.execute("""SELECT e.source_key FROM events e LEFT JOIN raw r ON r.key=e.source_key
+                        WHERE e.outcome='ok' AND e.source_key GLOB 'obs/*'
+                        AND (r.key IS NULL OR r.fetched_utc>e.at_utc) LIMIT 1""").fetchone()
+    if bad:
+        raise ValueError(bad[0] + " successful observation event lacks a timely receipt")
+    # The original archive format predates station holds and quarantine.
+    if not db.execute("SELECT 1 FROM sqlite_master WHERE name='quarantine'").fetchone():
+        return
+    held = holds(db)
+    for key, reason, info in db.execute("""SELECT source_key, reason, info FROM quarantine
+                                          WHERE source_key GLOB 'obs/*'"""):
+        if reason.startswith("IdentityConflict ") or json.loads(info).get("held"):
+            require(key.split("/")[1] in held, key + " missing station hold")
+    for k, detected in db.execute("SELECT station,detected_utc FROM station_holds"):
+        require(not db.execute("SELECT 1 FROM located_observation WHERE station=? LIMIT 1",
+                               (k,)).fetchone(), k + " held reports available for location analysis")
+        require(not db.execute("SELECT 1 FROM raw WHERE key GLOB ? AND fetched_utc>? LIMIT 1",
+                               ("obs/" + k + "/*", detected)).fetchone(), k + " receipt after hold")
+
+
+def replay_observations(db, checked):
+    """Check every accepted version, including old corrections and unchanged overlaps."""
+    panel = roster(db) if exists(db, "panel") else {}
+    check_observation_sources(db)
+    counts, previous = Counter(), {}
+    for record in db.execute("""SELECT key,fetched_utc,url,compressed,info FROM raw
+                                WHERE key GLOB 'obs/*' ORDER BY key"""):
+        key = record[0]
+        rows, conflicts = observation_receipt(record, panel, previous, checked)
+        counts["receipts"] += 1
+        counts["conflicts"] += conflicts
+        for station, valid, speed, direction, gust in rows:
+            values = speed, direction, gust
+            # Indexed predecessor lookup bounds memory to one download. Earlier
+            # versions have their own checks. A final census catches all extras.
+            matches = db.execute("""SELECT source_key,speed_kmh,from_deg,gust_kmh FROM observation
+                                    WHERE station=? AND valid_utc=? AND source_key<=?
+                                    ORDER BY source_key DESC LIMIT 2""", (station, valid, key)).fetchall()
+            current = matches.pop(0) if matches and matches[0][0] == key else None
+            if matches and values == matches[0][1:]:
+                require(current is None, f"{key} {station} {valid} redundant observation version")
+                counts["unchanged"] += 1
+                continue
+            require(current is not None, f"{key} {station} {valid} missing observation version")
+            if values != current[1:]:
+                fields = ("speed_kmh", "from_deg", "gust_kmh")
+                field = next(name for name, a, b in zip(fields, values, current[1:]) if a != b)
+                raise ValueError(f"{key} {station} {valid} {field} differs from receipt")
+            counts["revisions" if matches else "first"] += 1
+    total = db.execute("SELECT count(*) FROM observation").fetchone()[0]
+    require(total == counts["first"] + counts["revisions"], "Unexpected stored observation version")
+    return counts
+
+
 def save_obs(db, k, panel, t):
     prefix = "obs/"+k+"/"
     key = prefix + t.date().isoformat()
@@ -330,13 +432,9 @@ def save_obs(db, k, panel, t):
     # Recover upstream delays and periodically revisit older observations for corrections.
     age = max(reported_age(site) for site in ids)
     refresh = max(gap, age) >= 6 or t.day == 1
-    if k == "IEM":
-        url = metar_url(t-timedelta(days=max(90 if refresh else 7,gap+1)), t+timedelta(days=1))
-    else:
-        url = SIVEA+"getReporteEstacion.php?"+urlencode(
-            dict(tipo=3 if refresh else 2, nombre_estacion=panel[k]["name"]))
     hold = holds(db).get(k)
     while True:
+        url = observation_url(k, panel, t, gap, refresh)
         data = fetch(url)
         when = now()
         try:
@@ -353,7 +451,6 @@ def save_obs(db, k, panel, t):
             break
         # A quiet station may have no reports for a week. Check its 90-day file.
         refresh = True
-        url = SIVEA+"getReporteEstacion.php?"+urlencode(dict(tipo=3, nombre_estacion=panel[k]["name"]))
     if hold:
         log_rejection(db, key, data, url, stamp(when), ValueError(hold), held=True)
         return "held"
@@ -462,7 +559,8 @@ def collect_due(db, folder, t, run_id):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--folder", type=Path, default=HOME)
-    parser.add_argument("--verify", action="store_true", help="Offline integrity audit only")
+    parser.add_argument("--verify", action="store_true",
+                        help="Check downloads, forecast values and observation history offline, read-only")
     args = parser.parse_args()
     if args.verify:
         require((args.folder / "wind.sqlite3").is_file(), "No archive")
@@ -471,8 +569,11 @@ if __name__ == "__main__":
     try:
         if args.verify:
             connection.execute("BEGIN")
-            issues, rows = verify_archive(connection)
+            (issues, rows), obs = verify_archive(connection)
             print(f"Archive integrity verified. Matched {rows} forecast rows to {issues} accepted issues.")
+            print(f"Checked {obs['receipts']} observation downloads. Matched {obs['first']} first reports "
+                  f"and {obs['revisions']} revisions. Verified {obs['unchanged']} unchanged repeats "
+                  f"and {obs['conflicts']} excluded conflicts.")
         else:
             raise SystemExit(collect(connection, args.folder))
     finally:

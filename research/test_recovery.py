@@ -62,9 +62,11 @@ class Recovery(unittest.TestCase):
 
     def test_partial_run_keeps_all_missing_fields_then_recovers_once(self):
         partial = self.forecast(True)
-        with self.db:
-            for name in ("A","B","IEM"):
-                c.record(self.db, "obs/"+name+"/2026-12-15", b"obs", "local", self.now, {})
+        self.enterContext(patch("collect.AIRPORTS", ["B"]))
+        airport = b"station,valid,sknt,drct,gust\nB,2026-12-15 00:00,4,35,M\n"
+        with patch("collect.fetch", side_effect=[self.observation(30), airport]):
+            for name in ("A", "IEM"):
+                c.save_obs(self.db, name, self.panel, self.now)
         for _ in range(2):
             code, status = self.collect(lambda url: partial)
             self.assertEqual((code, status["forecast_backlog"], status["cycles"]), (1,1,0))
@@ -93,7 +95,9 @@ class Recovery(unittest.TestCase):
         self.assertEqual([r[0] for r in self.db.execute("SELECT outcome FROM collection_runs ORDER BY id")],
                          ["incomplete","incomplete","ok","ok"])
         with patch("collect.now", return_value=self.now+timedelta(hours=1)):
-            self.assertEqual(c.verify_archive(self.db), (1,336))
+            forecasts, observations = c.verify_archive(self.db)
+            self.assertEqual(forecasts, (1,336))
+            self.assertEqual(observations["first"], 2)
         self.db.execute("DELETE FROM forecast")
         with self.assertRaisesRegex(ValueError, "normalized forecast cycle"):
             c.verify(self.db)
@@ -108,7 +112,7 @@ class Recovery(unittest.TestCase):
             c.save_run(self.db, self.init, self.panel)
         with patch("collect.fetch", side_effect=AssertionError("Audit contacted provider")):
             before = self.db.total_changes
-            self.assertEqual(c.verify_archive(self.db), (1,336))
+            self.assertEqual(c.verify_archive(self.db)[0], (1,336))
             self.assertEqual(before, self.db.total_changes)
             for column, lead, value in [
                 ("speed_kmh",3,4.5), ("from_deg",41,6), ("gust_kmh",0,0),
@@ -122,7 +126,7 @@ class Recovery(unittest.TestCase):
                     with self.assertRaisesRegex(ValueError, f"B lead {lead} {column} differs"):
                         c.verify_archive(self.db)
                     self.db.rollback()
-            self.assertEqual(c.verify_archive(self.db), (1,336))
+            self.assertEqual(c.verify_archive(self.db)[0], (1,336))
 
     def test_audit_checks_request_order_clock_and_counts_even_for_matching_winds(self):
         with patch("collect.fetch", return_value=self.forecast(False)):
@@ -143,14 +147,14 @@ class Recovery(unittest.TestCase):
     def test_audit_counts_only_accepted_runs_and_checks_more_than_the_latest(self):
         with patch("collect.fetch", return_value=self.forecast(True)), self.assertRaises(c.IncompleteForecast):
             c.save_run(self.db, self.init, self.panel)
-        self.assertEqual(c.verify_archive(self.db), (0,0))
+        self.assertEqual(c.verify_archive(self.db)[0], (0,0))
         for _ in range(2):
             with patch("collect.fetch",return_value=self.forecast(False)), patch("collect.now",return_value=self.now):
                 c.save_run(self.db, self.init, self.panel)
             self.init += timedelta(days=1)
             self.now += timedelta(days=1)
         with patch("collect.now",return_value=self.now):
-            self.assertEqual(c.verify_archive(self.db), (2,672))
+            self.assertEqual(c.verify_archive(self.db)[0], (2,672))
             self.db.execute("UPDATE forecast SET gust_kmh=0 WHERE init_utc=(SELECT min(init_utc) FROM forecast)")
             with self.assertRaisesRegex(ValueError, "2026-12-14.*lead 0 gust_kmh"):
                 c.verify_archive(self.db)

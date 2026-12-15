@@ -954,3 +954,28 @@ with open("research/summary/sampling_changes.csv", encoding="utf-8") as f:
 On the complete windows, the count of leads drops from 13 to 12. Subtraction alone suggests one change. Two leads disappeared and one appeared, so **three comparisons changed**. A flip would change which station was ahead by at least three hours while leaving the total count alone.
 
 Try changing `"all"` to `"north"` and then `"south"`. Which region gained a lead? Compare only the first row from each run. The other rows reuse many of the same hours. A qualifying speed advantage is one part of a travel decision. Gusts, the drive and time spent setting up can still make staying the better choice.
+
+## 35. Which reading was available?
+
+Imagine a weather station reporting on a single 9 AM observation. The first file has no wind speed. The next file fills it in with zero. Later the provider corrects it to 12 km/h. Each file refers to the same 9 AM measurement. When could we have used each value?
+
+```python
+from datetime import datetime
+
+def utc(hour):
+    return datetime(2026, 12, 15, hour)  # All times in UTC for this example
+
+received = [(utc(10), None), (utc(11), 0), (utc(12), 0), (utc(14), 12)]
+versions = []
+for receipt, speed in received:
+    if not versions or speed != versions[-1][1]:
+        versions.append((receipt, speed))
+
+for cutoff in [10, 11, 12, 14, 15]:
+    known = [speed for receipt, speed in versions if receipt < utc(cutoff)]
+    print(cutoff, known[-1] if known else "no report yet")
+```
+
+At 10 the first file misses the strict cutoff. At 11 we have a report with missing speed. At noon the answer is zero. The noon repeat adds no version. Even at 14 the answer is still zero because the correction arrived exactly at the cutoff. At 15 we can use 12 km/h.
+
+Try replacing `<` with `<=`. Which three answers change? Now change the noon report to 5 km/h. The archive needs another version even though the final answer stays at 12. The [observation audit](operations.md#checking-observation-history) checks this history for all three wind fields, including changes to gust or direction alone.

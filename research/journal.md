@@ -2,13 +2,21 @@
 
 ## Roadmap
 
-1. Verify the existing schedule against actual unattended collection receipts and scheduler history. Use the current queue to spot gaps. Manual recovery is verified.
+1. Verify the existing schedule against actual unattended collection receipts and scheduler history. Use the current queue to spot gaps. Manual recovery is verified. Check the [observation history](operations.md#checking-observation-history) again when the first provider revision arrives.
 2. Track forecast eligibility against the frozen [winter protocol](protocol.md) and report attrition at follow-up.
 3. Preserve Ensenada for a new location test. Confirm dated instrument height, exposure, averaging, timestamp meaning, independence and permitted uses before comparing winds within the shared grid cell. Resolve the conflicting positions for CICESE channel SNQL before any geographic analysis of its readings. Confirm exposure and timing for the possible Loreto airport and Santa Rosalía comparison. Keep these studies separate from the winter benchmark.
 4. Seek independent overnight van evidence for the five remaining starting camps without a free beach comparison within 100 km. Prioritize the northern Gulf, where no free beach lead yet qualifies. Check entrances and whether nearby camps with different model points experience the forecast wind contrast.
 5. Collect more independent weather episodes and locations before calibrating the atlas wind examples. The autumn replay had just two changes in which station was calmer. Seek cases with larger changes and simultaneous measurements, then compare comfortable hours after travel against staying.
 6. Compare the assumed detours and setup times in the [second drive study](drive_study.md) with actual trip evidence if it becomes available. Test [setup cutoffs](stability.md#when-does-a-move-depend-on-early-setup) on more weather events. Keep unverified routes out of operational recommendations.
 7. Verify what each station's wind and gust reports represent before extending the [sampling study](sampling.md) to comfort. Keep individual reports and score both the ranking and the size of the advantage. Evaluate the effect of shared weather and of losing southern observations.
+
+## 2026-12-15 UTC · Stage 34 · Checking the history behind each observation
+
+**Change.** The [offline archive audit](operations.md#checking-observation-history) now compares every stored station and airport observation with the accepted downloads. It checks for missing, altered and extra versions, distinguishes unchanged repeats from corrections, and checks the exclusion of stations on hold. The [exercise](learning.md#35-which-reading-was-available) traces a missing speed, a zero and a later correction across several decision times.
+
+**Evidence.** Across 57 accepted downloads on December 14 and 15, the audit found 312,050 first reports and 23,857 unchanged repeats. There were no observed corrections or conflicting duplicates within those files. An independent read of both station layouts and the airport files reproduced the observation rows, the latest versions and the 305,363 reports in the geographic view. The remaining 6,687 reports belonged to the held station. The previous and updated collectors produced identical requests, receipt metadata and rows on an offline replay.
+
+**Checks.** On an in-memory backup, changed a speed, removed a report, reassigned a source, removed the location hold and added an invented row in separate trials. Each passed the earlier database and hash checks and failed the new audit. The restored copy passed. Original archive and status hashes stayed unchanged. Synthetic tests covered delayed reports, corrections, reversions, conflicts and a download finishing after midnight. The station forecast parser, winter protocol, collection schedule and atlas decisions are unchanged.
 
 ## 2026-12-15 UTC · Stage 33 · Measuring the size of the wind advantage
 

@@ -6,12 +6,14 @@ The offline atlas compares Daytime and General comfort, accounts for driving and
 
 [Plan a stay](research/operations.md#stable-relocation-plans) · [Check a forecast](research/operations.md#checking-a-saved-forecast) · [Explore the evidence](research/feasibility.md) · [Learn with Python](research/learning.md)
 
+**Stage 34 · Which wind reading was available?** The [offline audit](research/operations.md#checking-observation-history) checks each stored observation and correction against the original downloads. It also checks that stations with unresolved locations stay out of geographic analysis. [Try a late correction in Python](research/learning.md#35-which-reading-was-available).
+
 **Stage 33 · Would the wind advantage last?** In a [station study](research/sampling.md), checking six readings per hour kept the same location ahead in all 14 complete comparisons. Three leads crossed the three-hour threshold. [Compare the forecasts](research/summary/sampling.svg) or [explore the counts in Python](research/learning.md#34-did-the-three-hour-lead-hold).
 
-**Stage 32 · How early would we need to arrive?** When a move depends on early setup, the [planner](research/operations.md#what-is-left-after-the-drive) shows the latest qualifying hour beside the decision. **Check before leaving** compares the saved and updated times for the same trip. [Try a two-day drive in Python](research/learning.md#33-how-late-can-we-set-up).
-
 <details>
-<summary>Earlier releases · stages 13–31</summary>
+<summary>Earlier releases · stages 13–32</summary>
+
+**Stage 32 · How early would we need to arrive?** When a move depends on early setup, the [planner](research/operations.md#what-is-left-after-the-drive) shows the latest qualifying hour beside the decision. **Check before leaving** compares the saved and updated times for the same trip. [Try a two-day drive in Python](research/learning.md#33-how-late-can-we-set-up).
 
 **Stage 31 · Which camps tie for the best score?** Open the [tie below the picks](research/operations.md#when-camps-tie) to see every camp sharing the top displayed score. The atlas groups camps that share one forecast point. In one seven-day outlook, seven camps tied for first on the same day. [Count the ties in Python](research/learning.md#32-how-many-camps-share-the-top-score).
 

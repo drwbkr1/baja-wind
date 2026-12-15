@@ -12,7 +12,7 @@ Run `python research/collect.py` from the project root. The command is designed 
 - Once per UTC date, capture a rolling report from each [SIVEA](https://smn.conagua.gob.mx/tools/GUI/sivea_v3/sivea.php) station and one batch of routine [IEM airport reports](https://mesonet.agron.iastate.edu/request/download.phtml?network=MX__ASOS). Start with 90 days and normally refresh seven days. Use longer windows on the first of the month and after delays of six days or longer. SIVEA's rolling window limits recovery after long outages. New reports can also revise old observations.
 - Missing fields remain null. Speeds and gusts are in km/h and directions in degrees from north. Airport speeds are converted from knots. SIVEA screening retains speeds through 150 km/h and gusts through 200 km/h. These limits are screening choices. Raw payloads retain all original values. Conflicting duplicate station timestamps in one download are excluded from the normalized table.
 - A station gets a flag if it lacks a valid speed in 24 hours or its valid speeds in 48 hours are all zero. These checks do not establish calibration or site quality. Collector errors, pending forecast gaps and flags on any of the six pilot sites cause nonzero exit. Other station flags remain visible in `status.json`.
-- Retrying skips completed keys and reattempts missing ones. Avoid simultaneous writers. Run `python research/collect.py --verify` for a database, digest and [forecast value check](#checking-forecast-values). Use SQLite's backup API for a consistent backup when a writer might be active.
+- Retrying skips completed keys and reattempts missing ones. Avoid simultaneous writers. Run `python research/collect.py --verify` to check the database, downloads, [forecast values](#checking-forecast-values) and [observation history](#checking-observation-history). Use SQLite's backup API for a consistent backup when a writer might be active.
 
 ## Is collection due?
 
@@ -62,7 +62,27 @@ The audit checks the station sequence, request URL, initialization, plausible UT
 
 If a value differs, the command reports the issue, station, lead and column. Stop using the affected rows, keep the original download and inspect a backup before attempting repairs. The audit does not modify or refetch anything. If the collector changes its request format, preserve and test the earlier format for existing issues.
 
-This comparison can detect a changed database value when the downloaded file is intact. The audit and collector share a parser. A consistent error in that parser could pass. A plausible timestamp alone cannot prove the time of receipt. The command does not reconstruct observation revisions, settle station holds or test the schedule. The [winter study](protocol.md) retains its own enrollment and scoring checks.
+This comparison can detect a changed database value when the downloaded file is intact. The audit and collector share a parser. A consistent error in that parser could pass. A plausible timestamp alone cannot prove the time of receipt. The [winter study](protocol.md) retains its own enrollment and scoring checks.
+
+### Checking observation history
+
+The same `--verify` command reads every accepted daily observation download. The second output line counts first reports, revisions, unchanged repeats and excluded conflicts. A report here is a station and exact UTC timestamp, even when some measurements are missing.
+
+| What the collector receives | What the audit expects |
+|---|---|
+| First report for this station and time | One row linked to this download, even for a delayed report |
+| Same speed, direction and gust as the last version | No additional row |
+| Any field changes, including missing to zero or a return to the original value | One additional row linked to this download |
+| Identical copies within a file | A single comparison |
+| Conflicting copies within a file | Exclude that station and timestamp from this file. Retain any older version |
+
+The audit checks each request against the station panel and allowed download windows. It checks UTC dates, receipt order, plausible elapsed days, accepted row counts, conflicts and the latest timestamp. A download can finish after the date on its key. A logged success must have a receipt by the time of the event. A receipt can survive an interruption before the event gets written.
+
+For each report the audit looks up the stored version and its predecessor by station, timestamp and source key. It compares wind speed and gust in km/h and direction in degrees. A final row count catches extra versions, including rows tied to unrelated downloads. Only one download needs to fit in memory at a time. The command never writes a repair or requests a new report.
+
+On archives with quarantine records, a recorded location conflict or held response must have a corresponding station hold. The audit checks that held stations have no rows in `located_observation` and no newly accepted downloads after detection. **First reports include held history.** A clean result leaves the hold in place. Older archives without quarantine keep their original schema.
+
+If verification fails, preserve the files, stop using the affected history and compare the reported source, station, timestamp or field against a known backup. Preserve both copies during investigation. An internally consistent archive can still have a missed collection, a faulty sensor or an incorrect time supplied by the source. Check [collection status](#capture-and-recovery) separately. For what a forecaster knew at a particular time, use the actual receipt cutoff. The [Python example](learning.md#35-which-reading-was-available) shows why an eventual correction can give the wrong answer.
 
 ## Reading the database
 
