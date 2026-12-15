@@ -46,6 +46,8 @@ Six airports supplied [6,142 routine reports](summary/airports.csv) in the same 
 
 ### Two local checks
 
+**Subsequent station review, December 15 UTC.** The Los Cabos station ID `CABOS` returned conflicting locations for overlapping observations. Its diagnostic row is preserved for reproduction only. Exclude it from geographic inference while the [location hold](operations.md#recovery-and-station-holds) applies. None of the six main stations or their pair comparisons uses this ID.
+
 - **San Felipe** — An extra SMN–SEMAR pair 4.29 km apart mapped to separate grid points. Absolute forecast differences stayed below 1.2 mph in all 14 eligible windows. Only [3 of 14](summary/san_felipe.csv) orderings agreed with the reports. The forecast always favored the same station. Most differences were small and sensor comparability is unresolved. This example is separate from the six-station table.
 - **Loreto** — Two listed locations 0.51 km apart received identical speed series. Their 113 matched hours had a median absolute difference of 7.87 mph. The elevation flag, missing periods and uncertain siting make this a data quality investigation. It cannot identify terrain effects.
 

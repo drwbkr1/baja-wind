@@ -16,6 +16,8 @@ from urllib.request import urlopen
 
 from acquire import AIRPORTS, IEM, RUNS, SIVEA
 from evaluate import CORE, distance, number
+from quality import (AUDIT_SCHEMA, IdentityConflict, IncompleteForecast, describe, holds, log_rejection,
+                     record_hold, start_run, finish_run, verify_audit)
 
 HOME = Path(__file__).resolve().parents[1] / "data" / "archive"
 SIX = timedelta(hours=6)
@@ -58,7 +60,7 @@ def connect(folder):
     folder.mkdir(parents=True, exist_ok=True)
     db = sqlite3.connect(folder / "wind.sqlite3", timeout=30)
     db.execute("PRAGMA foreign_keys=ON")
-    db.executescript(SCHEMA)
+    db.executescript(SCHEMA + AUDIT_SCHEMA)
     return db
 
 
@@ -67,9 +69,19 @@ def verify(db):
     require(not db.execute("PRAGMA foreign_key_check").fetchone(), "Dangling source record")
     for key, digest, packed in db.execute("SELECT key,sha256,compressed FROM raw"):
         require(hashlib.sha256(gzip.decompress(packed)).hexdigest() == digest, key + " hash")
-    for init,n,sites in db.execute(
-            "SELECT init_utc,count(*),count(DISTINCT station) FROM forecast GROUP BY init_utc"):
-        require(n == sites * 168 and sites == len(roster(db)), init + " shape")
+    verify_audit(db)
+    # A completely lost cycle has no rows to group. Start from the raw receipts.
+    sources = {k for k, in db.execute("SELECT key FROM raw WHERE key LIKE 'ifs/%'")}
+    sites = set(roster(db)) if sources else set()
+    seen = {}
+    for key, init, station, n, lo, hi in db.execute("""
+            SELECT source_key,init_utc,station,count(*),min(lead_h),max(lead_h)
+            FROM forecast GROUP BY source_key,init_utc,station"""):
+        require(key == "ifs/"+init and (n, lo, hi) == (168, 0, 167), init+" shape")
+        seen.setdefault(key,set()).add(station)
+    require(sources == set(seen), "Missing or unexpected normalized forecast cycle")
+    for key in sources:
+        require(seen[key] == sites, key+" station mismatch")
 
 
 def fetch(url):
@@ -145,7 +157,7 @@ def parse_run(data, init, panel):
     require(isinstance(grid, list) and len(grid) == len(panel), "Incomplete IFS panel")
     expected = [(init+timedelta(hours=h)).isoformat(timespec="minutes") for h in range(168)]
     horizon = 145 if init.hour in (6,18) else 168
-    rows = []
+    rows, missing = [], {}
     for i, (station, meta) in enumerate(panel.items()):
         cell = grid[i]
         require(cell.get("location_id", 0) == i and cell["utc_offset_seconds"] == 0, "Order or offset")
@@ -159,10 +171,13 @@ def parse_run(data, init, panel):
             v = [values[key][h] for key in FIELDS]
             for j, x in enumerate(v):
                 if x is None:
-                    require(h >= horizon or (j == 2 and h == 0), f"{station} missing {FIELDS[j]} at {h}")
+                    if h < horizon and not (j == 2 and h == 0):
+                        missing.setdefault(station, {}).setdefault(FIELDS[j], []).append(h)
                 else:
                     require(math.isfinite(x) and 0 <= x <= (360 if j == 1 else 500), "Invalid IFS value")
             rows.append((stamp(init), station, h, valid+":00", *xy, *v))
+    if missing:
+        raise IncompleteForecast(missing)
     return rows
 
 
@@ -174,8 +189,12 @@ def save_run(db, init, panel):
     url = RUNS+"?"+urlencode(params)
     data = fetch(url)
     when = now()
-    rows = parse_run(data, init, panel)
     key = "ifs/"+stamp(init)
+    try:
+        rows = parse_run(data, init, panel)
+    except Exception as exc:
+        log_rejection(db, key, data, url, stamp(when), exc, stations=list(panel))
+        raise
     with db:
         record(db, key, data, url, when, dict(stations=list(panel), speed_slots=sum(r[6] is not None for r in rows)))
         db.executemany("INSERT INTO forecast VALUES (?,?,?,?,?,?,?,?,?,?)", (r+(key,) for r in rows))
@@ -184,9 +203,12 @@ def save_run(db, init, panel):
 def parse_sivea(data, k, meta):
     rows = list(csv.reader(io.StringIO(data.decode("utf-8-sig"))))
     require(len(rows) >= 10 and rows[2][1].strip() == meta["name"].strip()
-            and rows[3][1] == meta["state"]
-            and abs(float(rows[5][1])-meta["lat"]) < .001
-            and abs(float(rows[6][1])-meta["lon"]) < .001, "SIVEA identity "+k)
+            and rows[3][1] == meta["state"], "SIVEA identity "+k)
+    actual = (float(rows[5][1]), float(rows[6][1]))
+    expected = (meta["lat"], meta["lon"])
+    require(all(math.isfinite(v) for v in actual), "Invalid station coordinates")
+    if any(abs(x-y) >= .001 for x,y in zip(actual, expected)):
+        raise IdentityConflict(k, expected, actual)
     headers = [x.lower() for x in rows[9]]
     require(headers[1] == "fecha utc", "SIVEA timestamps")
     si = headers.index("rapidez de viento (km/h)")
@@ -244,18 +266,28 @@ def save_obs(db, k, panel, t):
     else:
         url = SIVEA+"getReporteEstacion.php?"+urlencode(
             dict(tipo=3 if refresh else 2, nombre_estacion=panel[k]["name"]))
-    data = fetch(url)
-    when = now()
-    parsed = parse_metar(data) if k == "IEM" else parse_sivea(data, k, panel[k])
-    rows, conflicts = clean(parsed, when)
-    if k == "IEM":
-        require(rows, "No airport data")
-    elif not rows and not refresh:
-        # A quiet station may have no reports for a week. Check its 90-day file.
-        url = SIVEA+"getReporteEstacion.php?"+urlencode(dict(tipo=3, nombre_estacion=panel[k]["name"]))
+    hold = holds(db).get(k)
+    while True:
         data = fetch(url)
         when = now()
-        rows, conflicts = clean(parse_sivea(data, k, panel[k]), when)
+        try:
+            parsed = parse_metar(data) if k == "IEM" else parse_sivea(data, k, panel[k])
+            rows, conflicts = clean(parsed, when)
+            if k == "IEM":
+                require(rows, "No airport data")
+        except Exception as exc:
+            log_rejection(db, key, data, url, stamp(when), exc)
+            if hold and isinstance(exc, IdentityConflict):
+                return "held"
+            raise
+        if rows or refresh:
+            break
+        # A quiet station may have no reports for a week. Check its 90-day file.
+        refresh = True
+        url = SIVEA+"getReporteEstacion.php?"+urlencode(dict(tipo=3, nombre_estacion=panel[k]["name"]))
+    if hold:
+        log_rejection(db, key, data, url, stamp(when), ValueError(hold), held=True)
+        return "held"
     with db:
         record(db, key, data, url, when, dict(rows=len(rows), conflicts=conflicts,
                latest=max((r[1] for r in rows), default=None), days_since_fetch=gap if previous else None))
@@ -277,7 +309,7 @@ def status(db, t, panel):
         last = db.execute("""SELECT valid_utc FROM observation WHERE station=?
             ORDER BY valid_utc DESC LIMIT 1""", (k,)).fetchone()
         readings = db.execute("""SELECT valid_utc, speed_kmh FROM latest_observation
-            WHERE station=? AND valid_utc>=?""", (k, stamp(t-timedelta(hours=48)))).fetchall()
+            WHERE station=? AND valid_utc BETWEEN ? AND ?""", (k, stamp(t-timedelta(hours=48)), stamp(t))).fetchall()
         valid = [(v,x) for v,x in readings if x is not None]
         if not valid or max(v for v,x in valid) < stamp(t-timedelta(hours=24)):
             flag = "no_recent_speed"
@@ -291,22 +323,36 @@ def status(db, t, panel):
 
 def collect(db, folder):
     t = now()
+    run_id = start_run(db, stamp(t))
+    try:
+        return collect_due(db, folder, t, run_id)
+    except Exception as exc:
+        finish_run(db, run_id, stamp(now()), "aborted", {"error": type(exc).__name__})
+        raise
+
+
+def collect_due(db, folder, t, run_id):
     errors = {}
     def attempt(key, job):
         try:
-            job()
-            msg = "ok"
+            outcome = job() or "ok"
+            msg = outcome
         except Exception as e:
-            msg = type(e).__name__+" "+str(e)[:240]
+            outcome = "error"
+            msg = describe(e)
             errors[key] = msg
         with db:
-            db.execute("INSERT INTO events VALUES (?,?,?,?)", (stamp(now()),key,
-                       "error" if key in errors else "ok", msg))
+            db.execute("INSERT INTO events VALUES (?,?,?,?)", (stamp(now()),key,outcome,msg))
         print(key, msg, flush=True)
 
     setup(db)
     panel = roster(db)
     with db:
+        # The same Los Cabos report history was served at two distinct locations.
+        # This also covers archives created before rejected responses were kept.
+        if "CABOS" in panel:
+            record_hold(db, "CABOS", "2026-12-15T00:19:30",
+                        "Conflicting Los Cabos locations. Require independent siting evidence.")
         db.execute("CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY,value TEXT)")
         first = due_cycles(t, None, set())[0][-1]
         db.execute("INSERT OR IGNORE INTO settings VALUES ('first',?)", (stamp(first),))
@@ -317,25 +363,39 @@ def collect(db, folder):
     todo, remaining = due_cycles(t, first, saved, failures)
     for init in todo:
         attempt("ifs/"+stamp(init), lambda: save_run(db, init, panel))
+    held_sources = []
     for k in ["IEM"]+[s for s in panel if s not in AIRPORTS]:
         key = "obs/"+k+"/"+t.date().isoformat()
-        if not exists(db,key):
+        if exists(db,key):
+            continue
+        held = k in holds(db)
+        if not (held and db.execute("SELECT 1 FROM events WHERE source_key=? AND outcome='held'",
+                                   (key,)).fetchone()):
             attempt(key, lambda: save_obs(db, k, panel, t))
+        if k in holds(db):
+            held_sources.append(key)
     health = status(db, now(), panel)
+    blocked = holds(db)
+    for k in blocked.keys() & health.keys():
+        health[k]["status"] = "identity_hold"
     flags = {k:s["status"] for k,s in health.items() if s["status"] != "recent"}
     runs = db.execute("SELECT count(*),max(key) FROM raw WHERE key LIKE 'ifs/%'").fetchone()
     latest = runs[1][4:] if runs[1] else None
-    report = dict(started_utc=stamp(t), finished_utc=stamp(now()), cycles=runs[0], latest=latest,
+    report = dict(run_id=run_id, started_utc=stamp(t), finished_utc=stamp(now()), cycles=runs[0], latest=latest,
                   panel_size=len(panel), recent=len(health)-len(flags),
                   core_flags=sorted(set(flags).intersection(CORE)),
+                  identity_holds=blocked, held_sources=held_sources,
                   added=len(todo)-sum(k.startswith("ifs/") for k in errors),
                   forecast_backlog=remaining+sum(k.startswith("ifs/") for k in errors),
                   errors=errors, flags=flags, stations=health)
     tmp = folder/"status.tmp"
     tmp.write_text(json.dumps(report, indent=2), encoding="utf-8")
     tmp.replace(folder/"status.json")
+    failed = bool(errors or report["core_flags"] or remaining)
+    finish_run(db, run_id, report["finished_utc"], "incomplete" if failed else
+               "held" if blocked else "ok", report)
     print(json.dumps({k:v for k,v in report.items() if k != "stations"}))
-    return 1 if errors or set(flags).intersection(CORE) or remaining else 0
+    return int(failed)
 
 
 if __name__ == "__main__":
@@ -345,7 +405,8 @@ if __name__ == "__main__":
     args = parser.parse_args()
     if args.verify:
         require((args.folder / "wind.sqlite3").is_file(), "No archive")
-    connection = connect(args.folder)
+    connection = (sqlite3.connect((args.folder.resolve() / "wind.sqlite3").as_uri()+"?mode=ro", uri=True)
+                  if args.verify else connect(args.folder))
     try:
         if args.verify:
             verify(connection)

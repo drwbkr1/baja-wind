@@ -14,6 +14,18 @@ Run `python research/collect.py` from the project root. The command is designed 
 - A station gets a flag if it lacks a valid speed in 24 hours or its valid speeds in 48 hours are all zero. These checks do not establish calibration or site quality. Collector errors, pending forecast gaps and flags on any of the six pilot sites cause nonzero exit. Other station flags remain visible in `status.json`.
 - Retrying skips completed keys and reattempts missing ones. Avoid simultaneous writers. Run `python research/collect.py --verify` for a database, digest and forecast row-count check. Use SQLite's backup API for a consistent backup when a writer might be active.
 
+## Recovery and station holds
+
+Each collector invocation records a row in `collection_runs`, including a call when nothing is due. Use `started_utc`, `finished_utc`, `outcome` and the saved JSON report to compare runs. A `started` row with no finish is inconclusive. Check the process before retrying. An exception that aborts the run can leave yesterday's status file in place. Check the run ID and time. A completed manual invocation alone cannot demonstrate that the local scheduler fired.
+
+- A forecast must pass all required lead, field, time, unit and geography checks before it enters `forecast`. If required values are null, the collector reports each affected station and field. The exact lead lists are in `quarantine.info` under `missing_required_leads`. Missing values after lead 144 on a short cycle and the initial missing gust are permitted. Never splice another issue into a gap.
+- Rejected forecast and observation payloads stay in `quarantine_body`, compressed and keyed by SHA-256. The `quarantine` table records the source key, URL, retrieval time, digest, reason and details for each rejection. A retry can accept a later complete response at its actual receipt time. The original rejection remains available. A network error without a response has only an event record.
+- A coordinate conflict for a named SIVEA station places its full history on hold. The first new conflict is an error. Later reports for a known hold are kept separately, including when the earlier coordinates reappear. No new values enter `observation` for a held station. The original archive stays intact. Use `located_observation` for geographic analyses and apply the same exclusion to other station joins. Resolve the location and affected dates from independent metadata before any release of a hold.
+- The Los Cabos station `CABOS` has a standing hold because overlapping reports with identical measurements came with locations about 29 km apart. It is distinct from `CABOSANLUCAS`. A known non-core hold is shown explicitly and can coexist with a zero exit. Core flags, unresolved forecast cycles and download or validation errors require attention. A hold is never a successful observation download.
+- Run `python research/collect.py --verify` to check integrity and accepted and quarantined digests in read-only mode. Run `python research/inspect_archive.py` to see the latest collector outcome, accepted runs, quality screens and overlap. Both commands accept `--folder` pointing to a directory containing `wind.sqlite3`. Neither provides proof of site representativeness.
+
+To test restoration, create a fresh directory outside tracked files. Use the SQLite backup API to copy the original, verify the copy and compare its source digests, counts and times. Keep one untouched backup. Exercise recovery only on another copy before making changes to the working archive. A test replay must never be presented as an actual provider receipt.
+
 ## Reading the database
 
 `data/archive/wind.sqlite3` uses UTC timestamps without an offset. The `raw` table retains gzip-compressed responses, URLs, SHA-256 digests and retrieval times. The `panel` key's JSON info maps station IDs to source coordinates. The `events` table records per-source attempts. The `observation` table stores new or changed values. Its `latest_observation` view selects the most recent version per station and timestamp. Use that view to evaluate eventual outcomes. For any predictor derived from reports, limit revisions by actual retrieval time before the decision.
@@ -26,7 +38,7 @@ GROUP BY f.init_utc, r.fetched_utc
 ORDER BY f.init_utc DESC LIMIT 8;
 ```
 
-Only future targets at capture can support prospective verification. Earlier targets are useful for retrospective analysis. Score the exact issued decision separately. The collector does not issue travel advice.
+Only future targets at capture can support prospective verification. Earlier targets are useful for retrospective analysis. Score the exact issued decision separately. The collector does not issue travel advice. The [first Python lesson](learning.md) explains how to count matches without treating overlapping forecasts as separate observations.
 
 ## Private campsite roster
 

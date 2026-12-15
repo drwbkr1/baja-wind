@@ -8,7 +8,7 @@ The [three daily wind picks](research/operations.md#top-wind-picks) let you expl
 
 [Daytime](research/operations.md#wind-comfort) covers 9 AM to 5 PM local time. General gives those hours 75% of the weight by default. Both scores run from 0 to 100, with higher values indicating calmer conditions. **Score settings** previews how changing your wind and gust preferences affects the selected date. Switch to **Wind** to see the forecast in mph. These are provisional preference scores and have yet to be tested against campers' experience.
 
-[Read the study](research/feasibility.md) · [Station coverage](research/summary/coverage.csv) · [Three-day comparisons](research/summary/pairs.csv) · [Baselines](research/summary/baseline.csv)
+[Read the study](research/feasibility.md) · [Station coverage](research/summary/coverage.csv) · [Three-day comparisons](research/summary/pairs.csv) · [Baselines](research/summary/baseline.csv) · [Learning companion](research/learning.md) · [Project journal](research/journal.md)
 
 ## Current tools
 
@@ -21,6 +21,8 @@ python research/sites.py --refresh
 ```
 
 The first command captures due station data. The second audits the local archive. The last builds `data/sites/index.html` and a GeoJSON file from a private CSV. Only sites marked `forecast_point=rounded` send coordinates rounded to 0.01° to Open-Meteo. The station archive uses public station coordinates. Cloning the repository does not install a schedule or include actual campsites.
+
+**Collection health.** Run `python research/inspect_archive.py` for a read-only walkthrough of forecast availability and observation coverage. The collector retains incomplete station responses separately, logs each attempt and excludes unresolved station locations from geographic analysis. See [recovery and station holds](research/operations.md#recovery-and-station-holds) before interpreting a clean integrity check.
 
 After the first download, run `python research/sites.py` to rebuild from cached data. Open the HTML file directly in a modern browser. Reload it after a refresh. The atlas flags shared model points and shows the distance from each pin to the forecast grid point.
 
