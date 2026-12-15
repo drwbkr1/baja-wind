@@ -2,7 +2,9 @@
 
 Can a seven-day wind forecast help a van camper choose between a few days here and a few days farther down the Baja California peninsula?
 
-**Stage 6 · Stay or move?** In the offline atlas, choose **Compare camps** or **Plan from here**. The [relocation planner](research/operations.md#stable-relocation-plans) compares your current camp with free camps within 100 km over the next three full days by default. A move needs a sustained improvement that justifies the distance. **Save plan** keeps that decision through changes in the daily rankings. Reload the updated atlas to check for a major decline at the planned camp.
+**Stage 7 · Will the drive be worth it?** In the offline atlas, choose **Compare camps** or **Plan from here**. The [relocation planner](research/operations.md#stable-relocation-plans) compares your current camp with free camps within 100 km over the next three full days by default. When wind favors a move, review the access notes and tell the planner when you expect to be set up. It subtracts comfortable hours you would miss. If the remaining gain is too small, it recommends staying.
+
+Leave the time unknown to compare early and late arrival. There is no automatic routing. **Save plan** keeps the decision through changes in daily rankings. Reload the updated atlas to check for a major forecast decline or changes to the site's access information.
 
 The [three daily wind picks](research/operations.md#top-wind-picks) let you explore the forecast independently. Select a pick to locate it on the map. Choose **Free beach camps** to narrow the comparison to beachside camping leads with reports of no charge. Distances are straight lines. Confirm driving time, vehicle access, fees and overnight permission locally.
 

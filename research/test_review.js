@@ -33,10 +33,33 @@ test('a new leader never replaces the decision, even when preferences and dates 
   assert.equal(one.state,'held');
   assert.deepEqual(one.entry.plan,copy.plan);
   assert.deepEqual(entry,copy);
-  assert.equal(run(one.entry,1,{b:21}).state,'held');
+  assert.equal(run(one.entry,1,{b:7,c:21}).state,'held');
   assert.equal(run(one.entry,0).state,'paused');
   assert.equal(run(one.entry,2,{c:1}).state,'held');
   assert.equal(P.assess(one.entry,camps,null,entry.plan.reviewAt).state,'due');
+});
+test('pause on conflicting same-issue target scores while keeping the original decision',()=>{
+  const entry=start();
+  const conflict=run(entry,0,{b:21});
+  assert.equal(conflict.state,'paused');
+  assert.match(conflict.message,/Conflicting/);
+  assert.deepEqual(conflict.entry,entry);
+  const next=run(entry,1,{b:8});
+  assert.ok(P.validEntry(next.entry));
+  assert.equal(run(next.entry,1,{b:8},{wind:2,gust:10,daytime:90}).state,'held');
+  assert.equal(run(next.entry,1,{b:21}).state,'paused');
+  assert.equal(run(next.entry,2,{b:21}).state,'worse');
+  const missing=build(1,issued+12*HOUR);
+  missing.bySite.b.days[1].hours[12].gust=null;
+  assert.equal(P.assess(next.entry,camps,missing,issued+12*HOUR).state,'paused');
+});
+test('an arrival-bound move monitors the destination from setup onward',()=>{
+  const entry=start({},{arrival:{origin:'a',destination:'b',date:'Jan 1, 2027',hour:12}});
+  const noon=Date.parse('2027-01-01T20:00Z');
+  const early=run(entry,1,{b:t=>t<noon?30:6});
+  assert.equal(early.state,'held');
+  assert.equal(early.entry.checkedHours[0][0],noon);
+  assert.equal(run(entry,1,{b:t=>t<noon+2*HOUR?30:6}).state,'worse');
 });
 test('gradual drift compares to original hours, flags once and never silently reissues',()=>{
   const entry=start();

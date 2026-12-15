@@ -88,6 +88,16 @@ These are provisional preferences. Scores use unrounded values and give each dat
 
 For example, a camp 80 km away must improve Daytime by at least 19 points, or 24 if it involves backtracking. Backtracking means more than 0.1° of latitude opposite the selected travel direction. **Either way** removes that penalty. Rank passing camps by mean Daytime after subtracting distance and direction penalties. Ties at the nearest whole point favor free, then nearer camps, then stable IDs. Road distances can be much longer, especially between coasts. Check travel time, access, overnight permission and fees independently.
 
+### What is left after the drive
+
+**Wind favors** identifies a candidate using the full forecast. The atlas has no route times. Check its area or site pin, final approach, dated overnight evidence and fee notes in the comparison. The source check date records a review of published information. Neither the pin nor a report establishes current permission.
+
+Leave **Set up by** at **Time unknown** for the range of comfortable hours gained if ready by 9 AM versus 5 PM. The planner shows the latest whole hour that preserves the minimum gain. If the comparison still passes at 5 PM, the gain comes from the remaining days alone. Saving with the time unknown records the wind choice without asserting that the trip is feasible.
+
+For a specific trip, select the first full hour you expect to have free at the destination on the first date, using its local clock. Round setup at 11:30 AM up to noon. The planner assumes you spend the earlier daylight hours getting there. It removes only those destination hours that would have scored at least 80. The current camp keeps its whole window. Daytime and General still describe the full forecast at each site. The planner does not credit outdoor time at the origin before departure or model an overnight journey.
+
+If the remaining gain falls below the number of days, the planner favors staying. It never applies one trip's arrival estimate to another alternative. Changing the leading camp, origin or date clears the time. Each new comparison starts without an arrival estimate. Only an explicit save replaces an existing plan.
+
 ### When to review
 
 Reload the atlas after the forecast file refreshes. The scheduler updates the file. An open tab cannot see a newer file until you reload it. Review messages appear in the atlas only. The normal review is at 5 PM local time at the planned camp on the last date. Use **View plan** or **Review plan** to inspect the original comparison, then **New comparison** to consider a change.
@@ -97,11 +107,13 @@ Each newer model cycle checks only the planned camp. It uses the original score 
 - On any one date with at least three daytime hours left, the remaining Daytime mean falls by at least 20 points to below 60.
 - Two consecutive hours, day or night, each fall by at least 30 points to below 40.
 
-An early review stays flagged until the regular review or a replacement. A better competitor never triggers a review. No check automatically substitutes a different camp. Missing matching hours, older runs, a changed model point or a failed or stale forecast pause verification. Changes to the planned pin, eligibility, fee status or applicable beach or coast restriction prompt an access check.
+An early review stays flagged until the regular review or a replacement. A better competitor never triggers a review. No check automatically substitutes a different camp. For a move with a setup time, monitoring begins at that hour at the destination. A stay still monitors the current site throughout. Missing matching hours, conflicting comfort scores for the same model run, older runs, a changed model point or a failed or stale forecast pause verification.
+
+Changes to the planned pin, precision, coast, eligibility, fee status, applicable beach restriction or saved access, fee or overnight notes prompt an access check. A comparison with an arrival time watches both endpoints, including when travel led to staying. **Current campsite details** opens the updated record. The saved comparison keeps the original evidence. Updating only a source link or check date leaves the plan in place. Older saved plans remain readable but lack the original text and arrival snapshots.
 
 ### Private decision history
 
-The browser keeps up to 30 decisions locally. Only the newest is active. **Export decisions** downloads a private JSON file with the comparison, site identifiers and pins, exclusion reasons, scoring preferences, issue and forecast times, original hourly scores, last checked cycle and any deterioration flag. Keep exports outside Git. These are decisions, with no evidence of where anyone slept or how comfortable it was. **Clear saved plans** requires a second click and clears the history in that browser. When storage is unavailable the plan survives only in the open tab. Use the same browser and file path to reopen saved plans.
+The browser keeps up to 30 decisions locally. Only the newest is active. **Export decisions** downloads a private JSON file with the comparison, site identifiers and pins, evidence, setup assumption, exclusion reasons, scoring preferences, issue and forecast times, original hourly scores, last checked cycle and scores, and any deterioration flag. Keep exports outside Git. These are decisions, with no evidence of where anyone slept or how comfortable it was. **Clear saved plans** requires a second click and clears the history in that browser. When storage is unavailable the plan survives only in the open tab. Use the same browser and file path to reopen saved plans.
 
 ## Seven-day wind outlook
 

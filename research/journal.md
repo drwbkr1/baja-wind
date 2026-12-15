@@ -4,8 +4,18 @@
 
 1. Verify the existing schedule against actual unattended collection receipts. Manual recovery is verified.
 2. Track forecast eligibility against the frozen [winter protocol](protocol.md) and report attrition at follow-up.
-3. Compare the hours a traveler could actually enjoy after driving. Show the evidence for van access and distinguish unknown routes from short trips.
+3. Evaluate whether private offline road data can support travel estimates. Compare leaving tomorrow, waiting a day and staying through the whole period.
 4. Address geographic gaps, evaluate directional exposure and test transfer across coastal sectors. Advance a correction only when it helps decisions on held-out data.
+
+## 2026-12-15 UTC · Stage 7 · Arrival and access
+
+**In the atlas.** A promising wind forecast now comes with an arrival comparison, approach notes and dated overnight and fee evidence. Select a setup hour to see the remaining gain. A late arrival can favor staying. The planner never applies the assumed time to a runner-up. It records evidence with each saved comparison and identifies which site changed on review. Existing plans remain readable. The [Python walkthrough](learning.md#3-how-much-of-the-gain-survives-the-drive) explains the calculation.
+
+**Checks.** Exercised desktop and 390 × 844 layouts with a synthetic four-camp atlas. At noon the test trip preserved three additional hours over three days. At 1 PM two remained, favoring a stay. Checked the filter and score controls, map zoom, evidence, save and reload, access changes, missing and stale forecasts and competition from a better site. A deliberate conflict between files with the same model time exposed a missed check. The planner now pauses when the remaining comfort scores conflict. A deterioration in a later issue still triggers review without replacing the plan.
+
+**Operational replay.** Checked 1,296 settings and origin combinations against a single private forecast. Of 204 wind choices that qualified for a move, nine possible setup times per trip produced 1,836 cases. In 264, too few additional hours remained. Independently counted the affected hourly scores for every case. The cases share locations, dates and weather. These counts test behavior and cannot estimate how often a traveler would move.
+
+**Limits.** The setup hour is an assumption. The app does not know driving times, track conditions or actual overnight availability. A field test with an interrupted connection remains outstanding.
 
 ## 2026-12-15 UTC · Winter study design
 

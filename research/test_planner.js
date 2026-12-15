@@ -91,3 +91,103 @@ test('exclude incomplete alternatives and never substitute a different local dat
   // At this instant it is already Jan 1 in BCS, while BC is still on Dec 31.
   expect('watch',{dest:{state:'BCS'},run:{fetched:'2027-01-01T07:30:00Z'}});
 });
+
+const evidence={access_notes:'Use marked spaces',overnight_evidence:'Overnight van stay',
+  fee_detail:'No charge reported',source_date:'2026-10-01',checked_on:'2026-12-01',
+  source_url:'https://example.org/report',check_url:'https://example.org/check'};
+const arrival={origin:'a',destination:'b',date:'Jan 1, 2027',hour:10};
+
+test('arrival loses only earlier comfortable hours and preserves the full gross gain',()=>{
+  const b=(d,h)=>(d===1?[9,11,14,16]:d===2?[12]:[]).includes(h)?7:10;
+  const plan=P.evaluate(...scenario({a:14,b,dest:evidence}));
+  const alt=plan.alternatives[0];
+  assert.equal(plan.kind,'move');
+  assert.deepEqual(alt.firstComfort,[9,11,14,16]);
+  assert.deepEqual(alt.evidence,evidence);
+  assert.deepEqual(plan.home.firstComfort,[]);
+  for(const k of Object.keys(evidence))assert.equal(typeof plan.home.evidence[k],'string');
+  for(const [hour,lost] of [[9,0],[11,1],[14,2],[15,3],[17,4]])
+    assert.deepEqual(P.travel(alt,3,hour),{lost,net:5-lost,latest:14});
+  assert.equal(alt.hoursGained,5);
+  assert.equal(P.travel({...alt,firstComfort:undefined},3,12),null);
+  assert.equal(P.travel(alt,3,18),null);
+});
+
+test('bind an arrival to this origin, qualifying destination and first local date',()=>{
+  for(const edit of [{origin:'x'},{destination:'a'},{date:'Jan 2, 2027'},
+    {hour:8},{hour:18},{hour:12.5},{hour:'10'}])
+    expect('unavailable',{opts:{arrival:{...arrival,...edit}}});
+  expect('unavailable',{opts:{arrival:null}});
+  expect('unavailable',{a:11,b:9,opts:{arrival}}); // insufficient wind gain
+  expect('unavailable',{sameCell:true,opts:{arrival}});
+  for(const hour of [9,17])expect('move',{opts:{arrival:{...arrival,hour}}});
+});
+
+test('travel can veto the leading move without switching to a runner-up',()=>{
+  const [sites,model,opts]=scenario({a:14,b:(_,h)=>h===9?7:9.1,dest:evidence});
+  const [otherSites,other]=scenario({a:14,b:(_,h)=>h>=15?9:10.2,dest:{lat:30.5}});
+  sites.push({...otherSites[1],id:'c',name:'C'});
+  model.bySite.c=other.bySite.b;
+  const initial=P.evaluate(sites,model,opts);
+  assert.equal(initial.target,'b');
+  assert.deepEqual(initial.alternatives.map(a=>a.misses),[[],[]]);
+  assert.equal(P.evaluate(sites,model,{...opts,arrival:{...arrival,destination:'c'}}).kind,'unavailable');
+  const plan=P.issue(sites,model,{...opts,arrival},model.fetched);
+  assert.deepEqual([plan.kind,plan.target],['stay','a']);
+  const best=plan.alternatives[0];
+  assert.deepEqual([best.id,best.hoursGained,best.misses],['b',3,['travel']]);
+  assert.ok(P.valid(plan));
+  const early=P.issue(sites,model,{...opts,arrival:{...arrival,hour:9}},model.fetched);
+  assert.deepEqual([early.kind,early.target],['move','b']);
+  assert.ok(P.valid(early));
+  for(const change of [
+    p=>p.options.arrival.date=p.dates[1],
+    p=>p.options.arrival.destination='c',
+    p=>p.alternatives[0].firstComfort=[9,9],
+    p=>p.alternatives[0].firstComfort=[17],
+  ]){
+    const broken=structuredClone(plan);
+    change(broken);
+    assert.equal(P.valid(broken),false);
+  }
+  const entry={plan,checked:plan.init};
+  sites[1].access_notes='Parking no longer permitted';
+  const changed=P.assess(entry,sites,model,model.fetched);
+  assert.equal(changed.state,'access');
+  assert.equal(changed.changedId,'b');
+});
+
+test('issued evidence stays frozen and material destination changes prompt review',()=>{
+  const [sites,model,opts]=scenario({dest:evidence});
+  const plan=P.issue(sites,model,opts,model.fetched);
+  const entry={plan,checked:plan.init};
+  const assess=edit=>P.assess(entry,[sites[0],{...sites[1],...edit}],model,model.fetched).state;
+  for(const k of ['access_notes','overnight_evidence','fee_detail'])
+    assert.equal(assess({[k]:'Changed'}),'access',k);
+  assert.equal(assess({precision:'area'}),'access');
+  assert.equal(assess({checked_on:'2026-12-30'}),'held');
+  assert.deepEqual(P.destination(plan).evidence,evidence);
+  const legacy=JSON.parse(JSON.stringify(plan));
+  legacy.version=1;
+  for(const s of [legacy.home,...legacy.alternatives]){
+    delete s.evidence;
+    delete s.firstComfort;
+  }
+  assert.ok(P.valid(legacy));
+  assert.equal(P.assess({plan:legacy,checked:legacy.init},sites,model,model.fetched).state,'held');
+});
+
+test('a missing gust disqualifies the alternative or pauses the origin',()=>{
+  const [sites,model,opts]=scenario();
+  const data=Object.fromEntries(sites.map(s=>[s.id,{lat:s.lat,lon:s.lon,
+    speed:Array(216).fill((s.id==='a'?13:7)*1.609344),gust:Array(216).fill(15*1.609344),
+    direction:Array(216).fill(270)}]));
+  const fc={init:new Date(model.init).toISOString(),fetched:new Date(model.fetched).toISOString(),
+    hours:216,data};
+  const decide=()=>P.evaluate(sites,W.build(fc,sites,model.fetched),opts).kind;
+  assert.equal(decide(),'move');
+  data.b.gust[model.bySite.b.days[1].hours[9].lead]=null;
+  assert.equal(decide(),'watch');
+  data.a.gust[model.bySite.a.days[2].hours[23].lead]=null;
+  assert.equal(decide(),'unavailable');
+});

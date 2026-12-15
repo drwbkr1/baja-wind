@@ -72,3 +72,21 @@ The station average uses the same hourly pattern every day. If the window always
 In [benchmark.py](benchmark.py) follow `_fit` and `_decision`. The offset adds the station's average past error correction to each forecast. The regional method uses the opposite sector's hourly means and weights nearer donors more heavily. It needs no earlier wind observations at the target. In the paired evaluation, a predicted A-minus-B gap below zero favors A. Observations determine the outcome only after the forecast gap is fixed.
 
 Use `python research/prospective.py` to see when the [winter study](protocol.md) can be evaluated. Compare the eligible issues and late arrivals. A missing model run stays in the denominator. In [asof.py](asof.py), notice how the receipt cutoff is applied **before** selecting the latest revision. Reversing that order would let a later correction erase information available when the method was fitted.
+
+## 3. How much of the gain survives the drive?
+
+Try this small Python example. A three-day forecast offers six extra comfortable hours. Four fall on the first morning. Each number in the list is the start of an hour at the destination with a score of at least 80.
+
+```python
+first_day = [9, 10, 11, 12]
+extra_hours = 6
+days = 3
+for ready in [9, 12, 13, 17]:
+    missed = sum(hour < ready for hour in first_day)
+    remaining = extra_hours - missed
+    print(ready, remaining, "consider moving" if remaining >= days else "stay")
+```
+
+Noon leaves three extra hours. By 1 PM only two remain. The wind forecast is identical in both cases. Try replacing 12 with 15 and see when the advice changes. A windy hour spent driving costs no comfortable time in this calculation.
+
+In [planner.js](planner.js), `summarize` creates `firstComfort`, `travel` calculates the remaining gain and `evaluate` tests the leading wind choice. A private decision export retains `hoursGained` before travel and the assumed setup hour in `options.arrival` if supplied. Those values are forecasts and assumptions. They provide no evidence that the trip happened.

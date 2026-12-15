@@ -1,4 +1,4 @@
-// A wind-only comparison. Browsing the atlas never creates or replaces a plan.
+// Rank by wind first. A supplied arrival time can veto only the proposed trip.
 const Planner = (W => {
   const VERSION = 1;
   const HOUR = 3600000;
@@ -7,6 +7,10 @@ const Planner = (W => {
   const free = s => ['free_verified','free_reported'].includes(s.fee_status);
   const avg = xs => xs.reduce((a,b)=>a+b,0)/xs.length;
   const pin = s => [s.state,s.lat,s.lon].join(',');
+  const accessFields = ['access_notes','overnight_evidence','fee_detail'];
+  const evidenceFields = [...accessFields,'source_date','checked_on','source_url','check_url'];
+  const evidence = s=>Object.fromEntries(evidenceFields.map(k=>[k,String(s[k]??'')]));
+  const text = value=>String(value??'').trim().replace(/\s+/g,' ');
   const issueError = reason => ({kind:'unavailable',reason});
   const calendar = grid=>grid.extraDate?[...grid.days,grid.extraDate]:grid.days;
   const matching = (grid,dates)=>dates.map(date=>calendar(grid).slice(1).find(d=>d.date===date));
@@ -32,9 +36,28 @@ const Planner = (W => {
   function summarize(s,cell,days){
     const daily=days.map(d=>({date:d.date,daytime:d.comfort.daytime,general:d.comfort.general,
       hours:d.comfort.comfortable,wind:d.mean,gust:d.peak}));
+    const firstComfort=days[0].hours.filter(h=>h.hour>=9&&h.hour<17&&h.score>=W.comfortCutoff).map(h=>h.hour);
     return {id:s.id,name:s.name,cell,pin:pin(s),fee:s.fee_status,coast:s.coast,precision:s.precision,daily,
+      firstComfort,evidence:evidence(s),
       daytime:avg(daily.map(d=>d.daytime)),general:avg(daily.map(d=>d.general)),
       hours:daily.reduce((n,d)=>n+d.hours,0)};
+  }
+  const validHour=h=>Number.isInteger(h)&&h>=9&&h<=17;
+  const validSlots=xs=>Array.isArray(xs)&&xs.length<=8&&
+    xs.every((h,i)=>validHour(h)&&h<17&&(!i||h>xs[i-1]));
+  function travel(alt,days,hour){
+    if(!validHour(hour)||!Number.isInteger(days)||days<2||days>7||!validSlots(alt?.firstComfort)||
+       !Number.isInteger(alt.hoursGained)||alt.hoursGained<days||alt.hoursGained>8*days||
+       (alt.misses!==undefined&&(!Array.isArray(alt.misses)||alt.misses.some(k=>k!=='travel'))))return null;
+    const lost=alt.firstComfort.filter(h=>h<hour).length;
+    // The first slot we cannot afford to lose is still usable if settled by its start.
+    const latest=alt.firstComfort[alt.hoursGained-days]??17;
+    return {lost,net:alt.hoursGained-lost,latest};
+  }
+  function matchesTrip(a,origin,best,date){
+    return !!a&&typeof a==='object'&&!Array.isArray(a)&&validHour(a.hour)&&
+      typeof a.origin==='string'&&a.origin===origin&&typeof a.destination==='string'&&
+      a.destination===best?.id&&a.destination!==origin&&typeof a.date==='string'&&a.date===date;
   }
   function comparison(origin,home,s,away,options,km){
     const north=s.lat-origin.lat;
@@ -87,6 +110,15 @@ const Planner = (W => {
       Math.round(b.daytime-b.cost)-Math.round(a.daytime-a.cost)||
       Number(free({fee_status:b.fee}))-Number(free({fee_status:a.fee}))||a.km-b.km||a.id.localeCompare(b.id));
     const best=alternatives[0];
+    if(o.arrival!==undefined){
+      if(!matchesTrip(o.arrival,origin.id,best,dates[0])||best.misses.length)
+        return issueError('Check the arrival time for this route and first date before comparing again.');
+      const {destination,date,hour}=o.arrival;
+      o.arrival={origin:origin.id,destination,date,hour};
+      const trip=travel(best,o.days,hour);
+      if(!trip)return issueError('Check the first day and arrival time.');
+      if(trip.net<o.days)best.misses.push('travel');
+    }
     const move=!!best&&!best.misses.length;
     return {kind:!best?'watch':move?'move':'stay',target:move?best.id:origin.id,options:o,home,dates,alternatives,excluded};
   }
@@ -108,6 +140,24 @@ const Planner = (W => {
   const destination = plan=>plan.kind==='move'?plan.alternatives[0]:plan.home;
   const timestamp=t=>Number.isFinite(t)&&Number.isFinite(new Date(t).getTime());
   const scores=d=>Number.isFinite(d?.daytime)&&Number.isFinite(d.general)&&Number.isInteger(d.hours);
+  function validTrip(plan){
+    const {arrival,days,origin}=plan.options;
+    const records=[plan.home,...plan.alternatives],best=plan.alternatives[0];
+    // Earlier v1 plans have neither snapshot. Never invent one from today's catalog.
+    const legacy=records.every(s=>s.evidence===undefined&&s.firstComfort===undefined);
+    if(!legacy&&!records.every(s=>s.evidence&&typeof s.evidence==='object'&&!Array.isArray(s.evidence)&&
+        evidenceFields.every(k=>typeof s.evidence[k]==='string')&&validSlots(s.firstComfort)&&
+        s.firstComfort.length===s.daily[0].hours))return false;
+    if(arrival===undefined)return !plan.alternatives.some(a=>a.misses.includes('travel'))&&
+      (legacy||plan.kind!=='move'||(best.hoursGained===best.hours-plan.home.hours&&!!travel(best,days,17)));
+    if(legacy||!matchesTrip(arrival,origin,best,plan.dates[0])||
+       plan.alternatives.slice(1).some(a=>a.misses.includes('travel'))||
+       best.hoursGained!==best.hours-plan.home.hours)return false;
+    const trip=travel(best,days,arrival.hour);
+    if(!trip)return false;
+    return trip.net<days?plan.kind==='stay'&&best.misses.length===1&&best.misses[0]==='travel':
+      plan.kind==='move'&&!best.misses.length;
+  }
   function valid(plan){
     const prefs=W.settings(plan?.prefs);
     return plan?.version===VERSION&&Object.keys(prefs).every(k=>prefs[k]===plan.prefs?.[k])&&
@@ -123,25 +173,32 @@ const Planner = (W => {
         d.hours.every((h,j)=>timestamp(h?.utc)&&Number.isInteger(h.hour)&&Number.isFinite(h.score)&&
           (j===0||h.utc===d.hours[j-1].utc+HOUR)))&&
       [plan.home,...plan.alternatives].every(s=>scores(s)&&typeof s.name==='string'&&Array.isArray(s.daily)&&
-        s.daily.length===plan.dates.length&&s.daily.every((d,i)=>scores(d)&&d.date===plan.dates[i]));
+        s.daily.length===plan.dates.length&&s.daily.every((d,i)=>scores(d)&&d.date===plan.dates[i]))&&validTrip(plan);
   }
   function validEntry(entry){
-    const f=entry?.flag;
+    const f=entry?.flag,checked=entry?.checkedHours;
     return valid(entry?.plan)&&timestamp(entry.checked)&&entry.checked>=entry.plan.init&&
+      (checked===undefined||Array.isArray(checked)&&checked.length<=7*25&&checked.every((pair,i)=>
+        Array.isArray(pair)&&pair.length===2&&timestamp(pair[0])&&Number.isFinite(pair[1])&&
+        (!i||pair[0]>checked[i-1][0])))&&
       (!f||(['daytime','consecutive'].includes(f.type)&&entry.plan.dates.includes(f.date)&&
         [f.before,f.after].every(Number.isFinite)&&f.init===entry.checked));
   }
-  function deterioration(plan,grid,now){
+  function deterioration(plan,grid,now,prior){
     const current=new Map(calendar(grid).flatMap(d=>d.hours.map(h=>[h.utc,h])));
+    const checkedHours=[];
     let streak=0,previous=null,warning=null;
     for(const saved of plan.baseline){
       const daytime=[];
       for(const old of saved.hours){
         if(old.utc<Math.floor(now/HOUR)*HOUR||old.utc>=plan.reviewAt)continue;
+        if(plan.kind==='move'&&saved.date===plan.dates[0]&&old.hour<plan.options.arrival?.hour)continue;
         const fresh=current.get(old.utc);
         if(!fresh||fresh.hour!==old.hour||fresh.date!==saved.date)return {missing:true};
         const value=W.scoreHour(fresh,plan.prefs);
         if(!Number.isFinite(value))return {missing:true};
+        if(prior&&prior.get(old.utc)!==value)return {conflict:true};
+        checkedHours.push([old.utc,value]);
         if(old.hour>=9&&old.hour<17)daytime.push([old.score,value]);
         const severe=old.score-value>=30&&value<40;
         streak=severe?(previous?.utc===old.utc-HOUR?streak+1:1):0;
@@ -155,7 +212,14 @@ const Planner = (W => {
           warning={type:'daytime',date:saved.date,before,after,hours:daytime.length};
       }
     }
-    return {warning};
+    return {warning,checkedHours};
+  }
+  function accessChanged(saved,sites,plan){
+    const s=sites.find(site=>site.id===saved.id);
+    return !eligible(s)||pin(s)!==saved.pin||s.fee_status!==saved.fee||
+      s.precision!==saved.precision||s.coast!==saved.coast||
+      (saved.id!==plan.home.id&&plan.options.scope==='beach'&&!W.freeBeach(s))||
+      (saved.evidence&&accessFields.some(k=>text(saved.evidence[k])!==text(s[k])));
   }
   // A check never substitutes a competitor, even on deterioration. Only the review state changes.
   function assess(entry,sites,model,now=Date.now()){
@@ -164,24 +228,30 @@ const Planner = (W => {
     if(!validEntry(entry))return status('paused','This saved plan cannot be read. Make a fresh comparison.');
     const target=destination(plan),s=sites.find(s=>s.id===target.id);
     if(now>=plan.reviewAt)return status('due','Review date reached. Confirm your current camp before comparing again.');
-    if(!eligible(s)||pin(s)!==target.pin||s.fee_status!==target.fee||
-       (plan.kind==='move'&&plan.options.scope==='beach'&&!W.freeBeach(s))||
-       (plan.options.sameCoast&&target.coast!==s.coast))
-      return status('access','The planned camp or its access details changed. Check the site before relying on this plan.');
+    // Arrival assumptions bind both ends, including when arriving late led to staying.
+    const endpoints=plan.options.arrival?[plan.home,plan.alternatives[0]]:[target];
+    const changed=endpoints.find(saved=>accessChanged(saved,sites,plan));
+    if(changed)return {...status('access','Details changed for '+changed.name+'. Check current access before relying on this plan.'),
+      changedId:changed.id};
     if(entry.flag)return status('worse','The saved forecast worsened. Review the original plan.');
     if(!model||model.warning||model.stale||!Number.isFinite(model.init)||now-model.init>=24*HOUR||
        now<plan.issued-300000||model.init<entry.checked)
       return status('paused','Forecast check paused. Reload a current atlas to verify this plan.');
     const grid=model.bySite[s.id];
     if(!grid||grid.cell!==target.cell)return status('paused','The original model point is unavailable. Compare again with a new forecast.');
-    if(model.init===entry.checked)return status('held','Original decision retained.');
-    const result=deterioration(plan,grid,now);
+    const repeated=model.init===entry.checked;
+    // Compare like-for-like scores, even if a replacement file claims the same issue.
+    const prior=!repeated?null:entry.checkedHours?new Map(entry.checkedHours):
+      entry.checked===plan.init?new Map(plan.baseline.flatMap(d=>d.hours.map(h=>[h.utc,h.score]))):null;
+    const result=deterioration(plan,grid,now,prior);
     if(result.missing)return status('paused','Matching forecast hours are missing. The saved decision is unchanged.');
-    const next={...entry,checked:model.init};
+    if(result.conflict)return status('paused','Conflicting scores for the same forecast run. Refresh before relying on this plan.');
+    if(repeated&&prior)return status('held','Original decision retained.');
+    const next={...entry,checked:model.init,checkedHours:result.checkedHours};
     if(result.warning)next.flag={...result.warning,init:model.init,detected:now};
     return {state:next.flag?'worse':'held',entry:next,message:next.flag?
       'The planned camp has a materially worse forecast. Review before changing course.':'No major deterioration at the planned camp.'};
   }
-  return {defaults,eligible,evaluate,issue,assess,destination,valid,validEntry,distance};
+  return {defaults,eligible,evaluate,issue,assess,destination,valid,validEntry,distance,travel};
 })(typeof module!=='undefined'?require('./wind.js'):Wind);
 if(typeof module!=='undefined')module.exports=Planner;
