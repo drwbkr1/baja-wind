@@ -4,6 +4,32 @@ const assert = require('node:assert/strict');
 const W = require('./wind.js');
 const P = require('./planner.js');
 
+test('detour cautions use the unrounded wind gain, backtracking and directed pair',()=>{
+  const a={id:'b',km:31,gain:20,backtrack:false};
+  const lookup={'a|b':[100,101],'b|a':[100,100]};
+  assert.equal(P.detourRisk(lookup,'a',a),'split');
+  assert.equal(P.detourRisk(lookup,'b',{...a,id:'a'}),null);
+  assert.equal(P.detourRisk(lookup,'a',{...a,gain:19.999}),'over');
+  assert.equal(P.detourRisk(lookup,'a',{...a,gain:24,backtrack:true}),'over');
+  assert.equal(P.detourRisk(lookup,'a',{...a,gain:25,backtrack:true}),'split');
+  assert.equal(P.detourRisk({'a|b':[101,null]},'a',a),'over');
+  assert.equal(P.detourRisk({'a|b':[100,null]},'a',a),null);
+});
+
+test('missing or incompatible road evidence cannot produce a caution or a drive estimate',()=>{
+  const [sites,model,options]=scenario(),now=model.fetched;
+  const original=P.issue(sites,model,options,now);
+  assert.equal(original.kind,'move');
+  const a=original.alternatives[0],high=P.roadLimit(a)+1;
+  for(const pair of [undefined,[null,high],[-1,high],[high,0],[NaN,high],[high,undefined],[high],[high,null,1]]){
+    assert.equal(P.detourRisk({'a|b':pair},'a',a),null);
+  }
+  assert.equal(P.detourRisk(undefined,'a',a),null);
+  assert.equal(P.detourRisk({'a|b':[high,null]},'a',a),'over');
+  assert.deepEqual(P.issue(sites,model,options,now),original);
+  assert.equal(original.options.road,undefined);
+});
+
 function scenario({a=13,b=7,dest={},run={},opts={},sameCell=false}={}) {
   const origin={id:'a',name:'A',lat:30,lon:-115,state:'BC',coast:'Pacific',precision:'site',
     fee_status:'free_reported',kind:'dispersed',review:'check_local',shore:'beach'};

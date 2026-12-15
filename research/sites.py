@@ -11,6 +11,7 @@ from urllib.parse import urlsplit
 from urllib.request import Request, urlopen
 
 from atlas_map import read_layers
+from detour_layer import attach as attach_detours
 from evaluate import distance
 from outlook import atomic_write, outlook
 from station_context import overlay
@@ -99,7 +100,9 @@ def build(folder=ROOT, refresh=False):
     template = template.replace("/* PLANNER_MODULE */", Path(__file__).with_name("planner.js").read_text(encoding="utf-8"))
     template = template.replace("/* PLANNER_UI */", Path(__file__).with_name("planner-ui.js").read_text(encoding="utf-8"))
     payload = dict(sites=rows, shapes=background(folder), stations=stations, asof=as_of, forecast=forecast)
-    template = template.replace("__LAYERS__", json.dumps(read_layers(folder), ensure_ascii=False,
+    layers = read_layers(folder)
+    attach_detours(layers, folder, rows)
+    template = template.replace("__LAYERS__", json.dumps(layers, ensure_ascii=False,
                                 separators=(",", ":")).replace("<", "\\u003c"))
     page = template.replace("__CATALOG__",json.dumps(payload,ensure_ascii=False).replace("<","\\u003c"))
     atomic_write(folder/"campsites.geojson", json.dumps(

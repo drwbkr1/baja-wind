@@ -1,0 +1,14 @@
+# Can a detour erase a wind advantage even on an unrealistically generous map?
+
+Exploratory comparison, December 15, 2026 UTC. The [earlier road screen](road_choices.md) and its relationship to the wind choices are known. A current five-day preview also showed a large discrepancy between a straight line and a screened connection. Freeze this diagnostic before measuring the more permissive network. No winter outcomes, observed drives or field entrances.
+
+## Question and fixed comparisons
+
+Use the same 23 camps, eight weeks, 100 km search, free destinations, three full dates, either direction and both coasts as the [earlier comparison](road_choices_design.md). Reproduce all choices including alternatives. Keep Mondays and Tuesday through Thursday separate. Compare the largest whole road kilometre that meets the original Daytime test with two intentionally different maps.
+
+1. Reuse the frozen directed non-track graph and its original endpoint matches. Keep missing or disconnected entries unknown. Use only its measured length without bridging endpoint gaps.
+2. For a deliberately optimistic diagnostic, take every complete way tagged highway in each original extract. Connect consecutive node IDs in both directions regardless of type, turns, access, surface or crossings. Permit free starts and finishes at either end of every segment where the sum of endpoint distances to the pin is at most the segment length plus twice the radius. This includes any segment touching a circle of that radius, plus some extra segments. Use 3 km per end, then 1 km per end as a sensitivity check. Use the shortest length between these sets, with zero for overlapping sets. Missing sets, separate extracts and disconnected components remain unknown.
+
+Round each mapped length **down** to whole kilometres before testing for strict excess over the cutoff. This deliberately gives every partial kilometre to the move. Count missing, over and other cases separately for each graph, the cases where only the screened map exceeds the cutoff on common support, and whether the optimistic test flags every wind choice for a start. Check how many distinct directed camp pairs account for any excess across weeks. Keep the wind order fixed. Do not infer a gain in actual travel time or comfort. This isolates the distance test before setup.
+
+Report missing highway references and check that increasing endpoint flexibility never increases a finite optimistic length or loses a connection. Check optimistic length against screened length wherever both exist. Retain source receipts and graph fingerprints privately. Do not expose paths, permissive distances, access conclusions or a default road input to the camper. Any caution must remain separate from saving, ranking and alert rules. Pins need not be entrances, graph edges may be missing, and no mapped test can verify that a drive is possible or impossible.

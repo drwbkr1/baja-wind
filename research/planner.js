@@ -135,6 +135,15 @@ const Planner = (W => {
     const km=Math.floor((gain-15-(alt.backtrack?5:0))*20);
     return passes(km+1)?km+1:passes(km)?km:km-1;
   }
+  // A one-sided warning only. No map length enters an issued decision or a saved trial.
+  function detourRisk(links,origin,alt){
+    const pair=links?.[origin+'|'+alt.id];
+    if(!Array.isArray(pair)||pair.length!==2)return null;
+    const [generous,screened]=pair,limit=roadLimit(alt);
+    const valid=n=>Number.isSafeInteger(n)&&n>=0;
+    if(limit===null||!valid(generous)||(screened!==null&&(!valid(screened)||screened<generous)))return null;
+    return generous>limit?'over':screened!==null&&screened>limit?'split':null;
+  }
   function roadMisses(alt,road){
     const misses=road.blocked?['blocked']:[];
     if(alt.gain<15+roadCost(alt,road))misses.push('road');
@@ -788,6 +797,6 @@ const Planner = (W => {
     return result;
   }
   return {defaults,radii,eligible,evaluate,widen,issue,assess,checkMove,destination,valid,validEntry,distance,nearby,searchPoints,boundary,travel,timing,
-    departure,remaining,setupCutoff,readableTest,roadLimit,minimumRoad,driveEstimate,daylight,windReview,savedTrip,driveClosed,canTryDrive};
+    departure,remaining,setupCutoff,readableTest,roadLimit,minimumRoad,detourRisk,driveEstimate,daylight,windReview,savedTrip,driveClosed,canTryDrive};
 })(typeof module!=='undefined'?require('./wind.js'):Wind);
 if(typeof module!=='undefined')module.exports=Planner;

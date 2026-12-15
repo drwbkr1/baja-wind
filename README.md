@@ -6,6 +6,8 @@ The offline atlas compares Daytime and General comfort, accounts for driving and
 
 [Plan a stay](research/operations.md#stable-relocation-plans) · [Check a forecast](research/operations.md#checking-a-saved-forecast) · [Explore the evidence](research/feasibility.md) · [Learn with Python](research/learning.md)
 
+**Stage 43 · Is the drive too long?** A [detour caution](research/operations.md#check-the-road-distance) highlights wind picks worth checking against a real road distance. In an [autumn replay](research/shortcuts.md), five of 27 five-day first picks exceeded the distance cutoff even with optimistic shortcuts. [Explore stay length in Python](research/learning.md#43-would-a-longer-stay-change-the-drive).
+
 **Stage 42 · When might the wind pick up?** Open [Camp forecast](research/operations.md#wind-at-the-current-camp) for the first dip in daytime comfort and the next calmer stretch. In an [autumn station replay](research/spells.md), unadjusted IFS timed nine of 33 observed starts within one hour. [Compare misses and false calls in Python](research/learning.md#42-when-did-the-wind-pick-up).
 
 **Stage 41 · Five days at a glance**. Set a current camp for a [stay or move comparison](research/operations.md#stable-relocation-plans). Explore three wind picks beside a larger [offline road map](research/roads.md#displaying-roads-in-the-atlas). Expand a location for the week, then open **See more** for hourly scores, wind direction and gusts.

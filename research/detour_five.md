@@ -1,0 +1,5 @@
+# Does the road check change for five-day stays?
+
+Follow-up to the [shortcut test](detour_design.md), December 15, 2026 UTC. The three-day replay is known. Its generous test exceeded the cutoff in nine of 84 choices. Check five days because the current atlas defaults to five. Keep the same openings, graph assumptions, camps and filters. Use the first five complete local dates following each issue. Require five extra comfortable daytime hours, three improved days, and the same mean and worst-day tests. Use the unrounded Daytime gain in computing each new cutoff.
+
+Report three and five days separately, including distinct directed pairs. Within each set of opening days, also count decisions favoring a move only over three days, only over five, both with the same leader or both with a different leader. For common leaders, count changes in the wide shortcut flag. The windows overlap. A change in preferred length is a change in the question asked, not a forecast update. No independent validation or actual travel outcomes are implied.

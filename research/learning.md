@@ -1183,3 +1183,34 @@ for row in rows:
 Unadjusted IFS caught nine starts within one hour and gave 13 false calls. Local bias correction caught 17 but also made 17 false calls. The first fraction counts only days with a spell. The second counts only days without one. Which mistake would cost you more on a day when you planned to leave camp?
 
 Try changing `"nominal"` to `"matched_nominal"`, then to `"majority"` or `"unanimous"`. Those three use exactly the same 83 complete days. Does an unchanged count of well-timed starts mean that exactly the same days were predicted correctly? The [sampling comparison](spells.md#how-much-does-the-observation-clock-matter) checks the overlap.
+
+## 43. Would a longer stay change the drive?
+
+Open the atlas and compare three days with five. The roads haven't changed, but the forecast advantage can change. How many starts favored moving over both windows? How many favored moving only over five days?
+
+Use the [paired counts](summary/map_shortcut_pairs.csv) and the [weekly table](summary/map_shortcuts.csv) from the repository root.
+
+```python
+import csv
+
+def read_table(file):
+    with open("research/summary/" + file, encoding="utf-8", newline="") as source:
+        return list(csv.DictReader(source))
+
+paired = read_table("map_shortcut_pairs.csv")
+weekly = read_table("map_shortcuts.csv")
+both = sum(int(r["same"]) + int(r["different"]) for r in paired)
+print("Wind favors a move in both windows", both)
+
+for days, field in [("3", "three_only"), ("5", "five_only")]:
+    rows = [r for r in weekly if r["days"] == days]
+    moves = sum(int(r["move"]) for r in rows)
+    cautions = sum(int(r["lead_over"]) for r in rows)
+    only = sum(int(r[field]) for r in paired)
+    assert moves == both + only
+    print(days, "days", moves, "moves", only, "unique to this window", cautions, "detour risks")
+```
+
+The wind favored a move in 22 openings under both windows. Five more favored moving only over five days. The first result counts decisions, even when the forecast favors a different destination. To count matching destinations instead, sum only the `same` column.
+
+Try replacing `lead_over` with `wide_over` and `move` with `choices` in the weekly sums. Remove the assertion about openings for this variation. Why do eight over-cutoff choices correspond to only five flagged first picks over five days? Check the [study](shortcuts.md) before drawing conclusions about actual road distances.

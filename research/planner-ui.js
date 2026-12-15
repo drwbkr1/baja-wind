@@ -8,7 +8,9 @@ const tripPlanner=(()=>{
   const leaveDay=p=>p.dates[Planner.departure(p)];
   const span=p=>short(leaveDay(p))+' – '+short(p.dates.at(-1));
   const clock=h=>(h%12||12)+(h<12?' AM':' PM');
-  const moveTitle=(p,name)=>(p.options.arrival?'Consider moving to ':'Wind favors ')+name+
+  const risk=(p,a=p.alternatives[0])=>Planner.detourRisk(layers.detours,p.home.id,a);
+  const riskLabel={over:'Detour risk',split:'Map checks disagree'};
+  const moveTitle=(p,name)=>(p.options.arrival&&p.options.road?.km?'Consider moving to ':'Wind favors ')+name+
     (p.options.wait?' on '+leaveDay(p).split(',')[0]:'');
   const affected=(p,flag)=>flag&&p.options.wait&&flag.date===p.dates[0]?p.home:Planner.destination(p);
   const fee=s=>fees[s.fee]?.[0]||'Confirm fee';
@@ -66,8 +68,10 @@ const tripPlanner=(()=>{
       p.kind==='watch'?'No comparable camp nearby':p.kind==='stay'?
         (p.home.daytime>=80?'Stay here · strong daytime average':'Stay here · too little gain'):'Comparison unavailable';
     const scope=options.scope==='beach'?'free beach camps':'free camps';
+    const caution=p.kind==='move'&&risk(p);
     const note=p.reason||('Next '+options.days+' days · '+scope+' within '+options.radius+' km direct'+
-      (p.kind==='move'?' · Check drive and access':noComfort(p)?' · No calm daytime hours at 80+':''));
+      (caution?' · '+riskLabel[caution]+' · Check road km':
+       p.kind==='move'?' · Check drive and access':noComfort(p)?' · No calm daytime hours at 80+':''));
     if(last){
       extra.hidden=false;
       extra.querySelector('span').textContent='From '+home.name+' · '+title+' · '+note;
@@ -122,6 +126,7 @@ const tripPlanner=(()=>{
     const p=last.plan,target=Planner.destination(p);
     const labels={worse:'Review now',due:'Review due',access:'Check access',paused:'Check paused'};
     const cutoff=Planner.setupCutoff(p);
+    const caution=assessment.state==='held'&&!savedTrip.closed&&p.kind==='move'&&!p.options.road&&risk(p);
     const headline=savedTrip.closed?'Saved destination · '+target.name:cutoff?'Saved wind pick · '+target.name:p.kind==='move'?moveTitle(p,target.name):
       p.alternatives.length?'Stay at '+target.name:'Watching '+target.name;
     const changed=[p.home,p.alternatives[0]].find(s=>s&&s.id===assessment.changedId);
@@ -131,6 +136,7 @@ const tripPlanner=(()=>{
     $('trip').dataset.state=assessment.state;
     status.textContent=(assessment.state==='held'?
       (savedTrip.closed?'Travel window passed · ':p.kind==='move'?'From '+p.home.name+' · '+
+        (caution?riskLabel[caution]+' · ':'')+
         (cutoff?'Original setup cutoff '+clock(cutoff)+' on '+leaveDay(p).split(',')[0]+' at destination · Check before leaving · ':
         p.options.arrival?'Set up by '+clock(p.options.arrival.hour)+' · ':'Check drive and access · '):
         (noComfort(p)?'No daytime hours at 80+ in the saved forecast. ':'')+(p.alternatives.length?'':'No comparable alternative · '))+
@@ -212,11 +218,23 @@ const tripPlanner=(()=>{
     return (across?'Opposite coast · ':'')+Math.round(a.km)+' km direct · '+
       (limit===null||limit<Planner.minimumRoad(a)?'No room for a detour':'Daytime cutoff '+limit+' km by road');
   }
+  function detourNote(p,saved=false){
+    const flag=risk(p);
+    if(!flag||p.options.road)return '';
+    const cutoff=(saved?'the original ':'the ')+Planner.roadLimit(p.alternatives[0])+' km cutoff';
+    const note=flag==='over'?'Even an optimistic check exceeds '+cutoff+'.':'The drive may be too long.';
+    const split=flag==='split'?'Only the optimistic check fits '+cutoff+'. ':'';
+    return '<details class="detour-note"><summary>'+riskLabel[flag]+' · '+note+'</summary>'+
+      '<p>'+split+'The optimistic check ignores access rules and one-way signs. It skips segments near both pins. '+
+      (flag==='split'?'The stricter check leaves out tracks and some crossings, so it can miss a shorter drive.':'')+'</p>'+
+      '<p>Missing roads and approximate pins can change the result. Check the one-way distance between actual entrances. '+
+      'The wind pick stays unchanged.</p></details>';
+  }
   function roadEditor(){
     return '<div class="travel road-box" id="roadBox">'+
       '<div class="trip-row"><label for="roadKm">Road distance (km)</label>'+
       '<input id="roadKm" type="text" inputmode="numeric" autocomplete="off" placeholder="Unknown" aria-describedby="roadNote roadError"></div>'+
-      '<div id="roadNote"></div><p id="roadError" role="alert" hidden></p>'+
+      '<div id="roadNote" aria-live="polite"></div><p id="roadError" role="alert" hidden></p>'+
       '<label class="skip-drive"><input type="checkbox" id="skipDrive">Rule out this drive for this comparison</label></div>';
   }
   function savedRoad(p){
@@ -340,7 +358,7 @@ const tripPlanner=(()=>{
     const label=p.options.drive?'Your selection':move?'Wind pick':p.options.road||p.options.arrival?'Drive checked':'Best alternative';
     return '<div class="trip-row"><h3 tabindex="-1">'+esc(invalidDistance?'Check the distance':headline)+'</h3><small>'+span(p)+'</small></div>'+
       (move&&!p.version&&!invalidDistance&&!p.options.road?'<div class="road-preview">'+esc(roadSummary(p))+
-        ' <button type="button" id="enterRoad" aria-controls="roadKm">Enter road km</button></div>':'')+
+        ' <button type="button" id="enterRoad" aria-controls="roadKm">Enter road km</button></div>'+detourNote(p):'')+
       (archived||invalidDistance?'':setupNotice(p))+
       (p.options.wait?'<p class="wait-note">'+short(p.dates[0])+' at '+esc(p.home.name)+'. Comparison cards cover '+span(p)+' only.</p>':'')+
       '<div class="compare-cards">'+card(p.home,archived?'Starting camp':'Current camp',best&&!move,p)+(best?card(best,label,move&&!invalidDistance,p):'')+'</div>'+
@@ -446,7 +464,7 @@ const tripPlanner=(()=>{
       (i===0?' or earlier':i===8?' or later':'')+'</option>').join('');
     return '<section class="drive-check"><div class="trip-row"><strong>Still worth the drive?</strong></div>'+
       '<small>'+esc(p.home.name)+' → '+esc(p.alternatives[0].name)+' · '+span(p)+'</small>'+
-      (trial?'<small>Original · '+esc(roadSummary(p))+'</small>'+
+      (trial?'<small>Original · '+esc(roadSummary(p))+'</small>'+detourNote(p,true)+
         '<div class="trial-fields"><label>One-way road km<input id="trialKm" inputmode="numeric" autocomplete="off" '+
         'placeholder="'+(km?'Saved '+km:'Unknown')+'" aria-describedby="trialHint trialError"></label>'+
         '<label>Set up by · '+short(leaveDay(p))+'<select id="trialHour"><option value="">'+
@@ -683,7 +701,7 @@ const tripPlanner=(()=>{
         result.outcome==='distance'?(km-result.limit)+' km over cutoff':
         result.outcome==='hours'?'Too few hours after setup':
         result.outcome==='conditional'?'Set up by '+clock(result.latest):
-        !km?'Check road distance':hour?'Meets tests':'Meets tests even at 5 PM';
+        !km?riskLabel[risk(initial,a)]||'Check road distance':hour?'Meets tests':'Meets tests even at 5 PM';
       const road=invalid?'':km?' · <span>'+km+' km by road</span>':' · <span>Road unknown</span>';
       const setup=hour?'Setup by '+clock(hour):'Setup unknown';
       const shared=choices.some(b=>b!==a&&b.cell===a.cell);

@@ -2,7 +2,20 @@
 
 **Experimental coverage check · 15 December 2026 UTC.** Keep the atlas's drive time unknown. A straight line is useful for finding nearby candidates, but even two camps close to mapped roads may have no connection in a conservative road graph. No estimated driving time, road status or directions follow from this experiment.
 
-You can [enter your own road distance](operations.md#check-the-road-distance) for the proposed drive. The atlas keeps this offline experiment separate from the decision. A [follow-up with actual wind picks](road_choices.md) tests whether the network covers both choices when several camps qualify.
+You can [enter your own road distance](operations.md#check-the-road-distance) for the proposed drive. The atlas keeps this offline experiment separate from the decision. A [follow-up with actual wind picks](road_choices.md) tests whether the network covers both choices when several camps qualify. The [shortcut study](shortcuts.md) checks for possible detours.
+
+## Detour cautions
+
+The optional [builder](detour_layer.py) compares the original directed screen and an optimistic [shortcut graph](detour.py) on the same verified state files as the displayed roads. Use the [private Pyosmium environment](#reproduce-privately) with the current campsite roster after building the roads layer. Replace the directory argument with the folder containing the two PBF files and their receipts.
+
+```text
+python research/detour_layer.py ROAD_SOURCE_DIRECTORY
+python research/sites.py
+```
+
+The first command works offline. It writes a fingerprinted private snapshot under `data/experiments/detours-v1` and the optional `data/sites/atlas-detours.json` cache. It compares ordered pairs within 300 km in the same extract. The second command checks the digest, endpoint identities, pair coverage, source dates and hashes against the displayed road layer and eligible camps. A missing, changed or incompatible layer leaves the ordinary distance field and search in place. Regenerate the optional layer after changing road sources, eligible camps or their positions. The atlas does not require Pyosmium to open or refresh.
+
+Graphs, derived lengths, pair records and the combined file stay private. No directions, route geometry or travel times are inferred. The [operational notes](operations.md#check-the-road-distance) explain when a caution appears. Hiding the road lines on the map only changes the display.
 
 ## Displaying roads in the atlas
 

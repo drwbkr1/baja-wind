@@ -246,6 +246,12 @@ For example, a camp 80 km away must improve Daytime by at least 19 points, or 24
 
 ### Check the road distance
 
+When wind favors a move, look for **Detour risk** or **Map checks disagree** beside the home preview. In **Review & save**, expand the caution near **Enter road km**. A detour risk means even the optimistic test is over the cutoff. Disagreement means the stricter test goes over but the optimistic one fits. Each alternative has its own check. A saved move with no estimate can show the comparison against its original cutoff under **Still worth the drive?**
+
+Both [map checks](shortcuts.md) are approximate. The optimistic one permits impossible shortcuts. The stricter one can miss roads. No caution can also mean the area has no comparable map data. Neither check supplies a road distance, changes wind order, triggers an alert or revises a saved decision. Enter your own one-way estimate to test the drive. The field shows how far over the cutoff you are when the estimate is too long.
+
+**Wind favors** identifies a wind pick with travel details still to check. A passing move can say **Consider moving** once you have entered both road distance and setup time. Saving the plan with only a setup time leaves the wind wording in place.
+
 The search radius and initial ranking use straight-line distances. When wind favors a move, **Daytime score cutoff** shows the longest whole-kilometre drive that still meets the Daytime gain requirement. For example, a 20-point gain with no backtracking covers 100 km. At 101 km the planner favors staying. The cutoff uses the unrounded scores. It says nothing about whether a road exists or how long the drive will take.
 
 When a new move has no road estimate, the verdict shows the direct distance, the Daytime cutoff and whether the camps are on opposite coasts. Choose **Enter road km** to jump to **Road distance (km)**. Enter a one-way estimate in whole kilometres or leave it blank to keep the direct distance. The minimum entry is the rounded distance between the pins, at least 1 km. The penalty uses the larger of the entry and the unrounded direct distance. A trip can pass the distance test and still leave too few comfortable hours after setup.

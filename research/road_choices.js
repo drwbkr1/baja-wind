@@ -6,8 +6,8 @@ const W=require('./wind.js');
 const P=require('./planner.js');
 const {frame}=require('./stability.js');
 
-function opening(sites,f,origin,roads){
-  const p=P.evaluate(sites,f.model,{origin});
+function opening(sites,f,origin,roads,days){
+  const p=P.evaluate(sites,f.model,{origin,days});
   assert(['move','stay','watch'].includes(p.kind));
   assert(!p.excluded.some(s=>['forecast','dates'].includes(s.reason)));
   const choices=p.alternatives.filter(a=>!a.misses.length);
@@ -25,11 +25,11 @@ function opening(sites,f,origin,roads){
       kmSet.add(Math.ceil(a.km)+50);
       kmSet.add(Math.ceil(Math.max(a.km,length)));
     }
-    const bounds=P.driveEstimate(a,3);
+    const bounds=P.driveEstimate(a,days);
     assert(bounds);
     for(const km of kmSet)for(const hour of [12,15]){
-      const estimate=P.driveEstimate(a,3,km,hour);
-      const result=P.evaluate(sites,f.model,{origin,drive,road:{...drive,km,blocked:false},arrival:{...drive,hour}});
+      const estimate=P.driveEstimate(a,days,km,hour);
+      const result=P.evaluate(sites,f.model,{origin,days,drive,road:{...drive,km,blocked:false},arrival:{...drive,hour}});
       assert.equal(result.alternatives[0].id,a.id);
       assert.deepEqual(result.dates,p.dates);
       assert.equal(result.kind,estimate.outcome==='enough'?'move':'stay');
@@ -41,7 +41,7 @@ function opening(sites,f,origin,roads){
   return {origin,dates:p.dates,kind:p.kind,drives};
 }
 
-function run({sites,weeks,links}){
+function run({sites,weeks,links,days=3}){
   assert.deepEqual(W.defaults,{wind:5,gust:15,daytime:75});
   assert.equal(W.comfortCutoff,80);
   assert.deepEqual(P.defaults,{days:3,radius:100,direction:'either',scope:'free',sameCoast:false});
@@ -49,7 +49,7 @@ function run({sites,weeks,links}){
   assert.equal(roads.size,links.length);
   const blocks=weeks.flatMap(week=>[0,2,4,6].map(i=>{
     const f=frame(sites,week[i],10);
-    return {init:week[i].init,openings:sites.map(s=>opening(sites,f,s.id,roads))};
+    return {init:week[i].init,openings:sites.map(s=>opening(sites,f,s.id,roads,days))};
   }));
   return {blocks,node:process.version,timezone:process.versions.tz};
 }

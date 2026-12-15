@@ -43,8 +43,8 @@ def score(run, site, dates):
         day_scores.append(sum(v for _, v in day)/8)
         general.append(.75*day_scores[-1]+.25*sum(other)/len(other))
         slots.append([h for h, v in day if v >= 80])
-    return dict(cell=(grid["lat"], grid["lon"]), daily=day_scores, daytime=sum(day_scores)/3,
-                general=sum(general)/3, hours=sum(map(len, slots)), first=slots[0])
+    return dict(cell=(grid["lat"], grid["lon"]), daily=day_scores, daytime=sum(day_scores)/len(dates),
+                general=sum(general)/len(dates), hours=sum(map(len, slots)), first=slots[0])
 
 
 def outcome(home, away, km, hour=9):
@@ -54,8 +54,8 @@ def outcome(home, away, km, hour=9):
     net = delta-sum(h < hour for h in away["first"])
     short = gain < 15+.05*km
     passed = (home["daytime"] < 80 and away["daytime"] >= 60 and not short and
-              away["general"]-home["general"] >= 10 and net >= 3 and
-              sum(x >= 10 for x in changes) >= 2 and min(changes) >= -10)
+              away["general"]-home["general"] >= 10 and net >= len(changes) and
+              sum(x >= 10 for x in changes) > len(changes)/2 and min(changes) >= -10)
     return dict(passed=passed, net=net, short=short, late=delta-len(away["first"]))
 
 

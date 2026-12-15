@@ -12,6 +12,16 @@
 8. The [current roster](nearby.md) supports two northern searches with multiple free beach forecast points at 100 km. They overlap. Prioritize new observations spanning distinct points and credible options on the northern Gulf. Recheck [weekend rankings](local_picks.md) with the same access evidence and comparable dates before attributing a difference to forecast skill.
 9. Check whether station-specific improvements in [wind timing](spells.md) survive a longer independent period. Separate prediction of an event from prediction of its start. Keep exact arrival-time claims and automatic warnings out of the comparison until they have support.
 
+10. Check real one-way distances for the repeated [shortcut disagreements](shortcuts.md) and five-day detour cases. Keep track of entrance location, direction of travel and trip date. Test for missed detours on a comparison sample without warnings before changing any decisions.
+
+## 2026-12-15 UTC · Stage 43 · When the drive can erase the gain
+
+The [home preview and drive comparison](operations.md#check-the-road-distance) flag an optimistic map check over the cutoff or two checks that disagree. A duplicate element ID was sending road-distance feedback to the map menu. The result now appears by the input. Map calculations never supply a road estimate, change the ranking or rewrite a saved decision.
+
+The [three-day study and five-day follow-up](shortcuts.md) replayed 736 openings each. Five of 27 five-day wind leaders exceeded the cutoff even with generous endpoint assumptions. Those five were all in the overlapping Tuesday through Thursday sample. [Exercise 43](learning.md#43-would-a-longer-stay-change-the-drive) separates decisions from alternative drives.
+
+Independently checked endpoint sets and reverse distances for 112 same-state pairs at two radii. The ordinary screened graph supplied lengths for only 76 of the 224 directions in the current panel. Offline tests included six viewport widths, alternative destinations, saved estimates, missing layers and privacy. All 16,038 issued plans matched revision 8860faa.
+
 ## 2026-12-15 UTC · Stage 42 · Finding windier stretches under a good average
 
 **Camp forecast** now shows the first stretch of two hourly scores below 80 and the next stretch at 80 or above. In one current forecast a camp averaging 81 had a dip on all five afternoons. The location list, ranking window and saved decisions remain independent. The forecast chart can follow a selected hour across midnight. Opening station context for a filtered camp preserves the filter.
