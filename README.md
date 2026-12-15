@@ -6,6 +6,8 @@ The offline atlas compares Daytime and General comfort, accounts for driving and
 
 [Plan a stay](research/operations.md#stable-relocation-plans) · [Check a forecast](research/operations.md#checking-a-saved-forecast) · [Explore the evidence](research/feasibility.md) · [Learn with Python](research/learning.md)
 
+**Stage 44.1 · Why drive somewhere else?** With a current camp set, open **Menu → How picks work** to see [how the first wind pick fits the trip](research/operations.md#why-can-the-first-wind-pick-differ-from-the-suggested-drive). The preview shows its dates and opens camps hidden by map filters.
+
 **Stage 44 · Roads near the pin**. Inspect [local roads at either camp](research/operations.md#roads-near-a-camp) offline. Two area pins accounted for all the [forecast request changes](research/approaches.md) in a road proximity test. [Explore repeated trips in Python](research/learning.md#44-how-many-trips-depend-on-the-same-pins).
 
 **Stage 43 · Is the drive too long?** A [detour caution](research/operations.md#check-the-road-distance) highlights wind picks worth checking against a real road distance. In an [autumn replay](research/shortcuts.md), five of 27 five-day first picks exceeded the distance cutoff even with optimistic shortcuts. [Explore stay length in Python](research/learning.md#43-would-a-longer-stay-change-the-drive).

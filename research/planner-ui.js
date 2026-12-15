@@ -51,9 +51,34 @@ const tripPlanner=(()=>{
     return {...Planner.defaults,origin:home?.id,days:pickLength>1?pickLength:5,
       scope:$('price').value==='beach'?'beach':'free'};
   }
+  // Explain the actual preview result. Never re-rank the visible shortlist here.
+  function firstPickContext(p,dates,scope){
+    const first=picks[0];
+    if(!first||!p.dates)return '';
+    const prefix=first.name+' · ';
+    if(first.id===p.home.id)return prefix+'Your current camp is the first wind pick.';
+    const skipped=p.excluded.find(x=>x.id===first.id)?.reason;
+    const feeNote={paid:'This camp charges a fee.',variable:'Fees vary here.',unknown:'The fee is unknown.'};
+    const why={
+      scope:(feeNote[first.fee_status]||'This camp is outside the beach filter.')+' The preview only checks '+scope+'.',
+      radius:'Beyond the '+p.options.radius+' km comparison radius from your camp.',
+      'shared-grid':'This camp shares your forecast point. There is no separate wind forecast to compare.',
+      dates:'The forecast does not cover the same full local dates as your camp.',
+      forecast:'A forecast point is missing.',
+      access:'This camp is unavailable for new plans.'
+    };
+    if(skipped)return why[skipped]?prefix+why[skipped]:'';
+    if(first.id===p.target)return prefix+'The first wind pick is also the drive to check for '+dates+'.';
+    const alt=p.alternatives.find(a=>a.id===first.id);
+    if(!alt)return '';
+    const miss=alt.misses[0];
+    return prefix+'For '+dates+', '+(miss?'this drive falls short. '+reasons[miss]:
+      'this drive qualifies too. The preview ranks qualifying drives by daytime comfort after accounting for distance.');
+  }
   function showHome(){
     const last=history[0],extra=$('homeAdvice');
     extra.hidden=true;
+    $('pickContext').textContent='';
     if(invalid||outlook.warning)return;
     // A saved decision takes precedence until explicitly replaced, even on a new run.
     if(last&&(!home||last.plan.home.id===home.id))return;
@@ -69,19 +94,28 @@ const tripPlanner=(()=>{
         (p.home.daytime>=80?'Stay here · strong daytime average':'Stay here · too little gain'):'Comparison unavailable';
     const scope=options.scope==='beach'?'free beach camps':'free camps';
     const caution=p.kind==='move'&&risk(p);
-    const note=p.reason||('Next '+options.days+' days · '+scope+' within '+options.radius+' km direct'+
+    const target=p.kind==='move'&&byId(p.target);
+    const hidden=target&&!visible.includes(target);
+    const dates=p.dates?pickDates({days:outlook.bySite[home.id].days.slice(1,options.days+1)}):'';
+    const note=p.reason||(dates+' · '+scope+' within '+options.radius+' km direct'+
+      (hidden?' · Hidden by filters':'')+
       (caution?' · '+riskLabel[caution]+' · Check road km':
        p.kind==='move'?' · Check drive and access':noComfort(p)?' · No calm daytime hours at 80+':''));
     if(last){
       extra.hidden=false;
       extra.querySelector('span').textContent='From '+home.name+' · '+title+' · '+note;
     }else{
+      $('pickContext').textContent=firstPickContext(p,dates,scope);
       $('tripTitle').textContent=title;
-      const target=p.kind==='move'&&visible.find(s=>s.id===p.target);
       if(target){
         const link=document.createElement('button');
         link.textContent=target.name;
-        link.onclick=()=>{choose(target,true);reveal(target)};
+        link.onclick=()=>{
+          checkClock();
+          if(!link.isConnected)return;
+          if(hidden)seeMore('about',1,target);
+          else{choose(target,true);reveal(target)}
+        };
         $('tripTitle').replaceChildren('Wind favors ',link);
       }
       $('tripStatus').textContent=note;
@@ -97,6 +131,7 @@ const tripPlanner=(()=>{
     }
     const last=history[0];
     $('homeAdvice').hidden=true;
+    $('pickContext').textContent='';
     $('trip').classList.toggle('limited',!!last&&noComfort(last.plan));
     const title=$('tripTitle'),status=$('tripStatus'),open=$('tripButton');
     if(!last){

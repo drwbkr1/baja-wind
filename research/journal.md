@@ -16,6 +16,12 @@
 
 11. Prioritize the two [area pins](approaches.md) whose alternative road positions would change a rounded forecast request. Establish where the overnight space actually is. Only then compare an independently verified alternative position with the original forecast point.
 
+## 2026-12-15 UTC · Stage 44.1 · Why the first pick can differ from the drive
+
+A paid camp led one five-day search while a different, reported-free camp qualified for the drive. The [home preview](operations.md#why-can-the-first-wind-pick-differ-from-the-suggested-drive) now shows its dates, keeps a filtered destination accessible and explains the first wind pick under **Menu → How picks work**. A current camp adds fee status to the three cards. No change to ranking, trip rules or saved decisions.
+
+Checked all 729 combinations of the 27 eligible current camps and a single displayed camp on one issue, including six shared-point exclusions. These are interface checks. They do not measure forecast accuracy. Six offline browser sizes covered date changes, filters, opening a hidden camp and saving a plan.
+
 ## 2026-12-15 UTC · Stage 44 · Local roads and campsite pins
 
 The [offline map in the details and planner](operations.md#roads-near-a-camp) shows the roads near each end of a proposed drive. The private review distinguished an operator's advertised location from an informal area and a town-level itinerary. No entrance-to-entrance distance was established. The roster gained a direct operator location source. The geographic positions, access status and request points are unchanged.

@@ -178,7 +178,13 @@ The count works offline, even while new wind picks are paused. Two nearby camps 
 
 Select **Current camp** on the home screen or expand a location and choose **Set current camp**. This stores a camp identifier in the current browser where possible. Clear it with the first option in the selector or **Clear current camp** in that row. The app never requests your device location. Browsing pins or changing a nearby search leaves the current camp alone.
 
-The first preview compares staying with other qualifying free camps, initially within 100 km in a straight line. A visible proposed destination links to its row. Use **Review & save** for the trip checks. With no current camp set, **Compare camps** opens the same planner without an origin. **Plan from here** in the details opens a separate comparison. **Daily comparison** shows the dates, scores, comfortable hours and alternatives.
+The first preview compares staying with other qualifying free camps, initially within 100 km in a straight line. The destination name opens its row. If the map filters hide the destination, the name opens **Campsite details** and keeps your search in place. Use **Review & save** for the trip checks. With no current camp set, **Compare camps** opens the same planner without an origin. **Plan from here** in the details opens a separate comparison. **Daily comparison** shows the dates, scores, comfortable hours and alternatives.
+
+### Why can the first wind pick differ from the suggested drive?
+
+Wind picks follow the dates and filters above the map. With a current camp selected, the cards also show fee status. The preview shows its own dates and search limits. For example, a paid site can lead the wind picks when the preview only checks free camps. A site outside the map search can still qualify for the drive.
+
+Before saving, open **Menu → How picks work** for the first pick's role in the preview. If it falls short, the explanation gives the first applicable reason, such as a shared forecast point or too little benefit for the distance. A qualifying drive can also finish behind another after accounting for distance. The explanation clears when a saved decision takes priority or a current preview is unavailable.
 
 A saved decision and its alerts take priority over the preview. Choosing a different current camp can show a separate preview underneath. Only an explicit save or replacement changes the decision.
 

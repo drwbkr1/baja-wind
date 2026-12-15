@@ -142,6 +142,7 @@ svg.plot{cursor:crosshair;height:auto;fill:#4c6664;font-size:12px;margin-top:4px
 #beachInfo button{font-size:13px;font-weight:650;color:#075e58;border-color:#96bcb4;padding:8px 12px}
 #how{color:#275d58;background:transparent;text-decoration:underline;text-underline-offset:3px;border:0;padding-inline:3px;font-weight:500}
 #method{background:#eef2eb;padding:9px 14px;margin:0 0 10px;border-radius:9px;color:#345953;font-size:13px}
+#pickContext:not(:empty){display:block;margin-bottom:8px;color:#114d47;font-weight:600}
 #winners{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 #winners:empty{display:none}
 #ties{margin-top:8px;font-size:14px;color:#275d58}
@@ -651,7 +652,10 @@ body:has(dialog[open]){overflow:hidden}
 </section>
 <h3>Wind picks</h3>
 <button id="how" aria-controls="method" aria-expanded="false">How picks work</button>
-<div id="method" hidden>Compare consecutive full days starting tomorrow or choose one specific date. We average the daily scores before rounding, giving each day equal weight. Open a camp to see individual days. Select a day in the outlook to inspect it without changing a multi-day stay.<br>We show up to three camps, one per forecast point. A tie favors free beach camps, then other free camps and more precise pins. Daytime covers 9 AM–5 PM. General includes all hours, with extra weight on daytime. A score of 100 is calmest. Small gaps can be forecast noise. Parking stops, host arrangements and holds stay out of the picks. Confirm overnight access and current fees before you go.</div>
+<div id="method" hidden><span id="pickContext"></span>
+<b>Wind picks</b> rank the camps in your search for the dates shown. Each day has equal weight. A score of 100 is calmest. Daytime covers 9 AM–5 PM. General includes all hours, with extra weight on daytime.
+<p><b>Stay or move</b> compares nearby free camps with your current camp starting tomorrow. Choosing free beach camps narrows that search. The preview weighs the gain against the drive. Browsing the map leaves a saved plan in place.</p>
+We show up to three picks, one per forecast point. A tie favors free beach camps, then other free camps and more precise pins. Small gaps can be forecast noise. Parking stops, host arrangements and holds stay out of the picks. Confirm overnight access and current fees before you go.</div>
 <details id="ties" hidden>
 <summary id="tieTitle"></summary>
 <p>These camps share the highest displayed score. Numbers match the map. Only one camp per forecast point can appear in the top three.</p>
@@ -1062,7 +1066,8 @@ function updatePicks(){
   const score=Wind.num(stayFor(s.id).comfort[metric]);
   return '<button class="pick-card" data-id="'+s.id+'" aria-pressed="'+(s===selected)+'">'+
    '<span class="place">'+(i+1)+'</span><span class="pick-name"><strong>'+esc(s.name)+'</strong>'+
-   '<small>'+esc(s.region)+' · '+esc(s.coast)+'</small></span>'+
+   '<small>'+esc(s.region)+' · '+esc(s.coast)+(home?' · '+(s.fee_status==='unknown'?'Fee unknown':
+    s.fee_status==='variable'?'Variable fee':fees[s.fee_status][0]):'')+'</small></span>'+
    '<b class="pick-score '+metric+'" aria-label="'+metricLabel()+' score '+score+'">'+score+'</b></button>';
  }).join('');
 }
