@@ -69,7 +69,8 @@ const tripPlanner=(()=>{
       p.alternatives.length?'Stay at '+target.name:'Watching '+target.name;
     const changed=[p.home,p.alternatives[0]].find(s=>s&&s.id===assessment.changedId);
     const flagged=assessment.state==='worse'&&assessment.entry.flag;
-    title.textContent=assessment.state==='held'?headline:labels[assessment.state]+' · '+(changed||affected(p,flagged)).name;
+    const subject=assessment.changes?.length>1?'Both camps':(changed||affected(p,flagged)).name;
+    title.textContent=assessment.state==='held'?headline:labels[assessment.state]+' · '+subject;
     $('trip').dataset.state=assessment.state;
     status.textContent=(assessment.state==='held'?
       (p.kind==='move'?'From '+p.home.name+' · '+(p.options.arrival?'Set up by '+clock(p.options.arrival.hour)+' · ':'Check drive and access · '):p.alternatives.length?'':'No comparable alternative · ')+
@@ -130,6 +131,7 @@ const tripPlanner=(()=>{
       return '';
     }).filter(Boolean);
     return '<div class="camp-notes"><strong>Access · '+esc(s.name)+'</strong>'+
+      (s.precision==='area'?'<p class="area-warning">Area pin only. Confirm the van entrance and overnight parking separately.</p>':'')+
       '<p>'+esc(e.access_notes)+'</p><details><summary>Overnight evidence &amp; fees · '+esc(e.source_date)+'</summary>'+
       '<p>'+esc(e.overnight_evidence)+'</p><p>'+esc(e.fee_detail)+'</p>'+
       '<p>Sources checked '+esc(e.checked_on)+' · '+links.join(' · ')+'</p></details></div>';
@@ -232,10 +234,10 @@ const tripPlanner=(()=>{
     return travel(p,editing)+windTest(p,p.windTest)+timing(p)+
       (p.kind==='move'||p.options.arrival||p.options.road?'<div class="trip-caution">'+
         (best.coast!==p.home.coast?'Different coasts or regions. ':'')+
-        (best.precision==='area'?'Approximate destination. ':'')+
-        'Drive time unknown. Check the road, fees and overnight permission.</div>'+evidence(best):'');
+        'Drive time unknown. Check the road, fees and overnight permission.</div>':'');
   }
-  const verdict=p=>choice(p)+savedRoad(p)+tripDetail(p,false);
+  const verdict=p=>choice(p)+(p.kind==='move'||p.options.arrival||p.options.road?evidence(p.alternatives[0]):'')+
+    savedRoad(p)+tripDetail(p,false);
   function breakdown(p){
     const alt=p.alternatives[0];
     const row=s=>'<td>'+Wind.num(s.daytime)+'</td><td>'+Wind.num(s.general)+'</td><td>'+s.hours+'</td>';
@@ -260,6 +262,31 @@ const tripPlanner=(()=>{
     if(b)$('panel').scrollTop=b.offsetTop-$('list').offsetTop;
     $('detail').scrollIntoView({block:'nearest'});
   }
+  function changedCamps(p,changes){
+    const labels={access_notes:'Access',fee_detail:'Fee notes',overnight_evidence:'Overnight evidence'};
+    return (changes||[]).map(({id,fields})=>{
+      const saved=id===p.home.id?p.home:p.alternatives[0],s=byId(id);
+      const heading='<strong>'+esc(saved.name)+'</strong>';
+      if(!s)return '<section class="access-update">'+heading+'<p>Missing from the current atlas. Access cannot be checked.</p></section>';
+      const facts={
+        eligibility:s.review==='hold'?'On hold. Excluded from new plans.':s.review==='confirm_host'?
+          'Ask the host before visiting. Excluded from new plans.':'No longer a camping lead.',
+        pin:'The map pin moved. Recheck the route and distance.',
+        precision:s.precision==='area'?'Now an approximate area. Confirm the entrance.':'Now a site pin. Confirm the approach.',
+        coast:'Region changed from '+saved.coast+' to '+s.coast+'.',
+        fee:'Fee changed from “'+fee(saved)+'” to “'+fees[s.fee_status][0]+'”.',
+        shore:'Beachside camping is no longer listed.'
+      };
+      const items=fields.map(k=>labels[k]?
+        '<div class="access-field"><b>'+labels[k]+'</b><p>'+esc(s[k])+'</p>'+
+        '<details><summary>When saved</summary>'+esc(saved.evidence[k]||'No note recorded.')+'</details></div>':
+        '<p>'+esc(facts[k])+'</p>').join('');
+      return '<section class="access-update">'+heading+items+
+        (fields.includes('eligibility')&&!fields.includes('access_notes')?'<p>'+esc(s.access_notes)+'</p>':'')+
+        '<div class="trip-row"><small>Sources checked '+esc(s.checked_on)+'</small>'+
+        '<button data-current-camp="'+esc(id)+'">Current campsite details</button></div></section>';
+    }).join('');
+  }
   function driveCheck(p){
     if(p.kind!=='move'||!['held','worse'].includes(assessment.state))return '';
     return '<section class="drive-check"><div class="trip-row">'+
@@ -268,7 +295,7 @@ const tripPlanner=(()=>{
       '<div id="driveResult" aria-live="polite" hidden></div></section>';
   }
   function driveResult(p,r){
-    if(r.message)return '<p>'+esc(r.message)+'</p>';
+    if(r.message)return '<p>'+esc(r.message)+'</p>'+changedCamps(p,r.changes);
     const partial=r.state==='remaining',by=p.options.arrival?.hour;
     const shortfall=r.outcome==='short',uncertain=r.outcome==='conditional';
     const a=r.original,b=r.current,diff=b.stay-b.high;
@@ -308,9 +335,9 @@ const tripPlanner=(()=>{
     const alert=flag?'<p>'+short(flag.date)+' · '+(flag.type==='daytime'?'Remaining daytime':'Two consecutive hours')+
       ' fell from '+Wind.num(flag.before)+' to '+Wind.num(flag.after)+' at '+esc(affected(p,flag).name)+'. No substitute was selected.</p>':'';
     display(warning?'Review your plan':'Your saved plan',
-      '<div class="'+(warning?'trip-msg':'trip-reason')+'">'+esc(assessment.message)+alert+
-      (assessment.state==='access'&&byId(assessment.changedId)?' <button id="checkCamp">Current campsite details</button>':'')+'</div>'+
-      driveCheck(p)+(p.kind==='move'?'<details open id="originalTrip"><summary>Original comparison</summary>'+verdict(p)+'</details>':
+      '<div class="'+(warning?'trip-msg':'trip-reason')+'">'+esc(assessment.message)+alert+'</div>'+
+      changedCamps(p,assessment.changes)+driveCheck(p)+(p.kind==='move'||assessment.changes?
+        '<details '+(assessment.changes?'':'open ')+'id="originalTrip"><summary>Original comparison</summary>'+verdict(p)+'</details>':
         '<div class="kicker">ORIGINAL COMPARISON</div>'+verdict(p))+
       '<p>Review at 5 PM on '+esc(p.dates.at(-1))+' at the planned camp. A change in the daily rankings won’t replace this decision.</p>'+
       '<div class="trip-actions">'+(byId(p.target)?'<button id="showTarget">View planned camp</button>':'')+
@@ -327,11 +354,10 @@ const tripPlanner=(()=>{
       const result=Planner.checkMove(history[0],sites,model,now);
       $('driveResult').hidden=false;
       $('driveResult').innerHTML=driveResult(p,result);
-      $('originalTrip').open=!!result.message;
+      $('originalTrip').open=!!result.message&&!result.changes;
       $('beforeDrive').textContent='Check again';
     };
     if($('showTarget'))$('showTarget').onclick=()=>showCamp(target.id);
-    if($('checkCamp'))$('checkCamp').onclick=()=>showCamp(assessment.changedId,'about');
     $('replan').onclick=()=>edit();
   }
   const optionList=options=>Object.entries(options).map(([k,label])=>'<option value="'+esc(k)+'">'+esc(label)+'</option>').join('');
@@ -366,7 +392,8 @@ const tripPlanner=(()=>{
     if(!same){
       arrival=null;
       route=initial.kind==='move'?{origin:o.origin,destination:initial.target,date:leaveDay(initial)}:null;
-      result.innerHTML='<div id="tripChoice"></div>'+(route?roadEditor():'')+'<div id="tripDetail"></div>';
+      result.innerHTML='<div id="tripChoice"></div>'+(route?evidence(initial.alternatives[0])+roadEditor():'')+
+        '<div id="tripDetail"></div>';
       if(route){
         $('roadKm').oninput=preview;
         $('skipDrive').onchange=preview;
@@ -451,6 +478,10 @@ const tripPlanner=(()=>{
     preview();
     if(!id)$('origin').focus({preventScroll:true});
   }
+  body.addEventListener('click',event=>{
+    const button=event.target.closest('button[data-current-camp]');
+    if(button)showCamp(button.dataset.currentCamp,'about');
+  });
   $('closeTrip').onclick=()=>modal.close();
   $('tripButton').onclick=view;
   // A plan replaced in another atlas tab takes precedence over an old preview.

@@ -98,7 +98,33 @@ function detours(sites,start,plan) {
   return {directCeiling,limit,short};
 }
 
-function episode(sites,frames,origin,mornings) {
+// Apply a later catalog to the same weather. Keep a saved-plan review distinct
+// from issuing a fresh decision, especially when the origin is now on hold.
+function reviewCatalog(plan,frames,reviewed,checks) {
+  const start=frames[0];
+  const entry={plan,checked:plan.init},before=JSON.stringify(entry);
+  const review=P.assess(entry,reviewed,start.model,start.clock);
+  assert(['held','access'].includes(review.state));
+  assert.equal(review.entry,entry);
+  assert.equal(JSON.stringify(entry),before);
+  const fields=(review.changes||[]).flatMap(c=>c.fields);
+  let latest=entry;
+  for(const [i,f] of frames.slice(1).entries()){
+    const updated=P.assess(latest,reviewed,f.model,f.clock);
+    assert.equal(updated.entry.plan,plan);
+    assert.equal(updated.state==='access',fields.length>0);
+    assert.equal(updated.windState??updated.state,checks[i].state,'Catalog revision changed wind monitoring');
+    latest=updated.entry;
+  }
+  const origin=reviewed.find(s=>s.id===plan.home.id);
+  if(!P.eligible(origin))return {kind:'excluded',fields};
+  const fresh=choice(reviewed,start,origin.id);
+  assert.deepEqual(fresh.dates,plan.dates);
+  assert.equal(fresh.home.cell,plan.home.cell);
+  return {kind:fresh.kind,target:fresh.target,fields};
+}
+
+function episode(sites,frames,origin,mornings,reviewed) {
   const [start,next]=frames;
   const plan=choice(sites,start,origin);
   if(plan.kind==='move')assert(P.readableTest(plan,plan.windTest),'Missing wind scenarios');
@@ -112,14 +138,16 @@ function episode(sites,frames,origin,mornings) {
     assert.equal(daily.kind,plan.kind);
     morning={simulated:iso(daily.issued),...follow(sites,mornings,daily)};
   }
+  const history=follow(sites,frames,plan);
   return {init:iso(plan.init),simulated:iso(plan.issued),dates:plan.dates,reviewAt:iso(plan.reviewAt),
     origin,homeCell:plan.home.cell,kind:plan.kind,target:plan.target,cell:P.destination(plan).cell,
     alternatives:plan.alternatives.length,windTest:plan.windTest,
     detours:plan.kind==='move'?detours(sites,start,plan):undefined,
-    first,...follow(sites,frames,plan),morning};
+    catalog:reviewed?reviewCatalog(plan,frames,reviewed,history.checks):undefined,
+    first,...history,morning};
 }
 
-function run({sites,weeks,delays}) {
+function run({sites,weeks,delays,reviewed}) {
   assert.deepEqual(P.defaults,{days:3,radius:100,direction:'either',scope:'free',sameCoast:false},
     'Planner settings differ from the autumn study');
   assert.deepEqual(W.defaults,{wind:5,gust:15,daytime:75},'Comfort settings differ from the autumn study');
@@ -134,7 +162,7 @@ function run({sites,weeks,delays}) {
       const frames=week.map(r=>frame(sites,r,delay));
       assert(frames.every((f,i)=>f.clock===frames[0].clock+i*12*HOUR),'Unexpected issue spacing');
       const mornings=delay===10?week.filter((_,i)=>i%2===0).map(r=>frame(sites,r,delay,16)):null;
-      for(const s of sites)rows.push(episode(sites,frames,s.id,mornings));
+      for(const s of sites)rows.push(episode(sites,frames,s.id,mornings,delay===10?reviewed:null));
     }
     return {delay,rows};
   });

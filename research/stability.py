@@ -208,8 +208,24 @@ def summarize(rows):
     return summary
 
 
-def replay(folder):
+def reviewed_panel(original,roster):
+    """Restrict the comparison to the same places, pins and approved forecast points."""
+    revised = {s["id"]:s for s in sites.read_sites(roster)}
+    fixed = ("state","lat","lon","coast","precision","kind","shore","forecast_point")
+    for s in original:
+        new = revised.get(s["id"])
+        collect.require(new and all(s.get(k)==new.get(k) for k in fixed),
+                        "Missing original camp or changed geography, type or forecast permission")
+    return [revised[s["id"]] for s in original]
+
+
+def replay(folder,roster=None):
     manifest,payload = prepare(folder)
+    if roster is not None:
+        manifest["reviewed_sha256"] = outlook.digest(roster.read_bytes())
+        payload["reviewed"] = reviewed_panel(payload["sites"],roster)
+        collect.require(manifest["reviewed_sha256"]==outlook.digest(roster.read_bytes()),
+                        "Reviewed roster changed during load")
     js = Path(__file__).with_suffix(".js")
     # Keep private inputs out of the command line and suppress any error containing a site or pin.
     reply = subprocess.run(["node",str(js)],input=json.dumps(payload,allow_nan=False).encode(),
@@ -257,6 +273,53 @@ def weekly_csv(report):
         writer.writerow([week[:10],*[summary[k] for k in fields],
                          *[summary["transitions"].get(k,0) for k in transitions],
                          early["weekly"][week]["reviews"],late["weekly"][week]["reviews"]])
+    return output.getvalue()
+
+
+def catalog_csv(report):
+    """Fresh decisions and saved-plan checks use different denominators."""
+    primary = report["series"][0]
+    manifest = report["manifest"]
+    collect.require("reviewed_sha256" in manifest and primary["delay"]==10 and
+                    not manifest["omitted_weeks"] and len(primary["weekly"])==WEEKS,
+                    "Need a reviewed roster and all weeks")
+    output = io.StringIO()
+    writer = csv.writer(output,lineterminator="\n")
+    columns = ["origins","excluded_origins","moves","excluded_moves","same_move","different_move",
+               "move_to_stay","move_to_watch","new_move","stay_watch_changes","access_reviews","notes_only",
+               "wind_reviews","both_reviews"]
+    writer.writerow(["week_utc",*columns])
+    for week,summary in sorted(primary["weekly"].items()):
+        counts = Counter()
+        for row in primary["rows"]:
+            if row["init"][:19]!=week[:19]:
+                continue
+            current = row["catalog"]
+            old,new = row["kind"],current["kind"]
+            counts["origins"] += 1
+            counts["moves"] += old=="move"
+            if new=="excluded":
+                counts["excluded_origins"] += 1
+                counts["excluded_moves"] += old=="move"
+            elif old==new=="move":
+                counts["same_move" if row["target"]==current["target"] else "different_move"] += 1
+            elif old=="move":
+                counts["move_to_"+new] += 1
+            elif new=="move":
+                counts["new_move"] += 1
+            elif old!=new:
+                counts["stay_watch_changes"] += 1
+            fields = set(current["fields"])
+            counts["wind_reviews"] += bool(row["review"])
+            if fields:
+                counts["access_reviews"] += 1
+                counts["notes_only"] += fields<={"access_notes","overnight_evidence","fee_detail"}
+                counts["both_reviews"] += bool(row["review"])
+        collect.require(counts["origins"]==summary["plans"]==manifest["camps"] and
+                        counts["moves"]==summary["move"]==sum(counts[k] for k in
+                            ("excluded_moves","same_move","different_move","move_to_stay","move_to_watch")),
+                        "Unbalanced catalog comparison")
+        writer.writerow([week[:10],*(counts[k] for k in columns)])
     return output.getvalue()
 
 
@@ -340,13 +403,17 @@ def main():
     actions.add_argument("--weekly",action="store_true",help="Print complete, aggregate weekly counts as CSV")
     actions.add_argument("--wind-test",action="store_true",help="Print aggregate 2 mph scenarios as CSV")
     actions.add_argument("--detours",action="store_true",help="Print aggregate 50 and 100 km detour tests")
+    actions.add_argument("--catalog",type=Path,metavar="CSV",help="Compare access and fees on the original pins")
     args = parser.parse_args()
     if args.fetch:
         return fetch(ROOT)
     if not (ROOT/"panel.csv").exists():
         parser.error("Private snapshot missing. Read research/stability.md before using --fetch.")
-    report = replay(ROOT)
+    report = replay(ROOT,args.catalog)
     m = report["manifest"]
+    if args.catalog:
+        print(catalog_csv(report),end="")
+        return 0
     if args.weekly or args.wind_test or args.detours:
         if m["omitted_weeks"]:
             parser.error("Weekly export requires the complete snapshot.")

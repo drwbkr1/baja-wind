@@ -2,11 +2,11 @@
 
 Can a seven-day wind forecast help a van camper choose between a few days here and a few days farther down the Baja California peninsula?
 
-**Stage 11 · Is the detour worth it?** When wind favors a move, the [road check](research/operations.md#check-the-road-distance) shows how far you could drive before the Daytime gain falls short. Enter a one-way distance in km or rule out the drive. If the trip falls short, the planner recommends staying. It keeps the same two camps in view.
+**Stage 12 · Can the van get there?** Each wind pick distinguishes a site pin from an approximate area. Check the approach and overnight evidence before entering a road distance. If details change after you save a plan, [Review plan](research/operations.md#when-to-review) shows what changed at each affected camp. Wind warnings remain visible during an access review.
 
 To start a plan, choose **Compare camps** or **Plan from here**. The [relocation planner](research/operations.md#stable-relocation-plans) compares your current camp with free camps within 100 km over the next three full days by default. The comfortable hours table compares staying with both departure dates for the same destination. Choose **Wait one day** to keep the first day here and compare the remaining dates.
 
-Review the access notes and tell the planner when you expect to be set up. It subtracts comfortable hours you would miss. If the remaining gain is too small, it recommends staying. The [wind comparison](research/operations.md#what-if-the-wind-is-off-by-2-mph) also shows what would happen if it were 2 mph calmer here or windier there.
+The [road check](research/operations.md#check-the-road-distance) shows how far the Daytime gain would justify driving. Enter a one-way distance in km or rule out this drive. Set the hour you expect to be ready at camp to subtract comfortable hours you would miss. If the remaining gain is too small, the planner recommends staying. The [wind comparison](research/operations.md#what-if-the-wind-is-off-by-2-mph) also shows what would happen if it were 2 mph calmer here or windier there.
 
 Leave the time unknown to compare early and late arrival. There is no automatic routing. **Save plan** keeps the decision through changes in daily rankings. Reload the updated atlas to check for a major forecast decline or changes to the site's access information.
 

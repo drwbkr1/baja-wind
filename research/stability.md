@@ -34,6 +34,18 @@ Of 20 moves, 4 fell short with 50 extra km and 12 fell short with 100 extra km. 
 
 These are illustrative distances chosen to test the existing penalty. We have no observed drive lengths, arrival times or camper ratings in this replay. The experiment shows why a road estimate could matter. It cannot tell us how many drives would actually be worthwhile or what penalty to use.
 
+### How much can campsite evidence change a decision?
+
+We revisited all seven destinations selected by the original 20 moves. We kept approximate pins where the evidence identified only a general area. One approach had conflicting access reports, so we put the camp on hold. At another camp we could not tie a no-fee report to the specific pullout, so we changed its fee to unknown. We kept every original location and forecast in the frozen study.
+
+**Fresh comparisons.** Repeat each opening decision with the revised catalog and identical weather, dates, pins and settings. Restrict the new catalog to the original panel. Eight of 192 scenarios started at the camp now on hold, including two potential moves. These scenarios have no paired decision. Of the 18 moves we could compare, 15 kept the destination, two chose another camp and one became a stay. The other 166 paired cases kept their stay or watch decisions.
+
+**Saved plans.** Apply the revisions after issuing each of the 192 original decisions. A change in the evidence at a monitored camp prompted 73 access reviews. In 57 the differences were confined to access, overnight or fee notes. A text edit can convey important information or simply clarify wording. The planner cannot distinguish those cases. None of the checks replaced the original decision.
+
+Four of nine wind warnings coincided with an access review. In a separate comparison using the same revised data, version `3362765` flagged five wind declines because an access change stopped further wind checks. The updated planner retained all nine. For each of the 1,344 follow-up checks we require the same wind status as in the unedited replay.
+
+The [weekly counts](summary/catalog.csv) measure sensitivity to this particular revision. We deliberately reviewed destinations that appeared often. The same camps recur across weeks, and several origins can share a destination. These figures cannot estimate the frequency of real access problems, establish historical permission or tell us whether anyone made a better trip.
+
 ### When did plans ask for a review?
 
 | Simulated use | Plans with an early review out of 192 | Distinct planned cells counted once per week |
@@ -106,6 +118,8 @@ python research/stability.py --save
 ```
 
 The last command writes a private, content-addressed JSON report under `data/experiments/stability-v1`. It includes scenario identifiers, model points, dates, hourly counts, wind examples, detour tests, the first alert, settings, software versions, input hashes and source code hashes. Keep it and the snapshot out of Git. Only the aggregate CSVs are intended for publication.
+
+For the separate catalog comparison, run `python research/stability.py --catalog data/review/campsites-access-20261215.csv` with the private review snapshot. The replay uses the ten-hour schedule, validates all original forecast points and requires every original camp with the same location, precision, type, coast, shoreline tag and forecast permission. Additional camps are outside the comparison. The private report records both catalog hashes. The [Python exercise](learning.md#13-which-trips-can-we-still-compare) uses only the aggregate table.
 
 For a **new private acquisition**, prepare the [private catalog](operations.md) first. Run `python research/stability.py --fetch` only if the provider's [terms](https://open-meteo.com/en/terms) and usage limits permit the workload. The command sends only unique weather points rounded to 0.01° for eligible camping leads marked `forecast_point=rounded`. The study supports one batch of up to 40 points per issue. Rerunning acquisition with the same catalog skips existing validated files. A changed roster or damaged file stops the run. Keep the original snapshot intact. A fresh download can differ from the published experiment.
 

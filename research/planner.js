@@ -356,12 +356,25 @@ const Planner = (W => {
     }
     return {warning,checkedHours};
   }
-  function accessChanged(saved,sites,plan){
-    const s=sites.find(site=>site.id===saved.id);
-    return !eligible(s)||pin(s)!==saved.pin||s.fee_status!==saved.fee||
-      s.precision!==saved.precision||s.coast!==saved.coast||
-      (saved.id!==plan.home.id&&plan.options.scope==='beach'&&!W.freeBeach(s))||
-      (saved.evidence&&accessFields.some(k=>text(saved.evidence[k])!==text(s[k])));
+  // Compare only facts that were part of the original decision. Source checks alone
+  // and changes at other camps must never prompt a review.
+  function accessChanges(endpoints,sites,plan){
+    const changes=[];
+    for(const saved of endpoints){
+      const id=saved.id,s=sites.find(site=>site.id===id);
+      if(!s){changes.push({id,fields:['missing']});continue}
+      const fields=[];
+      if(!eligible(s))fields.push('eligibility');
+      if(pin(s)!==saved.pin)fields.push('pin');
+      if(s.precision!==saved.precision)fields.push('precision');
+      if(s.coast!==saved.coast)fields.push('coast');
+      if(s.fee_status!==saved.fee)fields.push('fee');
+      if(id!==plan.home.id&&plan.options.scope==='beach'&&s.shore!=='beach')fields.push('shore');
+      if(saved.evidence)for(const k of accessFields)
+        if(text(saved.evidence[k])!==text(s[k]))fields.push(k);
+      if(fields.length)changes.push({id,fields});
+    }
+    return changes;
   }
   // The normal review only follows the planned camp. Keep the two sets of scores
   // for detecting conflicting copies of that issue if the user checks the drive.
@@ -384,9 +397,21 @@ const Planner = (W => {
     // Trip assumptions bind both ends even when they led to staying.
     const endpoints=plan.options.road||plan.options.arrival||plan.options.wait&&plan.kind==='move'?
       [plan.home,plan.alternatives[0]]:[target];
-    const changed=endpoints.find(saved=>accessChanged(saved,sites,plan));
-    if(changed)return {...status('access','Details changed for '+changed.name+'. Check current access before relying on this plan.'),
-      changedId:changed.id};
+    const changes=accessChanges(endpoints,sites,plan);
+    if(!changes.length)return monitorWind(entry,model,now);
+    // An access review can last for days. Keep monitoring the same location
+    // without transferring an old baseline to a new or missing pin.
+    const locationChanged=changes.some(c=>c.fields.includes('missing')||c.fields.includes('pin'));
+    const wind=locationChanged?status('paused','Wind check paused because a location changed.'):
+      monitorWind(entry,model,now);
+    const windMessage=wind.entry.flag?'The saved forecast worsened. ':
+      wind.state==='paused'?wind.message+' ':'';
+    return {state:'access',entry:wind.entry,windState:wind.state,changedId:changes[0].id,changes,
+      message:windMessage+'Check the updated campsite details before relying on this plan. Your saved decision is unchanged.'};
+  }
+  function monitorWind(entry,model,now){
+    const plan=entry.plan;
+    const status=(state,message)=>({state,message,entry});
     if(entry.flag)return status('worse','The saved forecast worsened. Review the original plan.');
     if(!model||model.warning||model.stale||!Number.isFinite(model.init)||now-model.init>=24*HOUR||
        now<plan.issued-300000||model.init<entry.checked)
@@ -417,8 +442,8 @@ const Planner = (W => {
     const setup=p.baseline[departure(p)].hours.find(h=>h.hour===(by??17));
     if(!setup||now>setup.utc||now>=p.reviewAt)
       return stop('The saved departure window has passed. Confirm your current camp in a new comparison.');
-    const changed=pair.find(s=>accessChanged(s,sites,p));
-    if(changed)return stop('Check current access at '+changed.name+' before comparing this trip.');
+    const changes=accessChanges(pair,sites,p);
+    if(changes.length)return {...stop('Check the updated campsite details before comparing this trip.'),changes};
     // A latched alert must remain visible, even if this newer run looks better.
     if(!timestamp(model?.fetched)||model.fetched>now+300000||model.init>model.fetched)
       return stop('A current forecast is required. Reload the updated atlas.');

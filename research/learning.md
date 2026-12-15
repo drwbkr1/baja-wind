@@ -355,3 +355,29 @@ for km in (50, 100):
 You should see 20 original moves, then 16 and 8 that still meet the rule. We rounded each original straight-line distance up to the next whole km before adding the extra distance. All other inputs stayed the same. The trips that fall short at 50 extra km also fall short at 100. Subtract 8 from 16 to find how many more trips changed when the detour doubled.
 
 Try a 20-point Daytime gain. Subtract the minimum 15 points and divide the remaining 5 by the cost of 0.05 points per km. How far could you go? What happens if backtracking costs another 5 points? These are [preferences to test](operations.md#check-the-road-distance). We still need actual travel and comfort observations to evaluate them.
+
+## 13. Which trips can we still compare?
+
+Suppose a new access report puts one beach on hold. If that beach was your destination, you can compare the revised recommendation with your original one. If it was the starting point, the planner can no longer run the comparison. Counting those cases as stays would make staying look more common.
+
+Run this from the project root with the [public weekly counts](summary/catalog.csv).
+
+```python
+import csv
+
+with open("research/summary/catalog.csv", newline="", encoding="utf-8") as source:
+    weeks = list(csv.DictReader(source))
+
+def total(column):
+    return sum(int(week[column]) for week in weeks)
+
+paired = total("moves") - total("excluded_moves")
+changed = total("different_move") + total("move_to_stay") + total("move_to_watch")
+assert paired == total("same_move") + changed
+print("Different fresh decisions", changed, "of", paired, "comparable moves")
+print("Wind warnings alongside access reviews", total("both_reviews"), "of", total("wind_reviews"))
+```
+
+You should get 3 of 18 and 4 of 9. The first answer compares two fresh decisions with the same weather. The second counts saved plans that needed both kinds of review. Those plans kept their original decisions.
+
+Try subtracting `excluded_origins` from `origins`. Why are eight cases missing from the full comparison, yet only two are missing from the moves? The same starting camp appears every week. The planner only favored moving from it twice.

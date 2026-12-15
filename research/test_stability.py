@@ -202,3 +202,28 @@ class Stability(unittest.TestCase):
         report["manifest"]["omitted_weeks"].append(first)
         with self.assertRaisesRegex(ValueError,"all weeks"):
             st.detour_csv(report)
+
+    def test_revised_catalog_requires_original_sites_and_unmoved_pins(self):
+        raw = self.roster.read_text()
+        self.assertEqual(st.reviewed_panel(self.camps,self.roster),self.camps)
+        for old,new in [("bc-a","bc-z"),("29.1234","29.1235"),("rounded","")]:
+            self.roster.write_text(raw.replace(old,new))
+            with self.assertRaisesRegex(ValueError,"Missing original"):
+                st.reviewed_panel(self.camps,self.roster)
+
+    @unittest.skipUnless(which("node"),"Node is required for the private replay")
+    def test_catalog_counts_excluded_origins_separately_and_keeps_frozen_panel(self):
+        for init in st.schedule():
+            self.receipt(init)
+        self.roster.write_text(self.roster.read_text().replace("check_local","hold"))
+        report = st.replay(self.folder,self.roster)
+        self.assertNotEqual(report["manifest"]["panel_sha256"],report["manifest"]["reviewed_sha256"])
+        rows = list(csv.DictReader(io.StringIO(st.catalog_csv(report))))
+        self.assertEqual(len(rows),8)
+        for row in rows:
+            row.pop("week_utc")
+            self.assertEqual({k for k,v in row.items() if int(v)},{"origins","excluded_origins","access_reviews"})
+        self.assertEqual(st.prepare(self.folder)[1]["sites"],self.camps)
+        report["manifest"]["omitted_weeks"].append("missing")
+        with self.assertRaisesRegex(ValueError,"all weeks"):
+            st.catalog_csv(report)

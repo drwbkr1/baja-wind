@@ -8,6 +8,14 @@
 4. Address geographic gaps and validate road entrances and travel assumptions. Keep drive times unknown until then.
 5. Collect more independent weather episodes and locations before calibrating the atlas wind examples. Test performance when the calmer site changes, including the cost of choosing the windier one.
 
+## 2026-12-15 UTC · Stage 12 · Can the van get there?
+
+**Atlas.** We reviewed access and fee evidence for the seven destinations selected in the autumn replay. We held one camp and changed one fee to unknown. The private atlas retains 51 locations, with 23 eligible for planning and 12 meeting the free beach filter. Area pins remain approximate. Daily picks show pin type and comparisons put access evidence before the distance field.
+
+**Saved plans.** An access review used to stop wind monitoring. Now a plan can show both warnings. The review lists affected camps and preserves the original notes. Moved or missing pins pause comparison. The [catalog replay](stability.md#how-much-can-campsite-evidence-change-a-decision) retained all nine wind alerts, including four missed by the previous version when we applied the same catalog revisions.
+
+**Checks.** Desktop and phone tests covered access changes at both ends of a trip, a combined wind warning, original evidence after reload, missing and conflicting forecasts, map and score controls, and the road cutoff. We preserved the original research panel and the separate winter protocol.
+
 ## 2026-12-15 UTC · Stage 11 · Is the detour worth it?
 
 **Atlas.** The [road check](operations.md#check-the-road-distance) shows how far the Daytime improvement would justify driving. Enter a one-way estimate or rule out the proposed drive. Either can lead to staying without switching destinations. The saved plan keeps the estimate for later checks. The search still uses direct distances and setup time remains a separate decision.

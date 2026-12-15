@@ -113,3 +113,16 @@ test('fail on missing cycles, incomparable dates, changing cells or an incomplet
   assert.throws(()=>R.run(gap),/interruption/);
   assert.throws(()=>R.compare({dates:['a']},{dates:['b']}),/dates changed/);
 });
+
+test('catalog revision removes an origin and a move while preserving the wind review',()=>{
+  const data=simulation((id,i)=>id==='a'?15:i?32:5);
+  data.reviewed=structuredClone(data.sites);
+  data.reviewed[1].review='hold';
+  const {series}=R.run(data);
+  const [a,b]=series[0].rows;
+  assert.equal(a.kind,'move');
+  assert.equal(a.review.index,1);
+  assert.deepEqual(a.catalog,{kind:'watch',target:'a',fields:['eligibility']});
+  assert.deepEqual(b.catalog,{kind:'excluded',fields:['eligibility']});
+  assert.equal(series[1].rows[0].catalog,undefined);
+});

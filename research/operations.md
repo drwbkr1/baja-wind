@@ -60,7 +60,7 @@ id,name,state,region,coast,lat,lon,precision,fee_status,fee_detail,overnight_evi
 
 Select a full date and **Daytime** or **General** to compare up to three camping leads in the filtered results. The matching numbers on the map identify the picks. Click a card to view that camp. **Picks first** places them above the rest of the list, which retains free-first ordering. Selecting another scoring metric changes the comparison while keeping the open camp in view.
 
-Only campgrounds and dispersed camps marked `check_local` with a usable forecast qualify. A hold, short parking stop or host arrangement stays out of the picks. **Free beach camps** additionally requires a beach tag and `free_verified` or `free_reported`. Each card indicates the source of the fee claim. Always check current fees, road conditions and authorized overnight parking in the site details and with local managers.
+Only campgrounds and dispersed camps marked `check_local` with a usable forecast qualify. A hold, short parking stop or host arrangement stays out of the picks. **Free beach camps** additionally requires a beach tag and `free_verified` or `free_reported`. Each card shows the fee category and pin type. An **Area pin** can cover several approaches or parking areas. A **Site pin** may come from a visitor. Check the vehicle entrance, permitted overnight parking and any fees separately. Held locations remain searchable with their forecasts and the reason for review.
 
 Rank by the displayed whole-number score. Ties favor free beach camps, then other free camps, site pins, and finally stable IDs. Show one representative per returned forecast grid point. Pause ranking when the forecast is stale, missing or failed, for the partial date, and when sites span different local dates at midnight. The atlas still displays available saved forecasts.
 
@@ -154,7 +154,11 @@ Each newer model cycle checks the camp planned for each date. It uses the origin
 
 An early review stays flagged until the regular review or a replacement. A better competitor never triggers a review. No check automatically substitutes a different camp. For a move with a setup time, destination monitoring begins at that hour. A delayed move checks the first local date at the current camp through 11 PM, then the destination from setup or 9 AM local time if unknown. The intervening travel period is unmonitored. A streak of worsening hours cannot span different camps. Missing matching hours, conflicting comfort scores for the same model run, older runs, a changed model point or a failed or stale forecast pause verification.
 
-Changes to the planned pin, precision, coast, eligibility, fee status, applicable beach restriction or saved access, fee or overnight notes prompt an access check. Delayed moves and comparisons with an arrival time or road details watch both endpoints, including when travel led to staying. **Current campsite details** opens the updated record. The saved comparison keeps the original evidence. Updating only a source link or check date leaves the plan in place. Older saved plans remain readable and show only the information originally recorded.
+Changes to the planned pin, precision, coast, eligibility, fee status, applicable beach restriction or saved access, fee or overnight notes prompt an access check. Delayed moves and comparisons with an arrival time or road details watch both endpoints, including when travel led to staying. **Check before leaving** always checks both camps. Updating only a source link or check date leaves the plan in place.
+
+Open **Review plan** to see each affected camp. **When saved** reveals the previous wording under a changed note. **Current campsite details** opens the updated record when available. Expand **Original comparison** to inspect the earlier decision. Older plans show only the evidence originally recorded.
+
+While access is under review, the atlas keeps checking the original wind forecast against newer runs at the same locations. A wind decline and an access change can appear together under **Check access**. A moved pin or missing record pauses that comparison. Existing wind warnings remain visible. The atlas withholds a fresh drive assessment until you resolve access in a new comparison. Only an explicit save replaces a plan.
 
 ### Private decision history
 

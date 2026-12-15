@@ -219,7 +219,15 @@ button.from-here{padding:4px 8px;color:#116458;background:#edf4ee;margin:6px 0 0
 .skip-drive input{width:17px;height:17px;accent-color:#17675a;margin:0}
 #tripContent :is(.travel,.camp-notes) p{font-size:13px;margin:4px 0 0}
 .trip-caution{color:#714016;font-size:13px;font-weight:600}
-.camp-notes{font-size:13px;margin-top:9px;overflow-wrap:anywhere}
+.camp-notes,.access-update{font-size:13px;line-height:1.45;margin:10px 0;padding:10px 12px;overflow-wrap:anywhere;background:#f3f6ef;border-radius:10px}
+.area-warning{font-weight:600;color:#794416}
+.access-update{background:#fff8eb;border:1px solid #e6c99c}
+.access-update strong{font-size:15px}
+.access-update .trip-row{margin-top:10px}
+#tripContent .access-update p{margin:4px 0}
+.access-field{margin-top:9px}
+#tripContent .access-field details{border:0;color:#5b554a}
+#tripContent .access-field summary{padding:3px 0}
 #tripContent .camp-notes details{margin-top:8px}
 .compare-cards{align-items:stretch;gap:8px;margin:10px 0}
 .choice{flex:1;min-width:180px;border:1px solid #d1ddd6;border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:5px}
@@ -412,7 +420,8 @@ function updatePicks(){
    '<b>'+Wind.num(c[k])+'</b>'+(k==='daytime'?'Daytime':'General')+'</span>').join('');
   return '<button class="pick-card" data-id="'+s.id+'" aria-pressed="'+(s===selected)+'">'+
    '<span class="place">'+(i+1)+'</span><span class="pick-name"><strong>'+esc(s.name)+'</strong>'+
-   '<small>'+esc(s.region)+' · '+fees[s.fee_status][0]+(s.shore==='beach'?' · Beachside':'')+'</small></span>'+
+   '<small>'+esc(s.region)+' · '+fees[s.fee_status][0]+(s.shore==='beach'?' · Beachside':'')+
+    (s.precision==='area'?' · Area pin':' · Site pin')+'</small></span>'+
    '<span class="pick-stats">'+stats+'</span></button>';
  }).join('');
 }
@@ -504,10 +513,15 @@ function choose(s,move=false){
  '<div>'+esc(s.region)+' · '+kind[s.kind]+'</div><span class="badge" style="color:'+c+'">'+f+'</span><span class="badge" style="color:'+(s.review==='hold'?'#a24521':'#5c6555')+'">'+review[s.review]+'</span>'+
  (Planner.eligible(s)?'<button class="from-here" id="fromHere">Plan from here</button>':'')+
  '<div id="tabs"><button data-tab="wind">Wind outlook</button><button data-tab="about">Campsite details</button></div>'+
- '<div id="wind"></div><div id="about"><p>'+esc(s.fee_detail)+'</p><h3>Overnight evidence</h3><p>'+esc(s.overnight_evidence)+'</p><h3>Before going</h3><p>'+esc(s.access_notes)+'</p>'+
- '<h3>'+(s.precision==='site'?'Site pin':'Approximate area')+'</h3>'+s.lat.toFixed(5)+', '+s.lon.toFixed(5)+' · '+link('https://www.google.com/maps/search/?api=1&query='+s.lat+','+s.lon,'View map')+
+ (s.review==='hold'?'<div class="access-update"><strong>Excluded from new plans</strong><p>'+esc(s.access_notes)+'</p></div>':'')+
+ '<div id="wind"></div><div id="about">'+
+ (s.review==='hold'?'':'<h3>Before going</h3><p>'+esc(s.access_notes)+'</p>')+
+ '<h3>'+(s.precision==='site'?'Site pin':'Approximate area')+'</h3>'+
+ (s.precision==='area'?'<p class="area-warning">Confirm the van entrance and overnight parking separately.</p>':'')+
+ s.lat.toFixed(5)+', '+s.lon.toFixed(5)+' · '+link('https://www.google.com/maps/search/?api=1&query='+s.lat+','+s.lon,s.precision==='area'?'View area':'View map')+
+ '<h3>Overnight evidence</h3><p>'+esc(s.overnight_evidence)+'</p><h3>Fees</h3><p>'+esc(s.fee_detail)+'</p>'+
  (s.nearest_recent?'<h3>Nearest station with recent readings</h3>'+esc(stations[s.nearest_recent].name)+' · '+s.station_km+' km<br><small>As of '+asof.slice(0,10)+' UTC. Exposure may differ.</small>':'')+
- '<h3>Source notes</h3>'+urls.map((u,i)=>'<div>'+link(u,new URL(u).hostname.replace(/^www\./,''))+(i?'':' · '+esc(s.source_date))+'</div>').join('')+'</div>';
+ '<h3>Source notes</h3><small>Checked '+esc(s.checked_on)+'</small>'+urls.map((u,i)=>'<div>'+link(u,new URL(u).hostname.replace(/^www\./,''))+(i?'':' · '+esc(s.source_date))+'</div>').join('')+'</div>';
  for(const b of $('tabs').children)b.onclick=()=>showTab(b.dataset.tab);
  if($('fromHere'))$('fromHere').onclick=()=>tripPlanner.edit(s.id);
  $('detail').querySelector('.back-picks').onclick=()=>$('recommend').scrollIntoView();

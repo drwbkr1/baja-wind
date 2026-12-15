@@ -376,3 +376,87 @@ test('both ends of a road check matter even for a saved stay',()=>{
     assert.equal(run(entry,1,worse).state,'worse');
   }
 });
+
+test('access review explains both endpoints without overwriting saved evidence or an existing alert',()=>{
+  const entry=early({scope:'beach',arrival:byNoon});
+  const alert=P.assess(entry,camps,build(0,issued,{b:34}),issued);
+  assert.equal(alert.state,'worse');
+  const before=structuredClone(alert.entry),latest=structuredClone(camps);
+  Object.assign(latest[0],{lat:30.1,precision:'area',coast:'Gulf',access_notes:'Approach moved'});
+  Object.assign(latest[1],{review:'hold',fee_status:'unknown',shore:'other',access_notes:'Disputed entrance',
+    overnight_evidence:'Parking only',fee_detail:'Rates unavailable'});
+  const expected=[
+    {id:'a',fields:['pin','precision','coast','access_notes']},
+    {id:'b',fields:['eligibility','fee','shore','access_notes','overnight_evidence','fee_detail']}
+  ];
+  const review=P.assess(alert.entry,latest,null,issued);
+  assert.equal(review.state,'access');
+  assert.equal(review.changedId,'a');
+  assert.deepEqual(review.changes,expected);
+  const drive=P.checkMove(alert.entry,latest,null,issued);
+  assert.equal(drive.state,'unavailable');
+  assert.deepEqual(drive.changes,expected);
+  assert.deepEqual(review.entry,before);
+  assert.deepEqual(alert.entry,before);
+  assert.equal(P.assess(review.entry,camps,null,issued).state,'worse');
+});
+
+test('pin removal, hold alone and fee uncertainty remain distinct from a source refresh',()=>{
+  const original=structuredClone(camps);
+  original[1].access_notes='Check gate';
+  const entry=early({},original),model=build(0,issued);
+  function assess(update){
+    const rows=structuredClone(original);
+    if(update)Object.assign(rows[1],update);
+    else rows.splice(1,1);
+    return P.assess(entry,rows,model,issued);
+  }
+  assert.deepEqual(assess().changes,[{id:'b',fields:['missing']}]);
+  assert.deepEqual(assess({review:'hold'}).changes,[{id:'b',fields:['eligibility']}]);
+  assert.deepEqual(assess({fee_status:'unknown'}).changes,[{id:'b',fields:['fee']}]);
+  assert.equal(assess({checked_on:'2026-12-31',source_date:'2026',check_url:'https://example.org/',
+    access_notes:'  Check  gate  ',shore:'other'}).state,'held');
+  assert.deepEqual(P.assess(early({scope:'beach'},original),original.map(s=>({...s,shore:'other'})),model,issued)
+    .changes,[{id:'b',fields:['shore']}]);
+});
+
+test('the optional trip check also explains changes to an origin outside routine monitoring',()=>{
+  const entry=early(),before=structuredClone(entry),model=build(0,issued);
+  const latest=structuredClone(camps);
+  latest[0].access_notes='New entrance';
+  latest[2].review='hold';
+  assert.equal(P.assess(entry,latest,model,issued).state,'held');
+  const result=P.checkMove(entry,latest,model,issued);
+  assert.equal(result.state,'unavailable');
+  assert.deepEqual(result.changes,[{id:'a',fields:['access_notes']}]);
+  assert.deepEqual(entry,before);
+});
+
+test('an access review cannot hide a new decline at an unchanged pin or suppress conflict checks',()=>{
+  const entry=early(),original=structuredClone(entry),latest=structuredClone(camps);
+  latest[1].access_notes='Verify parking';
+  const check=(saved,model,sites=latest)=>P.assess(saved,sites,model,issued);
+  const calm=check(entry,build(0,issued));
+  assert.equal(calm.state,'access');
+  assert.equal(calm.windState,'held');
+  assert.ok(calm.entry.checked>entry.checked);
+  const bad=build(0,issued,{b:36});
+  const conflict=check(calm.entry,bad);
+  assert.equal(conflict.windState,'paused');
+  assert.match(conflict.message,/Conflicting/);
+  assert.equal(conflict.entry,calm.entry);
+  const worse=check(entry,bad);
+  assert.equal(worse.state,'access');
+  assert.equal(worse.windState,'worse');
+  assert.match(worse.message,/worsened/);
+  assert.deepEqual(worse.entry.flag,check(entry,bad,camps).entry.flag);
+  assert.equal(check(worse.entry,null).entry.flag,worse.entry.flag);
+  assert.deepEqual(entry,original);
+  assert.deepEqual(worse.entry.plan,entry.plan);
+  for(const changed of [latest.filter(s=>s.id!=='b'),latest.map(s=>s.id==='b'?{...s,lon:-115.1}:s)]){
+    const review=check(entry,bad,changed);
+    assert.equal(review.windState,'paused');
+    assert.equal(review.entry,entry);
+    assert.match(review.message,/location changed/);
+  }
+});
