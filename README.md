@@ -46,6 +46,8 @@ In the [autumn experiment](research/exposure.md), a model trained in one region 
 
 Try the [five-minute Python comparison](research/learning.md#8-do-hills-change-the-choice) with the [public scores](research/summary/exposure.csv). It shows how a model can reduce average wind speed error yet miss which station will be calmer.
 
+The [coastal station screen](research/station_screen.md) found two more candidates in the existing archive. Ensenada supplied enough observations for 48 three-day comparisons with earlier stations. All 48 depend on that one instrument. Santa Rosalía had no qualifying partner within 200 km. The [station exercise](research/learning.md#9-how-many-new-places-do-48-comparisons-represent) shows how to count that overlap.
+
 ## Would the next forecast change the plan?
 
 The [decision replay](research/stability.md) used 64 historical forecasts across eight autumn weeks. In 152 simulated comparisons with alternatives, choosing the highest Daytime score changed the selected camp 28 times after 12 hours. A fresh planner comparison changed it nine times. Six proposed moves became stays as conditions at the starting camp improved.

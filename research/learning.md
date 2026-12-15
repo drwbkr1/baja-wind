@@ -234,3 +234,36 @@ compare("omit_cabo_pulmo", "north")
 Read `direction` and `both` first. Adding geographic information reduces average speed error in the north but leaves three of six comparisons correct. Remove just one **southern training station** and the number correct drops to zero for `both`. The same six northern windows are being tested. Now try `compare("six", "south")`. Does the model with the lower speed error make the better choice?
 
 The [study](exposure.md) explains who supplied the measurements. In the code, `ridge` fits the error in the original forecast. A penalty discourages very large slopes, and `predict` adds the estimated error back to that forecast. The `opposite` check looks downwind while keeping the true forecast vector. If the direction of the hills really matters, where should the upwind version have an advantage?
+
+## 9. How many new places do 48 comparisons represent?
+
+Suppose a station's readings are affected by a nearby wall. How many comparisons could that change? The [coastal screen](station_screen.md) counts each station once, then finds pairs whose instruments reported at the same hours. Use these two public tables from the project root.
+
+```python
+import csv
+from collections import Counter
+from pathlib import Path
+
+def read_table(name):
+    path = Path("research/summary") / name
+    with path.open(encoding="utf-8") as stream:
+        return list(csv.DictReader(stream))
+
+sites = read_table("station_screen.csv")
+pairs = read_table("station_pairs.csv")
+new = {row["station"] for row in sites if row["first_reason_or_role"] == "candidate"}
+print("Candidates", sorted(new))
+
+uses = Counter()
+for row in pairs:
+    ends = {row["station_a"], row["station_b"]}
+    for station in ends & new:
+        uses[station] += int(row["usable_windows"])
+
+for station in sorted(new):
+    print(station, uses[station])
+```
+
+The two candidates have 48 and zero usable comparisons. All 48 involve the same Ensenada instrument, so an error there could affect the entire group. Santa Rosalía has hourly readings but lacks a qualifying partner within 200 km. It could still help test individual wind speeds.
+
+Try adding `if row["within_100km"] != "1": continue` inside the loop before counting. Ensenada now contributes 16. In the [distance table](summary/station_counts.csv), look at the `mixed` rows for a 10 km coastline limit. Why does the number of pairs change with search radius while `disjoint` stays at one? If two candidates ever appear together, summing the counter would credit their pair twice. Count rows separately when you need the number of comparisons.

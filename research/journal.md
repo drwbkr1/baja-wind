@@ -4,8 +4,16 @@
 
 1. Verify the existing schedule against actual unattended collection receipts. Manual recovery is verified.
 2. Track forecast eligibility against the frozen [winter protocol](protocol.md) and report attrition at follow-up.
-3. Screen additional stations using coverage, identity, forecast cells and siting evidence before examining their errors. Seek independent coastal pairs in both regions. Keep any new geographic test separate from the winter benchmark. Retain the existing forecast in the atlas.
+3. Preserve Ensenada for a new location test. Check sensor exposure and continuity at Santa Rosalía, and seek a second coastal network with accessible simultaneous observations. Keep future geographic testing separate from the winter benchmark.
 4. Address geographic gaps and validate road entrances and travel assumptions. Keep drive times unknown until then.
+
+## 2026-12-15 UTC · Additional coastal stations
+
+**Availability only.** The [station screen](station_screen.md) retained five reference stations and two new candidates from 34 IDs. Ensenada added 48 usable comparisons with three reference stations. Santa Rosalía added none within 200 km. The [Python exercise](learning.md#9-how-many-new-places-do-48-comparisons-represent) counts repeated use of the same instrument.
+
+**Checks.** Verified 61 archive receipts and the model points from five issues. Independently reconstructed 12,096 daytime observation slots and checked all 80 main pair windows. Recounted coverage and the maximum number of pairs without station reuse at each distance limit. Independent shoreline and height calculations agreed on all 27 classifications. Reloading the private report initially changed the column order of one CSV. The exported tables now reproduce byte for byte.
+
+**Decision.** Preserve the new locations for a separate test. No new forecast errors were computed. A gap in the SMN Santa Rosalía feed and the unresolved siting of the separately listed SEMAR instrument limit readiness. Direct access to the CICESE La Paz catalog timed out. The archive roster, winter study, atlas and collection schedule are unchanged.
 
 ## 2026-12-15 UTC · Upwind terrain and shoreline exposure
 

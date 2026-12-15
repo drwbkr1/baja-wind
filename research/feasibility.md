@@ -59,6 +59,8 @@ Estimate an additive station offset and a separate station-by-hour mean on Octob
 
 The first prospective step is the [winter station benchmark](protocol.md). Its schedule and baselines remain fixed. The [autumn replay](learning.md#2-does-a-better-wind-estimate-change-the-choice) and [directional exposure experiment](exposure.md) are exploratory. Upwind features proved sensitive to one training station and offered little evidence for anticipating changes in the usual station order. Expand independent geographic coverage before testing a more complex model.
 
+The [coastal station screen](station_screen.md) found scope for a later northern test at Ensenada. Three pair comparisons there share one new location. A second candidate, Santa Rosalía, lacks a qualifying partner within 200 km. Finding two previously untested locations with simultaneous wind reports remains an open problem. Neither candidate has been scored or enrolled.
+
 **Research question.** On unseen stretches of coast, do terrain and wind direction improve the choice of a calm three-day window beyond raw IFS, common local patterns and simple forecast correction?
 
 1. Extend snapshots across winter and spring. Preserve model initialization, retrieval time, grid coordinates, source version, validity time and every issued decision. Preserve overlapping SIVEA reports before expiry. Check for revisions, duplicates, station moves, stuck sensors, changes of units, and unexpected timestamps. Confirm sensor heights and gust averaging windows before comparing gusts.
