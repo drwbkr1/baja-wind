@@ -156,6 +156,25 @@ test('arrival loses only earlier comfortable hours and preserves the full gross 
   assert.equal(alt.hoursGained,5);
   assert.equal(P.travel({...alt,firstComfort:undefined},3,12),null);
   assert.equal(P.travel(alt,3,18),null);
+  assert.equal(P.setupCutoff(plan),14);
+  assert.equal(P.setupCutoff(P.evaluate(...scenario())),null);
+  assert.equal(P.setupCutoff(P.evaluate(...scenario({a:14,b,opts:{arrival}}))),null);
+  assert.equal(P.setupCutoff(P.evaluate(...scenario({a:14,b,opts:{arrival:{...arrival,hour:15}}}))),null);
+  assert.equal(P.setupCutoff(P.evaluate(...scenario({sameCell:true}))),null);
+});
+
+test('cutoff agrees with checking all nine setup hours for every first-day pattern',()=>{
+  for(let mask=0;mask<256;mask++){
+    const slots=Array.from({length:8},(_,i)=>9+i).filter(h=>mask&(1<<(h-9)));
+    for(const days of [2,3,7])for(let surplus=0;surplus<=8;surplus++){
+      const alt={firstComfort:slots,hoursGained:days+surplus};
+      const plan={kind:'move',dates:Array(days),options:{},alternatives:[alt]};
+      const later=alt.hoursGained-slots.length;
+      const fits=h=>later+slots.filter(t=>t>=h).length>=days;
+      const hours=Array.from({length:9},(_,i)=>9+i).filter(fits);
+      assert.equal(P.setupCutoff(plan),fits(17)?null:hours.at(-1));
+    }
+  }
 });
 
 test('bind an arrival to this origin, qualifying destination and first local date',()=>{
@@ -221,6 +240,7 @@ test('issued evidence stays frozen and material destination changes prompt revie
   }
   for(const day of legacy.baseline)delete day.site;
   assert.ok(P.valid(legacy));
+  assert.equal(P.setupCutoff(legacy),null);
   assert.equal(P.assess({plan:legacy,checked:legacy.init},sites,model,model.fetched).state,'held');
 });
 

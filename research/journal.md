@@ -7,7 +7,15 @@
 3. Preserve Ensenada for a new location test. Confirm dated instrument height, exposure, averaging, timestamp meaning, independence and permitted uses before comparing winds within the shared grid cell. Resolve the conflicting positions for CICESE channel SNQL before any geographic analysis of its readings. Confirm exposure and timing for the possible Loreto airport and Santa Rosalía comparison. Keep these studies separate from the winter benchmark.
 4. Seek independent overnight van evidence for the five remaining starting camps without a free beach comparison within 100 km. Prioritize the northern Gulf, where no free beach lead yet qualifies. Check entrances and whether nearby camps with different model points experience the forecast wind contrast.
 5. Collect more independent weather episodes and locations before calibrating the atlas wind examples. The autumn replay had just two changes in which station was calmer. Seek cases with larger changes and simultaneous measurements, then compare comfortable hours after travel against staying.
-6. Compare the assumed detours and setup times in the [second drive study](drive_study.md) with actual trip evidence if it becomes available. Look for cases where camps that share a model point offer different shelter. Keep unverified routes out of operational recommendations.
+6. Compare the assumed detours and setup times in the [second drive study](drive_study.md) with actual trip evidence if it becomes available. Test [setup cutoffs](stability.md#when-does-a-move-depend-on-early-setup) on more weather events. Keep unverified routes out of operational recommendations.
+
+## 2026-12-15 UTC · Stage 32 · Showing when the van needs to be ready
+
+**Finding.** In a four-hour gain example, a 5 PM setup erased the entire gain. The traveler needed to be ready by 11 AM for the two-day comparison to pass. The earlier banner omitted that condition. The [comparison](operations.md#what-is-left-after-the-drive) now leads with the cutoff and links to the setup selector. It also brings the two illustrative 2 mph wind changes closer to the scores. The saved banner identifies the original cutoff. The optional drive check compares the two forecast windows without changing the plan.
+
+**Evidence.** Replayed the 00 and 12 UTC runs in the [timing study](stability.md#when-does-a-move-depend-on-early-setup). Across 425 earlier moves, 21 went from passing through 5 PM to needing an earlier setup. Multiple settings share the same trip. The [exercise](learning.md#33-how-late-can-we-set-up) demonstrates how the timing of comfortable hours changes the cutoff. No new observation, user trip, route assumption or forecast calibration entered this check.
+
+**Checks.** The previous planner at fc2e0a8 returned identical decisions under all 5,346 settings. Tested every first-day pattern of comfortable hours against a direct count, including gaps. Used the real issues offline at 320, 390 and 1366 pixels to compare 11 AM and noon, switch departure dates, edit road estimates and verify saved evidence. On a simulated travel day the displayed 1 PM cutoff initially survived a clock change one second past the hour. The atlas now clears that result on the next clock check. Wind warnings, passed windows and missing forecasts take precedence.
 
 ## 2026-12-15 UTC · Stage 31 · When the three picks leave out a leader
 

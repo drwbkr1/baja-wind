@@ -404,11 +404,58 @@ test('the saved arrival can veto a move, while unknown setup keeps the range',()
   const model=build(0,issued,{a:16,b:t=>t<end?7:10});
   const known=P.checkMove(early({arrival:byNoon}),camps,model,issued);
   assert.equal(known.outcome,'short');
+  assert.equal(known.setupBy,undefined);
   assert.deepEqual(known.misses,['travel']);
   assert.deepEqual(known.current,{stay:0,low:0,high:0});
   const unknown=P.checkMove(early(),camps,model,issued);
   assert.equal(unknown.outcome,'conditional');
+  assert.equal(unknown.setupBy,9);
   assert.deepEqual(unknown.current,{stay:0,low:0,high:3});
+});
+
+test('new forecast checks the same drive with a different cutoff without changing the original',()=>{
+  const wind=hours=>({a:16,b:t=>hours.includes((t-base)/HOUR)?7:10});
+  // At the destination January 1, 09, 11, 13 and 15 are originally comfortable.
+  const entry=early({},camps,wind([29,31,33,35]));
+  const copy=structuredClone(entry);
+  assert.equal(P.setupCutoff(entry.plan),11);
+  const newer=build(0,issued,wind([29,30,33,34,35]));
+  const r=P.checkMove(entry,camps,newer,issued);
+  assert.equal(r.outcome,'conditional');
+  assert.equal(r.originalSetupBy,11);
+  assert.equal(r.setupBy,13);
+  assert.equal(P.checkMove(entry,camps,build(0,issued),issued).setupBy,undefined);
+  assert.equal(P.checkMove(entry,camps,build(0,issued,{a:6}),issued).setupBy,undefined);
+  assert.deepEqual(entry,copy);
+  assert.equal(P.setupCutoff(entry.plan),11);
+});
+
+test('on the travel date only future whole hours count toward the destination cutoff',()=>{
+  const sites=camps.map(s=>s.id==='b'?{...s,state:'BCS'}:s);
+  const entry=early({},sites);
+  const wind={a:16,b:t=>[28,30,32,33,35].includes((t-base)/HOUR)?7:10};
+  const check=t=>P.checkMove(entry,sites,build(2,t,wind,undefined,sites),t);
+  const t=Date.parse('2027-01-01T18:30Z'); // 11:30 at destination, first full hour 12
+  const r=check(t);
+  assert.equal(r.state,'remaining');
+  assert.deepEqual(r.first,[11,12]);
+  assert.deepEqual([r.outcome,r.setupBy],['conditional',13]);
+  assert.equal(check(Date.parse('2027-01-01T20:00Z')).setupBy,13);
+  const late=check(Date.parse('2027-01-01T20:00Z')+1);
+  assert.deepEqual([late.outcome,late.setupBy],['short',undefined]);
+});
+
+test('the saved column also drops elapsed comfortable time at the origin',()=>{
+  const wind={a:t=>t===base+29*HOUR?7:16,b:t=>[29,31,33,35,36].includes((t-base)/HOUR)?7:10};
+  const entry=early({},camps,wind);
+  assert.equal(P.setupCutoff(entry.plan),11);
+  const now=Date.parse('2027-01-01T18:30Z');
+  const result=P.checkMove(entry,camps,build(2,now,wind),now);
+  assert.equal(result.state,'remaining');
+  assert.deepEqual(result.original,{stay:0,low:0,high:4});
+  assert.equal(result.originalSetupBy,13);
+  assert.equal(result.setupBy,13);
+  assert.equal(P.setupCutoff(entry.plan),11);
 });
 
 test('waiting excludes the shared day and preserves a fixed two-day trip',()=>{
@@ -487,6 +534,12 @@ test('a warning survives a better later forecast without replacing the trip or d
   const r=P.checkMove(warning,camps,build(1,now),now);
   assert.equal(r.review,true);
   assert.equal(r.state,'remaining');
+  const wind={a:16,b:t=>[29,30,32,34].includes((t-base)/HOUR)?7:10};
+  const conditional=P.checkMove(warning,camps,build(1,now,wind),now);
+  assert.equal(conditional.outcome,'conditional');
+  assert.equal(conditional.review,true);
+  assert.equal(conditional.setupBy,undefined);
+  assert.equal(conditional.originalSetupBy,undefined);
   assert.equal(P.checkMove(warning,camps,null,now).state,'unavailable');
   assert.deepEqual(warning,copy);
 });

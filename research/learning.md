@@ -907,3 +907,26 @@ for row in rows:
 On December 19 there are seven camps at 100 across six points. One extra camp shares a point and three more points fall beyond the cards. The [expanded list](operations.md#when-camps-tie) shows all seven. Try `"free_beach"` instead of `"all"`. On December 20 the two leaders use one forecast point. How many distinct predictions do those two camps contribute?
 
 All seven dates come from one model run. Nearby camps can share the same wind series and consecutive days can share the same weather event. A score of 100 can include mild wind. It means the forecast met the chosen comfort thresholds or rounded up to full credit.
+
+## 33. How late can we set up?
+
+Imagine a two-day trip. Staying gives three comfortable hours in total. Moving needs at least two more. Assume the other tests pass. At the destination only some hours score 80 or better. These illustrative lists give their local start times on the travel day. The second number counts comfortable hours on the next day.
+
+```python
+for label, starts, tomorrow in [
+    ("Saved", [9, 10, 11, 15], 3),
+    ("Latest", [9, 10, 11, 12], 4),
+]:
+    gains = {}
+    for ready in range(9, 18):
+        today = sum(hour >= ready for hour in starts)
+        gains[ready] = today + tomorrow - 3
+    passing = [hour for hour, gain in gains.items() if gain >= 2]
+    print(label, gains, "latest qualifying hour", max(passing, default=None))
+```
+
+The first forecast needs setup by 11 AM. At noon, only the 3 PM hour remains that day. With the next day included, moving gains one hour, below the two-hour minimum. In the updated example, noon works because the following day supplies four hours.
+
+Change 11 to 14 in the saved list. Its cutoff moves to 2 PM even though the total number of comfortable hours stays the same. Try changing the next day's count to five. Even missing the whole first day now leaves enough time. The [planner](operations.md#check-before-leaving) uses the actual hours in each forecast and keeps the original decision.
+
+For a real forecast replay, open the [comparison table](summary/setup_recheck.csv). Six settings went from `by_11` to `by_12`. Those six cases shared a single pair of forecast points. A larger number of ways to search does not give us more independent weather events.

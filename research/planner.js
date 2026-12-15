@@ -54,14 +54,26 @@ const Planner = (W => {
   const validHour=h=>Number.isInteger(h)&&h>=9&&h<=17;
   const validSlots=xs=>Array.isArray(xs)&&xs.length<=8&&
     xs.every((h,i)=>validHour(h)&&h<17&&(!i||h>xs[i-1]));
+  // Each missed comfortable slot spends one hour of the margin. The first
+  // slot we cannot afford to lose is still usable at its start.
+  function latestSetup(slots,gain,required){
+    if(gain<required)return null;
+    return slots[gain-required]??17;
+  }
   function travel(alt,days,hour){
     if(!validHour(hour)||!Number.isInteger(days)||days<2||days>7||!validSlots(alt?.firstComfort)||
        !Number.isInteger(alt.hoursGained)||alt.hoursGained<days||alt.hoursGained>8*days||
        (alt.misses!==undefined&&(!Array.isArray(alt.misses)||alt.misses.some(k=>!tripMisses.includes(k)))))return null;
     const lost=alt.firstComfort.filter(h=>h<hour).length;
-    // The first slot we cannot afford to lose is still usable if settled by its start.
-    const latest=alt.firstComfort[alt.hoursGained-days]??17;
+    const latest=latestSetup(alt.firstComfort,alt.hoursGained,days);
     return {lost,net:alt.hoursGained-lost,latest};
+  }
+  // Only a time-sensitive wind pick with no supplied setup hour needs a
+  // cutoff beside the decision. Never reconstruct a saved one from new wind.
+  function setupCutoff(p){
+    if(p.kind!=='move'||p.options.arrival)return null;
+    const latest=travel(p.alternatives[0],remaining(p),17)?.latest;
+    return latest<17?latest:null;
   }
   function matchesTrip(a,origin,best,date){
     return !!a&&typeof a==='object'&&!Array.isArray(a)&&
@@ -669,12 +681,20 @@ const Planner = (W => {
     const review=!!entry.flag||status.state==='worse';
     const result={state:partial?'remaining':'full',original,current,required,outcome,misses,
       review,init:model.init,first,scores:partial?null:updated.map(s=>({daytime:s.daytime,general:s.general}))};
+    if(!review&&!by){
+      // Use the same remaining local hours for the saved and latest cutoff.
+      // A full-day deadline cannot be carried into a partial-day comparison.
+      const cutoff=(camp,c)=>latestSetup(camp.firstComfort.filter(h=>h>=first[1]),c.high-c.stay,required);
+      if(original.low-original.stay<required&&original.high-original.stay>=required)
+        result.originalSetupBy=cutoff(best,original);
+      if(outcome==='conditional')result.setupBy=cutoff(updated[1],current);
+    }
     if(latest&&p.options.road)result.roadLimit=roadLimit(best,latest.gain);
     if(!partial&&!review&&!misses.length)
       result.windTest=windTest(periods,grids,p.prefs,best.cost,by);
     return result;
   }
   return {defaults,radii,eligible,evaluate,widen,issue,assess,checkMove,destination,valid,validEntry,distance,travel,timing,
-    departure,remaining,readableTest,roadLimit,minimumRoad,daylight,windReview,savedTrip,driveClosed};
+    departure,remaining,setupCutoff,readableTest,roadLimit,minimumRoad,daylight,windReview,savedTrip,driveClosed};
 })(typeof module!=='undefined'?require('./wind.js'):Wind);
 if(typeof module!=='undefined')module.exports=Planner;

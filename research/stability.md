@@ -26,6 +26,23 @@ With setup time unknown, a move counts as falling short only if even a 9 AM setu
 
 These 20 camp-weeks represent 19 distinct ordered pairs of forecast cells counted once per week. Several share weather or the same endpoint. The examples shift one camp all day and night while holding the other fixed. Forecast updates can change both camps by different amounts each hour. These counts describe sensitivity to our preferences. They cannot predict a camper's experience or establish the value of cancelling a trip. We kept the comparison optional and the alert rules unchanged.
 
+### When does a move depend on early setup?
+
+**Separate December development check.** We simulated a decision twice on December 15, 2026. The 00 UTC issue arrived at 16:47:34 UTC and the 12 UTC issue at 18:45:19 UTC. Both covered the same upcoming local dates. We used the same reviewed 57-location catalog in both simulations, including updated access evidence. The first run therefore represents a retrospective comparison. Neither forecast supplies observations or evidence of trips taken.
+
+For each of 27 starting camps we tried two to seven days with departure tomorrow, or three to seven days with departure one day later. We crossed those 11 choices with three directions and three fee scopes, using 100 km direct, any coast, default preferences and unknown driving distance and setup time. These are deliberately repeated searches. A trip here means an ordered pair of camps plus the first and last dates at the destination. Distinct pairs of camps can share model points.
+
+| Forecast | Searches | Moves before travel | Needed setup before 5 PM | Distinct trips among those | Camp pairs | Forecast point pairs |
+|---|---:|---:|---:|---:|---:|---:|
+| 00 UTC | 2,673 | 425 | 79 | 15 | 7 | 5 |
+| 12 UTC | 2,673 | 383 | 27 | 8 | 4 | 3 |
+
+The [search totals](summary/setup_windows.csv) count a move as conditional when some setup hours pass but a 5 PM setup misses the required gain. Six searches in each issue had zero or negative gain by 5 PM. We tested 9 AM through 5 PM in one-hour steps for each proposed move. A separate calculation used UTC leads, December local offsets, speeds and gusts to reconstruct the comfortable slots. All 7,272 time choices agreed with the displayed cutoff or passed throughout. All 5,346 original decisions matched the previous version.
+
+We also [checked each of the 425 earlier moves](summary/setup_recheck.csv) against the new forecast **without choosing a different destination**. Of the 79 that originally needed early setup, 68 now passed even at 5 PM, six still depended on setup time and five fell short at every hour. In the other direction, 21 moves that previously passed at 5 PM now needed earlier setup. The six with a cutoff in both issues shifted from 11 AM to noon. They used one pair of forecast points.
+
+In the comparison table, `by_11` means ready by 11 AM at the destination, `through_17` means even 5 PM passed, and `short` includes failures of the wind tests. The warning flag records the separate deterioration check, which takes priority over timing advice. Pair counts can overlap between rows. This one update illustrates why it helps to show a cutoff. It cannot estimate a probability of missing one, verify actual access or justify changing the move thresholds.
+
 ### How much does a detour matter?
 
 The [second drive study](drive_study.md) revisits the same forecasts using the later access review. It checks whether a different trip still qualifies after a detour and time lost before setup. The original counts below retain the earlier catalog.

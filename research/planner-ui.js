@@ -49,6 +49,7 @@ const tripPlanner=(()=>{
     // Do not leave a time-sensitive result on screen after an hourly refresh.
     if(modal.open&&$('driveResult')&&!$('driveResult').hidden){
       $('driveResult').textContent='The atlas refreshed. Check again for the remaining hours.';
+      delete $('driveResult').dataset.firstHour;
       $('beforeDrive').textContent='Check again';
     }
     const last=history[0];
@@ -79,7 +80,8 @@ const tripPlanner=(()=>{
     savedTrip=Planner.savedTrip(assessment,outlook);
     const p=last.plan,target=Planner.destination(p);
     const labels={worse:'Review now',due:'Review due',access:'Check access',paused:'Check paused'};
-    const headline=savedTrip.closed?'Saved destination · '+target.name:p.kind==='move'?moveTitle(p,target.name):
+    const cutoff=Planner.setupCutoff(p);
+    const headline=savedTrip.closed?'Saved destination · '+target.name:cutoff?'Saved wind pick · '+target.name:p.kind==='move'?moveTitle(p,target.name):
       p.alternatives.length?'Stay at '+target.name:'Watching '+target.name;
     const changed=[p.home,p.alternatives[0]].find(s=>s&&s.id===assessment.changedId);
     const flagged=assessment.state==='worse'&&assessment.entry.flag;
@@ -87,7 +89,9 @@ const tripPlanner=(()=>{
     title.textContent=assessment.state==='held'?headline:labels[assessment.state]+' · '+subject;
     $('trip').dataset.state=assessment.state;
     status.textContent=(assessment.state==='held'?
-      (savedTrip.closed?'Travel window passed · ':p.kind==='move'?'From '+p.home.name+' · '+(p.options.arrival?'Set up by '+clock(p.options.arrival.hour)+' · ':'Check drive and access · '):
+      (savedTrip.closed?'Travel window passed · ':p.kind==='move'?'From '+p.home.name+' · '+
+        (cutoff?'Original setup cutoff '+clock(cutoff)+' on '+leaveDay(p).split(',')[0]+' at destination · Check before leaving · ':
+        p.options.arrival?'Set up by '+clock(p.options.arrival.hour)+' · ':'Check drive and access · '):
         (noComfort(p)?'No daytime hours at 80+ in the saved forecast. ':'')+(p.alternatives.length?'':'No comparable alternative · '))+
       p.dates[0].split(',')[0]+' – '+p.dates.at(-1).split(',')[0]+' · Review at 5 PM on '+p.dates.at(-1).split(',')[0]+' local time.'
       :assessment.state==='worse'&&review?
@@ -265,10 +269,19 @@ const tripPlanner=(()=>{
       '<span class="stretch">Longest at 80+</span></div>'+rows.map(row).join('')+
       '<small>Bold scores reach 80. Times show the longest stretch at 80+ each day. '+travel+'</small></details>';
   }
+  function setupNotice(p){
+    const cutoff=Planner.setupCutoff(p);
+    if(!cutoff)return '';
+    const time=clock(cutoff)+' on '+short(leaveDay(p));
+    const saved=p.version!==undefined;
+    return '<div class="setup-notice"><div><strong>'+(saved?'Original setup cutoff · ':'Set up by ')+time+'</strong>'+
+      '<small>Destination time. Later setup '+(saved?'left':'leaves')+' fewer than '+Planner.remaining(p)+' extra comfortable hours.</small></div>'+
+      (saved?'':'<button type="button" id="enterSetup" aria-controls="settledBy">Enter setup time</button>')+'</div>';
+  }
   function choice(p,invalidDistance=false,drives='',archived=false){
     const best=p.alternatives[0],move=p.kind==='move';
     const headline=archived?(move?'Original wind pick · '+best.name:best?'Saved stay · '+p.home.name:'No comparable camp found'):
-      move?moveTitle(p,best.name):best?'Stay at '+p.home.name:'No comparable camp found';
+      Planner.setupCutoff(p)?'Possible move · '+best.name:move?moveTitle(p,best.name):best?'Stay at '+p.home.name:'No comparable camp found';
     let why='No other camp matches your filters with a complete forecast on a different grid point. '+
       'Watch this camp to check for worsening wind.';
     if(best){
@@ -278,10 +291,11 @@ const tripPlanner=(()=>{
     if(archived&&!best)why='No other camp qualified in this comparison.';
     const label=p.options.drive?'Your selection':move?'Wind pick':p.options.road||p.options.arrival?'Drive checked':'Best alternative';
     return '<div class="trip-row"><h3 tabindex="-1">'+esc(invalidDistance?'Check the distance':headline)+'</h3><small>'+span(p)+'</small></div>'+
+      (archived||invalidDistance?'':setupNotice(p))+
       (p.options.wait?'<p class="wait-note">'+short(p.dates[0])+' at '+esc(p.home.name)+'. Comparison cards cover '+span(p)+' only.</p>':'')+
       '<div class="compare-cards">'+card(p.home,archived?'Starting camp':'Current camp',best&&!move,p)+(best?card(best,label,move&&!invalidDistance,p):'')+'</div>'+
       '<p class="trip-reason">'+esc(invalidDistance?'Enter a valid distance or leave the field blank.':why)+'</p>'+drives+
-      (invalidDistance?'':daylight(p));
+      (invalidDistance?'':windTest(p,p.windTest)+daylight(p));
   }
   function offerComparisons(p){
     const offers=Planner.widen(sites,outlook,p);
@@ -321,7 +335,7 @@ const tripPlanner=(()=>{
   }
   function tripDetail(p,editing){
     const best=p.alternatives[0];
-    return travel(p,editing)+windTest(p,p.windTest)+timing(p)+
+    return travel(p,editing)+timing(p)+
       (p.kind==='move'||p.options.arrival||p.options.road?'<div class="trip-caution">'+
         (best.coast!==p.home.coast?'Different coasts or regions. ':'')+
         'Drive time unknown. Check the road, fees and overnight permission.</div>':'');
@@ -396,8 +410,13 @@ const tripPlanner=(()=>{
     const amount=(lo,hi=lo)=>lo===hi?lo+' h':lo+' to '+hi+' h';
     const gain=c=>amount(c.low-c.stay,c.high-c.stay);
     const row=(label,a,b)=>'<tr><th scope="row">'+label+'</th><td>'+a+'</td><td>'+b+'</td></tr>';
-    const why=shortfall?reasons[r.misses[0]]:uncertain?'An earlier setup could preserve the gain.':
+    const why=r.review?'Check the flagged hours before relying on this comparison.':
+      shortfall?reasons[r.misses[0]]:uncertain?'Set up by '+clock(r.setupBy)+' on '+leaveDay(p).split(',')[0]+
+      ' at the destination to gain at least '+r.required+' extra comfortable hours.':
       'The gain meets the '+r.required+'-hour minimum.';
+    const cutoffs=r.originalSetupBy||r.setupBy?row('Set up by',
+      r.originalSetupBy?clock(r.originalSetupBy):a.high-a.stay<r.required?'Falls short':'5 PM or later',
+      r.setupBy?clock(r.setupBy):shortfall?'Falls short':'5 PM or later'):'';
     const timing=by?'Setup by '+clock(by)+' at the destination.':r.first[1]===17?'No full daytime hours left at the destination today.':
       'Setup time unknown. Range assumes '+clock(r.first[1])+' to 5 PM at the destination.';
     const score=s=>Wind.num(s.daytime)+' Daytime · '+Wind.num(s.general)+' General';
@@ -408,7 +427,7 @@ const tripPlanner=(()=>{
       '<small>'+span(p)+' · '+esc(timing)+(p.options.wait?' Excludes the first day here.':'')+'</small>'+
       '<table aria-label="Comfortable daytime hours after travel"><thead><tr><th>'+(partial?'Hours left':'Hours at 80+')+
       '</th><th>Saved</th><th>Latest</th></tr></thead><tbody>'+
-      row('Stay',amount(a.stay),amount(b.stay))+row('Move',amount(a.low,a.high),amount(b.low,b.high))+
+      cutoffs+row('Stay',amount(a.stay),amount(b.stay))+row('Move',amount(a.low,a.high),amount(b.low,b.high))+
       row('Move minus stay',gain(a),gain(b))+'</tbody></table>'+
       (partial?'<p>Only full hours still ahead count in both columns. The travel day has begun, so full-day scores and the other move tests are unavailable.</p>':
         '<small>Latest if staying · '+score(r.scores[0])+'<br>Latest if moving · '+score(r.scores[1])+'</small>')+
@@ -517,6 +536,8 @@ const tripPlanner=(()=>{
       const result=Planner.checkMove(history[0],sites,model,now);
       $('driveResult').hidden=false;
       $('driveResult').innerHTML=driveResult(p,result);
+      if(result.state==='remaining')$('driveResult').dataset.firstHour=firstWholeHour(now);
+      else delete $('driveResult').dataset.firstHour;
       $('originalTrip').open=!!result.message&&!result.changes;
       $('beforeDrive').textContent='Check again';
     };
@@ -674,13 +695,19 @@ const tripPlanner=(()=>{
     const chart=result.querySelector('.day-chart');
     if(chart&&same&&keepHoursOpen)chart.open=true;
     if(p.kind==='watch')offerComparisons(p);
-    const decision=p.kind==='move'?moveTitle(p,alt.name):(p.kind==='stay'?'Stay at ':'Watch ')+p.home.name;
+    const cutoff=Planner.setupCutoff(p);
+    const decision=cutoff?'Set up by '+clock(cutoff)+' on '+leaveDay(p).split(',')[0]+' at '+alt.name:
+      p.kind==='move'?moveTitle(p,alt.name):(p.kind==='stay'?'Stay at ':'Watch ')+p.home.name;
     const jump=p.kind==='stay'&&$('driveList')?'<button type="button" id="seeDrives" aria-controls="driveList">See other drives</button>':'';
     $('tripDetail').innerHTML=tripDetail(p,true)+'<div class="trip-actions">'+jump+'<div class="save-choice"><strong>'+esc(decision)+
       '</strong><small>Review '+short(p.dates.at(-1))+' · 5 PM local</small></div>'+
       '<button id="savePlan" class="main-action">'+(history.length?'Replace saved plan':p.alternatives.length?'Save plan':'Watch this camp')+'</button></div>'+breakdown(p);
     const test=result.querySelector('.wind-test');
     if(test&&keepTestOpen)test.open=true;
+    if($('enterSetup'))$('enterSetup').onclick=()=>{
+      $('settledBy').focus({preventScroll:true});
+      $('settledBy').scrollIntoView({block:'center'});
+    };
     if(jump)$('seeDrives').onclick=()=>{
       const list=$('driveList');
       list.open=true;
@@ -765,8 +792,16 @@ const tripPlanner=(()=>{
     else check();
   });
   read();check();
+  const firstWholeHour=now=>String(Math.ceil(now/3600000));
   function checkTravelClock(now){
-    if(savedTrip&&savedTrip.closed!==Planner.driveClosed(history[0].plan,now))refresh();
+    if(savedTrip&&savedTrip.closed!==Planner.driveClosed(history[0].plan,now)){refresh();return}
+    // A check made exactly on the hour includes that slot. A moment later
+    // the first whole hour can change before the forecast clock ticks again.
+    const result=$('driveResult');
+    if(modal.open&&result?.dataset.firstHour&&result.dataset.firstHour!==firstWholeHour(now)){
+      result.textContent='Time has passed. Check again for the remaining hours.';
+      delete result.dataset.firstHour;
+    }
   }
   return {edit,refresh,checkTravelClock};
 })();
