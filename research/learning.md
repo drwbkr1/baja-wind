@@ -51,3 +51,24 @@ Check whether the target equals initialization plus the lead in hours. Compare t
 Open the private station explorer at `data/pilot/explore.html` after running the pilot. Compare two weeks at the same station. Watch how the timing of errors changes. The source for each point is the private `matched.csv`. In [evaluate.py](evaluate.py), follow `station`, `forecasts` and `ranking` to see the cleaning rules, eastward and northward components, and three-day comparisons.
 
 The inspector's current station screen describes this snapshot only. Historical training requires a separate check of revisions and flags available at each decision. Neither a successful match nor a nearby station establishes what the wind felt like at a beach.
+
+## 2. Does a better wind estimate change the choice?
+
+Run `python research/prospective.py --pilot` against the original local autumn snapshot. This command uses already inspected data, with four weeks of fitting followed immediately by four weeks for comparison. It leaves the winter study untouched.
+
+| Method | Mean absolute error over 1,329 hours | Calmer station within 200 km | Within 100 km |
+|---|---:|---:|---:|
+| Raw IFS | 2.826 mph | 15/30 | 7/15 |
+| Station offset | 2.498 mph | 24/30 | 13/15 |
+| Station average by hour | 2.366 mph | 27/30 | 12/15 |
+| Hourly average from the opposite sector | 2.633 mph | 14/30 | 7/15 |
+
+Look at the last row. This method estimates wind speed more accurately on average than raw IFS here. It still picked the calmer station one fewer time at 200 km. Small improvements in average error need not change the order of two locations correctly.
+
+The station average uses the same hourly pattern every day. If the window always includes the same hours, it will always prefer the same member of a given pair. In this replay the usual order changed only three times. Raw IFS identified one of those changes and predicted 13 reversals when the usual order held. Four recurring pairs contributed to the 200 km count. Three pairs share southern stations. These are exploratory diagnostics with limited independent evidence.
+
+### Trace one comparison
+
+In [benchmark.py](benchmark.py) follow `_fit` and `_decision`. The offset adds the station's average past error correction to each forecast. The regional method uses the opposite sector's hourly means and weights nearer donors more heavily. It needs no earlier wind observations at the target. In the paired evaluation, a predicted A-minus-B gap below zero favors A. Observations determine the outcome only after the forecast gap is fixed.
+
+Use `python research/prospective.py` to see when the [winter study](protocol.md) can be evaluated. Compare the eligible issues and late arrivals. A missing model run stays in the denominator. In [asof.py](asof.py), notice how the receipt cutoff is applied **before** selecting the latest revision. Reversing that order would let a later correction erase information available when the method was fitted.

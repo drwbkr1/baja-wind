@@ -57,6 +57,8 @@ Estimate an additive station offset and a separate station-by-hour mean on Octob
 
 ## The next experiment
 
+The first prospective step is the [winter station benchmark](protocol.md). It fixes the forecast schedule and baselines before testing terrain features. The new [autumn replay](learning.md#2-does-a-better-wind-estimate-change-the-choice) remains exploratory.
+
 **Research question.** On unseen stretches of coast, do terrain and wind direction improve the choice of a calm three-day window beyond raw IFS, common local patterns and simple forecast correction?
 
 1. Extend snapshots across winter and spring. Preserve model initialization, retrieval time, grid coordinates, source version, validity time and every issued decision. Preserve overlapping SIVEA reports before expiry. Check for revisions, duplicates, station moves, stuck sensors, changes of units, and unexpected timestamps. Confirm sensor heights and gust averaging windows before comparing gusts.

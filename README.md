@@ -32,6 +32,17 @@ In eight weeks of autumn 2026, a 9 km forecast had a mean absolute error of **2.
 
 This pilot measures wind speeds at selected weather stations. Campsite shelter, winter performance and the benefit of changing locations remain open questions.
 
+## Prospective station study
+
+The [winter protocol](research/protocol.md) fixes four training weeks, a week of separation and four test weeks before the first eligible forecast on December 21, 2026. It compares raw IFS with simple corrections and checks whether forecasts detect changes in which station is calmer. There are no winter results yet.
+
+```sh
+python research/prospective.py
+python research/prospective.py --pilot
+```
+
+The first command checks enrollment against the local archive without reading observations. The second replays the earlier autumn study from its private snapshot. See the [worked comparison](research/learning.md#2-does-a-better-wind-estimate-change-the-choice) for the distinction between improved speed estimates and improved choices.
+
 ## Run the analysis
 
 Python 3.12, standard library only. The tests use synthetic cases and the public aggregate tables.

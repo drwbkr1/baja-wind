@@ -2,10 +2,18 @@
 
 ## Roadmap
 
-1. Protect the station archive and verify scheduled capture and recovery.
-2. Record a prospective comparison of raw forecasts and simple baselines before new outcomes arrive.
+1. Verify the existing schedule against actual unattended collection receipts. Manual recovery is verified.
+2. Track forecast eligibility against the frozen [winter protocol](protocol.md) and report attrition at follow-up.
 3. Compare the hours a traveler could actually enjoy after driving. Show the evidence for van access and distinguish unknown routes from short trips.
 4. Address geographic gaps, evaluate directional exposure and test transfer across coastal sectors. Advance a correction only when it helps decisions on held-out data.
+
+## 2026-12-15 UTC · Winter study design
+
+**Design registered in Git before enrollment.** The winter benchmark separates training and test issues, withholds the target geographic sector from transfer fitting and distinguishes a late receipt from a usable forecast. The outcome command requires completion of follow-up and an updated archive. This is an analysis of archived issue availability. The winter study has no scores yet.
+
+**Development check.** Replayed the autumn data using the four methods, then compared an independent reconstruction of the as-of station sample to all 2,688 possible core hours, including gaps. All hours agreed. Three-day observations now give each day equal weight. The [learning companion](learning.md) records the exploratory counts and the reason to preserve ranking reversals as a separate outcome. A synthetic full-calendar exercise verified handling of a late issue, frozen revisions and the time gate.
+
+**Integrity check.** All five pre-study forecast responses agreed with their normalized rows. Rebuilding labels from the original station reports reproduced 2,638 measured hours and 50 gaps. This preserves conflicts within a receipt that the operational table omits. A synthetic late location hold changed other stations' predictions in an early implementation. The scorer now withholds the affected transfer estimates and preserves independent comparisons.
 
 ## 2026-12-15 UTC · Collection recovery
 
