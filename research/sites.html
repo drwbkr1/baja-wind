@@ -243,6 +243,28 @@ button.from-here{padding:4px 8px;color:#116458;background:#edf4ee;margin:6px 0 0
 #tripContent table{font-size:12px;width:100%;border-collapse:collapse;text-align:right;margin-bottom:8px}
 #tripContent :is(th,td){padding:5px 3px;border-bottom:1px solid #e5e8e1}
 #tripContent :is(th,td):first-child{text-align:left}
+#trip.limited[data-state=held],.choice.limited{background:#fff3de;border-color:#e0bd85}
+#tripContent .day-chart{border:1px solid #d6dfd9;border-radius:10px;margin:10px 0 12px;padding:0 12px}
+#tripContent .day-chart summary span{display:inline-block;margin-left:6px;color:#804614;font-size:12px}
+.day-chart small{display:block;line-height:1.35;margin:0 0 9px}
+.day-row{display:grid;grid-template-columns:53px repeat(8,minmax(0,1fr)) 115px;align-items:center;gap:3px;
+ font-size:12px;line-height:1.45;font-variant-numeric:tabular-nums;text-align:center;margin:4px 0}
+.day-row b{text-align:left}
+.day-row .stretch{text-align:right}
+.day-row:not(.scale)>span:not(.stretch){padding:5px 0;background:#edece4;border-radius:4px}
+.day-row:not(.scale)>span.low{color:#7b4316;background:#faead7}
+.day-row:not(.scale)>span.good{background:#16695d;color:white;font-weight:750}
+.day-row:not(.scale)>span.away{background:#f8f8f6;color:#667573}
+.day-row.scale{font-size:11px;color:#476662;margin-bottom:2px}
+.day-row .reader{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.day-row:last-of-type{margin-bottom:9px}
+@media(max-width:540px){
+ #tripContent .day-chart{padding:0 8px}
+ #tripContent .day-chart summary span{display:block;margin:2px 0 0 14px}
+ .day-row{grid-template-columns:43px repeat(8,minmax(0,1fr));gap:2px;font-size:11px}
+ .day-row .stretch{grid-column:2/-1;margin:0 0 3px}
+ .day-row.scale .stretch{display:none}
+}
 #tripContent .maintenance button{border:0;text-decoration:underline;text-underline-offset:3px;color:#476662;font-weight:500;padding:4px 0}
 .maintenance{display:flex;justify-content:space-between;margin-top:10px;gap:10px;flex-wrap:wrap}
 @media(max-width:630px){#trip{gap:7px;padding:10px}#trip .trip-icon{display:none}#trip .trip-copy{flex-basis:100%}#tripContent{padding:12px}.trip-bar{padding:9px 12px}.trip-bar h2{font-size:22px}.trip-actions{gap:6px}.trip-inputs{gap:8px}.trip-inputs select{font-size:13px}.choice{min-width:100%}.trip-metrics b{display:inline-block;margin-right:3px;font-size:17px}}
@@ -594,7 +616,7 @@ loadAtlas();
 let lastHour=Math.floor(Date.now()/3600000);
 function refreshScores(){
  outlook=Wind.build(forecast,sites,Date.now(),prefs);edition();compare();draw();displayWind();
- tripPlanner.check();
+ tripPlanner.refresh();
 }
 setInterval(()=>{
  const hour=Math.floor(Date.now()/3600000);

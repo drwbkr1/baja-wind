@@ -466,3 +466,33 @@ for row in rows:
 With 45 minutes required, 355 of 384 hours qualify. Requiring all 60 minutes costs 25 hours but only one three-day window. Why might losing one hour matter more than losing several? Think about a day with six qualifying hours compared with one that already has fewer than six.
 
 Try changing `speed` to `both` to require direction too. Identical counts tell us that the direction field is present and within range at the matching minutes. We still need to learn what reference the instrument uses for direction.
+
+## 17. Can you count on two hours outside together?
+
+Two forecasts both give four comfortable hours. Which one leaves time for a two-hour breakfast outside after you finish setting up at 11 AM?
+
+The numbers below are synthetic hourly comfort scores starting at 9 AM. A value of 80 qualifies. Use the original scores before rounding.
+
+```python
+from itertools import groupby
+
+days = {
+    "Scattered": [90, 70, 82, 79.8, 84, 68, 81, 65],
+    "Together":  [90, 82, 84, 81, 72, 69, 66, 64],
+}
+
+def outside(scores, ready):
+    hours = [(hour, score >= 80) for hour, score in enumerate(scores, 9)
+             if hour >= ready]
+    runs = [list(group) for ok, group in groupby(hours, key=lambda x: x[1]) if ok]
+    longest = max(runs, key=len, default=[])
+    window = (longest[0][0], longest[-1][0] + 1) if longest else None
+    return sum(map(len, runs)), window
+
+for name, scores in days.items():
+    print(name, outside(scores, ready=9), outside(scores, ready=11))
+```
+
+At 11 AM the scattered forecast leaves three comfortable hours, each on its own. The other forecast leaves just two, together from 11 AM to 1 PM. The end of a window is when the last comfortable hour finishes. Python's `max` returns the first longest run when lengths tie.
+
+Try `ready=17` and then replace 79.8 with 80. The planner [marks missed hours](operations.md#daytime-by-hour) with dashes and keeps the unrounded cutoff. The move test still uses the total gain in comfortable hours. Whether uninterrupted time matters enough to change that rule is a question for field use.

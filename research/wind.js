@@ -31,6 +31,19 @@ const Wind = (() => {
     const gustLoss=Math.min(25,Math.max(0,h.gust-p.gust));
     return 100-windLoss-gustLoss;
   }
+  // Use the earlier stretch when two runs of comfortable hours tie.
+  function stretches(day) {
+    let comfortable=0,length=0,longest=null;
+    for(const h of day){
+      if(h.score<comfortCutoff){length=0;continue}
+      comfortable++;
+      length++;
+      if(!longest||length>longest.end-longest.start){
+        longest={start:h.hour+1-length,end:h.hour+1};
+      }
+    }
+    return {comfortable,longest};
+  }
   function comfort(hours,partial,p) {
     const result={daytime:null,general:null,other:null,comfortable:null,longest:null};
     if(partial)return result;
@@ -38,19 +51,7 @@ const Wind = (() => {
     const mean=xs=>xs.every(h=>Number.isFinite(h.score)) ?
       xs.reduce((sum,h)=>sum+h.score,0)/xs.length : null;
     if(day.length===8&&day.every((h,i)=>h.hour===i+9))result.daytime=mean(day);
-    if(result.daytime!==null){
-      let length=0,best=0;
-      result.comfortable=0;
-      for(const h of day){
-        if(h.score<comfortCutoff){length=0;continue}
-        result.comfortable++;
-        length++;
-        if(length>best){
-          best=length;
-          result.longest={start:h.hour+1-length,end:h.hour+1};
-        }
-      }
-    }
+    if(result.daytime!==null)Object.assign(result,stretches(day));
     // A local date can contain 23 or 25 hours at the BC clock change.
     const complete=hours.length>=23&&hours.length<=25&&hours[0].hour===0&&hours.at(-1).hour===23&&
       hours.every((h,i)=>i===0||h.utc-hours[i-1].utc===HOUR);
@@ -238,6 +239,7 @@ const Wind = (() => {
     };
     pick(offset===0?0:Math.max(0,hours.findIndex(h=>h.hour===12)));
   }
-  return {build,show,num,direction,local,defaults,settings,scoreHour,comfort,comfortCutoff,camping,freeBeach,shortlist};
+  return {build,show,num,direction,local,defaults,settings,scoreHour,comfort,comfortCutoff,stretches,hourLabel,
+    camping,freeBeach,shortlist};
 })();
 if(typeof module!=='undefined')module.exports=Wind;

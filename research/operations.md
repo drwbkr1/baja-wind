@@ -76,6 +76,18 @@ The default window starts tomorrow at your current camp and covers three full lo
 
 Only campgrounds and dispersed camps marked `check_local` qualify. Alternatives must have complete forecasts for the same local dates at a different model point from the current camp. Incomplete current-camp data or an old or failed forecast prevents a new plan. With no comparable alternative, **Watch this camp** saves the forecast for review without issuing a stay or move recommendation.
 
+### Daytime by hour
+
+**Stay** means the comparison did not justify the proposed drive. You can still have a windy day. When a stay or watch has no daytime hours scoring 80 or higher across the entire window, the current camp card and saved banner turn amber. An access or forecast review takes precedence.
+
+Open **Daytime by hour** to see the plan from 9 AM through 5 PM in each camp's local time. Each column starts on the indicated hour. Bold scores of 80 or higher count toward comfort. A score just below 80 displays as **<80** even if it would round up. The last column shows the longest continuous stretch at 80 or higher, with the earliest stretch winning a tie. A day with available hours but none at 80 opens the chart automatically and shows those hours in amber. These are preference scores based on forecast wind and gusts.
+
+- A stay or watch shows the current camp on every date, including when you rule out a drive.
+- A move shows the destination. With **Wait one day**, the first row shows the current camp. The comparison cards cover only the dates from departure onward.
+- With a setup time, dashes mark hours lost on the travel date. A 5 PM setup leaves no daytime hours on that date. With an unknown setup time, the starred row shows the full forecast before allowing for travel. The hours comparison still shows a range.
+
+When local dates roll forward, an open preview can require **Compare again**. A stale forecast blocks a fresh preview. **View plan** shows the original hourly scores under the settings you saved. Follow the review status for changes since then. The length of the longest stretch adds context and has no effect on ranking, review or relocation tests.
+
 ### When no camp matches
 
 **Watch this camp** keeps the current forecast for later review. A watch means the planner lacks a comparison. A **Stay** decision means it compared at least one other camp and the best option fell short.

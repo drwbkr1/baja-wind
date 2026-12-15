@@ -8,6 +8,16 @@
 4. Seek independent overnight evidence for the remaining northern free beach gaps. Check entrances, travel assumptions and whether close camps with different land cells actually experience the modeled wind contrast.
 5. Collect more independent weather episodes and locations before calibrating the atlas wind examples. Test performance when the calmer site changes, including the cost of choosing the windier one.
 
+## 2026-12-15 UTC · Stage 16 · When can we sit outside?
+
+**Problem.** The planner highlighted staying in green even when the forecast offered zero comfortable hours. With the December 14 12 UTC IFS forecast retrieved December 15 at 03:28 UTC, three of 18 default stays had zero hours at 80+ across December 15–17. Seven of those 18 had at least one such day. One of four watches also had zero comfortable hours throughout. Five origins favored a move. These 27 simulations use one forecast with the same free camp, 100 km, three-day settings and unknown setup time. They describe planning examples without measured campsite outcomes.
+
+**Atlas.** [Daytime by hour](operations.md#daytime-by-hour) follows the planned camp across all dates, marks travel losses and distinguishes a stay with no comfortable hours. Saved charts read the original hourly scores. The comparison closes when its dates become outdated or the forecast expires. The [Python exercise](learning.md#17-can-you-count-on-two-hours-outside-together) demonstrates how setup time affects uninterrupted time outside.
+
+**Checks.** Compared the entire issued plan with Stage 15 at forecast retrieval time for all 27 defaults, then each combination of two, three, five and seven days, both departures when available, three directions, three fee scopes and both coast restrictions. Retested each move with 9 AM, noon and 5 PM setup and with a road veto. All 5,457 plans matched. An independent calculation from the forecast arrays checked 192,040 hourly positions across 24,005 date rows, including masked hours and longest runs. The eight-week stability, access, wind and detour tables reproduced unchanged.
+
+Offline browser checks covered desktop and narrow phone layouts, saved forecasts after a settings change, waits, vetoes, midnight, forecast expiry and conflicting updates. A major decline still triggered review and a later recovery kept that warning visible. The station archive and winter protocol are unchanged.
+
 ## 2026-12-15 UTC · Stage 15 · Coastal minute reports
 
 **Research.** The [archive study](coastal_minutes.md) found two CICESE wind channels with daily files listed throughout the autumn screen. Of 384 study hours, 355 had at least 45 simultaneous minutes. Thirteen of 16 windows passed, including 12 of 14 after excluding the week containing the examples seen before the [design](coastal_minutes_design.md).

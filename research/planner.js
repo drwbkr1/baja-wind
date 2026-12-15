@@ -252,13 +252,42 @@ const Planner = (W => {
     return choices;
   }
 
+  function plannedDays(result,model){
+    const dates=matching(model.bySite[result.target],result.dates);
+    if(result.kind==='move'&&result.options.wait)
+      dates[0]=matching(model.bySite[result.home.id],result.dates)[0];
+    return dates;
+  }
+  // A saved plan always shows the original scores. Travel affects the display
+  // only for an actual move, never for a drive that led to staying.
+  function daylight(p,model){
+    if(!p||p.kind==='unavailable')return null;
+    const saved=p.version!==undefined;
+    if(!saved&&(!model||model.warning||model.stale||!model.bySite[p.target]||!model.bySite[p.home.id]))return null;
+    const days=saved?p.baseline:plannedDays(p,model);
+    if(!Array.isArray(days)||days.length!==p.dates.length)return null;
+    const rows=[];
+    for(const [i,d] of days.entries()){
+      const away=p.kind==='move'&&i>=departure(p);
+      const camp=away?destination(p):p.home;
+      if(d?.date!==p.dates[i]||!Array.isArray(d.hours)||d.site!==undefined&&d.site!==camp.id)return null;
+      const day=d.hours.filter(h=>h.hour>=9&&h.hour<17);
+      if(day.length!==8||day.some((h,j)=>h.hour!==j+9||!Number.isFinite(h.score)||h.score<0||h.score>100)||
+          W.stretches(day).comfortable!==camp.daily[i].hours)return null;
+      const travel=away&&i===departure(p);
+      const start=travel?p.options.arrival?.hour??9:9;
+      const available=day.slice(start-9);
+      rows.push({date:d.date,away,unknown:travel&&!p.options.arrival,
+        scores:day.map(h=>h.hour<start?null:h.score),...W.stretches(available)});
+    }
+    return rows;
+  }
+
   // Only an explicit user action issues a plan. Keep its comparison and hourly baseline intact.
   function issue(sites,model,options,now=Date.now()){
     const result=evaluate(sites,model,options);
     if(result.kind==='unavailable')return result;
-    const dates=matching(model.bySite[result.target],result.dates);
-    if(result.kind==='move'&&result.options.wait)
-      dates[0]=matching(model.bySite[result.home.id],result.dates)[0];
+    const dates=plannedDays(result,model);
     const reviewAt=dates.at(-1).hours.find(h=>h.hour===17)?.utc;
     if(!reviewAt||reviewAt<=now||!Number.isFinite(model.init)||!Number.isFinite(model.fetched)||
        now<model.fetched-300000||now-model.init>=24*HOUR||dates[0].hours[0].utc<=now)
@@ -531,6 +560,6 @@ const Planner = (W => {
     return result;
   }
   return {defaults,radii,eligible,evaluate,widen,issue,assess,checkMove,destination,valid,validEntry,distance,travel,timing,
-    departure,remaining,readableTest,roadLimit,minimumRoad};
+    departure,remaining,readableTest,roadLimit,minimumRoad,daylight};
 })(typeof module!=='undefined'?require('./wind.js'):Wind);
 if(typeof module!=='undefined')module.exports=Planner;

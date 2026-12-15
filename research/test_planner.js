@@ -419,3 +419,81 @@ test('wind scenarios recompute with the supplied trip distance',()=>{
   assert.equal(get({}).windTest.calmer.result,'passes');
   assert.equal(get({road:{...road,km:110}}).windTest.calmer.result,'daytime');
 });
+
+test('show continuous hours at 80+ and prefer the earlier equal stretch',()=>{
+  const [sites,m,o]=scenario({a:(_,h)=>[9,10,12,13].includes(h)?9:h===11?9.02:16,b:18});
+  const preview=P.evaluate(sites,m,o);
+  assert.equal(preview.kind,'stay');
+  const days=P.daylight(preview,m);
+  for(const d of days){
+    assert.equal(d.away,false);
+    assert.equal(d.comfortable,4);
+    assert.deepEqual(d.longest,{start:9,end:11});
+    assert.equal(W.hourLabel(d.scores[2]),'&lt;80');
+  }
+  const saved=P.issue(sites,m,o,m.fetched);
+  assert.deepEqual(P.daylight(saved),days);
+  const [a,b,c]=scenario({a:22,b:22,opts:{radius:25}});
+  const watch=P.evaluate(a,b,c);
+  assert.equal(watch.kind,'watch');
+  assert.ok(P.daylight(watch,b).every(d=>d.comfortable===0&&!d.longest&&!d.away));
+});
+
+test('a delayed trip switches locations once and excludes only hours before setup',()=>{
+  const [s,m,o]=scenario({a:16,b:5,opts:{wait:true}});
+  const preview=P.evaluate(s,m,o);
+  assert.equal(preview.kind,'move');
+  const before=structuredClone(preview);
+  const days=P.daylight(preview,m);
+  assert.deepEqual(preview,before);
+  assert.deepEqual(days.map(d=>[d.away,d.unknown,d.comfortable]),
+    [[false,false,0],[true,true,8],[true,false,8]]);
+  for(const hour of [9,12,17]){
+    const options={...o,arrival:{...arrival,date:preview.dates[1],hour}};
+    const plan=P.issue(s,m,options,m.fetched);
+    const saved=JSON.parse(JSON.stringify(plan));
+    assert.equal(saved.kind,'move');
+    const rows=P.daylight(saved);
+    assert.deepEqual(rows,P.daylight(P.evaluate(s,m,options),m));
+    assert.ok(rows.every(r=>!r.unknown));
+    assert.deepEqual(rows[1].scores,Array(hour-9).fill(null).concat(Array(17-hour).fill(100)));
+    assert.deepEqual(rows[1].longest,hour===17?null:{start:hour,end:17});
+    assert.deepEqual(rows.map(d=>d.comfortable),[0,17-hour,8]);
+  }
+});
+
+test('a vetoed drive restores all hours here regardless of arrival time',()=>{
+  const [s,m,o]=scenario({a:(_,h)=>h<11?7:17,b:5});
+  const road={origin:'a',destination:'b',date:arrival.date,km:null,blocked:true};
+  const stay=P.issue(s,m,{...o,road,arrival:{...arrival,hour:17}},m.fetched);
+  assert.equal(stay.kind,'stay');
+  const rows=P.daylight(stay);
+  for(const r of rows){
+    assert.equal(r.away,false);
+    assert.deepEqual(r.longest,{start:9,end:11});
+    assert.ok(r.scores.every(Number.isFinite));
+  }
+});
+
+test('a saved chart never borrows scores or locations from a newer forecast',()=>{
+  const [s,m,o]=scenario({a:14,b:5});
+  const plan=P.issue(s,m,o,m.fetched);
+  const data=P.daylight(plan);
+  assert.equal(data[0].unknown,true);
+  const fresh=scenario({a:5,b:15})[1];
+  assert.deepEqual(P.daylight(plan,fresh),data);
+  const legacy=structuredClone(plan);
+  for(const day of legacy.baseline)delete day.site;
+  assert.deepEqual(P.daylight(legacy),data);
+  for(const change of [p=>delete p.baseline,p=>p.baseline[0].hours[9].hour=10,
+      p=>p.baseline[0].hours[12].score=NaN,p=>p.baseline[0].hours[9].score=55,
+      p=>p.baseline[0].site='a',p=>p.baseline[0].date='other']){
+    const bad=structuredClone(plan);
+    change(bad);
+    assert.equal(P.daylight(bad,fresh),null);
+  }
+  const preview=P.evaluate(s,m,o);
+  m.warning=true;
+  assert.equal(P.daylight(preview,m),null);
+  assert.equal(P.daylight(P.evaluate(s,m,o),m),null);
+});
