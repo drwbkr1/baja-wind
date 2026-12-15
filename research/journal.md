@@ -7,7 +7,15 @@
 3. Preserve Ensenada for a new location test. Check the CICESE instruments, terms, units and averaging periods before designing a comparison within the shared grid cell. Confirm exposure, reporting continuity and timing for the possible Loreto airport and Santa Rosalía comparison. Seek additional geographic groups for testing grid selection. Keep this separate from the winter benchmark.
 4. Seek independent overnight evidence for the remaining northern free beach gaps. Check entrances, travel assumptions and whether close camps with different land cells actually experience the modeled wind contrast.
 5. Collect more independent weather episodes and locations before calibrating the atlas wind examples. The autumn replay had just two changes in which station was calmer. Seek cases with larger changes and simultaneous measurements, then compare comfortable hours after travel against staying.
-6. Check how often a second qualifying drive would still help after realistic travel costs across multiple forecast runs. Keep separate counts for shared forecast points and repeated settings. The manual comparison remains an option for the camper.
+6. Compare the assumed detours and setup times in the [second drive study](drive_study.md) with actual trip evidence if it becomes available. Look for cases where camps that share a model point offer different shelter. Keep unverified routes out of operational recommendations.
+
+## 2026-12-15 UTC · Stage 23 · Rechecking the second drive
+
+**Finding.** Of 184 Monday comparisons within 100 km, 17 favored moving and four had an additional camp passing the wind tests. Two second drives passed with 50 extra km and noon setup. One still passed 12 hours later and shared a forecast point with the leading destination. None of the six leading drives that fell short had another wind-qualified option. The [unequal detour follow-up](drive_followup.md) was added after seeing the initial counts.
+
+**Decision.** Keep the manual choice. The [study](drive_study.md) cannot tell how often an entrance is inaccessible or how long a trip would take. The [figure](summary/drives.svg) and [Python exercise](learning.md#24-would-another-drive-still-qualify) follow the same openings through both forecasts. The research schedule, winter protocol, comfort settings and alert rules are unchanged.
+
+**Checks.** Verified all 64 prior receipts and the reviewed catalog against the original snapshots. A separate calculation checked 1,472 openings, 1,028 trip tests, 603 rechecks and 416 weekly rows. The eight Monday comparisons per camp remain separate from overlapping Tuesday through Thursday starts and the wider radius. Repeated settings do not add independent evidence.
 
 ## 2026-12-15 UTC · Stage 22 · A second drive on the same dates
 

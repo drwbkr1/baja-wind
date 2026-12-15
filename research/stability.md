@@ -28,6 +28,8 @@ These 20 camp-weeks represent 19 distinct ordered pairs of forecast cells counte
 
 ### How much does a detour matter?
 
+The [second drive study](drive_study.md) revisits the same forecasts using the later access review. It checks whether a different trip still qualifies after a detour and time lost before setup. The original counts below retain the earlier catalog.
+
 We repeated the 20 opening moves with the same dates, forecast, two camps and unknown setup time. For each proposed drive, round the direct distance up to a whole kilometre, then add 50 or 100 km. Feed each distance separately to the [road check](operations.md#check-the-road-distance). Check the decision against the maximum distance the original Daytime gain allows.
 
 Of 20 moves, 4 fell short with 50 extra km and 12 fell short with 100 extra km. The second count includes all four from the first. Eight moves still qualified with the longer detour. These [weekly counts](summary/detours.csv) cover 19 ordered forecast cell pairs counted once per week. Shared weather and repeated camps limit how much independent evidence we have.

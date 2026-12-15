@@ -2,6 +2,8 @@
 
 Can a seven-day wind forecast help a van camper choose between a few days here and a few days farther down the Baja California peninsula?
 
+**Stage 23 · How often does a second drive hold up?** In the [autumn replay](research/drive_study.md), 17 Monday comparisons favored moving within 100 km. Four had another wind-qualified camp. With a hypothetical 50 km detour and noon setup, two had a passing second drive. One still qualified in the next forecast. [See the figure](research/summary/drives.svg) or [try the Python exercise](research/learning.md#24-would-another-drive-still-qualify). The camper still chooses whether to compare another drive.
+
 **Stage 22 · What if the best wind means a difficult drive?** Ruling out a drive still favors staying. Open [Compare another drive](research/operations.md#compare-another-drive) to check a different camp that clears the wind tests. Each trip keeps its own road distance and setup time while you compare. Your saved plan changes only when you save again. [Try two drives in Python](research/learning.md#23-which-drive-is-worth-taking).
 
 **Stage 21 · Is the archive caught up?** Run `python research/inspect_archive.py --check` to [see what is due now](research/operations.md#is-collection-due). The last attempt can show zero backlog even after more forecasts become available. The offline check lists the next batch, any remaining cycles, pending observation requests and the next eligibility time. [Try the timing example in Python](research/learning.md#22-when-does-zero-backlog-go-out-of-date).

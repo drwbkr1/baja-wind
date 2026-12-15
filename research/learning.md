@@ -667,3 +667,34 @@ for name, inputs in drives.items():
 A needs 24.75 Daytime points and offers 24. Even a noon setup leaves the drive too long. B needs 19.5 points and offers 20. Setting up by noon costs two comfortable hours, leaving exactly three extra hours over staying. A 3 PM setup costs another hour and tips the answer back to staying.
 
 Try setting up at 2 PM. Which hour do you keep? The planner counts an hour if you are ready by its start. Then change A to 180 km. These are provisional preferences. You can use [Compare another drive](operations.md#compare-another-drive) to test a second trip without losing the first estimate.
+
+## 24. Would another drive still qualify?
+
+Start with the [weekly counts](summary/drives.csv). The same forecast appears under several assumptions. Select one set of assumptions before adding anything. Run this from the repository root.
+
+```python
+import csv
+from pathlib import Path
+
+with Path("research/summary/drives.csv").open(encoding="utf-8") as f:
+    rows = list(csv.DictReader(f))
+
+mondays = [r for r in rows if r["starts"] == "mon" and r["radius_km"] == "100"
+           and r["extra_km"] == "50" and r["setup"] == "12"]
+assert len({r["week_utc"] for r in mondays}) == len(mondays) == 8
+
+for key in ["origins", "move", "lead_pass", "another", "other_pass", "other_repeat", "only_other"]:
+    print(key, sum(int(r[key]) for r in mondays))
+
+for r in mondays:
+    n = int(r["other_pass"])
+    if n:
+        print(r["week_utc"], "average extra hours before and after the update",
+              int(r["other_net_hours"]) / n, int(r["recheck_net_hours"]) / n)
+```
+
+Seventeen opening forecasts favored moving. Eleven leading drives passed after travel. Two openings had another drive worth checking. How many of those two came from the six where the leading drive fell short? Look at `only_other`.
+
+The October 26 drive went from twelve extra comfortable hours to seven. That still meets the three-hour minimum. Look at `recheck_road_only` to see which other test changed the decision. Keep the original count of passing alternatives as the denominator even if some fail later.
+
+Now try a 200 km radius. How many alternative drives remained, and how often did their forecasts repeat across camps? Compare `other_pass` with `triples` in the [study](drive_study.md). The same starting camps appear at both radii.

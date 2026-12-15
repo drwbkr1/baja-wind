@@ -2,6 +2,7 @@
 const test=require('node:test');
 const assert=require('node:assert/strict');
 const R=require('./stability.js');
+const D=require('./drive_study.js');
 
 function simulation(speed=()=>5,state='BC',shared=false){
   const a={id:'a',name:'A',state,lat:29,lon:-114,kind:'dispersed',
@@ -19,6 +20,52 @@ function simulation(speed=()=>5,state='BC',shared=false){
   })];
   return {sites,weeks,delays:[10,8,11]};
 }
+
+test('second drive is the nearest other passing trip, chosen before the next issue',()=>{
+  const data=simulation(id=>id==='a'?15:5);
+  for(const [id,lat,speed] of [['c',29.4,6],['d',29.2,8]]){
+    data.sites.push({...data.sites[1],id,name:id,lat});
+    for(const [i,run] of data.weeks[0].entries()){
+      const s=i===1&&id==='d'?24:speed;
+      run.data[id]={...run.data.b,lat,speed:Array(216).fill(s*1.609344)};
+    }
+  }
+  const copy=structuredClone(data);
+  const {rows}=D.run(data);
+  assert.equal(rows.length,4*4*2);
+  const {drives,selected}=rows[0].comparisons[0];
+  assert.deepEqual(drives.map(d=>d.id),['b','c','d']);
+  assert.equal(selected,'d');
+  assert.equal(drives[0].update.pass,true);
+  assert.equal(drives[1].update,undefined);
+  assert.equal(drives[2].update.pass,false);
+  assert.equal(drives[2].update.review,true);
+  assert.equal(drives[2].net,21);
+  assert.equal(drives[2].lost,3);
+  assert.equal(drives[2].km,73);
+  assert.deepEqual(data,copy);
+});
+
+test('trip tests separate passing at noon, a detour veto, and lack of any choice',()=>{
+  const data=simulation(id=>id==='a'?12:8);
+  const cases=D.run(data).rows[0].comparisons;
+  assert.deepEqual(cases.map(c=>c.drives[0].pass),[true,true,false,true]);
+  assert.deepEqual(cases.map(c=>c.drives[0].net),[21,21,21,18]);
+  assert.deepEqual(cases[2].drives[0].misses,['road']);
+  assert(cases.every(c=>c.selected===null));
+  const {rows}=D.run(simulation(()=>8,'BC',true));
+  assert(rows.every(r=>r.kind==='watch'&&r.comparisons.every(c=>!c.drives.length)));
+  data.weeks[0][1].data.b.lat+=.001;
+  assert.throws(()=>D.run(data),/cell mismatch/);
+});
+
+test('nearest other drive skips vetoes and keeps the original wind order in a tie',()=>{
+  const tests=[1,3,2,2].map((direct,id)=>({details:{direct,id,pass:true}}));
+  assert.equal(D.nearestOther(tests).id,2);
+  tests[2].details.pass=false;
+  assert.equal(D.nearestOther(tests).id,3);
+  assert.equal(D.nearestOther(tests.slice(0,1)),null);
+});
 
 test('fresh advice can flip when home improves without triggering a review',()=>{
   const data=simulation((id,i)=>id==='a'&&!i?15:5);
