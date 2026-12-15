@@ -8,6 +8,8 @@ For the [atlas](operations.md#other-camps-with-the-same-forecast), a shared poin
 
 [Design](shared_cell_design.md) · [Report counts](summary/shared_observed.csv) · [Model errors](summary/shared_scores.csv) · [Timing and threshold checks](summary/shared_diagnostics.csv) · [Python exercise](learning.md#46-when-does-a-reporting-increment-matter)
 
+**Follow-up.** The [airport code audit](reporting.md) checked the original wind groups, allowed for the special calm code and compared earlier and later SMN readings. The 149-hour timing subset excludes two of the original 151 matches. The results below retain the original half-knot assumption.
+
 ## Would it change a camping decision?
 
 At the default settings, sustained wind above 9 mph prevents an hourly comfort score of 80. A lower speed still needs a gust check. In 48 matched hours only one report exceeded 9 mph. The airport was the higher one **47 times**. The difference could reflect both local conditions and how instruments report them.

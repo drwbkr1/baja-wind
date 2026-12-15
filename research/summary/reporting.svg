@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="780" height="403" viewBox="0 0 780 403" font-family="Arial,sans-serif" role="img" aria-labelledby="title desc">
+<title id="title">La Paz wind differences under reporting and timing checks</title>
+<desc id="desc">Of 149 matched hours. Original reports, 77 gaps and 48 threshold splits. Airport precision, 48 gaps and 30 threshold splits. Both reporting steps, 46 gaps and 28 threshold splits. Both steps and three times, 34 gaps and 19 threshold splits.</desc>
+<rect x="0" y="0" width="780" height="403" fill="#faf9f4"/>
+<text x="23" y="31" font-size="13" fill="#096b5a" font-weight="700">LA PAZ    /    NOVEMBER 9–29, 2026    /    ONE STATION PAIR</text>
+<text x="23" y="69" font-size="29" fill="#173937" font-weight="700">Which differences hold up?</text>
+<text x="23" y="98" font-size="17" fill="#173937" font-weight="400">Each row uses the same 149 matches. A difference must keep its direction at every step.</text>
+<text x="23" y="146" font-size="16" fill="#173937" font-weight="700">Checks applied</text>
+<text x="274" y="146" font-size="16" fill="#096b5a" font-weight="700">Gap of at least 2 mph</text>
+<text x="526" y="146" font-size="16" fill="#a0472c" font-weight="700">Only one above 9 mph</text>
+<rect x="23" y="157" width="734" height="1" fill="#c4d3ce"/>
+<text x="23" y="189" font-size="16" fill="#173937" font-weight="400">Original reports</text>
+<rect x="274" y="173" width="184" height="20" fill="#e0e7e2"/>
+<rect x="274" y="173" width="95.087" height="20" fill="#096b5a"/>
+<text x="470" y="189" font-size="17" fill="#173937" font-weight="700">77</text>
+<rect x="526" y="173" width="184" height="20" fill="#e0e7e2"/>
+<rect x="526" y="173" width="59.275" height="20" fill="#a0472c"/>
+<text x="722" y="189" font-size="17" fill="#173937" font-weight="700">48</text>
+<text x="23" y="228" font-size="16" fill="#173937" font-weight="400">Airport precision</text>
+<rect x="274" y="212" width="184" height="20" fill="#e0e7e2"/>
+<rect x="274" y="212" width="59.275" height="20" fill="#096b5a"/>
+<text x="470" y="228" font-size="17" fill="#173937" font-weight="700">48</text>
+<rect x="526" y="212" width="184" height="20" fill="#e0e7e2"/>
+<rect x="526" y="212" width="37.047" height="20" fill="#a0472c"/>
+<text x="722" y="228" font-size="17" fill="#173937" font-weight="700">30</text>
+<text x="23" y="267" font-size="16" fill="#173937" font-weight="400">Both reporting steps</text>
+<rect x="274" y="251" width="184" height="20" fill="#e0e7e2"/>
+<rect x="274" y="251" width="56.805" height="20" fill="#096b5a"/>
+<text x="470" y="267" font-size="17" fill="#173937" font-weight="700">46</text>
+<rect x="526" y="251" width="184" height="20" fill="#e0e7e2"/>
+<rect x="526" y="251" width="34.577" height="20" fill="#a0472c"/>
+<text x="722" y="267" font-size="17" fill="#173937" font-weight="700">28</text>
+<text x="23" y="306" font-size="16" fill="#173937" font-weight="700">Both steps and three times</text>
+<rect x="274" y="290" width="184" height="20" fill="#e0e7e2"/>
+<rect x="274" y="290" width="41.987" height="20" fill="#096b5a"/>
+<text x="470" y="306" font-size="17" fill="#173937" font-weight="700">34</text>
+<rect x="526" y="290" width="184" height="20" fill="#e0e7e2"/>
+<rect x="526" y="290" width="23.463" height="20" fill="#a0472c"/>
+<text x="722" y="306" font-size="17" fill="#173937" font-weight="700">19</text>
+<rect x="23" y="331" width="734" height="1" fill="#c4d3ce"/>
+<text x="23" y="358" font-size="16" fill="#415f5a" font-weight="400">The last row also checks the station readings ten minutes earlier and later.</text>
+<text x="23" y="382" font-size="16" fill="#415f5a" font-weight="400">Each bar spans all matched hours. Both columns can include the same hour.</text>
+</svg>

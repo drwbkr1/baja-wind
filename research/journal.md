@@ -16,7 +16,13 @@
 
 11. Seek a second dated overnight position at the remaining [priority beach](approaches.md) and confirm current entrances at both. Check the two same-forecast drives in the [overnight study](overnights.md) against actual road distances and arrival windows. Keep any future paired wind measurements separate from this retrospective sample.
 
-12. Confirm instrument height, averaging, timestamp convention and calm reporting for both [La Paz sources](shared_cell.md). Look for an independent pair with comparable instruments. Measure how often the usual order actually reverses before testing a more complex local model. Preserve Ensenada and the winter evaluation.
+12. The [airport code audit](reporting.md) confirmed how the archive represents calm reports. Check actual instrument height, averaging, timestamp convention and low-speed response for both La Paz sources. Seek a second pair with comparable instruments. Measure how often the usual order actually reverses before testing a more complex local model. Preserve Ensenada and the winter evaluation.
+
+## 2026-12-15 UTC · Stage 47 · Reporting precision and local wind
+
+Rechecked every routine MMLP wind code over the three November test weeks against the original archive. All 366 matched. Under the airport convention, 50 of 79 reported gaps of at least 2 mph persisted. After seeing the 0.36 km/h steps in SMN readings we also allowed for rounding there. On 149 matches with both adjacent readings, 34 of 77 gaps survived both steps and all three times. This identifies a subset for follow-up. Neither station establishes the wind at a beach.
+
+The [paired error analysis](reporting.md) found that small differences between forecast methods can change sign within the assumed reporting ranges. An independent calculation from the source files reproduced all 240 error rows. Checked the chart, the [Python exercise](learning.md#47-can-rounding-change-the-winning-model), and six offline atlas layouts including shared forecasts and saved plans. The extra text retrieval was a one-time check. Operational forecasts, trip advice, research collection and winter enrollment are unchanged.
 
 ## 2026-12-15 UTC · Stage 46 · When a shared forecast hides a difference
 

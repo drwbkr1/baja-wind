@@ -1294,3 +1294,33 @@ for row in rows:
 Eight knots converts to about 9.21 mph. Dropping to 7.5 knots crosses the boundary. Of 151 scheduled matches, 48 had exactly one report above 9 mph. Only 30 of those 48 stayed split across the half-knot range. The second fraction uses the original splits as its denominator. The same-minute subset overlaps the first sample.
 
 Try changing `"all"` to `"positive"` to exclude pairs with a zero at either station. Which local baseline has lower error on the scheduled pairs now? Both predictions were fixed before the exclusions. A change in which method leads can come from changing the sample alone.
+
+## 47. Can rounding change the winning model?
+
+Imagine two forecasts for the speed difference between an airport and a second station. The first predicts a tie and the second predicts 1 mph more at the airport. Suppose the reported speeds allow a gap anywhere from 0.2 to 0.8 mph. Both forecasts have to face the same possible gap.
+
+```python
+import csv
+
+def difference(gap, method=1, reference=0):
+    return abs(method - gap) - abs(reference - gap)
+
+for gap in (0.2, 0.5, 0.8):
+    print(gap, "mph gap gives a change in error of", round(difference(gap), 2))
+
+with open("research/summary/reporting_errors.csv", encoding="utf-8", newline="") as source:
+    rows = list(csv.DictReader(source))
+
+for r in rows:
+    if (r["clock"], r["subset"], r["mode"], r["targets"]) != ("scheduled", "all", "both_steps", "1"):
+        continue
+    if r["method"] == r["reference"]:
+        continue
+    low, high = float(r["difference_low"]), float(r["difference_high"])
+    result = "lower error" if high < 0 else "higher error" if low > 0 else "order uncertain"
+    print(r["method"], "vs", r["reference"], low, high, result)
+```
+
+For a gap of 0.2 mph, predicting 1 mph costs 0.6 mph more error than predicting zero. At 0.8 mph the same bet saves 0.6 mph. To find the extremes of the difference, try each endpoint and any prediction inside the interval. Subtracting each model's best error separately could give the models different weather.
+
+In the [La Paz table](reporting.md), `both` means terrain and ocean exposure. `both_steps` allows for reporting increments at both stations. The local hourly gap has lower error than predicting a tie across that range for all 151 matches, but the smallest advantage is only about 0.002 mph. Replace `"scheduled"` with `"exact"` to repeat for the 95 same-minute matches. Does that conclusion survive? These limits describe the fixed sample. They cannot tell us how often the model would win in another season.
