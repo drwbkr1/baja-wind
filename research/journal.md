@@ -4,9 +4,17 @@
 
 1. Verify the existing schedule against actual unattended collection receipts. Manual recovery is verified.
 2. Track forecast eligibility against the frozen [winter protocol](protocol.md) and report attrition at follow-up.
-3. Preserve Ensenada for a new location test. Check sensor exposure and continuity at Santa Rosalía, and seek a second coastal network with accessible simultaneous observations. Keep future geographic testing separate from the winter benchmark.
+3. Preserve Ensenada for a new location test. Check sensor exposure and continuity at Santa Rosalía, and seek a second coastal network with accessible simultaneous observations. Test whether the apparent grid selection benefit survives outside the original pairs. Keep future geographic testing separate from the winter benchmark.
 4. Seek independent overnight evidence for the remaining northern free beach gaps. Check entrances, travel assumptions and whether close camps with different land cells actually experience the modeled wind contrast.
 5. Collect more independent weather episodes and locations before calibrating the atlas wind examples. Test performance when the calmer site changes, including the cost of choosing the windier one.
+
+## 2026-12-15 UTC · Stage 14 · Does the grid point matter?
+
+**Research.** The [grid study](grid_choice.md) paired land and nearest data for seven autumn IFS runs and a separate December example. The [design](grid_design.md) preceded alternate forecast collection, after we had seen the original results. Of 22 three-day station rankings, land got 11 right and nearest 15. After October offsets each got 17. A local hourly baseline got 20. All net raw gains involved La Paz. A follow-up check excluding its comparisons gave 8/12 under both settings.
+
+**Product decision.** Retain the land setting. Changing grid selection changed 18 of 161 simulations with the same alternatives. The original short beach comparison favored the same destination under both settings, with a smaller estimated gain using the nearer points. Both nearer points lay seaward on the local map. Actual campsite exposure and the benefit of moving remain unmeasured.
+
+**Checks.** Verified all 16 paired replies against issue, ordering, clock, units, position and repeated-cell rules. Independently recalculated all station outcomes and 864 planner results including common alternatives and December. The [figure](summary/grid_choice.svg) and [exercise](learning.md#15-when-do-two-forecasts-agree-on-a-move) use only aggregate tables. The roster, input snapshots and case results remain private. The prospective benchmark, live forecast selector and saved plan rules are unchanged.
 
 ## 2026-12-15 UTC · Stage 13 · When no free beach matches
 

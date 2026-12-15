@@ -403,3 +403,34 @@ for row in rows:
 Read the first two lines together. The same 23 starting camps now have 18 comparisons, up from 16, with four potential moves each time. The third line includes four new starting points. Two of those also lack a free beach comparison, which brings the watch count back to seven.
 
 Try changing `beach` to `free`, then to `all`. Which comparison isolates the effect of including paid and uncertain fees? All rows use the same forecast. They describe coverage for one set of dates. The [journal](journal.md) explains how we held the weather fixed and why the results cannot measure forecast accuracy.
+
+## 15. When do two forecasts agree on a move?
+
+A second way to choose the grid point changes the number of move suggestions. Does it simply remove a few marginal moves? Open the [chart](summary/grid_choice.svg), then use the [camping table](summary/grid_camps.csv) to reconstruct the four outcomes.
+
+```python
+import csv
+
+with open("research/summary/grid_camps.csv", encoding="utf-8", newline="") as source:
+    weeks = [r for r in csv.DictReader(source)
+             if r["scope"] == "common" and r["issue_utc"][:7] in ("2026-10", "2026-11")]
+
+def total(key):
+    return sum(int(r[key]) for r in weeks)
+
+land_only = total("lost_move")
+nearest_only = total("new_move")
+both = total("land_move") - land_only
+neither = total("land_stay") - nearest_only
+assert both == total("nearest_move") - nearest_only
+compared = total("origins") - total("land_watch")
+assert both + neither + land_only + nearest_only == compared
+
+print("Both move", both, "Both stay", neither)
+print("Land only", land_only, "Nearest only", nearest_only)
+print("Changed", land_only + nearest_only, "of", compared)
+```
+
+You should get 4 joint moves, 139 joint stays and 18 disagreements. The totals of 16 moves for land and 10 for nearest differ by just six. Subtracting those totals hides six new moves in the opposite direction. We excluded 28 watches because there was no shared alternative to compare.
+
+For a second question, use the [station table](summary/grid_stations.csv). Select `metric=decisions` and `level=pair`. Compare `correct` for `land` and `nearest` within each pair. Which station appears in both pairs with a net gain? The [study](grid_choice.md) explains why changing a grid point and making a better trip are separate questions.

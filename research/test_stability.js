@@ -126,3 +126,33 @@ test('catalog revision removes an origin and a move while preserving the wind re
   assert.deepEqual(b.catalog,{kind:'excluded',fields:['eligibility']});
   assert.equal(series[1].rows[0].catalog,undefined);
 });
+
+const grid=require('./grid_choice.js');
+test('shared grid can remove a comparison without changing the decision on common camps',()=>{
+  const {sites,weeks}=simulation(id=>id==='a'?15:5);
+  const land=weeks[0][0],nearest=simulation(()=>15,'BC',true).weeks[0][0];
+  const data={sites,pairs:[{land,nearest}]},before=structuredClone(data);
+  const {plans:[a,b]}=grid.replay(data);
+  assert.deepEqual(data,before);
+  assert.equal(a.all.land.kind,'move');
+  assert.equal(a.all.nearest.kind,'watch');
+  assert.deepEqual(a.common.land.alternatives,[]);
+  assert.equal(a.common.land.kind,'watch');
+  assert.equal(b.common.nearest.kind,'watch');
+  assert.equal(b.all.land.kind,'stay');
+});
+
+test('changing wind alone can reverse a drive even after fixing the alternatives',()=>{
+  const {sites,weeks}=simulation(id=>id==='a'?15:5);
+  const land=weeks[0][0],nearest=simulation(id=>id==='a'?5:15).weeks[0][0];
+  nearest.data.a.lat+=.02;
+  nearest.data.b.lat+=.02;
+  const data={sites,pairs:[{land,nearest}]};
+  const {plans:[a,b]}=grid.replay(data);
+  assert.deepEqual(a.all,a.common);
+  assert.deepEqual(b.all,b.common);
+  assert.deepEqual([a.common.land.kind,a.common.nearest.kind],['move','stay']);
+  assert.deepEqual([b.common.land.kind,b.common.nearest.kind],['stay','move']);
+  nearest.init=weeks[0][1].init;
+  assert.throws(()=>grid.replay(data),/Issues differ/);
+});

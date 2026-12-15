@@ -2,6 +2,8 @@
 
 Can a seven-day wind forecast help a van camper choose between a few days here and a few days farther down the Baja California peninsula?
 
+**Stage 14 · Does the grid point matter?** In the [paired grid study](research/grid_choice.md), the nearest point picked the calmer station in 15 of 22 comparisons, up from 11. The net gain came from two pairs involving La Paz. Simple local hourly averages got 20 right. We kept the current land setting. In a separate simulation with the same camps available, grid selection changed 18 of 161 decisions between staying and moving. [Explore the figure](research/summary/grid_choice.svg) or [reconstruct the decisions in Python](research/learning.md#15-when-do-two-forecasts-agree-on-a-move).
+
 **Stage 13 · What if there’s no other free beach nearby?** You can [watch the current camp](research/operations.md#when-no-camp-matches) or try a wider radius. The planner shows how many camps each change would add. It checks for other free camps nearby before offering paid options. Trying a different search leaves your saved plan intact.
 
 The private atlas now has 57 locations, including 27 planning candidates and 13 free beach leads. Adding a northern beach gave two more starting camps a comparison on the same three dates. Both comparisons favored staying. See [how we counted](research/learning.md#14-did-the-new-camps-fill-a-gap).
