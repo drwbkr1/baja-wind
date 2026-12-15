@@ -92,7 +92,8 @@ class Recovery(unittest.TestCase):
         self.assertEqual(self.count("quarantine"), 2)
         self.assertEqual([r[0] for r in self.db.execute("SELECT outcome FROM collection_runs ORDER BY id")],
                          ["incomplete","incomplete","ok","ok"])
-        c.verify(self.db)
+        with patch("collect.now", return_value=self.now+timedelta(hours=1)):
+            self.assertEqual(c.verify_archive(self.db), (1,336))
         self.db.execute("DELETE FROM forecast")
         with self.assertRaisesRegex(ValueError, "normalized forecast cycle"):
             c.verify(self.db)
@@ -101,6 +102,58 @@ class Recovery(unittest.TestCase):
             self.db.execute("UPDATE quarantine_body SET compressed=?", (gzip.compress(b"changed"),))
         with self.assertRaisesRegex(ValueError, "hash mismatch"):
             c.verify(self.db)
+
+    def test_audit_compares_values_including_nulls_without_changing_the_archive(self):
+        with patch("collect.fetch", return_value=self.forecast(False)):
+            c.save_run(self.db, self.init, self.panel)
+        with patch("collect.fetch", side_effect=AssertionError("Audit contacted provider")):
+            before = self.db.total_changes
+            self.assertEqual(c.verify_archive(self.db), (1,336))
+            self.assertEqual(before, self.db.total_changes)
+            for column, lead, value in [
+                ("speed_kmh",3,4.5), ("from_deg",41,6), ("gust_kmh",0,0),
+                ("cell_lat",23,29.99), ("cell_lon",144,-115.01),
+                ("valid_utc",30,c.stamp(self.init)), ("speed_kmh",167,0)
+            ]:
+                with self.subTest(column=column,lead=lead):
+                    self.db.execute(f"UPDATE forecast SET {column}=? WHERE station='B' AND lead_h=?",
+                                    (value,lead))
+                    c.verify(self.db)  # Row counts, primary keys and raw hashes still agree.
+                    with self.assertRaisesRegex(ValueError, f"B lead {lead} {column} differs"):
+                        c.verify_archive(self.db)
+                    self.db.rollback()
+            self.assertEqual(c.verify_archive(self.db), (1,336))
+
+    def test_audit_checks_request_order_clock_and_counts_even_for_matching_winds(self):
+        with patch("collect.fetch", return_value=self.forecast(False)):
+            c.save_run(self.db, self.init, self.panel)
+        for column, value, reason in [
+            ("info",json.dumps(dict(stations=["B","A"],speed_slots=290)),"station order"),
+            ("info",json.dumps(dict(stations=["A","B"],speed_slots=336)),"speed count"),
+            ("url",c.forecast_url(self.init,self.panel).replace("land","nearest"),"request mismatch"),
+            ("fetched_utc",c.stamp(self.init+timedelta(hours=5)),"receipt time"),
+            ("fetched_utc",c.stamp(self.now+timedelta(seconds=1)),"receipt time")
+        ]:
+            with self.subTest(reason=reason):
+                self.db.execute(f"UPDATE raw SET {column}=? WHERE key LIKE 'ifs/%'",(value,))
+                with self.assertRaisesRegex(ValueError, reason):
+                    c.verify_archive(self.db)
+                self.db.rollback()
+
+    def test_audit_counts_only_accepted_runs_and_checks_more_than_the_latest(self):
+        with patch("collect.fetch", return_value=self.forecast(True)), self.assertRaises(c.IncompleteForecast):
+            c.save_run(self.db, self.init, self.panel)
+        self.assertEqual(c.verify_archive(self.db), (0,0))
+        for _ in range(2):
+            with patch("collect.fetch",return_value=self.forecast(False)), patch("collect.now",return_value=self.now):
+                c.save_run(self.db, self.init, self.panel)
+            self.init += timedelta(days=1)
+            self.now += timedelta(days=1)
+        with patch("collect.now",return_value=self.now):
+            self.assertEqual(c.verify_archive(self.db), (2,672))
+            self.db.execute("UPDATE forecast SET gust_kmh=0 WHERE init_utc=(SELECT min(init_utc) FROM forecast)")
+            with self.assertRaisesRegex(ValueError, "2026-12-14.*lead 0 gust_kmh"):
+                c.verify_archive(self.db)
 
     def test_coordinate_conflict_blocks_older_and_later_locations(self):
         with patch("collect.fetch", return_value=self.observation(30)):

@@ -12,7 +12,7 @@ Run `python research/collect.py` from the project root. The command is designed 
 - Once per UTC date, capture a rolling report from each [SIVEA](https://smn.conagua.gob.mx/tools/GUI/sivea_v3/sivea.php) station and one batch of routine [IEM airport reports](https://mesonet.agron.iastate.edu/request/download.phtml?network=MX__ASOS). Start with 90 days and normally refresh seven days. Use longer windows on the first of the month and after delays of six days or longer. SIVEA's rolling window limits recovery after long outages. New reports can also revise old observations.
 - Missing fields remain null. Speeds and gusts are in km/h and directions in degrees from north. Airport speeds are converted from knots. SIVEA screening retains speeds through 150 km/h and gusts through 200 km/h. These limits are screening choices. Raw payloads retain all original values. Conflicting duplicate station timestamps in one download are excluded from the normalized table.
 - A station gets a flag if it lacks a valid speed in 24 hours or its valid speeds in 48 hours are all zero. These checks do not establish calibration or site quality. Collector errors, pending forecast gaps and flags on any of the six pilot sites cause nonzero exit. Other station flags remain visible in `status.json`.
-- Retrying skips completed keys and reattempts missing ones. Avoid simultaneous writers. Run `python research/collect.py --verify` for a database, digest and forecast row-count check. Use SQLite's backup API for a consistent backup when a writer might be active.
+- Retrying skips completed keys and reattempts missing ones. Avoid simultaneous writers. Run `python research/collect.py --verify` for a database, digest and [forecast value check](#checking-forecast-values). Use SQLite's backup API for a consistent backup when a writer might be active.
 
 ## Is collection due?
 
@@ -53,6 +53,16 @@ Each collector invocation records a row in `collection_runs`, including a call w
 - Run `python research/collect.py --verify` to check integrity and accepted and quarantined digests in read-only mode. Run `python research/inspect_archive.py` to see the latest collector outcome, accepted runs, quality screens and overlap. Both commands accept `--folder` pointing to a directory containing `wind.sqlite3`. Neither provides proof of site representativeness.
 
 To test restoration, create a fresh directory outside tracked files. Use the SQLite backup API to copy the original, verify the copy and compare its source digests, counts and times. Keep one untouched backup. Exercise recovery only on another copy before making changes to the working archive. A test replay must never be presented as an actual provider receipt.
+
+### Checking forecast values
+
+Run `python research/collect.py --verify` between collections. The offline command opens a read-only SQLite snapshot. It checks database integrity, foreign keys, accepted and quarantined response hashes and the set of forecast rows. Then it rebuilds each accepted station forecast in memory, one issue at a time.
+
+The audit checks the station sequence, request URL, initialization, plausible UTC receipt time and number of non-null speeds against the archive's current request format. The parser checks the provider's units, clock, grid positions and required fields. Each stored row must match the resulting station, lead, target time, grid coordinates, speed, direction, gust and source key. An optional missing gust or a missing hour beyond the short-cycle horizon must remain null. The row total includes those hours.
+
+If a value differs, the command reports the issue, station, lead and column. Stop using the affected rows, keep the original download and inspect a backup before attempting repairs. The audit does not modify or refetch anything. If the collector changes its request format, preserve and test the earlier format for existing issues.
+
+This comparison can detect a changed database value when the downloaded file is intact. The audit and collector share a parser. A consistent error in that parser could pass. A plausible timestamp alone cannot prove the time of receipt. The command does not reconstruct observation revisions, settle station holds or test the schedule. The [winter study](protocol.md) retains its own enrollment and scoring checks.
 
 ## Reading the database
 

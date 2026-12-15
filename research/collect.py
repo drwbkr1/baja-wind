@@ -205,12 +205,16 @@ def parse_run(data, init, panel):
     return rows
 
 
-def save_run(db, init, panel):
+def forecast_url(init, panel):
     params = dict(latitude=",".join(str(s["lat"]) for s in panel.values()),
                   longitude=",".join(str(s["lon"]) for s in panel.values()),
                   hourly=",".join(FIELDS), models="ecmwf_ifs", run=init.isoformat(timespec="minutes"),
                   forecast_hours=168, cell_selection="land", wind_speed_unit="kmh", timezone="GMT")
-    url = RUNS+"?"+urlencode(params)
+    return RUNS+"?"+urlencode(params)
+
+
+def save_run(db, init, panel):
+    url = forecast_url(init, panel)
     data = fetch(url)
     when = now()
     key = "ifs/"+stamp(init)
@@ -222,6 +226,47 @@ def save_run(db, init, panel):
     with db:
         record(db, key, data, url, when, dict(stations=list(panel), speed_slots=sum(r[6] is not None for r in rows)))
         db.executemany("INSERT INTO forecast VALUES (?,?,?,?,?,?,?,?,?,?)", (r+(key,) for r in rows))
+
+
+def replay_forecasts(db, checked):
+    """After the shape and hash audit, reproduce each accepted forecast in memory."""
+    panel = roster(db) if exists(db, "panel") else {}
+    issues = rows = 0
+    for key, fetched, url, packed, meta in db.execute("""
+            SELECT key,fetched_utc,url,compressed,info FROM raw
+            WHERE key LIKE 'ifs/%' ORDER BY key"""):
+        init, receipt = datetime.fromisoformat(key[4:]), datetime.fromisoformat(fetched)
+        require(init.tzinfo is None and key=="ifs/"+stamp(init) and init==latest_eligible(init+SIX),
+                key+" invalid initialization")
+        require(receipt.tzinfo is None and stamp(receipt)==fetched and init+SIX<=receipt<=checked,
+                key+" invalid receipt time")
+        info = json.loads(meta)
+        require(isinstance(info,dict) and panel and info.get("stations")==list(panel),
+                key+" station order mismatch")
+        require(url==forecast_url(init,panel), key+" request mismatch")
+        expected = parse_run(gzip.decompress(packed),init,panel)
+        require(info.get("speed_slots")==sum(r[6] is not None for r in expected),
+                key+" speed count mismatch")
+        # The primary key starts with init_utc. A source_key scan per issue
+        # would read the entire growing archive on every iteration.
+        stored = db.execute("""SELECT init_utc,station,lead_h,valid_utc,cell_lat,cell_lon,
+                                     speed_kmh,from_deg,gust_kmh,source_key
+                              FROM forecast WHERE init_utc=? ORDER BY station,lead_h""", (stamp(init),))
+        columns = [field[0] for field in stored.description]
+        for original, actual in zip(sorted(expected), stored, strict=True):
+            values = original+(key,)
+            if values != tuple(actual):
+                field = next(name for name,a,b in zip(columns,values,actual) if a!=b)
+                raise ValueError(f"{key} {original[1]} lead {original[2]} {field} differs from receipt")
+        issues += 1
+        rows += len(expected)
+    return issues, rows
+
+
+def verify_archive(db):
+    """Operational audit. The winter protocol keeps its own eligible-issue comparison."""
+    verify(db)
+    return replay_forecasts(db, now())
 
 
 def parse_sivea(data, k, meta):
@@ -425,8 +470,9 @@ if __name__ == "__main__":
                   if args.verify else connect(args.folder))
     try:
         if args.verify:
-            verify(connection)
-            print("Archive integrity verified")
+            connection.execute("BEGIN")
+            issues, rows = verify_archive(connection)
+            print(f"Archive integrity verified. Matched {rows} forecast rows to {issues} accepted issues.")
         else:
             raise SystemExit(collect(connection, args.folder))
     finally:

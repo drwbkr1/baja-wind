@@ -9,6 +9,14 @@
 5. Collect more independent weather episodes and locations before calibrating the atlas wind examples. The autumn replay had just two changes in which station was calmer. Seek cases with larger changes and simultaneous measurements, then compare comfortable hours after travel against staying.
 6. Compare the assumed detours and setup times in the [second drive study](drive_study.md) with actual trip evidence if it becomes available. Look for cases where camps that share a model point offer different shelter. Keep unverified routes out of operational recommendations.
 
+## 2026-12-15 UTC · Stage 29 · Matching the forecast archive to the downloads
+
+**Finding.** Changed a speed, gust, direction, valid time and grid latitude separately in a temporary in-memory copy. All five changes passed the existing digest and shape checks. The winter study's separate comparison caught each one.
+
+**Change and checks.** The operational [archive audit](operations.md#checking-forecast-values) now checks every accepted issue against its receipt. It caught all five edits. A separate calculation using the original JSON arrays matched all 39,984 rows in the first seven issues, including 36,856 speeds, 36,856 directions and 36,618 gusts. The database and status file hashes stayed unchanged. Synthetic cases covered a changed request, swapped station order, incorrect counts, bad receipt times, a rejected issue and a damaged earlier issue. The [exercise](learning.md#30-can-a-wind-change-without-changing-the-row-count) shows how zero can replace a missing value unnoticed.
+
+**Limit.** Matching the stored forecast values says nothing about their accuracy. The audit shares the collector's parser. The prospective study, collection schedule, required fields and accepted data are unchanged.
+
 ## 2026-12-15 UTC · Stage 28 · Reading a saved trip after a failed update
 
 **Finding.** With the incomplete December 15 12 UTC update, the planner correctly paused issuance, but opening a saved move still showed a present-tense wind recommendation and an active form that could never save a comparison. A drive could also continue to appear in the banner after its setup time.

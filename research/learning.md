@@ -833,3 +833,28 @@ for minute in (59, 60, 61):
 At 16:59 at the starting camp the check is still possible. A minute later the destination clock reads 16:00. You have reached the assumed setup time, but the starting camp has reached 17:00, so the check closes. Python compares the two times using their UTC offsets. The atlas uses the local time zone for each site.
 
 Try a setup hour of 15 and start the loop one hour earlier. At exactly 15:00 at the destination, the check is still possible. One minute later the setup assumption has passed. Neither clock tells you whether the van moved. The [saved plan](operations.md#reading-a-saved-plan-offline) keeps the remaining dates for review.
+
+## 30. Can a wind change without changing the row count?
+
+Imagine three hourly gusts in km/h. The first gust is missing. A cleaning step replaces it with a zero. Would a file checksum catch the change if the original download stayed intact?
+
+```python
+import hashlib
+import json
+
+download = b'{"gust_kmh": [null, 15.5, 21.0]}'
+digest = hashlib.sha256(download).hexdigest()
+expected = json.loads(download)["gust_kmh"]
+stored = expected.copy()
+stored[0] = 0
+
+print("Same source file", hashlib.sha256(download).hexdigest() == digest)
+print("Same number of rows", len(expected) == len(stored))
+for lead, (source, row) in enumerate(zip(expected, stored, strict=True)):
+    if source != row:
+        print("Lead", lead, "source", source, "stored", row)
+```
+
+Both checks print `True`. The comparison finds the changed value at lead 0. A missing gust gives us no speed estimate. A zero reports a measurement or prediction of zero.
+
+Try swapping the final two gusts instead. The average stays the same, but both hours are wrong. The [archive audit](operations.md#checking-forecast-values) keeps the time and station attached to every value. Even a perfect match tells us only that the saved rows reproduce the download. How accurate the forecast was requires independent observations.
