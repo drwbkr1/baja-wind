@@ -139,3 +139,48 @@ test('use the extra Jan 8 date for a seven-day BC destination from BCS during mi
   assert.equal(plan.baseline.at(-1).date,'Jan 8, 2027');
   assert.equal(new Date(plan.reviewAt).toISOString(),'2027-01-09T01:00:00.000Z');
 });
+
+test('a delayed move watches home first, then the new camp, without changing either',()=>{
+  const entry=start({a:11,b:5},{wait:true});
+  assert.equal(entry.plan.kind,'move');
+  const split=Date.parse('2027-01-02T08:00Z');
+  const other=run(entry,1,{a:t=>t<split?11:25,b:t=>t<split+9*HOUR?25:5});
+  assert.equal(other.state,'held');
+  assert.ok(P.validEntry(other.entry));
+  const first=run(entry,1,{a:25,b:5});
+  assert.equal(first.state,'worse');
+  assert.equal(first.entry.flag.date,entry.plan.dates[0]);
+  const second=run(entry,1,{a:11,b:25});
+  assert.equal(second.state,'worse');
+  assert.equal(second.entry.flag.date,entry.plan.dates[1]);
+  assert.equal(second.entry.plan.target,'b');
+  assert.equal(P.assess(entry,camps.map(s=>s.id==='a'?{...s,review:'hold'}:s),build(1,issued+12*HOUR),
+    issued+12*HOUR).changedId,'a');
+  const missing=build(1,issued+12*HOUR);
+  delete missing.bySite.a;
+  assert.equal(P.assess(entry,camps,missing,issued+12*HOUR).state,'paused');
+  const after=split+10*HOUR;
+  const current=build(4,after,{a:25,b:5});
+  delete current.bySite.a;
+  assert.equal(P.assess(entry,camps,current,after).state,'held');
+});
+
+test('delayed moves across winter zone boundaries keep local dates and unique monitored hours',()=>{
+  for(const north of [true,false]){
+    const sites=camps.map(s=>s.id===(north?'a':'b')?{...s,state:'BCS'}:s);
+    const model=build(0,issued,{a:12,b:5},undefined,sites);
+    const plan=P.issue(sites,model,{origin:'a',days:7,wait:true},issued);
+    const entry={plan,checked:plan.init};
+    assert.ok(P.validEntry(entry));
+    assert.equal(P.assess(entry,sites,model,issued).state,'held');
+    const now=issued+12*HOUR;
+    const next=P.assess(entry,sites,build(1,now,{a:12,b:5},undefined,sites),now);
+    assert.equal(next.state,'held');
+    assert.ok(P.validEntry(next.entry));
+    const start=Date.parse('2027-01-01T0'+(north?'7':'8')+':00Z');
+    const homeLeft=24-(now-start)/HOUR;
+    assert.equal(next.entry.checkedHours[homeLeft][0],Date.parse('2027-01-02T'+(north?'17':'16')+':00Z'));
+    assert.equal(next.entry.checkedHours[0][0],now);
+    assert.equal(plan.baseline[0].hours[0].utc,start);
+  }
+});

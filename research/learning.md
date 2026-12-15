@@ -108,3 +108,26 @@ for profile in ["roads", "include_tracks"]:
 ```
 
 Each pair appears in both directions because a one-way road can change the return trip. Follow `nearest` and `paths` in [road_study.py](road_study.py). One finds a node close to a camp. The other asks whether the graph connects two such nodes. Neither establishes that a van can reach the selected spot.
+
+## 5. When does one more day here help?
+
+Try this example from a simulated three-day trip. Your current camp has a calm first day. The other camp has a windy first day and two calm days after that. Each list holds the starts of comfortable hours in local time.
+
+```python
+calm = list(range(9, 17))
+here = [calm, [], []]
+away = [[], calm, calm]
+ready = 12
+
+def outdoor_hours(depart):
+    before = sum(len(day) for day in here[:depart])
+    arrival = sum(hour >= ready for hour in away[depart])
+    after = sum(len(day) for day in away[depart + 1:])
+    return before + arrival + after
+
+print("Stay", sum(len(day) for day in here))
+print("Leave tomorrow", outdoor_hours(0))
+print("Wait one day", outdoor_hours(1))
+```
+
+The totals are 8, 16 and 21. Waiting preserves eight hours at home and costs three hours on the second morning. Both trips end on the same date. Try changing the setup time. The [planner](planner.js) also checks wind scores, losses on individual days and travel effort. The largest total alone cannot decide whether to pack up.

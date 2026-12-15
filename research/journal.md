@@ -4,8 +4,16 @@
 
 1. Verify the existing schedule against actual unattended collection receipts. Manual recovery is verified.
 2. Track forecast eligibility against the frozen [winter protocol](protocol.md) and report attrition at follow-up.
-3. Compare leaving tomorrow, waiting a day and staying through the whole period. Keep drive times unknown until road entrances and travel assumptions can be validated.
+3. Test the stability of decisions over consecutive forecast issues. Keep drive times unknown until road entrances and travel assumptions can be validated.
 4. Address geographic gaps, evaluate directional exposure and test transfer across coastal sectors. Advance a correction only when it helps decisions on held-out data.
+
+## 2026-12-15 UTC · Stage 8 · Compare departure dates
+
+**In the atlas.** The same final date now anchors a three-way comparison. A delayed departure keeps one day at the current camp and applies the full travel tests to the remaining two or more dates. The departure control is explicit. A forecast refresh cannot postpone or advance the trip. Saved delayed moves watch both camps on their planned dates.
+
+**Checks.** In a synthetic three-day case, staying offered eight comfortable hours, leaving tomorrow offered 16 and waiting offered 21 with setup at noon. The immediate move lost more than 10 Daytime points on the first day. Tested mobile and desktop displays, both forecast warnings, filtering, changing scores, storage across reloads, stale and incomplete inputs and conflicting scores. A first-day decline initially named the destination in the banner. The banner and details now identify the same affected camp.
+
+**Operational replay.** Paired 2,160 combinations of origin, window, direction, scope and coast settings on one forecast. Waiting changed 36 potential moves to stays and 15 stays to potential moves. Tested nine setup times for each of the 289 qualifying delayed moves. In 410 of 2,601 cases the travel adjustment favored staying. Recounted usable time from individual hours and checked saved plans across the full replay. This is a software check. Repeated settings are dependent and there are no observed trip outcomes.
 
 ## 2026-12-15 UTC · Offline road feasibility
 

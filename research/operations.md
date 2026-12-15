@@ -70,9 +70,17 @@ A high rank means relatively favorable forecast wind within this search. Small s
 
 Choose **Compare camps** above the daily picks, then select your current camp. **Plan from here** in the site panel preselects that camp. No location tracking is involved. Use **Daily comparison** to inspect the dates, scores, comfortable hours and alternatives. Browsing leaves the current decision in place. Only **Save plan** or **Replace saved plan** adopts a comparison.
 
-The default window starts tomorrow at your current camp and covers three full local dates. You can choose two through seven days, a straight-line radius from 25 to 300 km (default 100), travel direction, and whether to stay on the same coast or inland region. The first comparison starts with free camps, or free beach camps if that filter is active. **All camps** also permits paid or uncertain fees. Future comparisons start with the previous plan's settings. Confirm your current camp each time.
+The default window starts tomorrow at your current camp and covers three full local dates. You can choose two through seven days, a straight-line radius from 25 to 300 km (default 100), travel direction, and whether to stay on the same coast or inland region. The first comparison starts with free camps, or free beach camps if that filter is active. **All camps** also permits paid or uncertain fees. New comparisons retain the previous search filters, duration and direction. Confirm your current camp each time. Departure resets to tomorrow.
 
 Only campgrounds and dispersed camps marked `check_local` qualify. Alternatives must have complete forecasts for the same local dates at a different model point from the current camp. Incomplete current-camp data or an old or failed forecast prevents a new plan. With no comparable alternative, **Watch this camp** saves the forecast for review without issuing a stay or move recommendation.
+
+### Compare departure dates
+
+With at least three dates and a comparable camp, **Comfortable hours** puts staying, leaving tomorrow and leaving a day later side by side. Each row counts the hours scoring at least 80 across the **same dates**. Waiting credits the first day at your current camp. If the setup time is unknown, each trip shows the range from late to early arrival. Choosing an hour models that local setup time on both travel dates for this comparison. The highlighted row corresponds to the selected departure and its verdict. More hours alone cannot justify a move.
+
+Select **Wait one day** under **Departure** to rank all eligible camps over the remaining dates. This can change the leading destination. The table always compares both travel dates for the displayed alternative. A change of departure clears the setup time. A two-day plan permits departure tomorrow only, so the destination always has at least two dates.
+
+When waiting, the score cards and travel tests use the dates from departure through the fixed final date. The hours table includes the day here as well. The full distance and backtracking costs apply to either departure date. A stay or watch monitors the current site for the entire period. Saving a delayed move records which site is planned for each date. No automatic switch to a different date or destination occurs.
 
 ### What justifies a move
 
@@ -94,22 +102,22 @@ For example, a camp 80 km away must improve Daytime by at least 19 points, or 24
 
 Leave **Set up by** at **Time unknown** for the range of comfortable hours gained if ready by 9 AM versus 5 PM. The planner shows the latest whole hour that preserves the minimum gain. If the comparison still passes at 5 PM, the gain comes from the remaining days alone. Saving with the time unknown records the wind choice without asserting that the trip is feasible.
 
-For a specific trip, select the first full hour you expect to have free at the destination on the first date, using its local clock. Round setup at 11:30 AM up to noon. The planner assumes you spend the earlier daylight hours getting there. It removes only those destination hours that would have scored at least 80. The current camp keeps its whole window. Daytime and General still describe the full forecast at each site. The planner does not credit outdoor time at the origin before departure or model an overnight journey.
+For a specific trip, select the first full hour you expect to have free at the destination on the travel date, using its local clock. Round setup at 11:30 AM up to noon. The planner assumes you spend the earlier daylight hours that day getting there. It removes only those destination hours that would have scored at least 80. The stay option keeps its whole window. Daytime and General still describe full days. The planner does not credit outdoor time before departure on the travel date or model an overnight journey.
 
-If the remaining gain falls below the number of days, the planner favors staying. It never applies one trip's arrival estimate to another alternative. Changing the leading camp, origin or date clears the time. Each new comparison starts without an arrival estimate. Only an explicit save replaces an existing plan.
+If the remaining gain falls below the number of dates at the destination, the planner favors staying. It never applies one trip's arrival estimate to another alternative. Changing the leading camp, origin or date clears the time. Each new comparison starts without an arrival estimate. Only an explicit save replaces an existing plan.
 
 ### When to review
 
 Reload the atlas after the forecast file refreshes. The scheduler updates the file. An open tab cannot see a newer file until you reload it. Review messages appear in the atlas only. The normal review is at 5 PM local time at the planned camp on the last date. Use **View plan** or **Review plan** to inspect the original comparison, then **New comparison** to consider a change.
 
-Each newer model cycle checks only the planned camp. It uses the original score settings and compares the same remaining hours against the forecast saved at issue, including the current hour and stopping at review time. This captures gradual deterioration. The atlas flags **Review now** if either condition occurs.
+Each newer model cycle checks the camp planned for each date. It uses the original score settings and compares the same remaining hours against the forecast saved at issue, including the current hour and stopping at review time. This captures gradual deterioration. The atlas flags **Review now** if either condition occurs.
 
 - On any one date with at least three daytime hours left, the remaining Daytime mean falls by at least 20 points to below 60.
 - Two consecutive hours, day or night, each fall by at least 30 points to below 40.
 
-An early review stays flagged until the regular review or a replacement. A better competitor never triggers a review. No check automatically substitutes a different camp. For a move with a setup time, monitoring begins at that hour at the destination. A stay still monitors the current site throughout. Missing matching hours, conflicting comfort scores for the same model run, older runs, a changed model point or a failed or stale forecast pause verification.
+An early review stays flagged until the regular review or a replacement. A better competitor never triggers a review. No check automatically substitutes a different camp. For a move with a setup time, destination monitoring begins at that hour. A delayed move checks the first local date at the current camp through 11 PM, then the destination from setup or 9 AM local time if unknown. The intervening travel period is unmonitored. A streak of worsening hours cannot span different camps. Missing matching hours, conflicting comfort scores for the same model run, older runs, a changed model point or a failed or stale forecast pause verification.
 
-Changes to the planned pin, precision, coast, eligibility, fee status, applicable beach restriction or saved access, fee or overnight notes prompt an access check. A comparison with an arrival time watches both endpoints, including when travel led to staying. **Current campsite details** opens the updated record. The saved comparison keeps the original evidence. Updating only a source link or check date leaves the plan in place. Older saved plans remain readable but lack the original text and arrival snapshots.
+Changes to the planned pin, precision, coast, eligibility, fee status, applicable beach restriction or saved access, fee or overnight notes prompt an access check. Delayed moves and comparisons with an arrival time watch both endpoints, including when travel led to staying. **Current campsite details** opens the updated record. The saved comparison keeps the original evidence. Updating only a source link or check date leaves the plan in place. Older saved plans remain readable and show only the information originally recorded.
 
 ### Private decision history
 

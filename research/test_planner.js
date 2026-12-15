@@ -172,7 +172,9 @@ test('issued evidence stays frozen and material destination changes prompt revie
   for(const s of [legacy.home,...legacy.alternatives]){
     delete s.evidence;
     delete s.firstComfort;
+    for(const day of s.daily)delete day.slots;
   }
+  for(const day of legacy.baseline)delete day.site;
   assert.ok(P.valid(legacy));
   assert.equal(P.assess({plan:legacy,checked:legacy.init},sites,model,model.fetched).state,'held');
 });
@@ -190,4 +192,45 @@ test('a missing gust disqualifies the alternative or pauses the origin',()=>{
   assert.equal(decide(),'watch');
   data.a.gust[model.bySite.a.days[2].hours[23].lead]=null;
   assert.equal(decide(),'unavailable');
+});
+
+test('waiting changes the departure and minimum stay without adding a date',()=>{
+  const wind={a:d=>d===1?6:14,b:d=>d===1?16:7};
+  const direct=P.evaluate(...scenario(wind));
+  assert.equal(direct.kind,'stay');
+  assert.deepEqual(P.timing(direct),{stay:8,leave:{low:16,high:16,status:'wind'},
+    wait:{low:16,high:24,status:'passes'}});
+  const args=scenario({...wind,opts:{wait:true}});
+  const later=P.issue(...args,args[1].fetched);
+  assert.ok(P.valid(later));
+  assert.equal(later.kind,'move');
+  assert.deepEqual(later.dates,direct.dates);
+  assert.deepEqual(P.timing(later),P.timing(direct));
+  assert.equal(later.home.hours,0);
+  assert.equal(later.alternatives[0].wins,2);
+  assert.deepEqual(later.baseline.map(d=>d.site),['a','b','b']);
+  const changed=structuredClone(later);
+  changed.baseline[0].site='b';
+  assert.equal(P.valid(changed),false);
+  expect('unavailable',{opts:{days:2,wait:true}});
+  expect('unavailable',{opts:{wait:'yes'}});
+  expect('unavailable',{opts:{wait:true,arrival}});
+  expect('stay',{a:14,b:d=>d===2?7:14,opts:{wait:true}});
+});
+
+test('waiting counts home once and removes only missed slots on the new arrival date',()=>{
+  const opts={wait:true,arrival:{...arrival,date:'Jan 2, 2027',hour:12}};
+  const args=scenario({a:d=>d===1?6:14,b:(d,h)=>d===1?5:d===2&&h<13?7:10,opts});
+  const decision=P.issue(...args,args[1].fetched);
+  assert.ok(P.valid(decision));
+  assert.equal(decision.kind,'stay');
+  assert.deepEqual(decision.baseline.map(d=>d.site),['a','a','a']);
+  assert.deepEqual(decision.alternatives[0].misses,['travel']);
+  assert.deepEqual(P.timing(decision),{stay:8,leave:{low:9,high:9,status:'travel'},
+    wait:{low:9,high:9,status:'travel'}});
+  const early=P.evaluate(args[0],args[1],{...opts,origin:'a',arrival:{...opts.arrival,hour:11}});
+  assert.equal(early.kind,'move');
+  assert.equal(P.timing(early).wait.low,10);
+  assert.equal(P.timing(early).wait.status,'passes');
+  expect('watch',{b:(d,h)=>d===2&&h===11?null:7,opts:{wait:true}});
 });
