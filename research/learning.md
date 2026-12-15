@@ -191,3 +191,46 @@ print("Latest after 10:30", compare(latest_home, here_from=11, there_from=11))
 Before departure, the forecast gain changes from +21 to −3 hours. If you check again at 10:30 AM with both clocks aligned, only six whole daytime hours remain at home today. Moving would still give you five today. The latest difference is now −1 hour.
 
 Try changing `ready` or using different clock times for the two sites. In [planner.js](planner.js), `checkMove` applies these limits to both forecasts and keeps the original dates. A changed advantage can be useful information even if the destination never receives a wind warning.
+
+## 8. Do hills change the choice?
+
+A 10 mph wind from the west blows eastward. To estimate shelter, look **west** toward the incoming air. Suppose the highest obstruction on that ray rises 100 m above the station at a distance of 2 km. How much of the horizon does it block?
+
+```python
+from math import atan2, degrees
+
+angle = degrees(atan2(100, 2000))
+print(round(angle, 2))
+```
+
+That gives 2.86°. Try doubling the distance. In [exposure.py](exposure.py), `profile` finds the largest uphill angle on each of three nearby rays and averages them. `anomalies` subtracts the station's average across the compass. A positive value means this direction faces more obstruction than usual for that site. [The model](exposure_study.py) multiplies that difference by the forecast wind speed. It learns whether this term helps correct errors from measurements in the other region.
+
+### Check the result in five minutes
+
+This example runs from the public checkout with standard Python. The [scores](summary/exposure.csv) summarize the same three weeks in several ways. Pick one panel, group and comparison at a time to avoid double counting.
+
+```python
+from pathlib import Path
+import csv
+
+with Path("research/summary/exposure.csv").open(encoding="utf-8") as stream:
+    scores = list(csv.DictReader(stream))
+
+def compare(panel, group):
+    rows = {r["method"]: r for r in scores if r["panel"] == panel
+            and r["group"] == group and r["scope"] == "transfer"}
+    for name in ["raw", "weather", "direction", "both", "opposite"]:
+        r = rows[name]
+        print(group, name, r["mae_mph"], "mph",
+              r["correct_200km"], "of", r["pairs_200km"], "correct",
+              r["detected"], "of", r["observed_reversals"], "reversals detected",
+              r["false_reversals"], "false reversals")
+
+compare("six", "all")
+compare("six", "north")
+compare("omit_cabo_pulmo", "north")
+```
+
+Read `direction` and `both` first. Adding geographic information reduces average speed error in the north but leaves three of six comparisons correct. Remove just one **southern training station** and the number correct drops to zero for `both`. The same six northern windows are being tested. Now try `compare("six", "south")`. Does the model with the lower speed error make the better choice?
+
+The [study](exposure.md) explains who supplied the measurements. In the code, `ridge` fits the error in the original forecast. A penalty discourages very large slopes, and `predict` adds the estimated error back to that forecast. The `opposite` check looks downwind while keeping the true forecast vector. If the direction of the hills really matters, where should the upwind version have an advantage?

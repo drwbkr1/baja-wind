@@ -57,7 +57,7 @@ Estimate an additive station offset and a separate station-by-hour mean on Octob
 
 ## The next experiment
 
-The first prospective step is the [winter station benchmark](protocol.md). It fixes the forecast schedule and baselines before testing terrain features. The new [autumn replay](learning.md#2-does-a-better-wind-estimate-change-the-choice) remains exploratory.
+The first prospective step is the [winter station benchmark](protocol.md). Its schedule and baselines remain fixed. The [autumn replay](learning.md#2-does-a-better-wind-estimate-change-the-choice) and [directional exposure experiment](exposure.md) are exploratory. Upwind features proved sensitive to one training station and offered little evidence for anticipating changes in the usual station order. Expand independent geographic coverage before testing a more complex model.
 
 **Research question.** On unseen stretches of coast, do terrain and wind direction improve the choice of a calm three-day window beyond raw IFS, common local patterns and simple forecast correction?
 

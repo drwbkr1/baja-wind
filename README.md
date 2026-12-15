@@ -40,6 +40,12 @@ In eight weeks of autumn 2026, a 9 km forecast had a mean absolute error of **2.
 
 This pilot measures wind speeds at selected weather stations. Campsite shelter, winter performance and the benefit of changing locations remain open questions.
 
+## Can terrain tell us which place will be calmer?
+
+In the [autumn experiment](research/exposure.md), a model trained in one region predicted winds in the other. Adding upwind hills and ocean exposure improved three-day choices from **11 to 14 correct out of 22**. Each new winning margin was about 0.3 mph or less. When we left out one coastal station, adding geography reduced the count from four to two out of 11. The atlas still uses the original forecast.
+
+Try the [five-minute Python comparison](research/learning.md#8-do-hills-change-the-choice) with the [public scores](research/summary/exposure.csv). It shows how a model can reduce average wind speed error yet miss which station will be calmer.
+
 ## Would the next forecast change the plan?
 
 The [decision replay](research/stability.md) used 64 historical forecasts across eight autumn weeks. In 152 simulated comparisons with alternatives, choosing the highest Daytime score changed the selected camp 28 times after 12 hours. A fresh planner comparison changed it nine times. Six proposed moves became stays as conditions at the starting camp improved.
@@ -59,7 +65,7 @@ The first command checks enrollment against the local archive without reading ob
 
 ## Run the analysis
 
-Python 3.12, standard library only. The tests use synthetic cases and the public aggregate tables.
+The core tools use Python 3.12 and its standard library. The tests use synthetic cases and the public aggregate tables. Some geography and regression tests skip without the [optional research packages](research/exposure.md#reproduce-the-experiment).
 
 ```sh
 python -m unittest discover -s research -v
@@ -92,5 +98,6 @@ Each download has a URL, UTC acquisition time, byte count and SHA-256 digest in 
 - Modified ECMWF forecast data, ECMWF IFS via [Open-Meteo](https://open-meteo.com/en/docs/single-runs-api), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Transformations include grid selection, hourly interpolation by the provider, unit conversion, pairing and aggregation.
 - Airport observations via the [Iowa Environmental Mesonet](https://mesonet.agron.iastate.edu/request/download.phtml?network=MX__ASOS).
 - The offline map uses [Natural Earth state boundaries](https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-admin-1-states-provinces/) at 1:10 million scale.
+- The station experiment uses Copernicus DEM GLO-90 and GSHHG shorelines. See the [data credits and spatial conventions](research/exposure.md#data-credits-and-spatial-conventions).
 
 Source-specific terms apply. Raw station reports are excluded pending redistribution review.

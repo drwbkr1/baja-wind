@@ -4,8 +4,18 @@
 
 1. Verify the existing schedule against actual unattended collection receipts. Manual recovery is verified.
 2. Track forecast eligibility against the frozen [winter protocol](protocol.md) and report attrition at follow-up.
-3. Evaluate directional exposure at the existing observation sites. Check whether geographic features vary enough within and across sectors for an independent test. Advance a correction only when it helps decisions on held-out data.
+3. Screen additional stations using coverage, identity, forecast cells and siting evidence before examining their errors. Seek independent coastal pairs in both regions. Keep any new geographic test separate from the winter benchmark. Retain the existing forecast in the atlas.
 4. Address geographic gaps and validate road entrances and travel assumptions. Keep drive times unknown until then.
+
+## 2026-12-15 UTC · Upwind terrain and shoreline exposure
+
+**Research only.** In the [autumn station study](exposure.md), we trained simple wind corrections in the north and applied them in the south, then reversed the regions. Adding upwind terrain and ocean fraction to a directional model reduced mean absolute error from 2.568 to 2.522 mph. A simpler regression using only speed, lead and hour reached 2.501 mph. The geographic model made three additional correct choices in 22 comparisons. All three were in the south. It detected one of two changes to the usual station ordering, the same as raw IFS.
+
+**Sensitivity.** A shoreline elevation discrepancy at Cabo Pulmo prompted a second comparison before scoring. With that site excluded, adding geography made two fewer correct choices in 11. All six northern comparisons were still present, but the geographic model missed every one. The [Python example](learning.md#8-do-hills-change-the-choice) explores that dependence on a small training sample using the [aggregate results](summary/exposure.csv).
+
+**Checks.** A second calculation using Cartesian directions, direct shoreline crossings and independent tile indexing reproduced all 96 directional profiles. Compared 2,352 station-hour slots against the existing pilot, solved the regressions again by augmented least squares and checked all 11,088 hourly regression predictions and 360 method-window forecast gaps. Rebuilding the report reproduced its bytes. Changing simulated local history and future observations left the transfer predictions unchanged. These checks establish implementation consistency. Forecasts were retrieved retrospectively, and no camper outcomes were measured.
+
+**Decision.** Keep the [Stage 9 atlas](https://github.com/drwbkr1/baja-wind/commit/fc90b4f9f5edda231c682a4e5f06d86e74c29c2b), winter protocol and archive schedule unchanged. Look for additional geographically independent observations before trying a more flexible model.
 
 ## 2026-12-15 UTC · Stage 9 · Check before leaving
 
