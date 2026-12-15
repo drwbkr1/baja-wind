@@ -219,7 +219,8 @@ const tripPlanner=(()=>{
   function choice(p,invalidDistance=false){
     const best=p.alternatives[0],move=p.kind==='move';
     const headline=move?moveTitle(p,best.name):best?'Stay at '+p.home.name:'No comparable camp found';
-    let why='Try a larger radius or include more camps. You can still save the current forecast to watch for worsening wind.';
+    let why='No other camp matches your filters with a complete forecast on a different grid point. '+
+      'Watch this camp to check for worsening wind.';
     if(best){
       why=move?'Before travel, gain '+Wind.num(best.gain)+' Daytime points and '+Wind.num(best.generalGain)+
         ' General points over '+Planner.remaining(p)+' days.':reasons[best.misses[0]];
@@ -228,6 +229,42 @@ const tripPlanner=(()=>{
       (p.options.wait?'<p class="wait-note">'+short(p.dates[0])+' at '+esc(p.home.name)+'. Scores below cover '+span(p)+' only.</p>':'')+
       '<div class="compare-cards">'+card(p.home,'Current camp',best&&!move,p)+(best?card(best,move?'Wind pick':'Best alternative',move&&!invalidDistance,p):'')+'</div>'+
       '<p class="trip-reason">'+esc(invalidDistance?'Enter a valid distance or leave the field blank.':why)+'</p>';
+  }
+  function offerComparisons(p){
+    const offers=Planner.widen(sites,outlook,p);
+    if(!offers.length)return;
+    const row=(change,i)=>{
+      const n=change.count,camps=n===1?'camp':'camps';
+      let label,summary;
+      if(change.radius){
+        label='Try '+change.radius+' km';
+        summary=n+' '+camps+' with the same filters';
+      }else if(change.scope==='free'){
+        label='Include other free camps';
+        summary=n+' free '+camps+' outside the beach filter';
+      }else{
+        label='Include all camps';
+        const uncertain=n-change.paid;
+        summary=[change.paid?change.paid+' paid':'',uncertain?uncertain+' with uncertain fees':''].filter(Boolean).join(', ');
+      }
+      return '<div class="trip-row"><button type="button" id="widen'+i+'" aria-describedby="extra'+i+'">'+label+
+        '</button><span id="extra'+i+'">'+summary+'</span></div>';
+    };
+    $('tripChoice').insertAdjacentHTML('beforeend','<div class="more-camps"><strong>Compare on the same dates</strong>'+
+      offers.map(row).join('')+'</div>');
+    offers.forEach((change,i)=>{
+      $('widen'+i).onclick=()=>{
+        if(change.radius)$('radius').value=change.radius;
+        else $('planScope').value=change.scope;
+        preview();
+        const heading=$('tripChoice')?.querySelector('h3');
+        if(heading){
+          heading.tabIndex=-1;
+          heading.focus({preventScroll:true});
+          heading.scrollIntoView({block:'center'});
+        }
+      };
+    });
   }
   function tripDetail(p,editing){
     const best=p.alternatives[0];
@@ -425,6 +462,7 @@ const tripPlanner=(()=>{
     if(p.kind==='unavailable'){$('tripChoice').textContent='';$('tripDetail').textContent=p.reason;return}
     previewed=JSON.stringify([p.dates,p.target,outlook.init,p.options,prefs]);
     $('tripChoice').innerHTML=choice(p);
+    if(p.kind==='watch')offerComparisons(p);
     const decision=p.kind==='move'?moveTitle(p,alt.name):(p.kind==='stay'?'Stay at ':'Watch ')+p.home.name;
     $('tripDetail').innerHTML=tripDetail(p,true)+'<div class="trip-actions"><div class="save-choice"><strong>'+esc(decision)+
       '</strong><small>Review '+short(p.dates.at(-1))+' · 5 PM local</small></div>'+
@@ -462,7 +500,7 @@ const tripPlanner=(()=>{
       origins.map(s=>'<option value="'+esc(s.id)+'">'+esc(s.name)+' · '+esc(s.region)+'</option>').join('')+'</select></label>'+
       '<label>Planning window<select id="duration">'+[2,3,4,5,6,7].map(n=>'<option value="'+n+'">'+n+' full days</option>').join('')+'</select></label>'+
       '<label>Departure<select id="depart"><option value="first">Tomorrow</option><option value="later">Wait one day</option></select></label>'+
-      '<label>Straight-line radius<select id="radius">'+[25,50,100,150,200,300].map(n=>'<option value="'+n+'">'+n+' km</option>').join('')+'</select></label>'+
+      '<label>Straight-line radius<select id="radius">'+Planner.radii.map(n=>'<option value="'+n+'">'+n+' km</option>').join('')+'</select></label>'+
       '<label>Travel direction<select id="direction">'+optionList(directions)+'</select></label>'+
       '<label>Alternatives<select id="planScope">'+optionList(scopes)+'</select></label>'+
       '<label class="same"><input type="checkbox" id="sameCoast"> Same coast or inland region only</label></div>'+

@@ -1,0 +1,10 @@
+catalog,starting_set,scope,origins,watch,stay,move
+earlier,original,beach,23,7,12,4
+earlier,original,free,23,5,14,4
+earlier,original,all,23,3,11,9
+expanded,original,beach,23,5,14,4
+expanded,original,free,23,3,16,4
+expanded,original,all,23,0,14,9
+expanded,all,beach,27,7,15,5
+expanded,all,free,27,4,18,5
+expanded,all,all,27,0,17,10

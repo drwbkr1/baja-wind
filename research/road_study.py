@@ -10,7 +10,7 @@ from math import floor, inf
 from pathlib import Path
 
 from evaluate import distance
-from road_sources import ROOT, STATES, verify
+from road_sources import ROOT, STATES, verify, verify_header
 from sites import read_sites
 
 PRIMARY = {"motorway", "trunk", "primary", "secondary", "tertiary"}
@@ -154,11 +154,7 @@ class Network:
 
 def load(path, receipt):
     import osmium
-    with osmium.io.Reader(str(path)) as source:
-        header = source.header()
-        if (header.get("osmosis_replication_timestamp")!=receipt["replication_utc"]
-                or header.get("osmosis_replication_sequence_number")!=str(receipt["sequence"])):
-            raise ValueError("PBF state differs from receipt")
+    verify_header(path, receipt)
     network = Network()
     keys = ("highway","barrier","ford","type","maxwidth","maxheight","maxweight","maxlength",
             "maxaxleload","opening_hours","4wd_only","impassable",*sorted(ACCESS))

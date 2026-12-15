@@ -5,8 +5,20 @@
 1. Verify the existing schedule against actual unattended collection receipts. Manual recovery is verified.
 2. Track forecast eligibility against the frozen [winter protocol](protocol.md) and report attrition at follow-up.
 3. Preserve Ensenada for a new location test. Check sensor exposure and continuity at Santa Rosalía, and seek a second coastal network with accessible simultaneous observations. Keep future geographic testing separate from the winter benchmark.
-4. Address geographic gaps and validate road entrances and travel assumptions. Keep drive times unknown until then.
+4. Seek independent overnight evidence for the remaining northern free beach gaps. Check entrances, travel assumptions and whether close camps with different land cells actually experience the modeled wind contrast.
 5. Collect more independent weather episodes and locations before calibrating the atlas wind examples. Test performance when the calmer site changes, including the cost of choosing the windier one.
+
+## 2026-12-15 UTC · Stage 13 · When no free beach matches
+
+**Atlas.** Added six northern records with separate overnight, fee and location evidence. One is a reported free beach, three are paid campgrounds and two stay on hold pending access or permission checks. One surf reference pointed offshore. A land reference now marks the approximate area. A [shoreline screen](roads.md#checking-beach-pins) supports manual review. None of these records establishes present-day permission.
+
+**Decision.** An empty preview now offers [specific comparisons](operations.md#when-no-camp-matches) without automatically changing the radius or admitting paid camps. This change leaves the stay and move thresholds intact. The full roster has 57 locations, 27 planning candidates and 13 free beach leads.
+
+**Coverage check.** Compare the private access and northern review snapshots from December 15. Confirm that the original 51 rows and their returned forecast data match. Use the December 14 12 UTC IFS run at the expanded receipt time of December 15 03:28 UTC. Call the planner for December 15–17 at a 100 km radius, both coasts, either direction, tomorrow departure, unknown setup time and default comfort settings. Repeat each scope first with the earlier roster, then with the expanded roster for the original 23 origins, then all 27. Count each origin once per row in the [coverage table](summary/camp_coverage.csv).
+
+Free beach watches among the original 23 fell from seven to five. Both newly comparable cases favored staying. With all fees allowed, all 27 starting camps had a comparison. One pair of beaches 13 km apart had a large Daytime difference. Their returned land points lay roughly 3–4 km from the mapped shoreline. A different grid point permits comparison but tells us little about conditions beside a van. These counts describe search coverage for one forecast. They cannot demonstrate better trips or wind predictions.
+
+**Checks.** Across 14,580 previews, every one of 4,125 offers matched a fresh comparison after the indicated change. Desktop and phone tests covered the map, scores, price choices, waiting, a drive veto and a saved watch after reload. Missing or conflicting forecasts preserved the decision. A major decline triggered review. The original eight-week stability and access tables reproduced unchanged. The winter holdout remains separate.
 
 ## 2026-12-15 UTC · Stage 12 · Can the van get there?
 

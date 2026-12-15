@@ -56,6 +56,8 @@ id,name,state,region,coast,lat,lon,precision,fee_status,fee_detail,overnight_evi
 
 - Set `shore` to `beach` when the source identifies a beachside location. Use `other` or leave it blank otherwise. A coastline, lagoon, bluff or waterfront town alone is insufficient. The tag identifies the setting. It never authorizes driving or sleeping on sand.
 
+Use the optional [shoreline check](roads.md#checking-beach-pins) when reviewing new beach leads. Check the source's intended location first. A surf break, campground entrance and permitted van parking area can each have a different pin.
+
 ## Top wind picks
 
 Select a full date and **Daytime** or **General** to compare up to three camping leads in the filtered results. The matching numbers on the map identify the picks. Click a card to view that camp. **Picks first** places them above the rest of the list, which retains free-first ordering. Selecting another scoring metric changes the comparison while keeping the open camp in view.
@@ -73,6 +75,18 @@ Choose **Compare camps** above the daily picks, then select your current camp. *
 The default window starts tomorrow at your current camp and covers three full local dates. You can choose two through seven days, a straight-line radius from 25 to 300 km (default 100), travel direction, and whether to stay on the same coast or inland region. The first comparison starts with free camps, or free beach camps if that filter is active. **All camps** also permits paid or uncertain fees. New comparisons retain the previous search filters, duration and direction. Confirm your current camp each time. Departure resets to tomorrow.
 
 Only campgrounds and dispersed camps marked `check_local` qualify. Alternatives must have complete forecasts for the same local dates at a different model point from the current camp. Incomplete current-camp data or an old or failed forecast prevents a new plan. With no comparable alternative, **Watch this camp** saves the forecast for review without issuing a stay or move recommendation.
+
+### When no camp matches
+
+**Watch this camp** keeps the current forecast for later review. A watch means the planner lacks a comparison. A **Stay** decision means it compared at least one other camp and the best option fell short.
+
+Before saving, **Compare on the same dates** offers only changes that would find a match. Each button changes one setting.
+
+- **Try a larger radius** shows the smallest available increase with results, up to 300 km straight-line. Your price and beach filters stay in place.
+- **Include other free camps** keeps the radius and drops the beach requirement. This appears first among price options if it works.
+- **Include all camps** appears instead when only paid or uncertain-fee alternatives qualify at this radius. You can still choose All camps manually.
+
+Each count represents eligible destinations with complete forecasts on the selected dates. Each must have a different forecast point from the current camp. Several destinations can share one forecast point. The count says nothing about whether moving would help. Direction, coast restriction and departure stay as selected. You must explicitly save the new comparison to replace a watch or plan.
 
 ### Compare departure dates
 

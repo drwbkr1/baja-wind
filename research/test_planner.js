@@ -76,6 +76,51 @@ test('screen access, fees, beach status, coast and shared cells before comparing
   expect('watch',{sameCell:true});
 });
 
+test('offer one filter change at a time without editing the watch or saved choices',()=>{
+  const [sites,model,opts]=scenario({dest:{fee_status:'paid'},opts:{scope:'beach',direction:'north',wait:true}});
+  function add(id,lat,fee_status,shore='beach'){
+    sites.push({...sites[1],id,lat,fee_status,shore});
+    model.bySite[id]={...model.bySite.b,cell:id};
+  }
+  add('c',31.04,'free_reported');
+  add('d',31.2,'free_verified');
+  add('e',31.5,'free_reported');
+  add('f',30.2,'variable');
+  const watch=P.evaluate(sites,model,opts);
+  const before=structuredClone(watch);
+  assert.equal(watch.kind,'watch');
+  assert.deepEqual(P.widen(sites,model,watch),[{radius:150,count:2},{scope:'all',count:2,paid:1}]);
+  assert.deepEqual(watch,before);
+  add('g',30.4,'free_reported','other');
+  const next=P.evaluate(sites,model,opts);
+  assert.deepEqual(P.widen(sites,model,next),[{radius:150,count:2},{scope:'free',count:1}]);
+  for(const {count,radius,scope} of P.widen(sites,model,next)){
+    const changed=P.evaluate(sites,model,{...opts,...(radius?{radius}:{scope})});
+    assert.equal(changed.alternatives.length,count);
+    assert.deepEqual(changed.dates,watch.dates);
+    assert.equal(changed.options.wait,true);
+    assert.equal(changed.options.direction,'north');
+    assert.deepEqual(P.widen(sites,model,changed),[]);
+  }
+});
+
+test('never widen beyond the coast, access, distance, cell or forecast screens',()=>{
+  for(const input of [
+    {dest:{fee_status:'paid',review:'hold'}},{sameCell:true,dest:{fee_status:'paid'}},
+    {opts:{sameCoast:true},dest:{coast:'Gulf'}},{dest:{lat:33}},
+    {b:(d,h)=>d===2&&h===13?null:7,dest:{fee_status:'unknown'}},
+    {run:{failed:true}},{a:7},{b:7}
+  ]){
+    const args=scenario(input);
+    assert.deepEqual(P.widen(args[0],args[1],P.evaluate(...args)),[]);
+  }
+  const args=scenario({opts:{scope:'all',radius:25},dest:{fee_status:'paid'}});
+  const watch=P.evaluate(...args);
+  assert.deepEqual(P.widen(args[0],args[1],watch),[{radius:50,count:1}]);
+  args[1].stale=true;
+  assert.deepEqual(P.widen(args[0],args[1],watch),[]);
+});
+
 test('withhold decisions without a complete fresh forecast at the origin',()=>{
   expect('unavailable',{run:{failed:true}});
   expect('unavailable',{run:{fetched:'2027-01-01T12:00:00Z'}});

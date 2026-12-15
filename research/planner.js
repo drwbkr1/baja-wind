@@ -2,6 +2,7 @@
 const Planner = (W => {
   const VERSION = 1;
   const HOUR = 3600000;
+  const radii = Object.freeze([25,50,100,150,200,300]);
   const defaults = Object.freeze({days:3, radius:100, direction:'either', scope:'free', sameCoast:false});
   const eligible = s => !!s && W.camping(s) && s.review==='check_local';
   const free = s => ['free_verified','free_reported'].includes(s.fee_status);
@@ -228,6 +229,27 @@ const Planner = (W => {
         grids,model.prefs,best.cost,o.arrival?.hour);
     }
     return plan;
+  }
+
+  // Offer one change at a time, only in an empty preview. Reuse all date, access and grid checks.
+  function widen(sites,model,preview){
+    if(preview.kind!=='watch')return [];
+    const o=preview.options,choices=[];
+    const compare=change=>evaluate(sites,model,{...o,...change}).alternatives||[];
+    if(o.radius<radii.at(-1)){
+      const wider=compare({radius:radii.at(-1)});
+      const radius=radii.find(k=>k>o.radius&&wider.some(a=>a.km<=k));
+      if(radius)choices.push({radius,count:wider.filter(a=>a.km<=radius).length});
+    }
+    if(o.scope!=='all'){
+      const local=compare({scope:'all'});
+      const noFee=local.filter(a=>free({fee_status:a.fee})).length;
+      const paid=local.filter(a=>a.fee==='paid').length;
+      // Prefer retaining the free filter if dropping just the beach tag is enough.
+      if(noFee)choices.push({scope:'free',count:noFee});
+      else if(local.length)choices.push({scope:'all',count:local.length,paid});
+    }
+    return choices;
   }
 
   // Only an explicit user action issues a plan. Keep its comparison and hourly baseline intact.
@@ -508,7 +530,7 @@ const Planner = (W => {
       result.windTest=windTest(periods,grids,p.prefs,best.cost,by);
     return result;
   }
-  return {defaults,eligible,evaluate,issue,assess,checkMove,destination,valid,validEntry,distance,travel,timing,
+  return {defaults,radii,eligible,evaluate,widen,issue,assess,checkMove,destination,valid,validEntry,distance,travel,timing,
     departure,remaining,readableTest,roadLimit,minimumRoad};
 })(typeof module!=='undefined'?require('./wind.js'):Wind);
 if(typeof module!=='undefined')module.exports=Planner;

@@ -381,3 +381,25 @@ print("Wind warnings alongside access reviews", total("both_reviews"), "of", tot
 You should get 3 of 18 and 4 of 9. The first answer compares two fresh decisions with the same weather. The second counts saved plans that needed both kinds of review. Those plans kept their original decisions.
 
 Try subtracting `excluded_origins` from `origins`. Why are eight cases missing from the full comparison, yet only two are missing from the moves? The same starting camp appears every week. The planner only favored moving from it twice.
+
+## 14. Did the new camps fill a gap?
+
+The beach search returned seven watches before the expansion and seven afterward. Did it help? Start with the [coverage table](summary/camp_coverage.csv). Each row summarizes one catalog, a set of starting camps and a filter. A watch means no comparable destination. Stay and move both mean the planner could compare.
+
+```python
+import csv
+
+with open("research/summary/camp_coverage.csv", encoding="utf-8", newline="") as source:
+    rows = list(csv.DictReader(source))
+
+for row in rows:
+    total = int(row["origins"])
+    compared = int(row["stay"]) + int(row["move"])
+    assert compared + int(row["watch"]) == total
+    if row["scope"] == "beach":
+        print(row["catalog"], row["starting_set"], compared, "of", total)
+```
+
+Read the first two lines together. The same 23 starting camps now have 18 comparisons, up from 16, with four potential moves each time. The third line includes four new starting points. Two of those also lack a free beach comparison, which brings the watch count back to seven.
+
+Try changing `beach` to `free`, then to `all`. Which comparison isolates the effect of including paid and uncertain fees? All rows use the same forecast. They describe coverage for one set of dates. The [journal](journal.md) explains how we held the weather fixed and why the results cannot measure forecast accuracy.

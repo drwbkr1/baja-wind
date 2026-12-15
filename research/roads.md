@@ -55,3 +55,19 @@ python research/road_sources.py my_snapshot
 ```
 
 Only the final command uses the roster. It works offline. A new download may represent a different map. To replay exactly, keep the original roster, the two PBF files and their two JSON receipts. Copy just the four input files to a fresh private folder and run the final command there with the original code and roster. Compare the roster and code hashes, counts, distances, statuses and matched node IDs. Keep the generated `road-study-v1.json` private.
+
+## Checking beach pins
+
+A source can describe camping on land while giving coordinates for a surf break offshore. With the same two verified state files and the optional environment above, screen a private roster offline.
+
+```powershell
+.\data\roads\env\Scripts\python.exe research/shore_check.py data/roads/my_snapshot
+```
+
+The default prints a roster digest and state totals. Use `--roster` with a frozen CSV to repeat a review. Add `--details` only for a private listing of IDs, review status, pin type and approximate distances in metres. The check leaves the roster and planner unchanged.
+
+[OpenStreetMap coastline ways](https://wiki.openstreetmap.org/wiki/Tag:natural%3Dcoastline) run with land on the left. The [script](shore_check.py) projects nearby segments onto a local plane at the pin latitude and finds the closest point along each segment. It skips broken connections. Within 50 m, the side is too sensitive to the line and pin placement for this screen. Farther away, a closest endpoint or disagreement between equally near segments also needs review. The search stops at 2 km. The distances are screening choices, with no physical or legal significance. The nearest mapped coastline may be a lagoon or a different beach.
+
+The December 15 review covered 42 beach leads including holds. Of those, 22 projected to the land side outside the buffer, 15 fell within 50 m and five projected to a vertex farther away. A separate spherical calculation agreed within one metre for all 42 distances. Agreement between calculations says nothing about the accuracy of the mapped line or the pin. Never infer parking access, tides, safe setbacks or an overnight right from these results.
+
+Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL 1.0, via [OpenStreetMap France](https://download.openstreetmap.fr/). Keep the local extracts and pin details private.

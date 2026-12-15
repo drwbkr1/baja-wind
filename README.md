@@ -2,7 +2,11 @@
 
 Can a seven-day wind forecast help a van camper choose between a few days here and a few days farther down the Baja California peninsula?
 
-**Stage 12 · Can the van get there?** Each wind pick distinguishes a site pin from an approximate area. Check the approach and overnight evidence before entering a road distance. If details change after you save a plan, [Review plan](research/operations.md#when-to-review) shows what changed at each affected camp. Wind warnings remain visible during an access review.
+**Stage 13 · What if there’s no other free beach nearby?** You can [watch the current camp](research/operations.md#when-no-camp-matches) or try a wider radius. The planner shows how many camps each change would add. It checks for other free camps nearby before offering paid options. Trying a different search leaves your saved plan intact.
+
+The private atlas now has 57 locations, including 27 planning candidates and 13 free beach leads. Adding a northern beach gave two more starting camps a comparison on the same three dates. Both comparisons favored staying. See [how we counted](research/learning.md#14-did-the-new-camps-fill-a-gap).
+
+**Can the van get there?** Each wind pick distinguishes a site pin from an approximate area. Check the approach and overnight evidence before entering a road distance. If details change after you save a plan, [Review plan](research/operations.md#when-to-review) shows what changed at each affected camp. Wind warnings remain visible during an access review.
 
 To start a plan, choose **Compare camps** or **Plan from here**. The [relocation planner](research/operations.md#stable-relocation-plans) compares your current camp with free camps within 100 km over the next three full days by default. The comfortable hours table compares staying with both departure dates for the same destination. Choose **Wait one day** to keep the first day here and compare the remaining dates.
 

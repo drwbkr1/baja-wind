@@ -67,6 +67,15 @@ def acquire(code, folder):
     return record
 
 
+def verify_header(path, receipt):
+    import osmium
+    with osmium.io.Reader(str(path)) as source:
+        header = source.header()
+        if (header.get("osmosis_replication_timestamp")!=receipt["replication_utc"]
+                or header.get("osmosis_replication_sequence_number")!=str(receipt["sequence"])):
+            raise ValueError("PBF state differs from receipt")
+
+
 def verify(folder,code):
     name = STATES[code]+".osm.pbf"
     rec = json.loads((folder/(code+".json")).read_bytes())
