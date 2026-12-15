@@ -162,3 +162,32 @@ print("Reviews on both schedules", total("both_schedules"))
 A watch means the starting camp had no qualifying alternative. That camp can still get windier. Verify that `total("compared") + total("watch") == total("plans")`. Compare `reviews` with `reviewed_cell_weeks` to see how often plans shared the same weather signal. Inspect one week at a time before drawing conclusions from the total.
 
 For the next step, follow [the replay](stability.md) from `prepare` in [Python](stability.py) to `episode` and `follow` in [JavaScript](stability.js). The former assembles validated forecast issues. The latter use the atlas's own decision rules. Can you explain why a different morning routine changes the review count even though the underlying forecasts are identical?
+
+
+## 7. Is the saved trip still worth it?
+
+Suppose the destination promises three calm days and you can arrive by noon tomorrow. Then a new forecast says your current camp will also be calm. Try this synthetic version of [Check before leaving](operations.md#check-before-leaving). Each number is a comfortable hour's start in the local clock of the site.
+
+```python
+calm = list(range(9, 17))
+destination = [calm, calm, calm]
+saved_home = [[], [], []]
+latest_home = [calm, calm, calm]
+
+def usable(days, first_hour):
+    return sum(h >= first_hour for h in days[0]) + sum(map(len, days[1:]))
+
+def compare(home, ready=12, here_from=9, there_from=9):
+    stay = usable(home, here_from)
+    move = usable(destination, max(ready, there_from))
+    return stay, move, move - stay
+
+print("Saved", compare(saved_home))
+print("Latest", compare(latest_home))
+print("Saved after 10:30", compare(saved_home, here_from=11, there_from=11))
+print("Latest after 10:30", compare(latest_home, here_from=11, there_from=11))
+```
+
+Before departure, the forecast gain changes from +21 to −3 hours. If you check again at 10:30 AM with both clocks aligned, only six whole daytime hours remain at home today. Moving would still give you five today. The latest difference is now −1 hour.
+
+Try changing `ready` or using different clock times for the two sites. In [planner.js](planner.js), `checkMove` applies these limits to both forecasts and keeps the original dates. A changed advantage can be useful information even if the destination never receives a wind warning.

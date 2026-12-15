@@ -43,6 +43,11 @@ const tripPlanner=(()=>{
     }catch{persistent=false}
   }
   function check(){
+    // Do not leave a time-sensitive result on screen after an hourly refresh.
+    if(modal.open&&$('driveResult')&&!$('driveResult').hidden){
+      $('driveResult').textContent='The atlas refreshed. Check again for the remaining hours.';
+      $('beforeDrive').textContent='Check again';
+    }
     const last=history[0];
     const title=$('tripTitle'),status=$('tripStatus'),open=$('tripButton');
     if(!last){
@@ -204,6 +209,41 @@ const tripPlanner=(()=>{
     if(b)$('panel').scrollTop=b.offsetTop-$('list').offsetTop;
     $('detail').scrollIntoView({block:'nearest'});
   }
+  function driveCheck(p){
+    if(p.kind!=='move'||!['held','worse'].includes(assessment.state))return '';
+    return '<section class="drive-check"><div class="trip-row">'+
+      '<div><strong>Still worth the drive?</strong><small>Same camps and dates · Saved settings</small></div>'+
+      '<button class="main-action" id="beforeDrive" aria-controls="driveResult">Check before leaving</button></div>'+
+      '<div id="driveResult" aria-live="polite" hidden></div></section>';
+  }
+  function driveResult(p,r){
+    if(r.message)return '<p>'+esc(r.message)+'</p>';
+    const partial=r.state==='remaining',by=p.options.arrival?.hour;
+    const shortfall=r.outcome==='short',uncertain=r.outcome==='conditional';
+    const a=r.original,b=r.current,diff=b.stay-b.high;
+    const title=r.review?'Review the wind warning first':
+      diff>0&&b.low===b.high?'Staying offers '+diff+' more '+(diff===1?'hour':'hours'):
+      shortfall?(partial?'Too few extra hours left':'The move falls short'):
+      uncertain?'It depends on arrival':partial?'Enough extra hours remain':'The move still qualifies';
+    const amount=(lo,hi=lo)=>lo===hi?lo+' h':lo+' to '+hi+' h';
+    const gain=c=>amount(c.low-c.stay,c.high-c.stay);
+    const row=(label,a,b)=>'<tr><th scope="row">'+label+'</th><td>'+a+'</td><td>'+b+'</td></tr>';
+    const why=shortfall?reasons[r.misses[0]]:uncertain?'An earlier setup could preserve the gain.':
+      'The gain meets the '+r.required+'-hour minimum.';
+    const timing=by?'Setup by '+clock(by)+' at the destination.':r.first[1]===17?'No full daytime hours left at the destination today.':
+      'Setup time unknown. Range assumes '+clock(r.first[1])+' to 5 PM at the destination.';
+    const score=s=>Wind.num(s.daytime)+' Daytime · '+Wind.num(s.general)+' General';
+    return '<div class="drive-title'+(shortfall||r.review?' caution':'')+'">'+title+'</div>'+
+      '<p>'+esc(why)+'</p><strong>'+esc(p.home.name)+' → '+esc(p.alternatives[0].name)+'</strong>'+
+      '<small>'+span(p)+' · '+esc(timing)+(p.options.wait?' Excludes the first day here.':'')+'</small>'+
+      '<table aria-label="Comfortable daytime hours after travel"><thead><tr><th>'+(partial?'Hours left':'Hours at 80+')+
+      '</th><th>Saved</th><th>Latest</th></tr></thead><tbody>'+
+      row('Stay',amount(a.stay),amount(b.stay))+row('Move',amount(a.low,a.high),amount(b.low,b.high))+
+      row('Move minus stay',gain(a),gain(b))+'</tbody></table>'+
+      (partial?'<p>Only full hours still ahead count in both columns. The travel day has begun, so full-day scores and the other move tests are unavailable.</p>':
+        '<small>Latest if staying · '+score(r.scores[0])+'<br>Latest if moving · '+score(r.scores[1])+'</small>')+
+      '<small>IFS '+utc(r.init)+' · Saved plan unchanged. Check drive time and access locally.</small>';
+  }
   function view(){
     check();
     if(invalid){display('Saved plans','<p>Stored plan data is unreadable. No decision has been applied.</p>'+maintenance());return}
@@ -216,7 +256,8 @@ const tripPlanner=(()=>{
     display(warning?'Review your plan':'Your saved plan',
       '<div class="'+(warning?'trip-msg':'trip-reason')+'">'+esc(assessment.message)+alert+
       (assessment.state==='access'&&byId(assessment.changedId)?' <button id="checkCamp">Current campsite details</button>':'')+'</div>'+
-      '<div class="kicker">ORIGINAL COMPARISON</div>'+verdict(p)+
+      driveCheck(p)+(p.kind==='move'?'<details open id="originalTrip"><summary>Original comparison</summary>'+verdict(p)+'</details>':
+        '<div class="kicker">ORIGINAL COMPARISON</div>'+verdict(p))+
       '<p>Review at 5 PM on '+esc(p.dates.at(-1))+' at the planned camp. A change in the daily rankings won’t replace this decision.</p>'+
       '<div class="trip-actions">'+(byId(p.target)?'<button id="showTarget">View planned camp</button>':'')+
       '<button id="replan" class="main-action">New comparison</button></div>'+
@@ -227,6 +268,14 @@ const tripPlanner=(()=>{
       '<p>On opening a newer atlas, we check remaining hours at each planned camp with the saved settings. For a delayed move we monitor the first date here, then the destination from setup or 9 AM if unknown. A review is flagged for a 20-point daytime drop below 60 with at least three samples left on a date, or two consecutive hours each dropping at least 30 points to below 40.</p>'+
       '<p>Daily picks can change independently. The atlas does not track your movement. Confirm your current location when you compare again.</p></details>'+
       privacy()+maintenance());
+    if($('beforeDrive'))$('beforeDrive').onclick=()=>{
+      const now=Date.now(),model=Wind.build(forecast,sites,now,p.prefs);
+      const result=Planner.checkMove(history[0],sites,model,now);
+      $('driveResult').hidden=false;
+      $('driveResult').innerHTML=driveResult(p,result);
+      $('originalTrip').open=!!result.message;
+      $('beforeDrive').textContent='Check again';
+    };
     if($('showTarget'))$('showTarget').onclick=()=>showCamp(target.id);
     if($('checkCamp'))$('checkCamp').onclick=()=>showCamp(assessment.changedId,'about');
     $('replan').onclick=()=>edit();

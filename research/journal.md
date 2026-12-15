@@ -4,8 +4,16 @@
 
 1. Verify the existing schedule against actual unattended collection receipts. Manual recovery is verified.
 2. Track forecast eligibility against the frozen [winter protocol](protocol.md) and report attrition at follow-up.
-3. Test an optional pre-departure check of the original move against staying. Preserve the saved destination and avoid extra alerts. Keep drive times unknown until road entrances and travel assumptions can be validated.
-4. Address geographic gaps, evaluate directional exposure and test transfer across coastal sectors. Advance a correction only when it helps decisions on held-out data.
+3. Evaluate directional exposure at the existing observation sites. Check whether geographic features vary enough within and across sectors for an independent test. Advance a correction only when it helps decisions on held-out data.
+4. Address geographic gaps and validate road entrances and travel assumptions. Keep drive times unknown until then.
+
+## 2026-12-15 UTC · Stage 9 · Check before leaving
+
+**In the atlas.** The [optional trip check](operations.md#check-before-leaving) compares the saved move with staying after a forecast refresh. It uses the original settings and keeps the dates fixed. On the travel date, the table shows remaining whole comfortable hours and withholds full-day conclusions. The check preserves the original plan and any warning. It cannot select a new destination.
+
+**Browser checks.** On desktop and a 390 × 844 phone preview, a simulated noon arrival went from 21 extra hours to three fewer as the starting camp improved. The comparison used saved preferences even when the map showed a new profile. Checked the beach filter, map zoom, delayed departure, a new leading camp, changed access, missing and stale data, conflicting runs, saved decisions and a severe decline across reload. The previews used fictional camps and blocked outgoing data connections.
+
+**Historical checks.** The feature reproduced all 20 opening moves in the [autumn replay](stability.md), including the six that failed the next comparison. Across variations in preferences, dates, setup time, scope and direction, 4,672 simulated moves yielded 4,672 full comparisons, 7,391 checks on the departure date and 1,953 expired windows. Recounted the hours directly from hourly wind and gusts and tested the full-day criteria separately. These repeated scenarios test implementation. Whether anyone would be better off staying requires independent evidence.
 
 ## 2026-12-15 UTC · Autumn decision replay
 

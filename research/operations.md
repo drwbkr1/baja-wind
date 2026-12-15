@@ -106,6 +106,18 @@ For a specific trip, select the first full hour you expect to have free at the d
 
 If the remaining gain falls below the number of dates at the destination, the planner favors staying. It never applies one trip's arrival estimate to another alternative. Changing the leading camp, origin or date clears the time. Each new comparison starts without an arrival estimate. Only an explicit save replaces an existing plan.
 
+### Check before leaving
+
+While you are still at the starting camp, open **View plan → Check before leaving** on a saved move. Use **Review plan** if the atlas shows a wind warning. The check runs locally with the forecast embedded in this file. Reload an updated atlas in the same browser to get a newer issue.
+
+The table compares **Saved** and **Latest** for the same two camps. **Move minus stay** is the difference in comfortable daytime hours after accounting for travel. A negative number favors staying. The saved setup hour applies to both columns. If it was unknown, each column shows the range from a late to an early setup. For a delayed departure the check excludes the first date spent at the starting camp in both options.
+
+- **Before the travel date**, the check repeats the wind and travel tests using the original comfort preferences, distance cost and direction. It never ranks a third campsite. See the [worked example](learning.md#7-is-the-saved-trip-still-worth-it).
+- **Once the travel date begins at either camp**, both columns count only whole daytime hours still ahead in each local time zone. The check compares the remaining gain with the same minimum of one extra hour per destination date on average. Full-day scores and the other tests are unavailable for a partial day. The check ends when the saved setup time has passed or the travel afternoon ends.
+- **If access or weather data are in doubt**, the atlas can hide the button or explain why no result is available. The comparison requires both original model points, matching forecast hours and unchanged site details. An older plan that lacks access or first-day information requires a new comparison. A newer file with the same initialization as the original forecast cannot show an update.
+
+A check never dismisses a wind warning or changes the saved decision. Expand **Original comparison** to see the original evidence and options. Choose **New comparison** to start over. Only **Replace saved plan** adopts a new decision.
+
 ### When to review
 
 Reload the atlas after the forecast file refreshes. The scheduler updates the file. An open tab cannot see a newer file until you reload it. Review messages appear in the atlas only. The normal review is at 5 PM local time at the planned camp on the last date. Use **View plan** or **Review plan** to inspect the original comparison, then **New comparison** to consider a change.
@@ -121,7 +133,9 @@ Changes to the planned pin, precision, coast, eligibility, fee status, applicabl
 
 ### Private decision history
 
-The browser keeps up to 30 decisions locally. Only the newest is active. **Export decisions** downloads a private JSON file with the comparison, site identifiers and pins, evidence, setup assumption, exclusion reasons, scoring preferences, issue and forecast times, original hourly scores, last checked cycle and scores, and any deterioration flag. Keep exports outside Git. These are decisions, with no evidence of where anyone slept or how comfortable it was. **Clear saved plans** requires a second click and clears the history in that browser. When storage is unavailable the plan survives only in the open tab. Use the same browser and file path to reopen saved plans.
+The browser keeps up to 30 decisions locally. Only the newest is active. **Export decisions** downloads a private JSON file with the comparison, site identifiers and pins, evidence, setup assumption, exclusion reasons, scoring preferences, issue and forecast times, original hourly scores, last checked cycle and scores, and any deterioration flag. When checking a newer run for a move, the atlas also stores the two camps' hourly scores for that issue in `checkedRoute` to detect conflicting copies. Using **Check before leaving** adds no history record.
+
+Keep exports outside Git. These are decisions, with no evidence of where anyone slept or how comfortable it was. **Clear saved plans** requires a second click and clears the history in that browser. When storage is unavailable the plan survives only in the open tab. Use the same browser and file path to reopen saved plans.
 
 ## Seven-day wind outlook
 

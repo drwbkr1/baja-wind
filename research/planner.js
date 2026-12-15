@@ -264,6 +264,17 @@ const Planner = (W => {
       (saved.id!==plan.home.id&&plan.options.scope==='beach'&&!W.freeBeach(s))||
       (saved.evidence&&accessFields.some(k=>text(saved.evidence[k])!==text(s[k])));
   }
+  // The normal review only follows the planned camp. Keep the two sets of scores
+  // for detecting conflicting copies of that issue if the user checks the drive.
+  function routeSamples(p,model){
+    const dates=p.dates.slice(departure(p));
+    return [p.home,p.alternatives[0]].map(s=>{
+      const grid=model.bySite[s.id];
+      if(grid?.cell!==s.cell)return [];
+      return calendar(grid).filter(d=>dates.includes(d.date))
+        .flatMap(d=>d.hours.map(h=>[h.utc,W.scoreHour(h,p.prefs)]));
+    });
+  }
   // A check never substitutes a competitor, even on deterioration. Only the review state changes.
   function assess(entry,sites,model,now=Date.now()){
     const plan=entry?.plan;
@@ -290,10 +301,82 @@ const Planner = (W => {
     if(result.conflict)return status('paused','Conflicting scores for the same forecast run. Refresh before relying on this plan.');
     if(repeated&&prior)return status('held','Original decision retained.');
     const next={...entry,checked:model.init,checkedHours:result.checkedHours};
+    if(plan.kind==='move')next.checkedRoute=routeSamples(plan,model);
     if(result.warning)next.flag={...result.warning,init:model.init,detected:now};
     return {state:next.flag?'worse':'held',entry:next,message:next.flag?
       'The planned camp has a materially worse forecast. Review before changing course.':'No major deterioration at the planned camp.'};
   }
-  return {defaults,eligible,evaluate,issue,assess,destination,valid,validEntry,distance,travel,timing,departure,remaining};
+  // Read-only. Compare the two saved camps on the saved travel dates, never a rolling window.
+  function checkMove(entry,sites,model,now=Date.now()){
+    const stop=message=>({state:'unavailable',message});
+    if(!validEntry(entry)||entry.plan.kind!=='move')return stop('Choose a saved move to check a trip.');
+    const p=entry.plan,best=p.alternatives[0],pair=[p.home,best];
+    if(pair.some(s=>!s.evidence||!validSlots(s.firstComfort)))
+      return stop('This older plan lacks the original trip details. Start a new comparison.');
+    const dates=p.dates.slice(departure(p)),by=p.options.arrival?.hour;
+    const setup=p.baseline[departure(p)].hours.find(h=>h.hour===(by??17));
+    if(!setup||now>setup.utc||now>=p.reviewAt)
+      return stop('The saved departure window has passed. Confirm your current camp in a new comparison.');
+    const changed=pair.find(s=>accessChanged(s,sites,p));
+    if(changed)return stop('Check current access at '+changed.name+' before comparing this trip.');
+    // A latched alert must remain visible, even if this newer run looks better.
+    if(!timestamp(model?.fetched)||model.fetched>now+300000||model.init>model.fetched)
+      return stop('A current forecast is required. Reload the updated atlas.');
+    const status=assess({...entry,flag:undefined},sites,model,now);
+    if(!['held','worse'].includes(status.state))return stop(status.message);
+    if(model.init===p.init)return {state:'same',message:'This atlas still has the saved forecast. Reload after the next refresh to compare changes.'};
+    const grids=pair.map(s=>model.bySite[s.id]);
+    if(grids.some((g,i)=>!g?.cell||g.cell!==pair[i].cell)||grids[0].cell===grids[1].cell)
+      return stop('Both original forecast points are required. Reload the updated atlas.');
+    if(model.init===entry.checked&&entry.checkedRoute!==undefined){
+      const conflict=routeSamples(p,model).some((samples,i)=>{
+        const prior=entry.checkedRoute?.[i];
+        if(!Array.isArray(prior)||!prior.every(v=>Array.isArray(v)&&v.length===2))return true;
+        const old=new Map(prior);
+        return samples.some(([t,value])=>t>=Math.floor(now/HOUR)*HOUR&&old.get(t)!==value);
+      });
+      if(conflict)return stop('Conflicting scores for the same forecast run. Refresh before checking the drive.');
+    }
+    const endpoints=pair.map(s=>sites.find(site=>site.id===s.id));
+    const today=endpoints.map(s=>W.local(now,s.state));
+    const started=today.map(t=>t.date===dates[0]);
+    const partial=started.some(Boolean);
+    if(today.some((t,i)=>started[i]&&t.hour>=17))
+      return stop('The travel day has ended. Start a new comparison.');
+    const first=started.map((current,i)=>current?Math.max(9,W.local(Math.ceil(now/HOUR)*HOUR,endpoints[i].state).hour):9);
+    const periods=grids.map((grid,i)=>dates.map((date,j)=>{
+      const d=calendar(grid).find(day=>day.date===date);
+      if(!d?.hours.length)return null;
+      const hours=d.hours.map(h=>({...h,score:W.scoreHour(h,p.prefs)}));
+      const current=started[i]&&j===0;
+      if(hours.at(-1).hour!==23||!hours.every((h,k)=>Number.isFinite(h.score)&&
+         h.date===date&&h.utc===model.init+h.lead*HOUR&&(!k||h.utc===hours[k-1].utc+HOUR)))return null;
+      if(current)return hours[0].utc===Math.floor(now/HOUR)*HOUR?{date,hours}:null;
+      const full={...d,hours,comfort:W.comfort(hours,false,p.prefs)};
+      return complete(full)?full:null;
+    }));
+    if(periods.some(days=>days.includes(null)))
+      return stop('Matching forecast hours are missing for this trip. Reload the updated atlas.');
+
+    // Use identical unelapsed slots in both columns, even across the BC/BCS clock boundary.
+    const count=(s,i,hour)=>s.hours-s.firstComfort.filter(t=>t<Math.max(first[i],hour)).length;
+    const totalsFor=(home,away)=>({
+      stay:count(home,0,9),low:count(away,1,by??17),high:count(away,1,by??9)
+    });
+    const updated=periods.map((days,i)=>{
+      if(!partial)return summarize(endpoints[i],grids[i].cell,days,0);
+      const slots=days.map(d=>d.hours.filter(h=>h.hour>=9&&h.hour<17&&h.score>=W.comfortCutoff));
+      return {hours:slots.flat().length,firstComfort:slots[0].map(h=>h.hour)};
+    });
+    const original=totalsFor(...pair),current=totalsFor(...updated);
+    const required=dates.length;
+    const misses=partial?[]:tests(updated[0],updated[1],best.cost,0).misses;
+    if(current.high-current.stay<required&&!misses.includes('hours'))misses.push(by?'travel':'hours');
+    const outcome=misses.length?'short':current.low-current.stay<required?'conditional':'enough';
+    return {state:partial?'remaining':'full',original,current,required,outcome,misses,
+      review:!!entry.flag||status.state==='worse',init:model.init,first,
+      scores:partial?null:updated.map(s=>({daytime:s.daytime,general:s.general}))};
+  }
+  return {defaults,eligible,evaluate,issue,assess,checkMove,destination,valid,validEntry,distance,travel,timing,departure,remaining};
 })(typeof module!=='undefined'?require('./wind.js'):Wind);
 if(typeof module!=='undefined')module.exports=Planner;

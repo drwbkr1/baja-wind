@@ -2,7 +2,9 @@
 
 Can a seven-day wind forecast help a van camper choose between a few days here and a few days farther down the Baja California peninsula?
 
-**Stage 8 · Stay, leave tomorrow or wait a day?** In the offline atlas, choose **Compare camps** or **Plan from here**. The [relocation planner](research/operations.md#stable-relocation-plans) compares your current camp with free camps within 100 km over the next three full days by default. The comfortable hours table compares staying with both departure dates for the same destination. Choose **Wait one day** to keep the first day here and compare the remaining dates.
+**Stage 9 · Still worth the drive?** After saving a move, reload the atlas with a newer forecast. Choose **View plan → Check before leaving** to see whether staying has become more appealing. The [trip check](research/operations.md#check-before-leaving) keeps your original camps, dates and settings. It shows what changed without sending another alert or replacing your plan.
+
+To start a plan, choose **Compare camps** or **Plan from here**. The [relocation planner](research/operations.md#stable-relocation-plans) compares your current camp with free camps within 100 km over the next three full days by default. The comfortable hours table compares staying with both departure dates for the same destination. Choose **Wait one day** to keep the first day here and compare the remaining dates.
 
 When wind favors a move, review the access notes and tell the planner when you expect to be set up. It subtracts comfortable hours you would miss. If the remaining gain is too small, it recommends staying.
 

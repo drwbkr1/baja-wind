@@ -184,3 +184,132 @@ test('delayed moves across winter zone boundaries keep local dates and unique mo
     assert.equal(plan.baseline[0].hours[0].utc,start);
   }
 });
+
+
+// The 00 and 12 UTC runs are both available on the day before travel.
+function early(options={},sites=camps,wind={}){
+  const now=base-2*HOUR;
+  const plan=P.issue(sites,build(-1,now,wind,undefined,sites),{origin:'a',...options},now);
+  assert.equal(plan.kind,'move');
+  return JSON.parse(JSON.stringify({plan,checked:plan.init}));
+}
+const byNoon={origin:'a',destination:'b',date:'Jan 1, 2027',hour:12};
+
+test('a calmer starting camp can erase the benefit while the saved decision holds',()=>{
+  const entry=early({arrival:byNoon}),original=structuredClone(entry);
+  const model=build(0,issued,{a:6,b:6,c:1},{wind:2,gust:10,daytime:90});
+  assert.equal(P.assess(entry,camps,model,issued).state,'held');
+  const r=P.checkMove(entry,camps,model,issued);
+  assert.equal(r.state,'full');
+  assert.equal(r.outcome,'short');
+  assert.equal(r.misses[0],'already-comfortable');
+  assert.deepEqual(r.original,{stay:0,low:21,high:21});
+  assert.deepEqual(r.current,{stay:24,low:21,high:21});
+  assert.equal(r.scores[0].daytime,95);
+  assert.equal(r.review,false);
+  assert.deepEqual(entry,original);
+});
+
+test('never rerank or shift dates, even if a new favorite qualifies',()=>{
+  const entry=early(),model=build(0,issued,{b:8,c:4});
+  assert.equal(P.issue(camps,model,{origin:'a'},issued).target,'c');
+  const r=P.checkMove(entry,camps,model,issued);
+  assert.equal(r.outcome,'enough');
+  assert.equal(r.scores[1].daytime,85);
+  assert.equal(r.required,3);
+  assert.deepEqual(r.current,{stay:0,low:16,high:24});
+  assert.equal(entry.plan.target,'b');
+  assert.equal(P.checkMove(entry,camps.slice(0,2),model,issued).scores[1].daytime,85);
+});
+
+test('the saved arrival can veto a move, while unknown setup keeps the range',()=>{
+  const end=Date.parse('2027-01-01T20:00Z');
+  const model=build(0,issued,{a:16,b:t=>t<end?7:10});
+  const known=P.checkMove(early({arrival:byNoon}),camps,model,issued);
+  assert.equal(known.outcome,'short');
+  assert.deepEqual(known.misses,['travel']);
+  assert.deepEqual(known.current,{stay:0,low:0,high:0});
+  const unknown=P.checkMove(early(),camps,model,issued);
+  assert.equal(unknown.outcome,'conditional');
+  assert.deepEqual(unknown.current,{stay:0,low:0,high:3});
+});
+
+test('waiting excludes the shared day and preserves a fixed two-day trip',()=>{
+  const entry=early({wait:true,arrival:{...byNoon,date:'Jan 2, 2027'}});
+  const next=issued+12*HOUR;
+  const r=P.checkMove(entry,camps,build(1,next,{a:t=>t<Date.parse('2027-01-02T08:00Z')?5:14}),next);
+  assert.equal(r.state,'full');
+  assert.equal(r.required,2);
+  assert.deepEqual(r.original,{stay:0,low:13,high:13});
+  assert.deepEqual(r.current,r.original);
+  assert.equal(r.outcome,'enough');
+});
+
+test('departure day uses only full hours still ahead at each end, never full-day tests',()=>{
+  const sites=camps.map(s=>s.id==='b'?{...s,state:'BCS'}:s);
+  const entry=early({},sites);
+  const now=Date.parse('2027-01-01T18:30Z'); // 10:30 at home, 11:30 away
+  const r=P.checkMove(entry,sites,build(2,now,{a:6},undefined,sites),now);
+  assert.equal(r.state,'remaining');
+  assert.equal(r.scores,null);
+  assert.deepEqual(r.first,[11,12]);
+  assert.deepEqual(r.original,{stay:0,low:16,high:21});
+  assert.deepEqual(r.current,{stay:22,low:16,high:21});
+  assert.equal(r.outcome,'short');
+  const timed=early({arrival:byNoon},sites);
+  const noon=Date.parse('2027-01-01T19:00Z');
+  const check=t=>P.checkMove(timed,sites,build(2,t,{},undefined,sites),t);
+  assert.equal(check(noon).current.low,21);
+  assert.equal(check(noon+1).state,'unavailable');
+  assert.equal(P.checkMove(entry,sites,build(2,noon),entry.plan.reviewAt).state,'unavailable');
+});
+
+test('no guidance with no new issue, changed evidence, stale data or an incomplete route',()=>{
+  const entry=early();
+  const same=build(-1,issued);
+  assert.equal(P.checkMove(entry,camps,same,issued).state,'same');
+  const model=build(0,issued);
+  const check=(m,sites=camps)=>P.checkMove(entry,sites,m,issued);
+  for(const m of [null,{...model,warning:true},{...model,stale:true},{...model,fetched:issued+HOUR}]){
+    assert.equal(check(m).state,'unavailable');
+  }
+  for(const id of ['a','b']){
+    const x=structuredClone(model);
+    x.bySite[id].days[1].hours[12].gust=null;
+    assert.equal(check(x).state,'unavailable');
+    x.bySite[id].cell='shifted';
+    assert.equal(check(x).state,'unavailable');
+    delete x.bySite[id];
+    assert.equal(check(x).state,'unavailable');
+    assert.equal(check(model,camps.map(s=>s.id===id?{...s,access_notes:'Gate closed'}:s)).state,'unavailable');
+  }
+  const morning=issued+12*HOUR,m=build(1,morning);
+  m.bySite.a.days[0].hours.shift();
+  assert.equal(P.checkMove(entry,camps,m,morning).state,'unavailable');
+  assert.equal(P.checkMove(start({a:5}),camps,model,issued).state,'unavailable');
+});
+
+test('conflicting copies of the same update pause the drive check at either endpoint',()=>{
+  const entry=early({arrival:byNoon});
+  const saved=P.assess(entry,camps,build(0,issued),issued).entry;
+  const before=JSON.stringify(saved);
+  for(const revision of [{a:7},{b:8},{b:t=>t<Date.parse('2027-01-01T20:00Z')?11:6}]){
+    const check=P.checkMove(saved,camps,build(0,issued,revision),issued);
+    assert.equal(check.state,'unavailable');
+    assert.match(check.message,/Conflicting/);
+  }
+  assert.equal(P.checkMove(saved,camps,build(0,issued,{c:1}),issued).state,'full');
+  assert.equal(JSON.stringify(saved),before);
+});
+
+test('a warning survives a better later forecast without replacing the trip or dismissing the alert',()=>{
+  const warning=P.assess(early(),camps,build(0,issued,{b:24}),issued).entry;
+  const copy=structuredClone(warning);
+  assert.ok(warning.flag);
+  const now=issued+12*HOUR;
+  const r=P.checkMove(warning,camps,build(1,now),now);
+  assert.equal(r.review,true);
+  assert.equal(r.state,'remaining');
+  assert.equal(P.checkMove(warning,camps,null,now).state,'unavailable');
+  assert.deepEqual(warning,copy);
+});

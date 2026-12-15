@@ -238,6 +238,6 @@ const Wind = (() => {
     };
     pick(offset===0?0:Math.max(0,hours.findIndex(h=>h.hour===12)));
   }
-  return {build,show,num,direction,local,defaults,settings,scoreHour,comfortCutoff,camping,freeBeach,shortlist};
+  return {build,show,num,direction,local,defaults,settings,scoreHour,comfort,comfortCutoff,camping,freeBeach,shortlist};
 })();
 if(typeof module!=='undefined')module.exports=Wind;
