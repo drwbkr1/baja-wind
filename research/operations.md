@@ -215,6 +215,16 @@ Open or reload `data/sites/index.html` in a browser. The map, forecasts and deta
 
 Private downloads, site coordinates, the map, SQLite files and future trip logs stay outside Git. Only the generic tools, methods and previously published aggregate pilot results are tracked.
 
+### Interrupted forecast downloads
+
+If the connection drops, keep the atlas and its cache in place. The next scheduled refresh can resume the download. To retry manually once the connection returns, run `python research/sites.py --refresh` from the project root when another refresh is not running. Reload the local HTML file in the same browser after success.
+
+The atlas requests up to 40 distinct rounded weather points per batch. A private file in `data/sites/forecasts/pending` marks the attempt before the first request and retains each complete, validated batch. A retry rechecks the initialization, exact point list, URLs, receipt clocks, digests, grid positions, UTC series, units and values. It starts again if the pending file is damaged or if the issue or set of requested points changes. Conflicting hourly series at the same returned grid point require a fresh set. Older incomplete downloads stay outside the published cache.
+
+The last batch's receipt time marks when all forecast inputs were available. Each batch keeps its actual retrieval time. The refresh validates the whole set before replacing the forecast file. A complete pending set can be published on retry without another request. The completed file takes precedence if a duplicate pending copy survives an interruption.
+
+After a failed attempt, `python research/sites.py` can rebuild offline from the last matching complete snapshot. The warning and nonzero exit persist while a newer attempt remains incomplete. New picks and plan checks pause. The saved decision, map, campsite evidence and older hourly outlook remain available. If a site list change leaves no matching snapshot, the builder preserves an existing atlas backed by an earlier cache. A copy already open in a browser cannot show a new failure or recovery until the file is rebuilt and reloaded.
+
 ## Wind comfort
 
 Select **Comfort** for seven days of scores or **Wind** for daytime means and peak gusts in mph. Select a day to update the list and chart. The panel also shows the highest gust for the full local date. The remaining hours today receive individual scores only. This keeps short evening windows separate from complete dates.

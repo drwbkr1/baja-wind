@@ -8,6 +8,14 @@
 4. Seek independent overnight evidence for the remaining northern free beach gaps. Check entrances, travel assumptions and whether close camps with different land cells actually experience the modeled wind contrast.
 5. Collect more independent weather episodes and locations before calibrating the atlas wind examples. Test performance when the calmer site changes, including the cost of choosing the windier one.
 
+## 2026-12-15 UTC · Stage 18 · Interrupted forecast downloads
+
+**Problem.** After a second request timed out, a cached rebuild cleared the refresh warning while continuing to display the previous forecast. At 19 hours after initialization this could restore recommendations before the 24-hour age limit. A retry also downloaded the first 40 points again.
+
+**Recovery.** The [atlas refresh](operations.md#interrupted-forecast-downloads) keeps only validated batches for the same issue and point list. Unfinished work remains separate from complete forecasts. An offline rebuild retains the warning. A shared model point must return identical series across requests. The [Python example](learning.md#19-when-is-a-forecast-complete) illustrates why point counts and model times both matter.
+
+**Checks.** An isolated exercise used the 57-site roster and the December 14 12 UTC snapshot. We simulated a later issue and a dropped connection, with no new provider request or operational receipt. The retry needed only the remaining 17 points. Offline desktop and phone checks verified the original plan, paused comparisons, intact map and renewed verification after recovery. Tests also covered interrupted file writes, a changed roster, a new model cycle, conflicting grid data and corrupted downloads. This exercise leaves the station schedule and research archive unchanged.
+
 ## 2026-12-15 UTC · Stage 17 · When does the wind change?
 
 **Atlas.** A replayed warning gave a date and a score drop but left out that it applied from 2 to 4 AM. [Review plan](operations.md#reading-a-wind-warning) now shows the local interval, original and alert scores, and forecast wind and gusts when available. A newer forecast is checked for those same hours. The first warning remains in place. No new data fields are required in saved plans.

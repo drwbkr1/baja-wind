@@ -1,4 +1,5 @@
 """Offline checks for campsite forecast selection and provider responses."""
+import gzip
 from datetime import datetime, timedelta
 import json
 from pathlib import Path
@@ -7,6 +8,7 @@ import unittest
 from unittest.mock import patch
 from urllib.parse import parse_qs, urlsplit
 
+import outlook as api
 from outlook import eligible_run, outlook, parse_run, weather_point
 
 
@@ -81,7 +83,7 @@ class ForecastResponse(unittest.TestCase):
             clock.return_value += timedelta(hours=12)
             fetch.side_effect = TimeoutError
             self.assertEqual(outlook(folder, rows, True), dict(first, failed=True))
-            self.assertEqual(outlook(folder, rows), first)
+            self.assertEqual(outlook(folder, rows), dict(first, failed=True))
             self.assertEqual(len(list((folder/"forecasts").glob("*.json.gz"))), 1)
             rows[0]["lat"] += 1
             with self.assertRaisesRegex(RuntimeError, "Previous atlas left intact"):
@@ -151,6 +153,197 @@ class ForecastResponse(unittest.TestCase):
                 cells[1]["hourly"][field][lead] = value
                 with self.assertRaises(ValueError):
                     self.parse(cells)
+
+
+class RefreshRecovery(unittest.TestCase):
+    init = datetime(2026, 12, 31, 12)
+
+    def setUp(self):
+        temp = TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name)
+        self.cache = self.root/"forecasts"
+        self.rows = [dict(id="bc-"+str(i), lat=27+i/100, lon=-113.0, forecast_point="rounded")
+                     for i in range(41)]
+        self.time = self.init+timedelta(hours=7)
+        self.requests = []
+        for target,func in [("outlook.fetch",self.fetch),("outlook.now",lambda:self.time)]:
+            mock = patch(target, side_effect=func)
+            mock.start()
+            self.addCleanup(mock.stop)
+
+    def fetch(self, url):
+        q = parse_qs(urlsplit(url).query)
+        points = list(zip(q["latitude"][0].split(","),q["longitude"][0].split(",")))
+        t = datetime.fromisoformat(q["run"][0])
+        self.requests.append((t,len(points)))
+        times = [(t+timedelta(hours=i)).isoformat(timespec="minutes") for i in range(216)]
+        cells = []
+        for i,(lat,lon) in enumerate(points):
+            cells.append(dict(location_id=i,latitude=float(lat),longitude=float(lon),utc_offset_seconds=0,
+                              hourly_units=dict(zip(api.FIELDS,["km/h","°","km/h"])),
+                              hourly=dict(time=times,wind_speed_10m=[t.day]*216,
+                                          wind_direction_10m=[0]*216,wind_gusts_10m=[None]+[35]*215)))
+        return json.dumps(cells).encode()
+
+    def interrupt(self, error=TimeoutError):
+        def drop(url):
+            if len(self.requests)==1:
+                raise error("No signal")
+            return self.fetch(url)
+        self.requests.clear()
+        with patch("outlook.fetch", side_effect=drop):
+            return outlook(self.root,self.rows,True)
+
+    def pending(self):
+        path, = (self.cache/"pending").glob("*.json.gz")
+        return path
+
+    def test_resume_only_missing_group_across_year_boundary_and_preserve_receipt_times(self):
+        first = outlook(self.root,self.rows,True)
+        self.time += timedelta(hours=12)
+        self.assertEqual(self.interrupt(),dict(first,failed=True))
+        self.assertEqual(outlook(self.root,self.rows),dict(first,failed=True))
+        self.assertEqual(len(list(self.cache.glob("*.json.gz"))),1)
+        stage = self.pending()
+        partial = json.loads(gzip.decompress(stage.read_bytes()))
+        self.assertEqual(len(partial["batches"]),1)
+        captured = self.time.isoformat()+"Z"
+        self.time += timedelta(hours=2)
+        updated = outlook(self.root,self.rows,True)
+        self.assertEqual(self.requests,[(self.init+timedelta(hours=12),n) for n in (40,1)])
+        self.assertFalse(stage.exists())
+        self.assertEqual(updated["fetched"],self.time.isoformat()+"Z")
+        self.assertTrue(all(r["speed"]==[1]*216 for r in updated["data"].values()))
+        complete = json.loads(gzip.decompress((self.cache/stage.name).read_bytes()))
+        self.assertEqual(complete["batches"][0],partial["batches"][0])
+        self.assertEqual([b["fetched"] for b in complete["batches"]],[captured,updated["fetched"]])
+        self.assertEqual(outlook(self.root,self.rows),updated)
+
+    def test_interrupted_before_receipt_retains_warning_and_old_snapshot(self):
+        first = outlook(self.root,self.rows,True)
+        self.time += timedelta(hours=12)
+        with patch("outlook.fetch",side_effect=KeyboardInterrupt),self.assertRaises(KeyboardInterrupt):
+            outlook(self.root,self.rows,True)
+        self.assertEqual(outlook(self.root,self.rows),dict(first,failed=True))
+        self.time += timedelta(hours=12)
+        self.assertEqual(outlook(self.root,self.rows),dict(first,failed=True))
+        fresh = outlook(self.root,self.rows,True)
+        self.assertFalse(fresh["failed"])
+        self.assertEqual(fresh["init"],"2027-01-01T12:00:00Z")
+        self.time += timedelta(hours=12)
+        self.assertEqual(outlook(self.root,self.rows),fresh)
+
+    def test_no_partial_publication_even_when_all_batches_arrived(self):
+        write = api.atomic_write
+        def stop(path,body):
+            if path.parent==self.cache:
+                raise OSError("Disk unavailable")
+            write(path,body)
+        with patch("outlook.atomic_write",side_effect=stop),self.assertRaises(RuntimeError):
+            outlook(self.root,self.rows,True)
+        self.assertFalse(list(self.cache.glob("*.json.gz")))
+        with self.assertRaises(RuntimeError):
+            outlook(self.root,self.rows)
+        self.requests.clear()
+        self.time += timedelta(minutes=20)
+        restored = outlook(self.root,self.rows,True)
+        self.assertEqual(self.requests,[])
+        self.assertEqual(restored["fetched"],"2026-12-31T19:00:00Z")
+        self.assertEqual(len(restored["data"]),41)
+
+    def test_wrong_run_or_different_last_point_never_resumes_a_prefix(self):
+        with self.assertRaises(KeyboardInterrupt):
+            self.interrupt(KeyboardInterrupt)
+        stage = self.pending()
+        for change in ("roster","run"):
+            with self.subTest(change=change):
+                self.requests.clear()
+                rows = [dict(s) for s in self.rows]
+                if change=="roster":
+                    rows[-1]["lat"] += .01
+                else:
+                    self.time += timedelta(hours=12)
+                result = outlook(self.root,rows,True)
+                self.assertFalse(result["failed"])
+                self.assertEqual([n for _,n in self.requests],[40,1])
+                self.assertTrue(stage.exists())
+
+    def test_untrusted_staging_is_replaced_only_with_revalidated_data(self):
+        for field in ("body","url","fetched","points_sha256","truncated"):
+            with self.subTest(field=field):
+                with self.assertRaises(RuntimeError):
+                    self.interrupt()
+                stage = max((self.cache/"pending").glob("*.json.gz"))
+                saved = json.loads(gzip.decompress(stage.read_bytes()))
+                if field=="points_sha256":
+                    saved[field] = "wrong"
+                else:
+                    saved["batches"][0][field] = "2099-01-01T01:00:00Z"
+                stage.write_bytes(b"broken" if field=="truncated" else api.pack(saved))
+                self.requests.clear()
+                self.assertFalse(outlook(self.root,self.rows,True)["failed"])
+                self.assertEqual([n for _,n in self.requests],[40,1])
+                self.time += timedelta(hours=12)
+                # Change the last point to give the next case a cold cache.
+                self.rows[-1]["lat"] += .01
+
+    def test_do_not_replace_a_previous_atlas_after_a_roster_change(self):
+        outlook(self.root,self.rows,True)
+        previous = self.root/"index.html"
+        previous.write_text("Previous atlas")
+        self.rows[-1]["lat"] += .1
+        self.requests.clear()
+        with self.assertRaisesRegex(RuntimeError, "Previous atlas left intact"):
+            outlook(self.root,self.rows)
+        self.assertEqual(previous.read_text(),"Previous atlas")
+        self.assertFalse(self.requests)
+
+    def test_invalid_second_batch_never_publishes_or_replaces_the_first(self):
+        def invalid(url):
+            raw = self.fetch(url)
+            if len(self.requests)==1:
+                return raw
+            body = json.loads(raw)
+            body[0]["hourly"]["wind_gusts_10m"][-1] = None
+            return json.dumps(body).encode()
+        with patch("outlook.fetch",side_effect=invalid),self.assertRaises(RuntimeError):
+            outlook(self.root,self.rows,True)
+        self.assertFalse(list(self.cache.glob("*.json.gz")))
+        self.requests.clear()
+        result = outlook(self.root,self.rows,True)
+        self.assertEqual(self.requests,[(self.init,1)])
+        self.assertEqual(len(result["data"]),41)
+
+    def test_corrupt_final_cache_never_displaces_known_good_fallback(self):
+        first = outlook(self.root,self.rows,True)
+        self.time += timedelta(hours=12)
+        outlook(self.root,self.rows,True)
+        path = max(self.cache.glob("*.json.gz"))
+        record = json.loads(gzip.decompress(path.read_bytes()))
+        record["batches"][1]["fetched"] = (self.time-timedelta(minutes=1)).isoformat()+"Z"
+        path.write_bytes(api.pack(record))
+        self.assertEqual(outlook(self.root,self.rows),dict(first,failed=True))
+        self.requests.clear()
+        self.assertFalse(outlook(self.root,self.rows,True)["failed"])
+        self.assertEqual([n for _,n in self.requests],[40,1])
+
+    def test_conflicting_values_across_batches_require_a_fresh_set(self):
+        def overlap(url,conflict):
+            cells = json.loads(self.fetch(url))
+            if len(cells)==1:
+                cells[0]["latitude"] = self.rows[-2]["lat"]
+                if conflict:
+                    cells[0]["hourly"]["wind_direction_10m"][16] = 12
+            return json.dumps(cells).encode()
+        with patch("outlook.fetch",side_effect=lambda u:overlap(u,True)),self.assertRaises(RuntimeError):
+            outlook(self.root,self.rows,True)
+        self.assertFalse(list(self.cache.glob("*.json.gz")))
+        self.requests.clear()
+        with patch("outlook.fetch",side_effect=lambda u:overlap(u,False)):
+            good = outlook(self.root,self.rows,True)
+        self.assertEqual([n for _,n in self.requests],[40,1])
+        self.assertEqual(good["data"]["bc-39"]["direction"],good["data"]["bc-40"]["direction"])
 
 
 if __name__ == "__main__":

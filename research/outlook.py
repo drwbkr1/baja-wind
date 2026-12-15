@@ -80,29 +80,79 @@ def digest(data):
     return hashlib.sha256(data).hexdigest()
 
 
-def decode(snapshot, init, points):
+CACHE_ERRORS = (KeyError, ValueError, AttributeError, OSError, TypeError, EOFError, OverflowError, zlib.error)
+
+
+class GridConflict(ValueError):
+    """Two responses disagree about the same model point in one issue."""
+
+
+def decode(snapshot, init, points, *, partial=False):
     require(snapshot["init"] == init.isoformat()+"Z", "Wrong cached initialization")
-    require(len(snapshot["batches"]) == (len(points)+BATCH-1)//BATCH, "Missing forecast batch")
-    series = []
-    for i, b in enumerate(snapshot["batches"]):
+    # Completed snapshots from before resumable downloads have only the exact request URLs.
+    if partial or "points_sha256" in snapshot:
+        require(snapshot["points_sha256"] == digest(json.dumps(points).encode()), "Forecast roster changed")
+    batches = snapshot["batches"]
+    total = (len(points)+BATCH-1)//BATCH
+    require(isinstance(batches, list) and (len(batches)<=total if partial else len(batches)==total),
+            "Unexpected forecast batch count")
+    series, cells = [], {}
+    previous, clock = init, now()
+    for i, b in enumerate(batches):
         group = points[i*BATCH:(i+1)*BATCH]
         captured = datetime.strptime(b["fetched"], "%Y-%m-%dT%H:%M:%SZ")
-        require(init <= captured < init+timedelta(hours=24), "Invalid acquisition time")
+        require(previous <= captured < init+timedelta(hours=24) and captured <= clock,
+                "Invalid acquisition time")
+        previous = captured
         require(request_url(init, group) == b["url"], "Grid request mismatch")
         raw = b["body"].encode()
         require(digest(raw) == b["sha256"], "Forecast checksum mismatch")
-        series.extend(parse_run(raw, init, group))
-    return dict(zip(points, series))
+        for grid in parse_run(raw, init, group):
+            cell = grid["lat"], grid["lon"]
+            if cells.setdefault(cell, grid) != grid:
+                raise GridConflict("Conflicting values at a shared model point")
+            series.append(grid)
+    if not partial:
+        return dict(zip(points, series, strict=True))
 
 
-def download(init, points):
-    batches = []
-    for i in range(0, len(points), BATCH):
+def pack(snapshot):
+    return gzip.compress(json.dumps(snapshot, allow_nan=False).encode(), mtime=0)
+
+
+def download(init, points, pending):
+    """Persist a validated prefix. Only a complete snapshot may reach the atlas."""
+    pending.parent.mkdir(exist_ok=True)
+    version = digest(json.dumps(points).encode())
+    empty = dict(init=init.isoformat()+"Z", points_sha256=version, batches=[])
+    candidate = None
+    if pending.is_file():
+        try:
+            saved = json.loads(gzip.decompress(pending.read_bytes()))
+            decode(saved, init, points, partial=True)
+            candidate = saved
+        except CACHE_ERRORS:
+            print("Invalid pending outlook. Restarting this issue.")
+    if candidate is None:
+        # A durable marker also covers interruption during the first request.
+        atomic_write(pending, pack(empty))
+        candidate = dict(empty, batches=[])
+    batches = candidate["batches"]
+    if batches:
+        print("Validated forecast batches reused:", len(batches))
+    for i in range(len(batches)*BATCH, len(points), BATCH):
         url = request_url(init, points[i:i+BATCH])
         raw = fetch(url)
         batches.append(dict(url=url, sha256=digest(raw), body=raw.decode("utf-8"),
                             fetched=now().isoformat()+"Z"))
-    return dict(init=init.isoformat()+"Z", batches=batches)
+        try:
+            decode(candidate, init, points, partial=True)
+        except GridConflict:
+            # Neither side of a disagreement is authoritative. Retry both.
+            atomic_write(pending, pack(empty))
+            raise
+        atomic_write(pending, pack(candidate))
+    return candidate
 
 
 def outlook(folder, rows, refresh=False):
@@ -117,12 +167,14 @@ def outlook(folder, rows, refresh=False):
     current = eligible_run(now())
     newest = cache/(current.strftime("%Y%m%d_%H")+"_"+version+".json.gz")
 
+    pending = cache/"pending"/newest.name
+
     def read_snapshot(path):
         try:
             init = datetime.strptime(path.name[:11], "%Y%m%d_%H")
             candidate = json.loads(gzip.decompress(path.read_bytes()))
             return candidate, decode(candidate, init, points)
-        except (KeyError, ValueError, AttributeError, OSError, TypeError, EOFError, zlib.error):
+        except CACHE_ERRORS:
             print("Invalid cached outlook:", path.name)
             return None, None
 
@@ -131,26 +183,37 @@ def outlook(folder, rows, refresh=False):
     failed = cached and snapshot is None and not refresh
     if refresh and snapshot is None:
         try:
-            candidate = download(current, points)
+            candidate = download(current, points, pending)
             grids = decode(candidate, current, points)
-            atomic_write(newest, gzip.compress(json.dumps(candidate).encode(), mtime=0))
+            atomic_write(newest, pack(candidate))
             snapshot = candidate
+            try:
+                pending.unlink(missing_ok=True)
+            except OSError:
+                # A valid published snapshot always takes precedence over pending work.
+                print("Completed forecast retained. Pending copy could not be removed.")
         except Exception as e:
             # Avoid printing request URLs containing the private list of weather points.
             print("Forecast refresh failed:", type(e).__name__)
             failed = True
     if snapshot is None:
+        # An offline rebuild cannot clear a failed or interrupted update. Also
+        # retain the warning after rollover until a newer complete issue exists.
+        unfinished = max((p.name for p in pending.parent.glob("*_"+version+".json.gz")
+                          if p.name<=newest.name), default="")
         for path in sorted(cache.glob("*_"+version+".json.gz"), reverse=True):
             if path.name >= newest.name:
                 continue
             snapshot, grids = read_snapshot(path)
             if snapshot is not None:
+                failed = failed or unfinished>path.name
                 break
             failed = True
-    if not snapshot:
-        if refresh or failed:
-            raise RuntimeError("No complete forecast available. Previous atlas left intact.")
-        return None
+        if snapshot is None:
+            existing = (folder/"index.html").is_file() and any(cache.glob("*.json.gz"))
+            if existing or refresh or failed or unfinished:
+                raise RuntimeError("No complete matching forecast. Run with --refresh. Previous atlas left intact.")
+            return None
     data = {}
     for r in rows:
         if r["id"] in targets:

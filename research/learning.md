@@ -521,3 +521,37 @@ print("Distinct forecast cells by week", row["comparable_cell_weeks"])
 Five of nine warnings still had a full window to check. Only one of the five met the same test again. Those five represent four forecast cells counted separately by week, since two plans shared a cell. These counts describe changes between forecasts. They cannot establish that a warning was right or wrong.
 
 Try `morning`. How many first warnings happened at the last scheduled check? The [replay notes](stability.md#did-the-next-check-show-the-same-decline) explain what happens to each warning.
+
+## 19. When is a forecast complete?
+
+Imagine two requests for the same forecast run. The first returns 40 weather points and the second times out. You still have 17 records from yesterday. Adding them gives the expected count, but each camp must be compared using the same forecast run.
+
+This example uses invented point numbers and UTC times. Each tuple holds the model initialization, retrieval time and point numbers.
+
+```python
+from datetime import datetime
+
+expected = set(range(57))
+issue = "2027-01-02T00:00Z"
+first = (issue, "2027-01-02T06:15Z", set(range(40)))
+older = ("2027-01-01T12:00Z", "2027-01-01T19:10Z", set(range(40, 57)))
+retry = (issue, "2027-01-02T06:30Z", set(range(40, 57)))
+
+def ready_at(batches):
+    seen = set()
+    times = []
+    for run, fetched, points in batches:
+        if run != issue or seen.intersection(points):
+            return None
+        seen.update(points)
+        times.append(datetime.fromisoformat(fetched))
+    return max(times) if seen == expected else None
+
+print(ready_at([first]))
+print(ready_at([first, older]))
+print(ready_at([first, retry]))
+```
+
+Only the last combination works. All the data were available by 06:30 UTC even though the model started at midnight. The first response keeps its own 06:15 timestamp. An interrupted file write could delay actual publication further.
+
+The [real refresh](outlook.py) also verifies the exact requests, digests, units, forecast hours, coordinates and shared grid values. Distinct requested points may map to the same model point. In that case their wind series must agree. The [recovery guide](operations.md#interrupted-forecast-downloads) explains which files can be used offline.
