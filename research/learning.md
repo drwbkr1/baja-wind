@@ -555,3 +555,33 @@ print(ready_at([first, retry]))
 Only the last combination works. All the data were available by 06:30 UTC even though the model started at midnight. The first response keeps its own 06:15 timestamp. An interrupted file write could delay actual publication further.
 
 The [real refresh](outlook.py) also verifies the exact requests, digests, units, forecast hours, coordinates and shared grid values. Distinct requested points may map to the same model point. In that case their wind series must agree. The [recovery guide](operations.md#interrupted-forecast-downloads) explains which files can be used offline.
+
+## 20. What does a stricter rule cost?
+
+A forecast suggests moving four times. All four destinations turn out to be calmer. Before declaring success, check how often **staying** left us at the windier place.
+
+Try this with the [station replay](move_study.md). Run from the project root. Each row describes the same 22 three-day comparisons. Start at the station that was usually windier in October. Raise the minimum predicted improvement from zero to 2 mph.
+
+```python
+import csv
+
+with open("research/summary/move_study.csv", encoding="utf-8") as f:
+    rows = list(csv.DictReader(f))
+
+origin = "other"
+cost = 1.0
+for row in rows:
+    if (row["group"], row["origin"], row["method"]) != ("all", origin, "land"):
+        continue
+    n = int(row["n"])
+    moves = int(row["moves"])
+    net = float(row["net_mph"])
+    adjusted = net - cost * moves / n
+    print("Above", row["margin_mph"], "mph",
+          "helped", row["helped"], "hurt", row["hurt"], "missed", row["missed"],
+          "net after cost", round(adjusted, 2))
+```
+
+The zero margin gave ten helpful moves and one harmful move. At 2 mph, four helped and none hurt. We avoided one mistake and gave up six helpful moves. We missed 16 chances for some wind relief. A tiny difference counts here even if you would never pack up for it.
+
+The cost imagines that each move needs 1 mph of relief to be worth the effort. Divide the total cost by all 22 decisions because the average wind saving includes stays. Try `cost = 0` to reproduce the [figure](summary/move_study.svg). Then change `origin` to `"favorite"`. Why does the same rule look so different? The second run reuses the same observations. Never add the two sample sizes.

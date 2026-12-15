@@ -1,0 +1,286 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="410" height="574" viewBox="0 0 410 574" font-family="Arial,sans-serif" role="img" aria-labelledby="title desc">
+<title id="title">How often did moving reduce wind?</title>
+<desc id="desc">The same 22 November station comparisons from each starting point. At a forecast gain over 2 mph, moving from the usual favorite helped in 1 and hurt in 5. Moving from the other station helped in 4 and hurt in 0. Net savings include stays. No travel cost.</desc>
+<rect width="410" height="574" fill="#fbfcfa"/>
+<text x="16" y="24" text-anchor="start" font-size="12" font-weight="700" fill="#006556">BAJA WIND    /    NOV 2026    /    STATION REPLAY</text>
+<text x="16" y="54" text-anchor="start" font-size="24" font-weight="700" fill="#133935">When did moving help?</text>
+<text x="16" y="78" text-anchor="start" font-size="14" font-weight="400" fill="#405e5e">Move if predicted wind drops by more than the margin.</text>
+<text x="16" y="112" text-anchor="start" font-size="18" font-weight="700" fill="#133935">Start at the usually calmer station</text>
+<text x="16" y="136" text-anchor="start" font-size="13" font-weight="700" fill="#405e5e">Margin</text>
+<text x="88" y="136" text-anchor="start" font-size="13" font-weight="700" fill="#405e5e">22 decisions</text>
+<text x="249" y="136" text-anchor="start" font-size="13" font-weight="700" fill="#006556">Helped</text>
+<text x="303" y="136" text-anchor="start" font-size="13" font-weight="700" fill="#a24316">Hurt</text>
+<text x="393" y="136" text-anchor="end" font-size="13" font-weight="700" fill="#405e5e">Net mph</text>
+<text x="16" y="161" text-anchor="start" font-size="14" font-weight="400" fill="#133935">0 mph</text>
+<rect x="88" y="149" width="5" height="13" fill="#006556"/>
+<rect x="95" y="152" width="5" height="7" fill="#a24316"/>
+<rect x="102" y="152" width="5" height="7" fill="#a24316"/>
+<rect x="109" y="152" width="5" height="7" fill="#a24316"/>
+<rect x="116" y="152" width="5" height="7" fill="#a24316"/>
+<rect x="123" y="152" width="5" height="7" fill="#a24316"/>
+<rect x="130" y="152" width="5" height="7" fill="#a24316"/>
+<rect x="137" y="152" width="5" height="7" fill="#a24316"/>
+<rect x="144" y="152" width="5" height="7" fill="#a24316"/>
+<rect x="151" y="152" width="5" height="7" fill="#a24316"/>
+<rect x="158" y="152" width="5" height="7" fill="#a24316"/>
+<circle cx="167.5" cy="155.5" r="2" fill="#8ea6a1"/>
+<circle cx="174.5" cy="155.5" r="2" fill="#8ea6a1"/>
+<circle cx="181.5" cy="155.5" r="2" fill="#8ea6a1"/>
+<circle cx="188.5" cy="155.5" r="2" fill="#8ea6a1"/>
+<circle cx="195.5" cy="155.5" r="2" fill="#8ea6a1"/>
+<circle cx="202.5" cy="155.5" r="2" fill="#8ea6a1"/>
+<circle cx="209.5" cy="155.5" r="2" fill="#8ea6a1"/>
+<circle cx="216.5" cy="155.5" r="2" fill="#8ea6a1"/>
+<circle cx="223.5" cy="155.5" r="2" fill="#8ea6a1"/>
+<circle cx="230.5" cy="155.5" r="2" fill="#8ea6a1"/>
+<circle cx="237.5" cy="155.5" r="2" fill="#8ea6a1"/>
+<text x="270" y="161" text-anchor="middle" font-size="15" font-weight="700" fill="#006556">1</text>
+<text x="316" y="161" text-anchor="middle" font-size="15" font-weight="700" fill="#a24316">10</text>
+<text x="393" y="161" text-anchor="end" font-size="15" font-weight="400" fill="#133935">−1.23</text>
+<text x="16" y="187" text-anchor="start" font-size="14" font-weight="400" fill="#133935">1 mph</text>
+<rect x="88" y="175" width="5" height="13" fill="#006556"/>
+<rect x="95" y="178" width="5" height="7" fill="#a24316"/>
+<rect x="102" y="178" width="5" height="7" fill="#a24316"/>
+<rect x="109" y="178" width="5" height="7" fill="#a24316"/>
+<rect x="116" y="178" width="5" height="7" fill="#a24316"/>
+<rect x="123" y="178" width="5" height="7" fill="#a24316"/>
+<rect x="130" y="178" width="5" height="7" fill="#a24316"/>
+<rect x="137" y="178" width="5" height="7" fill="#a24316"/>
+<rect x="144" y="178" width="5" height="7" fill="#a24316"/>
+<rect x="151" y="178" width="5" height="7" fill="#a24316"/>
+<circle cx="160.5" cy="181.5" r="2" fill="#8ea6a1"/>
+<circle cx="167.5" cy="181.5" r="2" fill="#8ea6a1"/>
+<circle cx="174.5" cy="181.5" r="2" fill="#8ea6a1"/>
+<circle cx="181.5" cy="181.5" r="2" fill="#8ea6a1"/>
+<circle cx="188.5" cy="181.5" r="2" fill="#8ea6a1"/>
+<circle cx="195.5" cy="181.5" r="2" fill="#8ea6a1"/>
+<circle cx="202.5" cy="181.5" r="2" fill="#8ea6a1"/>
+<circle cx="209.5" cy="181.5" r="2" fill="#8ea6a1"/>
+<circle cx="216.5" cy="181.5" r="2" fill="#8ea6a1"/>
+<circle cx="223.5" cy="181.5" r="2" fill="#8ea6a1"/>
+<circle cx="230.5" cy="181.5" r="2" fill="#8ea6a1"/>
+<circle cx="237.5" cy="181.5" r="2" fill="#8ea6a1"/>
+<text x="270" y="187" text-anchor="middle" font-size="15" font-weight="700" fill="#006556">1</text>
+<text x="316" y="187" text-anchor="middle" font-size="15" font-weight="700" fill="#a24316">9</text>
+<text x="393" y="187" text-anchor="end" font-size="15" font-weight="400" fill="#133935">−1.04</text>
+<rect x="9" y="196" width="392" height="24" rx="4" fill="#e3efed"/>
+<text x="16" y="213" text-anchor="start" font-size="14" font-weight="700" fill="#133935">2 mph</text>
+<rect x="88" y="201" width="5" height="13" fill="#006556"/>
+<rect x="95" y="204" width="5" height="7" fill="#a24316"/>
+<rect x="102" y="204" width="5" height="7" fill="#a24316"/>
+<rect x="109" y="204" width="5" height="7" fill="#a24316"/>
+<rect x="116" y="204" width="5" height="7" fill="#a24316"/>
+<rect x="123" y="204" width="5" height="7" fill="#a24316"/>
+<circle cx="132.5" cy="207.5" r="2" fill="#8ea6a1"/>
+<circle cx="139.5" cy="207.5" r="2" fill="#8ea6a1"/>
+<circle cx="146.5" cy="207.5" r="2" fill="#8ea6a1"/>
+<circle cx="153.5" cy="207.5" r="2" fill="#8ea6a1"/>
+<circle cx="160.5" cy="207.5" r="2" fill="#8ea6a1"/>
+<circle cx="167.5" cy="207.5" r="2" fill="#8ea6a1"/>
+<circle cx="174.5" cy="207.5" r="2" fill="#8ea6a1"/>
+<circle cx="181.5" cy="207.5" r="2" fill="#8ea6a1"/>
+<circle cx="188.5" cy="207.5" r="2" fill="#8ea6a1"/>
+<circle cx="195.5" cy="207.5" r="2" fill="#8ea6a1"/>
+<circle cx="202.5" cy="207.5" r="2" fill="#8ea6a1"/>
+<circle cx="209.5" cy="207.5" r="2" fill="#8ea6a1"/>
+<circle cx="216.5" cy="207.5" r="2" fill="#8ea6a1"/>
+<circle cx="223.5" cy="207.5" r="2" fill="#8ea6a1"/>
+<circle cx="230.5" cy="207.5" r="2" fill="#8ea6a1"/>
+<circle cx="237.5" cy="207.5" r="2" fill="#8ea6a1"/>
+<text x="270" y="213" text-anchor="middle" font-size="15" font-weight="700" fill="#006556">1</text>
+<text x="316" y="213" text-anchor="middle" font-size="15" font-weight="700" fill="#a24316">5</text>
+<text x="393" y="213" text-anchor="end" font-size="15" font-weight="700" fill="#133935">−0.24</text>
+<text x="16" y="239" text-anchor="start" font-size="14" font-weight="400" fill="#133935">3 mph</text>
+<rect x="88" y="227" width="5" height="13" fill="#006556"/>
+<rect x="95" y="230" width="5" height="7" fill="#a24316"/>
+<rect x="102" y="230" width="5" height="7" fill="#a24316"/>
+<rect x="109" y="230" width="5" height="7" fill="#a24316"/>
+<circle cx="118.5" cy="233.5" r="2" fill="#8ea6a1"/>
+<circle cx="125.5" cy="233.5" r="2" fill="#8ea6a1"/>
+<circle cx="132.5" cy="233.5" r="2" fill="#8ea6a1"/>
+<circle cx="139.5" cy="233.5" r="2" fill="#8ea6a1"/>
+<circle cx="146.5" cy="233.5" r="2" fill="#8ea6a1"/>
+<circle cx="153.5" cy="233.5" r="2" fill="#8ea6a1"/>
+<circle cx="160.5" cy="233.5" r="2" fill="#8ea6a1"/>
+<circle cx="167.5" cy="233.5" r="2" fill="#8ea6a1"/>
+<circle cx="174.5" cy="233.5" r="2" fill="#8ea6a1"/>
+<circle cx="181.5" cy="233.5" r="2" fill="#8ea6a1"/>
+<circle cx="188.5" cy="233.5" r="2" fill="#8ea6a1"/>
+<circle cx="195.5" cy="233.5" r="2" fill="#8ea6a1"/>
+<circle cx="202.5" cy="233.5" r="2" fill="#8ea6a1"/>
+<circle cx="209.5" cy="233.5" r="2" fill="#8ea6a1"/>
+<circle cx="216.5" cy="233.5" r="2" fill="#8ea6a1"/>
+<circle cx="223.5" cy="233.5" r="2" fill="#8ea6a1"/>
+<circle cx="230.5" cy="233.5" r="2" fill="#8ea6a1"/>
+<circle cx="237.5" cy="233.5" r="2" fill="#8ea6a1"/>
+<text x="270" y="239" text-anchor="middle" font-size="15" font-weight="700" fill="#006556">1</text>
+<text x="316" y="239" text-anchor="middle" font-size="15" font-weight="700" fill="#a24316">3</text>
+<text x="393" y="239" text-anchor="end" font-size="15" font-weight="400" fill="#133935">−0.10</text>
+<text x="16" y="265" text-anchor="start" font-size="14" font-weight="400" fill="#133935">5 mph</text>
+<rect x="88" y="253" width="5" height="13" fill="#006556"/>
+<rect x="95" y="256" width="5" height="7" fill="#a24316"/>
+<circle cx="104.5" cy="259.5" r="2" fill="#8ea6a1"/>
+<circle cx="111.5" cy="259.5" r="2" fill="#8ea6a1"/>
+<circle cx="118.5" cy="259.5" r="2" fill="#8ea6a1"/>
+<circle cx="125.5" cy="259.5" r="2" fill="#8ea6a1"/>
+<circle cx="132.5" cy="259.5" r="2" fill="#8ea6a1"/>
+<circle cx="139.5" cy="259.5" r="2" fill="#8ea6a1"/>
+<circle cx="146.5" cy="259.5" r="2" fill="#8ea6a1"/>
+<circle cx="153.5" cy="259.5" r="2" fill="#8ea6a1"/>
+<circle cx="160.5" cy="259.5" r="2" fill="#8ea6a1"/>
+<circle cx="167.5" cy="259.5" r="2" fill="#8ea6a1"/>
+<circle cx="174.5" cy="259.5" r="2" fill="#8ea6a1"/>
+<circle cx="181.5" cy="259.5" r="2" fill="#8ea6a1"/>
+<circle cx="188.5" cy="259.5" r="2" fill="#8ea6a1"/>
+<circle cx="195.5" cy="259.5" r="2" fill="#8ea6a1"/>
+<circle cx="202.5" cy="259.5" r="2" fill="#8ea6a1"/>
+<circle cx="209.5" cy="259.5" r="2" fill="#8ea6a1"/>
+<circle cx="216.5" cy="259.5" r="2" fill="#8ea6a1"/>
+<circle cx="223.5" cy="259.5" r="2" fill="#8ea6a1"/>
+<circle cx="230.5" cy="259.5" r="2" fill="#8ea6a1"/>
+<circle cx="237.5" cy="259.5" r="2" fill="#8ea6a1"/>
+<text x="270" y="265" text-anchor="middle" font-size="15" font-weight="700" fill="#006556">1</text>
+<text x="316" y="265" text-anchor="middle" font-size="15" font-weight="700" fill="#a24316">1</text>
+<text x="393" y="265" text-anchor="end" font-size="15" font-weight="400" fill="#133935">+0.04</text>
+<text x="16" y="308" text-anchor="start" font-size="18" font-weight="700" fill="#133935">Start at the other station</text>
+<text x="16" y="332" text-anchor="start" font-size="13" font-weight="700" fill="#405e5e">Margin</text>
+<text x="88" y="332" text-anchor="start" font-size="13" font-weight="700" fill="#405e5e">22 decisions</text>
+<text x="249" y="332" text-anchor="start" font-size="13" font-weight="700" fill="#006556">Helped</text>
+<text x="303" y="332" text-anchor="start" font-size="13" font-weight="700" fill="#a24316">Hurt</text>
+<text x="393" y="332" text-anchor="end" font-size="13" font-weight="700" fill="#405e5e">Net mph</text>
+<text x="16" y="357" text-anchor="start" font-size="14" font-weight="400" fill="#133935">0 mph</text>
+<rect x="88" y="345" width="5" height="13" fill="#006556"/>
+<rect x="95" y="345" width="5" height="13" fill="#006556"/>
+<rect x="102" y="345" width="5" height="13" fill="#006556"/>
+<rect x="109" y="345" width="5" height="13" fill="#006556"/>
+<rect x="116" y="345" width="5" height="13" fill="#006556"/>
+<rect x="123" y="345" width="5" height="13" fill="#006556"/>
+<rect x="130" y="345" width="5" height="13" fill="#006556"/>
+<rect x="137" y="345" width="5" height="13" fill="#006556"/>
+<rect x="144" y="345" width="5" height="13" fill="#006556"/>
+<rect x="151" y="345" width="5" height="13" fill="#006556"/>
+<rect x="158" y="348" width="5" height="7" fill="#a24316"/>
+<circle cx="167.5" cy="351.5" r="2" fill="#8ea6a1"/>
+<circle cx="174.5" cy="351.5" r="2" fill="#8ea6a1"/>
+<circle cx="181.5" cy="351.5" r="2" fill="#8ea6a1"/>
+<circle cx="188.5" cy="351.5" r="2" fill="#8ea6a1"/>
+<circle cx="195.5" cy="351.5" r="2" fill="#8ea6a1"/>
+<circle cx="202.5" cy="351.5" r="2" fill="#8ea6a1"/>
+<circle cx="209.5" cy="351.5" r="2" fill="#8ea6a1"/>
+<circle cx="216.5" cy="351.5" r="2" fill="#8ea6a1"/>
+<circle cx="223.5" cy="351.5" r="2" fill="#8ea6a1"/>
+<circle cx="230.5" cy="351.5" r="2" fill="#8ea6a1"/>
+<circle cx="237.5" cy="351.5" r="2" fill="#8ea6a1"/>
+<text x="270" y="357" text-anchor="middle" font-size="15" font-weight="700" fill="#006556">10</text>
+<text x="316" y="357" text-anchor="middle" font-size="15" font-weight="700" fill="#a24316">1</text>
+<text x="393" y="357" text-anchor="end" font-size="15" font-weight="400" fill="#133935">+2.04</text>
+<text x="16" y="383" text-anchor="start" font-size="14" font-weight="400" fill="#133935">1 mph</text>
+<rect x="88" y="371" width="5" height="13" fill="#006556"/>
+<rect x="95" y="371" width="5" height="13" fill="#006556"/>
+<rect x="102" y="371" width="5" height="13" fill="#006556"/>
+<rect x="109" y="371" width="5" height="13" fill="#006556"/>
+<rect x="116" y="371" width="5" height="13" fill="#006556"/>
+<rect x="123" y="371" width="5" height="13" fill="#006556"/>
+<rect x="130" y="371" width="5" height="13" fill="#006556"/>
+<rect x="137" y="371" width="5" height="13" fill="#006556"/>
+<rect x="144" y="374" width="5" height="7" fill="#a24316"/>
+<circle cx="153.5" cy="377.5" r="2" fill="#8ea6a1"/>
+<circle cx="160.5" cy="377.5" r="2" fill="#8ea6a1"/>
+<circle cx="167.5" cy="377.5" r="2" fill="#8ea6a1"/>
+<circle cx="174.5" cy="377.5" r="2" fill="#8ea6a1"/>
+<circle cx="181.5" cy="377.5" r="2" fill="#8ea6a1"/>
+<circle cx="188.5" cy="377.5" r="2" fill="#8ea6a1"/>
+<circle cx="195.5" cy="377.5" r="2" fill="#8ea6a1"/>
+<circle cx="202.5" cy="377.5" r="2" fill="#8ea6a1"/>
+<circle cx="209.5" cy="377.5" r="2" fill="#8ea6a1"/>
+<circle cx="216.5" cy="377.5" r="2" fill="#8ea6a1"/>
+<circle cx="223.5" cy="377.5" r="2" fill="#8ea6a1"/>
+<circle cx="230.5" cy="377.5" r="2" fill="#8ea6a1"/>
+<circle cx="237.5" cy="377.5" r="2" fill="#8ea6a1"/>
+<text x="270" y="383" text-anchor="middle" font-size="15" font-weight="700" fill="#006556">8</text>
+<text x="316" y="383" text-anchor="middle" font-size="15" font-weight="700" fill="#a24316">1</text>
+<text x="393" y="383" text-anchor="end" font-size="15" font-weight="400" fill="#133935">+1.69</text>
+<rect x="9" y="392" width="392" height="24" rx="4" fill="#e3efed"/>
+<text x="16" y="409" text-anchor="start" font-size="14" font-weight="700" fill="#133935">2 mph</text>
+<rect x="88" y="397" width="5" height="13" fill="#006556"/>
+<rect x="95" y="397" width="5" height="13" fill="#006556"/>
+<rect x="102" y="397" width="5" height="13" fill="#006556"/>
+<rect x="109" y="397" width="5" height="13" fill="#006556"/>
+<circle cx="118.5" cy="403.5" r="2" fill="#8ea6a1"/>
+<circle cx="125.5" cy="403.5" r="2" fill="#8ea6a1"/>
+<circle cx="132.5" cy="403.5" r="2" fill="#8ea6a1"/>
+<circle cx="139.5" cy="403.5" r="2" fill="#8ea6a1"/>
+<circle cx="146.5" cy="403.5" r="2" fill="#8ea6a1"/>
+<circle cx="153.5" cy="403.5" r="2" fill="#8ea6a1"/>
+<circle cx="160.5" cy="403.5" r="2" fill="#8ea6a1"/>
+<circle cx="167.5" cy="403.5" r="2" fill="#8ea6a1"/>
+<circle cx="174.5" cy="403.5" r="2" fill="#8ea6a1"/>
+<circle cx="181.5" cy="403.5" r="2" fill="#8ea6a1"/>
+<circle cx="188.5" cy="403.5" r="2" fill="#8ea6a1"/>
+<circle cx="195.5" cy="403.5" r="2" fill="#8ea6a1"/>
+<circle cx="202.5" cy="403.5" r="2" fill="#8ea6a1"/>
+<circle cx="209.5" cy="403.5" r="2" fill="#8ea6a1"/>
+<circle cx="216.5" cy="403.5" r="2" fill="#8ea6a1"/>
+<circle cx="223.5" cy="403.5" r="2" fill="#8ea6a1"/>
+<circle cx="230.5" cy="403.5" r="2" fill="#8ea6a1"/>
+<circle cx="237.5" cy="403.5" r="2" fill="#8ea6a1"/>
+<text x="270" y="409" text-anchor="middle" font-size="15" font-weight="700" fill="#006556">4</text>
+<text x="316" y="409" text-anchor="middle" font-size="15" font-weight="700" fill="#a24316">0</text>
+<text x="393" y="409" text-anchor="end" font-size="15" font-weight="700" fill="#133935">+1.11</text>
+<text x="16" y="435" text-anchor="start" font-size="14" font-weight="400" fill="#133935">3 mph</text>
+<rect x="88" y="423" width="5" height="13" fill="#006556"/>
+<rect x="95" y="423" width="5" height="13" fill="#006556"/>
+<rect x="102" y="423" width="5" height="13" fill="#006556"/>
+<rect x="109" y="423" width="5" height="13" fill="#006556"/>
+<circle cx="118.5" cy="429.5" r="2" fill="#8ea6a1"/>
+<circle cx="125.5" cy="429.5" r="2" fill="#8ea6a1"/>
+<circle cx="132.5" cy="429.5" r="2" fill="#8ea6a1"/>
+<circle cx="139.5" cy="429.5" r="2" fill="#8ea6a1"/>
+<circle cx="146.5" cy="429.5" r="2" fill="#8ea6a1"/>
+<circle cx="153.5" cy="429.5" r="2" fill="#8ea6a1"/>
+<circle cx="160.5" cy="429.5" r="2" fill="#8ea6a1"/>
+<circle cx="167.5" cy="429.5" r="2" fill="#8ea6a1"/>
+<circle cx="174.5" cy="429.5" r="2" fill="#8ea6a1"/>
+<circle cx="181.5" cy="429.5" r="2" fill="#8ea6a1"/>
+<circle cx="188.5" cy="429.5" r="2" fill="#8ea6a1"/>
+<circle cx="195.5" cy="429.5" r="2" fill="#8ea6a1"/>
+<circle cx="202.5" cy="429.5" r="2" fill="#8ea6a1"/>
+<circle cx="209.5" cy="429.5" r="2" fill="#8ea6a1"/>
+<circle cx="216.5" cy="429.5" r="2" fill="#8ea6a1"/>
+<circle cx="223.5" cy="429.5" r="2" fill="#8ea6a1"/>
+<circle cx="230.5" cy="429.5" r="2" fill="#8ea6a1"/>
+<circle cx="237.5" cy="429.5" r="2" fill="#8ea6a1"/>
+<text x="270" y="435" text-anchor="middle" font-size="15" font-weight="700" fill="#006556">4</text>
+<text x="316" y="435" text-anchor="middle" font-size="15" font-weight="700" fill="#a24316">0</text>
+<text x="393" y="435" text-anchor="end" font-size="15" font-weight="400" fill="#133935">+1.11</text>
+<text x="16" y="461" text-anchor="start" font-size="14" font-weight="400" fill="#133935">5 mph</text>
+<rect x="88" y="449" width="5" height="13" fill="#006556"/>
+<circle cx="97.5" cy="455.5" r="2" fill="#8ea6a1"/>
+<circle cx="104.5" cy="455.5" r="2" fill="#8ea6a1"/>
+<circle cx="111.5" cy="455.5" r="2" fill="#8ea6a1"/>
+<circle cx="118.5" cy="455.5" r="2" fill="#8ea6a1"/>
+<circle cx="125.5" cy="455.5" r="2" fill="#8ea6a1"/>
+<circle cx="132.5" cy="455.5" r="2" fill="#8ea6a1"/>
+<circle cx="139.5" cy="455.5" r="2" fill="#8ea6a1"/>
+<circle cx="146.5" cy="455.5" r="2" fill="#8ea6a1"/>
+<circle cx="153.5" cy="455.5" r="2" fill="#8ea6a1"/>
+<circle cx="160.5" cy="455.5" r="2" fill="#8ea6a1"/>
+<circle cx="167.5" cy="455.5" r="2" fill="#8ea6a1"/>
+<circle cx="174.5" cy="455.5" r="2" fill="#8ea6a1"/>
+<circle cx="181.5" cy="455.5" r="2" fill="#8ea6a1"/>
+<circle cx="188.5" cy="455.5" r="2" fill="#8ea6a1"/>
+<circle cx="195.5" cy="455.5" r="2" fill="#8ea6a1"/>
+<circle cx="202.5" cy="455.5" r="2" fill="#8ea6a1"/>
+<circle cx="209.5" cy="455.5" r="2" fill="#8ea6a1"/>
+<circle cx="216.5" cy="455.5" r="2" fill="#8ea6a1"/>
+<circle cx="223.5" cy="455.5" r="2" fill="#8ea6a1"/>
+<circle cx="230.5" cy="455.5" r="2" fill="#8ea6a1"/>
+<circle cx="237.5" cy="455.5" r="2" fill="#8ea6a1"/>
+<text x="270" y="461" text-anchor="middle" font-size="15" font-weight="700" fill="#006556">1</text>
+<text x="316" y="461" text-anchor="middle" font-size="15" font-weight="700" fill="#a24316">0</text>
+<text x="393" y="461" text-anchor="end" font-size="15" font-weight="400" fill="#133935">+0.46</text>
+<text x="16" y="500" text-anchor="start" font-size="14" font-weight="400" fill="#405e5e">Tall bars helped. Short bars hurt. Dots show stays.</text>
+<text x="16" y="521" text-anchor="start" font-size="14" font-weight="400" fill="#405e5e">Positive net mph means less wind on average across</text>
+<text x="16" y="540" text-anchor="start" font-size="14" font-weight="400" fill="#405e5e">all 22 comparisons. No driving cost included.</text>
+<text x="16" y="562" text-anchor="start" font-size="12" font-weight="400" fill="#405e5e">ECMWF IFS land via Open-Meteo   ·   SMN, CONAGUA</text>
+</svg>

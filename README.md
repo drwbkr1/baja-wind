@@ -2,6 +2,8 @@
 
 Can a seven-day wind forecast help a van camper choose between a few days here and a few days farther down the Baja California peninsula?
 
+**Stage 19 · When did moving help?** In a [replay of 22 station comparisons](research/move_study.md), the land forecast suggested six moves away from the usually calmer station with a predicted improvement above 2 mph. Five led to more wind. From the other station all four suggested moves helped, but staying missed some wind relief in 16 cases. [See the tradeoff](research/summary/move_study.svg) or [try different margins in Python](research/learning.md#20-what-does-a-stricter-rule-cost). The planner still uses comfort and travel effort.
+
 **Stage 18 · What happens when the connection drops?** The [forecast refresh](research/operations.md#interrupted-forecast-downloads) now keeps validated downloads for the next retry. The atlas can still show the last complete forecast. An offline rebuild keeps new picks and plan checks paused until a complete update arrives. [Try a short Python example](research/learning.md#19-when-is-a-forecast-complete).
 
 **Stage 17 · When is the wind expected to get worse?** Open **Review plan** to see the [exact local hours](research/operations.md#reading-a-wind-warning) that triggered a warning. A newer atlas can show how those hours have changed without dropping the warning or replacing your plan. In the [autumn replay](research/stability.md#did-the-next-check-show-the-same-decline), four of nine warning windows had passed by the next check. [Explore the counts in Python](research/learning.md#18-is-the-same-warning-still-in-the-next-forecast).

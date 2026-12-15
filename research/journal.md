@@ -6,7 +6,15 @@
 2. Track forecast eligibility against the frozen [winter protocol](protocol.md) and report attrition at follow-up.
 3. Preserve Ensenada for a new location test. Check the CICESE instruments, terms, units and averaging periods before designing a comparison within the shared grid cell. Check exposure and continuity at Santa Rosalía. Seek additional geographic groups for testing whether the grid selection benefit survives outside the original pairs. Keep this separate from the winter benchmark.
 4. Seek independent overnight evidence for the remaining northern free beach gaps. Check entrances, travel assumptions and whether close camps with different land cells actually experience the modeled wind contrast.
-5. Collect more independent weather episodes and locations before calibrating the atlas wind examples. Test performance when the calmer site changes, including the cost of choosing the windier one.
+5. Collect more independent weather episodes and locations before calibrating the atlas wind examples. The autumn replay had just two changes in which station was calmer. Seek cases with larger changes and simultaneous measurements, then compare comfortable hours after travel against staying.
+
+## 2026-12-15 UTC · Stage 19 · Would leaving have helped?
+
+**Finding.** The [station replay](move_study.md) started at each end of the same pairs in turn. Requiring more than 2 mph of predicted relief, land IFS suggested six moves away from the usual favorite. Five hurt. The one benefit was under 1 mph and came from a window missing one reading. From the partner, all four moves helped. Raising the margin from zero gave up six helpful moves to avoid one harmful move in that direction.
+
+**Implication.** October local averages identified the calmer station in 20 of 22 comparisons. Adding geography to the direction model improved ranking counts but saved less wind at the 2 mph margin from both starting points. The [Python exercise](learning.md#20-what-does-a-stricter-rule-cost) separates avoided mistakes from missed opportunities. The station sample cannot justify changing the atlas.
+
+**Checks.** Regenerating predictors from the frozen sources reproduced the joined comparisons. A separate calculation using raw wind speeds and archived regression fits verified all 810 aggregate rows. The sensitivity checks used complete hours, the 100 km limit, a reduced training panel, individual regions and separate weeks. No new observations entered the experiment. Winter enrollment and the independent location reserve remain separate.
 
 ## 2026-12-15 UTC · Stage 18 · Interrupted forecast downloads
 
