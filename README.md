@@ -2,7 +2,9 @@
 
 Can a seven-day wind forecast help a van camper choose between a few days here and a few days farther down the Baja California peninsula?
 
-**Stage 5 · Campsite comparisons.** The offline atlas opens with [three wind picks](research/operations.md#top-wind-picks) for the next full local day. Select a pick to locate it on the map and inspect the forecast. Choose **Free beach camps** to narrow the comparison to beachside camping leads with reports of no charge. Confirm vehicle access, fees and overnight permission locally.
+**Stage 6 · Stay or move?** In the offline atlas, choose **Compare camps** or **Plan from here**. The [relocation planner](research/operations.md#stable-relocation-plans) compares your current camp with free camps within 100 km over the next three full days by default. A move needs a sustained improvement that justifies the distance. **Save plan** keeps that decision through changes in the daily rankings. Reload the updated atlas to check for a major decline at the planned camp.
+
+The [three daily wind picks](research/operations.md#top-wind-picks) let you explore the forecast independently. Select a pick to locate it on the map. Choose **Free beach camps** to narrow the comparison to beachside camping leads with reports of no charge. Distances are straight lines. Confirm driving time, vehicle access, fees and overnight permission locally.
 
 [Daytime](research/operations.md#wind-comfort) covers 9 AM to 5 PM local time. General gives those hours 75% of the weight by default. Both scores run from 0 to 100, with higher values indicating calmer conditions. **Score settings** previews how changing your wind and gust preferences affects the selected date. Switch to **Wind** to see the forecast in mph. These are provisional preference scores and have yet to be tested against campers' experience.
 
@@ -34,7 +36,7 @@ Python 3.12, standard library only. The tests use synthetic cases and the public
 
 ```sh
 python -m unittest discover -s research -v
-node --test research/test_wind.js
+node --test research/test_wind.js research/test_planner.js research/test_review.js
 ```
 
 Node.js is only needed to run the browser calculation tests. To collect a snapshot and evaluate the pilot, run these commands in order. Use a fresh folder for new observations. The 90-day reports roll forward. **Exact reconstruction requires the original December 14 snapshot**, which is stored privately. Fresh reports will eventually lack the study dates. The scoring script is specific to the study period and station roster.

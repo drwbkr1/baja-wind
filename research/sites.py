@@ -100,6 +100,8 @@ def build(folder=ROOT, refresh=False):
                              geometry=dict(type="Point", coordinates=list(reversed(loc)))))
     template = Path(__file__).with_name("sites.html").read_text(encoding="utf-8")
     template = template.replace("/* WIND_MODULE */", Path(__file__).with_name("wind.js").read_text(encoding="utf-8"))
+    template = template.replace("/* PLANNER_MODULE */", Path(__file__).with_name("planner.js").read_text(encoding="utf-8"))
+    template = template.replace("/* PLANNER_UI */", Path(__file__).with_name("planner-ui.js").read_text(encoding="utf-8"))
     payload = dict(sites=rows, shapes=background(folder), stations=stations, asof=as_of, forecast=forecast)
     page = template.replace("__CATALOG__",json.dumps(payload,ensure_ascii=False).replace("<","\\u003c"))
     atomic_write(folder/"campsites.geojson", json.dumps(

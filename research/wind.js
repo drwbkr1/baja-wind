@@ -96,7 +96,8 @@ const Wind = (() => {
         days.at(-1).hours.push({...stamp,lead,speed:mph(g.speed[lead]),gust:mph(g.gust[lead]),
           direction:g.direction[lead],utc:times[i]});
       });
-      days.length=Math.min(days.length,8);
+      // One extra local date can be needed across the BC/BCS midnight boundary.
+      days.length=Math.min(days.length,9);
       for(const [i,d] of days.entries()){
         // The remainder of the current day may contain no more daylight hours.
         const period=i===0?d.hours:d.hours.filter(isDay);
@@ -104,7 +105,7 @@ const Wind = (() => {
         d.comfort=comfort(d.hours,i===0,prefs);
         Object.assign(d,summary(period));
       }
-      bySite[s.id]={days,km:g.km,cell:key,shares:groups.get(key)};
+      bySite[s.id]={days:days.slice(0,8),extraDate:days[8],km:g.km,cell:key,shares:groups.get(key)};
     }
     const reason=badClock?'Check device time':age>=fc.hours?'Expired forecast':stale?'Old forecast':
       fc.failed?'Refresh failed':'';

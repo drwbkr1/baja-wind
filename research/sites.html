@@ -147,10 +147,59 @@ svg.plot{cursor:crosshair;height:auto;fill:#4c6664;font-size:12px;margin-top:4px
 @media(min-width:1001px) and (max-width:1400px){nav{gap:7px}nav select,nav button{font-size:13px;padding:8px 6px}nav label{font-size:12px}input[type=search]{font-size:14px;min-width:135px}#detail{padding:14px}}
 @media(max-width:1000px){.grid{grid-template-columns:1fr 1fr}.grid>article{height:auto;grid-column:1/-1}.grid>section{height:470px}}
 @media(max-width:630px){.grid{display:flex;flex-direction:column;gap:9px}.grid>section{height:400px}.grid>section#panel{height:215px}nav{gap:6px}nav>*{max-width:100%}input[type=search]{flex-basis:100%}main{padding:16px}header small{display:none}article{padding:15px}#legend{gap:9px}}
+#trip,.trip-row,.trip-actions,.trip-inputs label,.compare-cards,.trip-metrics,.trip-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#trip{border:1px solid #adc9be;border-radius:12px;background:#e6f0e9;padding:12px 15px;margin:12px 0 15px;gap:12px}
+#trip[data-state=worse],#trip[data-state=paused],#trip[data-state=access],#trip[data-state=due]{background:#fff1db;border-color:#dab78c}
+#trip .trip-copy{flex:1;min-width:220px}
+#trip strong{font-size:17px;line-height:1.3;display:block}
+#trip small{display:block;font-size:13px;margin-top:3px}
+#trip .trip-icon{width:34px;height:34px;cursor:default;color:#17675a;touch-action:auto}
+#trip button,#tripDialog button,.from-here{font-size:13px;font-weight:600;padding:7px 12px}
+button.main-action{color:#fff;background:#145a50;border:1px solid #145a50}
+button.main-action:hover{background:#0c473e}
+button:disabled{cursor:default;opacity:.55}
+button.from-here{padding:4px 8px;color:#116458;background:#edf4ee;margin:6px 0 0 4px;font-size:12px}
+#tripDialog{width:min(650px,95vw);max-height:92dvh;border:1px solid #c4d1ca;background:#fffefa;color:inherit;border-radius:16px;padding:0;box-shadow:0 12px 60px #112e2b44}
+#tripDialog::backdrop{background:#123c3966}
+.trip-bar{position:sticky;top:0;z-index:1;background:#fffefa;padding:14px 20px;border-bottom:1px solid #dce2d8;justify-content:space-between}
+.trip-bar h2{font-size:26px}
+#tripContent{padding:16px 20px 20px;font-size:14px}
+#tripContent p{margin-top:4px}
+#tripContent h3{font-size:18px;margin-top:0}
+#tripContent summary{cursor:pointer;font-weight:650;color:#17675a;padding:9px 0}
+#tripContent details{border-top:1px solid #dce2d8;font-size:13px}
+.trip-inputs{display:grid;grid-template-columns:1fr 1fr;gap:9px 13px;margin-bottom:12px}
+.trip-inputs label{font-size:12px;font-weight:650;display:block;min-width:0}
+.trip-inputs select{display:block;width:100%;min-width:0;padding:7px;margin-top:3px;font-size:14px;font-weight:450}
+.trip-inputs label:first-child,.trip-inputs .same{grid-column:1/-1}
+.trip-inputs input{vertical-align:middle}
+.trip-row,.trip-actions,.trip-metrics{justify-content:space-between}
+.trip-actions{margin:14px 0}
+.trip-msg{color:#714016;padding:10px 12px;border-radius:8px;background:#fff1db;margin-bottom:12px}
+.trip-reason{font-size:13px;color:#385a55;margin:7px 0}
+.compare-cards{align-items:stretch;gap:8px;margin:10px 0}
+.choice{flex:1;min-width:180px;border:1px solid #d1ddd6;border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:5px}
+.choice.chosen{background:#e6f2eb;border-color:#438477}
+.choice .kicker{font-size:10px}
+.choice strong{font-size:15px;line-height:1.23}
+.trip-metrics{font-size:11px;gap:4px;margin-top:auto;font-weight:550}
+.trip-metrics b{display:block;font-size:20px;line-height:1.15}
+.trip-metrics b small{font-size:12px}
+#tripContent table{font-size:12px;width:100%;border-collapse:collapse;text-align:right;margin-bottom:8px}
+#tripContent :is(th,td){padding:5px 3px;border-bottom:1px solid #e5e8e1}
+#tripContent :is(th,td):first-child{text-align:left}
+#tripContent .maintenance button{border:0;text-decoration:underline;text-underline-offset:3px;color:#476662;font-weight:500;padding:4px 0}
+.maintenance{display:flex;justify-content:space-between;margin-top:10px;gap:10px;flex-wrap:wrap}
+@media(max-width:630px){#trip{gap:7px;padding:10px}#trip .trip-icon{display:none}#trip .trip-copy{flex-basis:100%}#tripContent{padding:12px}.trip-bar{padding:9px 12px}.trip-bar h2{font-size:22px}.trip-actions{gap:6px}.trip-inputs{gap:8px}.trip-inputs select{font-size:13px}.choice{min-width:100%}.trip-metrics b{display:inline-block;margin-right:3px;font-size:17px}}
 </style>
 <main>
 <header><div><div class="kicker">BAJA WIND &nbsp; / &nbsp; PRIVATE FIELD GUIDE</div><h1>Campsite atlas</h1></div>
 <div><span id="edition"></span><small id="meta"></small></div></header>
+<section id="trip" aria-label="Stay or move">
+<svg viewBox="0 0 36 36" class="trip-icon" aria-hidden="true" stroke="currentColor" stroke-width="1.8" fill="none"><circle cx="18" cy="18" r="15"/><path d="M23.8 9.4L20 20l-10 6.6 5-12Z"/><path d="M23.8 9.4L20 20l-5-5.4Z" fill="currentColor"/></svg>
+<div class="trip-copy" aria-live="polite"><strong id="tripTitle">Stay or move?</strong><small id="tripStatus"></small></div>
+<button class="main-action" id="tripButton">Compare camps</button>
+</section>
 <section id="recommend" aria-labelledby="pickTitle">
 <div class="pick-tools">
 <div class="pick-heading"><h2 id="pickTitle">Top wind picks</h2>
@@ -184,6 +233,10 @@ svg.plot{cursor:crosshair;height:auto;fill:#4c6664;font-size:12px;margin-top:4px
 <div id="legend" class="row"></div>
 <div class="note">Free refers to the reported price only. Confirm overnight van access, stay limits and any reserve fees before relying on a location. Area pins are approximate. The map shows geographic proximity only. <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth</a> boundaries · Station layer from SMN, SEMAR and IEM.</div>
 </main>
+<dialog id="tripDialog" aria-labelledby="tripHeading">
+<div class="trip-bar"><h2 id="tripHeading">Stay or move?</h2><button id="closeTrip">Close</button></div>
+<div id="tripContent"></div>
+</dialog>
 <dialog id="preferences" aria-labelledby="pref-title">
 <form id="prefForm">
 <div class="kicker">WIND COMFORT &nbsp; / &nbsp; 0–100</div>
@@ -207,6 +260,7 @@ svg.plot{cursor:crosshair;height:auto;fill:#4c6664;font-size:12px;margin-top:4px
 </dialog>
 <script>
 /* WIND_MODULE */
+/* PLANNER_MODULE */
 const {sites,shapes,stations,asof,forecast}=__CATALOG__;
 const $=id=>document.getElementById(id),svg=$('geo');
 const fees={free_verified:['Host lists free','#006657'],free_reported:['Reported free','#147b86'],paid:['Paid','#6d568d'],variable:['Variable','#af5526'],unknown:['Unknown','#606864']};
@@ -404,12 +458,14 @@ function choose(s,move=false){
  const urls=[s.source_url,...(s.check_url?s.check_url.split('|'):[])];
  $('detail').innerHTML='<button class="back-picks">↑ Top picks</button><div class="kicker">'+esc(s.state)+' &nbsp; / &nbsp; '+esc(s.coast.toUpperCase())+(s.shore==='beach'?' &nbsp; / &nbsp; BEACHSIDE':'')+'</div><h2>'+esc(s.name)+'</h2>'+
  '<div>'+esc(s.region)+' · '+kind[s.kind]+'</div><span class="badge" style="color:'+c+'">'+f+'</span><span class="badge" style="color:'+(s.review==='hold'?'#a24521':'#5c6555')+'">'+review[s.review]+'</span>'+
+ (Planner.eligible(s)?'<button class="from-here" id="fromHere">Plan from here</button>':'')+
  '<div id="tabs"><button data-tab="wind">Wind outlook</button><button data-tab="about">Campsite details</button></div>'+
  '<div id="wind"></div><div id="about"><p>'+esc(s.fee_detail)+'</p><h3>Overnight evidence</h3><p>'+esc(s.overnight_evidence)+'</p><h3>Before going</h3><p>'+esc(s.access_notes)+'</p>'+
  '<h3>'+(s.precision==='site'?'Site pin':'Approximate area')+'</h3>'+s.lat.toFixed(5)+', '+s.lon.toFixed(5)+' · '+link('https://www.google.com/maps/search/?api=1&query='+s.lat+','+s.lon,'View map')+
  (s.nearest_recent?'<h3>Nearest station with recent readings</h3>'+esc(stations[s.nearest_recent].name)+' · '+s.station_km+' km<br><small>As of '+asof.slice(0,10)+' UTC. Exposure may differ.</small>':'')+
  '<h3>Source notes</h3>'+urls.map((u,i)=>'<div>'+link(u,new URL(u).hostname.replace(/^www\./,''))+(i?'':' · '+esc(s.source_date))+'</div>').join('')+'</div>';
  for(const b of $('tabs').children)b.onclick=()=>showTab(b.dataset.tab);
+ if($('fromHere'))$('fromHere').onclick=()=>tripPlanner.edit(s.id);
  $('detail').querySelector('.back-picks').onclick=()=>$('recommend').scrollIntoView();
  displayWind();showTab(tab);
  $('detail').scrollTop=0;draw();
@@ -465,6 +521,7 @@ svg.onpointerup=e=>{if(drag?.[4]&&Math.hypot(e.clientX-drag[0],e.clientY-drag[1]
  const b=$('list').querySelector('[aria-pressed=true]');$('panel').scrollTop=b.offsetTop-$('list').offsetTop;
 }drag=null};
 svg.onpointercancel=()=>drag=null;
+/* PLANNER_UI */
 function loadAtlas(){
  if(location.hash==='#free-camping'){$('price').value='free';$('stay').value='camp';$('skip').checked=true}
  if(location.hash==='#free-beaches'){$('price').value='beach';$('stay').value='';$('order').value='picks'}
@@ -476,6 +533,7 @@ loadAtlas();
 let lastHour=Math.floor(Date.now()/3600000);
 function refreshScores(){
  outlook=Wind.build(forecast,sites,Date.now(),prefs);edition();compare();draw();displayWind();
+ tripPlanner.check();
 }
 setInterval(()=>{
  const hour=Math.floor(Date.now()/3600000);

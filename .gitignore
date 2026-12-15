@@ -6,6 +6,10 @@
 !/research/sites.html
 !/research/wind.js
 !/research/test_wind.js
+!/research/planner.js
+!/research/planner-ui.js
+!/research/test_planner.js
+!/research/test_review.js
 !/research/*.md
 !/research/summary/
 !/research/summary/*.csv

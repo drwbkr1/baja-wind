@@ -52,7 +52,44 @@ Only campgrounds and dispersed camps marked `check_local` with a usable forecast
 
 Rank by the displayed whole-number score. Ties favor free beach camps, then other free camps, site pins, and finally stable IDs. Show one representative per returned forecast grid point. Pause ranking when the forecast is stale, missing or failed, for the partial date, and when sites span different local dates at midnight. The atlas still displays available saved forecasts.
 
-The comparison does not know the van's location, distance by road, or whether moving would be worthwhile. A high rank means relatively favorable forecast wind within this search. Small score gaps can be forecast noise. No alerts or travel decisions are issued.
+A high rank means relatively favorable forecast wind within this search. Small score gaps can be forecast noise. Daily picks never change a saved plan.
+
+## Stable relocation plans
+
+Choose **Compare camps** above the daily picks, then select your current camp. **Plan from here** in the site panel preselects that camp. No location tracking is involved. Use **Daily comparison** to inspect the dates, scores, comfortable hours and alternatives. Browsing leaves the current decision in place. Only **Save plan** or **Replace saved plan** adopts a comparison.
+
+The default window starts tomorrow at your current camp and covers three full local dates. You can choose two through seven days, a straight-line radius from 25 to 300 km (default 100), travel direction, and whether to stay on the same coast or inland region. The first comparison starts with free camps, or free beach camps if that filter is active. **All camps** also permits paid or uncertain fees. Future comparisons start with the previous plan's settings. Confirm your current camp each time.
+
+Only campgrounds and dispersed camps marked `check_local` qualify. Alternatives must have complete forecasts for the same local dates at a different model point from the current camp. Incomplete current-camp data or an old or failed forecast prevents a new plan. With no comparable alternative, **Watch this camp** saves the forecast for review without issuing a stay or move recommendation.
+
+### What justifies a move
+
+These are provisional preferences. Scores use unrounded values and give each date equal weight. One comfortable daytime hour means an hourly score of at least 80 between 9 AM and 5 PM local time. Stay unless one alternative passes every test.
+
+| Test | Requirement |
+|---|---|
+| Daytime comfort | Current mean below 80 and alternative mean at least 60 |
+| Daytime gain | At least 15 points plus 0.05 points per direct km and 5 more for backtracking |
+| General comfort | At least 10 points better on average |
+| Comfortable daytime hours | At least one additional hour per day on average |
+| Consistency | At least 10 Daytime points better on more than half the dates, with no date losing over 10 points |
+
+For example, a camp 80 km away must improve Daytime by at least 19 points, or 24 if it involves backtracking. Backtracking means more than 0.1° of latitude opposite the selected travel direction. **Either way** removes that penalty. Rank passing camps by mean Daytime after subtracting distance and direction penalties. Ties at the nearest whole point favor free, then nearer camps, then stable IDs. Road distances can be much longer, especially between coasts. Check travel time, access, overnight permission and fees independently.
+
+### When to review
+
+Reload the atlas after the forecast file refreshes. The scheduler updates the file. An open tab cannot see a newer file until you reload it. Review messages appear in the atlas only. The normal review is at 5 PM local time at the planned camp on the last date. Use **View plan** or **Review plan** to inspect the original comparison, then **New comparison** to consider a change.
+
+Each newer model cycle checks only the planned camp. It uses the original score settings and compares the same remaining hours against the forecast saved at issue, including the current hour and stopping at review time. This captures gradual deterioration. The atlas flags **Review now** if either condition occurs.
+
+- On any one date with at least three daytime hours left, the remaining Daytime mean falls by at least 20 points to below 60.
+- Two consecutive hours, day or night, each fall by at least 30 points to below 40.
+
+An early review stays flagged until the regular review or a replacement. A better competitor never triggers a review. No check automatically substitutes a different camp. Missing matching hours, older runs, a changed model point or a failed or stale forecast pause verification. Changes to the planned pin, eligibility, fee status or applicable beach or coast restriction prompt an access check.
+
+### Private decision history
+
+The browser keeps up to 30 decisions locally. Only the newest is active. **Export decisions** downloads a private JSON file with the comparison, site identifiers and pins, exclusion reasons, scoring preferences, issue and forecast times, original hourly scores, last checked cycle and any deterioration flag. Keep exports outside Git. These are decisions, with no evidence of where anyone slept or how comfortable it was. **Clear saved plans** requires a second click and clears the history in that browser. When storage is unavailable the plan survives only in the open tab. Use the same browser and file path to reopen saved plans.
 
 ## Seven-day wind outlook
 

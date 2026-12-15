@@ -1,0 +1,118 @@
+// Compare issued plans against synthetic, independently timed forecast cycles.
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const P=require('./planner.js');
+const W=require('./wind.js');
+const HOUR=3600000,base=Date.parse('2026-12-31T12:00Z'),issued=base+10*HOUR;
+const camps=['a','b','c'].map((id,i)=>({id,name:id,state:'BC',lat:30-i/5,lon:-115,
+  shore:'beach',coast:'Pacific',precision:'site',review:'check_local',kind:'dispersed',fee_status:'free_reported'}));
+function build(cycle,now,wind={},prefs=W.defaults,sites=camps){
+  const init=base+cycle*12*HOUR;
+  const data=Object.fromEntries(sites.map(s=>{
+    const input=wind[s.id]??(s.id==='a'?14:s.id==='b'?6:12);
+    const speed=Array.from({length:216},(_,i)=>{
+      const t=init+i*HOUR;
+      return (typeof input==='function'?input(t):input)*1.609344;
+    });
+    return [s.id,{lat:s.lat,lon:s.lon,speed,gust:speed.map(x=>Math.max(x,15*1.609344)),direction:speed.map(()=>20)}];
+  }));
+  return W.build({hours:216,data,init:new Date(init).toISOString(),fetched:new Date(init+6*HOUR).toISOString()},sites,now,prefs);
+}
+function start(wind={},opts={}){
+  const plan=P.issue(camps,build(0,issued,wind),{origin:'a',...opts},issued);
+  assert.ok(P.valid(plan));
+  return JSON.parse(JSON.stringify({plan,checked:plan.init}));
+}
+const run=(entry,cycle,wind={},prefs,now=issued+cycle*12*HOUR)=>
+  P.assess(entry,camps,build(cycle,now,wind,prefs),now);
+
+test('a new leader never replaces the decision, even when preferences and dates change',()=>{
+  const entry=start(),copy=structuredClone(entry);
+  assert.equal(entry.plan.target,'b');
+  const one=run(entry,1,{a:1,b:7,c:2},{wind:2,gust:10,daytime:90});
+  assert.equal(one.state,'held');
+  assert.deepEqual(one.entry.plan,copy.plan);
+  assert.deepEqual(entry,copy);
+  assert.equal(run(one.entry,1,{b:21}).state,'held');
+  assert.equal(run(one.entry,0).state,'paused');
+  assert.equal(run(one.entry,2,{c:1}).state,'held');
+  assert.equal(P.assess(one.entry,camps,null,entry.plan.reviewAt).state,'due');
+});
+test('gradual drift compares to original hours, flags once and never silently reissues',()=>{
+  const entry=start();
+  const one=run(entry,1,{b:11});
+  assert.equal(one.state,'held');
+  const two=run(one.entry,2,{b:14},{wind:12,gust:30,daytime:50});
+  assert.equal(two.state,'worse');
+  assert.equal(two.entry.flag.type,'daytime');
+  assert.equal(two.entry.flag.date,'Jan 1, 2027');
+  assert.equal(two.entry.plan.target,'b');
+  assert.deepEqual(run(two.entry,3,{b:4}).entry,two.entry);
+});
+test('stay decisions monitor the current camp, ignoring a single bad sample and past hours',()=>{
+  const entry=start({a:5});
+  assert.equal(entry.plan.kind,'stay');
+  const current=Date.parse('2027-01-01T22:00Z');
+  const except=times=>({a:t=>times.includes(t)?21:5});
+  const check=times=>run(entry,2,except(times),undefined,current+30*60000);
+  assert.equal(check([current]).state,'held');
+  assert.equal(check([current,current+3*HOUR]).state,'held'); // Second low is outside daytime.
+  assert.equal(check([current,current+2*HOUR]).entry.flag.type,'daytime'); // Two of three remaining hours.
+  assert.equal(check([current-2*HOUR,current-HOUR]).state,'held');
+  const severe=check([current,current+HOUR]);
+  assert.equal(severe.state,'worse');
+  assert.equal(severe.entry.flag.type,'consecutive');
+});
+test('both saved actions pause for stale, missing, failed and changed location data',()=>{
+  for(const entry of [start(),start({a:5})]){
+    const now=issued+12*HOUR,model=build(1,now);
+    const inspect=(fc,sites=camps)=>P.assess(entry,sites,fc,now);
+    for(const fc of [null,{...model,warning:true},{...model,stale:true}]){
+      assert.equal(inspect(fc).state,'paused');
+    }
+    const id=entry.plan.target;
+    assert.equal(inspect(model,camps.filter(s=>s.id!==id)).state,'access');
+    const missing=structuredClone(model);
+    missing.bySite[id].days[0].hours.pop();
+    assert.equal(inspect(missing).state,'paused');
+    model.bySite[id].cell='changed';
+    assert.equal(inspect(model).state,'paused');
+    for(const prefs of [null,{}, {wind:50,gust:99,daytime:80}]){
+      assert.equal(P.assess({...entry,plan:{...entry.plan,prefs}},camps,model,now).state,'paused');
+    }
+  }
+});
+test('beach-only plans require a matching beach tag after every refresh',()=>{
+  const entry=start({},{scope:'beach'});
+  const updated=camps.map(s=>s.id==='b'?{...s,shore:'other'}:s);
+  assert.equal(P.assess(entry,updated,build(0,issued),issued).state,'access');
+});
+test('a camp without a comparable alternative can be watched without recommending a stay',()=>{
+  const entry=start({a:6},{radius:10});
+  assert.equal(entry.plan.kind,'watch');
+  assert.equal(entry.plan.target,'a');
+  assert.equal(entry.plan.alternatives.length,0);
+  assert.equal(run(entry,1,{a:15}).state,'worse');
+});
+test('unreadable saved comparisons and broken timestamps pause the check',()=>{
+  for(const corrupt of [
+    e=>e.checked--,e=>e.checked=1e28,e=>e.plan.home.daily[0].date=null,
+    e=>e.plan.alternatives[0].misses=null,e=>e.plan.baseline[0].hours[3].utc++,
+    e=>e.flag={type:'daytime',date:false,before:80,after:10,init:e.checked}
+  ]){
+    const entry=start();
+    corrupt(entry);
+    assert.equal(P.validEntry(entry),false);
+    assert.equal(run(entry,1).state,'paused');
+  }
+});
+test('use the extra Jan 8 date for a seven-day BC destination from BCS during midnight rollover',()=>{
+  const sites=camps.map(s=>s.id==='a'?{...s,state:'BCS'}:s);
+  const now=Date.parse('2027-01-01T07:30Z');
+  const fc=build(0,now,{},undefined,sites);
+  assert.equal(fc.bySite.b.days.length,8);
+  const plan=P.issue(sites,fc,{origin:'a',days:7},now);
+  assert.equal(plan.target,'b');
+  assert.equal(plan.baseline.at(-1).date,'Jan 8, 2027');
+  assert.equal(new Date(plan.reviewAt).toISOString(),'2027-01-09T01:00:00.000Z');
+});

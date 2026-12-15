@@ -1,0 +1,187 @@
+// A wind-only comparison. Browsing the atlas never creates or replaces a plan.
+const Planner = (W => {
+  const VERSION = 1;
+  const HOUR = 3600000;
+  const defaults = Object.freeze({days:3, radius:100, direction:'either', scope:'free', sameCoast:false});
+  const eligible = s => !!s && W.camping(s) && s.review==='check_local';
+  const free = s => ['free_verified','free_reported'].includes(s.fee_status);
+  const avg = xs => xs.reduce((a,b)=>a+b,0)/xs.length;
+  const pin = s => [s.state,s.lat,s.lon].join(',');
+  const issueError = reason => ({kind:'unavailable',reason});
+  const calendar = grid=>grid.extraDate?[...grid.days,grid.extraDate]:grid.days;
+  const matching = (grid,dates)=>dates.map(date=>calendar(grid).slice(1).find(d=>d.date===date));
+  const point = s => s && Number.isFinite(s.lat) && Number.isFinite(s.lon);
+  function distance(a,b){
+    const rad=Math.PI/180;
+    const h=Math.sin((a.lat-b.lat)*rad/2)**2+
+      Math.cos(a.lat*rad)*Math.cos(b.lat*rad)*Math.sin((a.lon-b.lon)*rad/2)**2;
+    return 12742*Math.asin(Math.min(1,Math.sqrt(h)));
+  }
+  function validOptions(o){
+    return Number.isInteger(o.days)&&o.days>=2&&o.days<=7&&Number.isFinite(o.radius)&&o.radius>0&&o.radius<=300&&
+      ['free','beach','all'].includes(o.scope)&&['north','south','either'].includes(o.direction)&&
+      typeof o.sameCoast==='boolean';
+  }
+  function complete(d){
+    const hs=d?.hours,c=d?.comfort;
+    return hs?.length>=23&&hs.length<=25&&hs[0].hour===0&&hs.at(-1).hour===23&&
+      hs.every((h,i)=>Number.isFinite(h.utc)&&(!i||h.utc===hs[i-1].utc+HOUR)&&Number.isFinite(h.score))&&
+      hs.filter(h=>h.hour>=9&&h.hour<17).length===8&&
+      [c?.daytime,c?.general,c?.comfortable,d.mean,d.peak].every(Number.isFinite);
+  }
+  function summarize(s,cell,days){
+    const daily=days.map(d=>({date:d.date,daytime:d.comfort.daytime,general:d.comfort.general,
+      hours:d.comfort.comfortable,wind:d.mean,gust:d.peak}));
+    return {id:s.id,name:s.name,cell,pin:pin(s),fee:s.fee_status,coast:s.coast,precision:s.precision,daily,
+      daytime:avg(daily.map(d=>d.daytime)),general:avg(daily.map(d=>d.general)),
+      hours:daily.reduce((n,d)=>n+d.hours,0)};
+  }
+  function comparison(origin,home,s,away,options,km){
+    const north=s.lat-origin.lat;
+    const backtrack=(options.direction==='south'&&north>.1)||(options.direction==='north'&&north<-.1);
+    const cost=.05*km+(backtrack?5:0);
+    const gain=away.daytime-home.daytime;
+    const changes=away.daily.map((d,i)=>d.daytime-home.daily[i].daytime);
+    const wins=changes.filter(x=>x>=10).length;
+    const hours=away.hours-home.hours;
+    const general=away.general-home.general;
+    const misses=[];
+    if(home.daytime>=80)misses.push('already-comfortable');
+    if(away.daytime<60)misses.push('destination');
+    if(gain<15+cost)misses.push('daytime');
+    if(general<10)misses.push('general');
+    if(hours<options.days)misses.push('hours');
+    if(wins<=options.days/2)misses.push('consistency');
+    if(Math.min(...changes)<-10)misses.push('worse-day');
+    return {...away,km,backtrack,cost,gain,hoursGained:hours,generalGain:general,wins,misses};
+  }
+  function evaluate(sites,model,options){
+    const o={...defaults,...options};
+    if(!validOptions(o))return issueError('Check the comparison settings.');
+    if(!model||model.stale||model.warning)return issueError('Refresh the forecast before making a new plan.');
+    const origin=sites.find(s=>s.id===o.origin);
+    if(!eligible(origin)||!point(origin))return issueError('Choose a current camp with overnight camping evidence and no hold.');
+    const source=model.bySite[origin.id], period=source?.days.slice(1,o.days+1);
+    if(!source?.cell||period.length!==o.days||!period.every(complete)||new Set(period.map(d=>d.date)).size!==o.days)
+      return issueError('The current camp needs a complete forecast for every selected day.');
+    const dates=period.map(d=>d.date);
+    const home=summarize(origin,source.cell,period);
+    const alternatives=[],excluded=[];
+    for(const s of sites){
+      if(s.id===origin.id)continue;
+      const grid=model.bySite[s.id];
+      const km=point(s)?distance(origin,s):Infinity;
+      const skip=reason=>excluded.push({id:s.id,reason});
+      if(!eligible(s)){skip('access');continue}
+      if((o.scope==='free'&&!free(s))||(o.scope==='beach'&&!W.freeBeach(s))){skip('scope');continue}
+      if(o.sameCoast&&s.coast!==origin.coast){skip('coast');continue}
+      if(km>o.radius){skip('radius');continue}
+      if(!grid?.cell){skip('forecast');continue}
+      if(grid.cell===source.cell){skip('shared-grid');continue}
+      // Day offsets alone disagree around midnight on the BC/BCS boundary.
+      const days=matching(grid,dates);
+      if(!days.every(complete)){skip('dates');continue}
+      alternatives.push(comparison(origin,home,s,summarize(s,grid.cell,days),o,km));
+    }
+    alternatives.sort((a,b)=>Number(!!a.misses.length)-Number(!!b.misses.length)||
+      Math.round(b.daytime-b.cost)-Math.round(a.daytime-a.cost)||
+      Number(free({fee_status:b.fee}))-Number(free({fee_status:a.fee}))||a.km-b.km||a.id.localeCompare(b.id));
+    const best=alternatives[0];
+    const move=!!best&&!best.misses.length;
+    return {kind:!best?'watch':move?'move':'stay',target:move?best.id:origin.id,options:o,home,dates,alternatives,excluded};
+  }
+
+  // Only an explicit user action issues a plan. Keep its comparison and hourly baseline intact.
+  function issue(sites,model,options,now=Date.now()){
+    const result=evaluate(sites,model,options);
+    if(result.kind==='unavailable')return result;
+    const grid=model.bySite[result.target];
+    const dates=matching(grid,result.dates);
+    const reviewAt=dates.at(-1).hours.find(h=>h.hour===17)?.utc;
+    if(!reviewAt||reviewAt<=now||!Number.isFinite(model.init)||!Number.isFinite(model.fetched)||
+       now<model.fetched-300000||now-model.init>=24*HOUR||dates[0].hours[0].utc<=now)
+      return issueError('The forecast window changed. Reload the atlas and compare again.');
+    const baseline=dates.map(d=>({date:d.date,hours:d.hours.map(h=>({utc:h.utc,hour:h.hour,score:h.score}))}));
+    return {...result,version:VERSION,issued:now,init:model.init,fetched:model.fetched,
+      prefs:{...model.prefs},reviewAt,baseline};
+  }
+  const destination = plan=>plan.kind==='move'?plan.alternatives[0]:plan.home;
+  const timestamp=t=>Number.isFinite(t)&&Number.isFinite(new Date(t).getTime());
+  const scores=d=>Number.isFinite(d?.daytime)&&Number.isFinite(d.general)&&Number.isInteger(d.hours);
+  function valid(plan){
+    const prefs=W.settings(plan?.prefs);
+    return plan?.version===VERSION&&Object.keys(prefs).every(k=>prefs[k]===plan.prefs?.[k])&&
+      ['watch','stay','move'].includes(plan.kind)&&plan.options&&validOptions(plan.options)&&
+      typeof plan.options.origin==='string'&&plan.home?.id===plan.options.origin&&Array.isArray(plan.alternatives)&&
+      (plan.kind==='watch')===(plan.alternatives.length===0)&&
+      destination(plan)?.id===plan.target&&Array.isArray(plan.dates)&&plan.dates.length===plan.options.days&&
+      plan.dates.every(d=>typeof d==='string')&&[plan.init,plan.fetched,plan.issued,plan.reviewAt].every(timestamp)&&
+      plan.reviewAt>plan.issued&&plan.alternatives.every(a=>Array.isArray(a?.misses)&&
+        [a.km,a.cost,a.gain,a.generalGain,a.hoursGained].every(Number.isFinite))&&
+      Array.isArray(plan.baseline)&&plan.baseline.length===plan.dates.length&&
+      plan.baseline.every((d,i)=>d?.date===plan.dates[i]&&Array.isArray(d.hours)&&d.hours.length>=23&&d.hours.length<=25&&
+        d.hours.every((h,j)=>timestamp(h?.utc)&&Number.isInteger(h.hour)&&Number.isFinite(h.score)&&
+          (j===0||h.utc===d.hours[j-1].utc+HOUR)))&&
+      [plan.home,...plan.alternatives].every(s=>scores(s)&&typeof s.name==='string'&&Array.isArray(s.daily)&&
+        s.daily.length===plan.dates.length&&s.daily.every((d,i)=>scores(d)&&d.date===plan.dates[i]));
+  }
+  function validEntry(entry){
+    const f=entry?.flag;
+    return valid(entry?.plan)&&timestamp(entry.checked)&&entry.checked>=entry.plan.init&&
+      (!f||(['daytime','consecutive'].includes(f.type)&&entry.plan.dates.includes(f.date)&&
+        [f.before,f.after].every(Number.isFinite)&&f.init===entry.checked));
+  }
+  function deterioration(plan,grid,now){
+    const current=new Map(calendar(grid).flatMap(d=>d.hours.map(h=>[h.utc,h])));
+    let streak=0,previous=null,warning=null;
+    for(const saved of plan.baseline){
+      const daytime=[];
+      for(const old of saved.hours){
+        if(old.utc<Math.floor(now/HOUR)*HOUR||old.utc>=plan.reviewAt)continue;
+        const fresh=current.get(old.utc);
+        if(!fresh||fresh.hour!==old.hour||fresh.date!==saved.date)return {missing:true};
+        const value=W.scoreHour(fresh,plan.prefs);
+        if(!Number.isFinite(value))return {missing:true};
+        if(old.hour>=9&&old.hour<17)daytime.push([old.score,value]);
+        const severe=old.score-value>=30&&value<40;
+        streak=severe?(previous?.utc===old.utc-HOUR?streak+1:1):0;
+        if(streak===2&&!warning)warning={type:'consecutive',date:saved.date,utc:old.utc,
+          before:(previous.score+old.score)/2,after:(previous.value+value)/2};
+        previous={...old,value};
+      }
+      if(daytime.length>=3){
+        const before=avg(daytime.map(pair=>pair[0])),after=avg(daytime.map(pair=>pair[1]));
+        if(before-after>=20&&after<60&&!warning)
+          warning={type:'daytime',date:saved.date,before,after,hours:daytime.length};
+      }
+    }
+    return {warning};
+  }
+  // A check never substitutes a competitor, even on deterioration. Only the review state changes.
+  function assess(entry,sites,model,now=Date.now()){
+    const plan=entry?.plan;
+    const status=(state,message)=>({state,message,entry});
+    if(!validEntry(entry))return status('paused','This saved plan cannot be read. Make a fresh comparison.');
+    const target=destination(plan),s=sites.find(s=>s.id===target.id);
+    if(now>=plan.reviewAt)return status('due','Review date reached. Confirm your current camp before comparing again.');
+    if(!eligible(s)||pin(s)!==target.pin||s.fee_status!==target.fee||
+       (plan.kind==='move'&&plan.options.scope==='beach'&&!W.freeBeach(s))||
+       (plan.options.sameCoast&&target.coast!==s.coast))
+      return status('access','The planned camp or its access details changed. Check the site before relying on this plan.');
+    if(entry.flag)return status('worse','The saved forecast worsened. Review the original plan.');
+    if(!model||model.warning||model.stale||!Number.isFinite(model.init)||now-model.init>=24*HOUR||
+       now<plan.issued-300000||model.init<entry.checked)
+      return status('paused','Forecast check paused. Reload a current atlas to verify this plan.');
+    const grid=model.bySite[s.id];
+    if(!grid||grid.cell!==target.cell)return status('paused','The original model point is unavailable. Compare again with a new forecast.');
+    if(model.init===entry.checked)return status('held','Original decision retained.');
+    const result=deterioration(plan,grid,now);
+    if(result.missing)return status('paused','Matching forecast hours are missing. The saved decision is unchanged.');
+    const next={...entry,checked:model.init};
+    if(result.warning)next.flag={...result.warning,init:model.init,detected:now};
+    return {state:next.flag?'worse':'held',entry:next,message:next.flag?
+      'The planned camp has a materially worse forecast. Review before changing course.':'No major deterioration at the planned camp.'};
+  }
+  return {defaults,eligible,evaluate,issue,assess,destination,valid,validEntry,distance};
+})(typeof module!=='undefined'?require('./wind.js'):Wind);
+if(typeof module!=='undefined')module.exports=Planner;
