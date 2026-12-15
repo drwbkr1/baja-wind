@@ -434,3 +434,35 @@ print("Changed", land_only + nearest_only, "of", compared)
 You should get 4 joint moves, 139 joint stays and 18 disagreements. The totals of 16 moves for land and 10 for nearest differ by just six. Subtracting those totals hides six new moves in the opposite direction. We excluded 28 watches because there was no shared alternative to compare.
 
 For a second question, use the [station table](summary/grid_stations.csv). Select `metric=decisions` and `level=pair`. Compare `correct` for `land` and `nearest` within each pair. Which station appears in both pairs with a net gain? The [study](grid_choice.md) explains why changing a grid point and making a better trip are separate questions.
+
+## 16. Do two stations report at the same time?
+
+Suppose we want 45 minutes of wind readings in an hour at two stations. One reports early and the other late. How many minutes can we compare?
+
+```python
+early = set(range(45))
+late = set(range(15, 60))
+print(len(early), len(late), len(early & late))
+```
+
+Both have 45 readings. The `&` keeps only the minute numbers in both sets. That leaves 30, so this hour fails the 45-minute rule.
+
+Now check the [coastal study](coastal_minutes.md) using only the [public counts](summary/coastal_overlap.csv). Each three-day window needs at least six matching hours on **each** day.
+
+```python
+import csv
+
+with open("research/summary/coastal_overlap.csv", encoding="utf-8", newline="") as source:
+    rows = list(csv.DictReader(source))
+
+for row in rows:
+    if row["field"] == "speed":
+        hours = int(row["simultaneous_hours"])
+        possible = int(row["possible_hours"])
+        print(row["rule"], f"{hours / possible:.1%} of hours",
+              row["windows"], "of", row["possible"], "windows")
+```
+
+With 45 minutes required, 355 of 384 hours qualify. Requiring all 60 minutes costs 25 hours but only one three-day window. Why might losing one hour matter more than losing several? Think about a day with six qualifying hours compared with one that already has fewer than six.
+
+Try changing `speed` to `both` to require direction too. Identical counts tell us that the direction field is present and within range at the matching minutes. We still need to learn what reference the instrument uses for direction.

@@ -34,6 +34,8 @@ Use [station results](summary/station_screen.csv), [pair counts](summary/station
 
 The [CICESE La Paz catalog](https://ualp.cicese.mx/condiciones-ambientales-observadas-en-la-bahia-de-la-paz/) lists 2025 file periods for El Mogote and Isla Ballena even though the summary table ends earlier. Two direct requests for the catalog timed out. The indexed table alone cannot confirm downloadable reports, the wind averaging period or simultaneous coverage for the study dates. This network contributes zero stations to these totals. A future check should verify the files, clock, units, sensor siting and permissions before incorporating any measurements.
 
+A [follow-up study](coastal_minutes.md) found overlapping northern reports in a separate CICESE minute archive. The two stations fall within existing geographic groups. The original inventory below stays fixed.
+
 ### Accounting for the original 34 IDs
 
 | First reason or retained role at 10 km | IDs |

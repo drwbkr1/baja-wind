@@ -1,0 +1,9 @@
+field,rule,available_minutes,possible_minutes,possible_hours,ENSB_hours,SNQL_hours,simultaneous_hours,days_at_least_six,windows,possible,without_first_week,possible_without_first_week
+speed,45,21521,23040,384,359,379,355,43,13,16,12,14
+speed,30,21521,23040,384,363,379,359,43,13,16,12,14
+speed,60,21521,23040,384,350,353,330,42,12,16,11,14
+speed,minute_zero,21521,23040,384,362,380,359,43,13,16,12,14
+both,45,21521,23040,384,359,379,355,43,13,16,12,14
+both,30,21521,23040,384,363,379,359,43,13,16,12,14
+both,60,21521,23040,384,350,353,330,42,12,16,11,14
+both,minute_zero,21521,23040,384,362,380,359,43,13,16,12,14

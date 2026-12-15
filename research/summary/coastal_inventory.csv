@@ -1,0 +1,12 @@
+channel,screen,listed_dates,listed_windows
+BLAN,partial_listing,3,1
+CSLB,partial_listing,43,8
+ENSB,minute_screen,56,16
+GROL,check_fields,12,3
+ICDN,inactive,,
+LPAZ,inactive,,
+LTON,inactive,,
+SNFL,wind_inactive,56,16
+SNFV,partial_listing,0,0
+SNQL,minute_screen,56,16
+STRB,partial_listing,13,3

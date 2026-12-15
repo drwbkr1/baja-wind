@@ -4,9 +4,17 @@
 
 1. Verify the existing schedule against actual unattended collection receipts. Manual recovery is verified.
 2. Track forecast eligibility against the frozen [winter protocol](protocol.md) and report attrition at follow-up.
-3. Preserve Ensenada for a new location test. Check sensor exposure and continuity at Santa Rosalía, and seek a second coastal network with accessible simultaneous observations. Test whether the apparent grid selection benefit survives outside the original pairs. Keep future geographic testing separate from the winter benchmark.
+3. Preserve Ensenada for a new location test. Check the CICESE instruments, terms, units and averaging periods before designing a comparison within the shared grid cell. Check exposure and continuity at Santa Rosalía. Seek additional geographic groups for testing whether the grid selection benefit survives outside the original pairs. Keep this separate from the winter benchmark.
 4. Seek independent overnight evidence for the remaining northern free beach gaps. Check entrances, travel assumptions and whether close camps with different land cells actually experience the modeled wind contrast.
 5. Collect more independent weather episodes and locations before calibrating the atlas wind examples. Test performance when the calmer site changes, including the cost of choosing the windier one.
+
+## 2026-12-15 UTC · Stage 15 · Coastal minute reports
+
+**Research.** The [archive study](coastal_minutes.md) found two CICESE wind channels with daily files listed throughout the autumn screen. Of 384 study hours, 355 had at least 45 simultaneous minutes. Thirteen of 16 windows passed, including 12 of 14 after excluding the week containing the examples seen before the [design](coastal_minutes_design.md).
+
+**Decision.** Both locations belong to existing geographic groups. Ensenada offers a possible future test within a shared forecast cell. San Quintín lacks an explicit speed unit in its field guide. We left the winter design, reserved station outcomes, collector, atlas and saved recommendations unchanged.
+
+**Checks.** A separate SQL calculation reproduced the inventory and coverage counts and identified two conflicting timestamps, both excluded. The [exercise](learning.md#16-do-two-stations-report-at-the-same-time) uses public counts. Raw observations and receipt records remain private.
 
 ## 2026-12-15 UTC · Stage 14 · Does the grid point matter?
 
