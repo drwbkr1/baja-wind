@@ -108,7 +108,7 @@ When local dates roll forward, an open preview can require **Compare again**. A 
 
 ### When no camp matches
 
-**Watch this camp** keeps the current forecast for later review. A watch means the planner lacks a comparison. A **Stay** decision means it compared at least one other camp and the best option fell short.
+**Watch this camp** keeps the current forecast for later review. A watch means the planner lacks a comparison. A **Stay** decision means the displayed alternative fell short or you ruled out that drive.
 
 Before saving, **Compare on the same dates** offers only changes that would find a match. Each button changes one setting.
 
@@ -146,9 +146,19 @@ The search radius and initial ranking use straight-line distances. When wind fav
 
 Enter your one-way **Road distance (km)** in whole kilometres or leave it blank to keep the direct distance. The minimum entry is the rounded distance between the pins, at least 1 km. The penalty uses the larger of the entry and the unrounded direct distance. A trip can pass the distance test and still leave too few comfortable hours after setup.
 
-Choose **Rule out this drive for this comparison** to stay even if the distance is unknown. Neither a long drive nor ruling it out triggers a switch to a third camp. The two departure rows use the same road details to compare dates. Selecting a different departure, changing either camp or starting a new comparison clears those details.
+Choose **Rule out this drive for this comparison** to stay even if the distance is unknown. Neither a long drive nor ruling it out triggers a switch to a third camp. The two departure rows use the same road details to compare dates.
 
 **Save plan** keeps the road details with the decision and includes them in the private JSON export. Before the travel date, **Check before leaving** compares the saved distance with the latest cutoff for a saved move. The result leaves the original decision and alert rules alone. Plans saved without road details still use direct distance.
+
+### Compare another drive
+
+When at least two camps pass the wind tests at their direct distances, open **Compare another drive** below the score cards. If a road estimate, veto or late setup favors staying, **See other drives** beside the decision opens the same list. You can always save the stay.
+
+Each button shows the direct distance, fee status and extra comfortable hours over staying **before travel**. The count includes drives you already ruled out so you can revisit them. Camps sharing a forecast point with another qualifying destination carry a note. They may have different approaches, with the same modeled weather. Every destination must have a forecast point distinct from your current camp.
+
+Choose a camp to see its access evidence, forecast and travel tests. **Your selection** identifies it on the card. Switching back restores the distance, setup time and veto you entered for that drive. Changing your current camp, changing departure or starting a new comparison clears these drafts. If a filter change excludes your selection, restore the filter or choose **Return to ranked comparison**. No replacement is selected automatically.
+
+Saving keeps the displayed comparison, including the alternative scores and only the displayed drive's travel details. Saved moves still check only the planned trip. A competitor improving never redirects you. [Try two hypothetical trips](learning.md#23-which-drive-is-worth-taking).
 
 ### What is left after the drive
 

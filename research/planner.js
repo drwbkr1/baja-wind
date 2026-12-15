@@ -202,6 +202,15 @@ const Planner = (W => {
     alternatives.sort((a,b)=>Number(!!a.misses.length)-Number(!!b.misses.length)||
       Math.round(b.daytime-b.cost)-Math.round(a.daytime-a.cost)||
       Number(free({fee_status:b.fee}))-Number(free({fee_status:a.fee}))||a.km-b.km||a.id.localeCompare(b.id));
+    // A manual comparison can only select a drive that passed the same
+    // wind and distance tests. Never fall back to another drive on failure.
+    if(o.drive!==undefined){
+      const index=alternatives.findIndex(a=>!a.misses.length&&matchesTrip(o.drive,origin.id,a,dates[start]));
+      if(index<0)return issueError('This drive no longer qualifies for these dates and filters.');
+      const [selected]=alternatives.splice(index,1);
+      alternatives.unshift(selected);
+      o.drive={origin:origin.id,destination:selected.id,date:dates[start]};
+    }
     const best=alternatives[0];
     if(o.road!==undefined){
       if(!validRoad(o.road,origin.id,best,dates[start])||best.misses.length)
@@ -301,7 +310,7 @@ const Planner = (W => {
   const timestamp=t=>Number.isFinite(t)&&Number.isFinite(new Date(t).getTime());
   const scores=d=>Number.isFinite(d?.daytime)&&Number.isFinite(d.general)&&Number.isInteger(d.hours);
   function validTrip(plan){
-    const {arrival,origin,road}=plan.options;
+    const {arrival,origin,road,drive}=plan.options;
     const start=departure(plan),days=remaining(plan);
     const records=[plan.home,...plan.alternatives],best=plan.alternatives[0];
     // Earlier v1 plans have neither snapshot. Never invent one from today's catalog.
@@ -314,6 +323,15 @@ const Planner = (W => {
     if(!legacy&&!records.every(s=>s.evidence&&typeof s.evidence==='object'&&!Array.isArray(s.evidence)&&
         evidenceFields.every(k=>typeof s.evidence[k]==='string')&&validSlots(s.firstComfort)&&
         s.firstComfort.length===s.daily[start].hours))return false;
+    if(drive!==undefined){
+      if(!timed||legacy||!matchesTrip(drive,origin,best,plan.dates[start])||
+         !best.cell||best.cell===plan.home.cell||best.km<0||best.km>plan.options.radius||
+         typeof best.backtrack!=='boolean')return false;
+      const initial=tests(plan.home,best,directCost(best),start);
+      if(initial.misses.length||initial.gain!==best.gain||initial.generalGain!==best.generalGain||
+         initial.hoursGained!==best.hoursGained||initial.wins!==best.wins||
+         (!road&&!arrival&&(plan.kind!=='move'||best.misses.length)))return false;
+    }
     if(road!==undefined){
       if(legacy||!timed||!validRoad(road,origin,best,plan.dates[start])||
          typeof best.backtrack!=='boolean'||best.km<0||best.cost!==roadCost(best,road)||

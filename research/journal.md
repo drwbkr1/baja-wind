@@ -7,6 +7,15 @@
 3. Preserve Ensenada for a new location test. Check the CICESE instruments, terms, units and averaging periods before designing a comparison within the shared grid cell. Confirm exposure, reporting continuity and timing for the possible Loreto airport and Santa Rosalía comparison. Seek additional geographic groups for testing grid selection. Keep this separate from the winter benchmark.
 4. Seek independent overnight evidence for the remaining northern free beach gaps. Check entrances, travel assumptions and whether close camps with different land cells actually experience the modeled wind contrast.
 5. Collect more independent weather episodes and locations before calibrating the atlas wind examples. The autumn replay had just two changes in which station was calmer. Seek cases with larger changes and simultaneous measurements, then compare comfortable hours after travel against staying.
+6. Check how often a second qualifying drive would still help after realistic travel costs across multiple forecast runs. Keep separate counts for shared forecast points and repeated settings. The manual comparison remains an option for the camper.
+
+## 2026-12-15 UTC · Stage 22 · A second drive on the same dates
+
+**Decision.** A route veto still favors staying. [Compare another drive](operations.md#compare-another-drive) lets the camper check a different qualifying destination without transferring road estimates, setup times or vetoes between camps. Only the selected drive's travel details enter the saved comparison. [The Python exercise](learning.md#23-which-drive-is-worth-taking) illustrates a detour and a late setup.
+
+**Why.** For the December 15 00 UTC IFS run, 271 of 1,701 comparisons favored moving. In 77 of those comparisons another camp met the initial wind tests. In 49, an alternative was more than 10 km closer in a straight line. We used 27 origins, the 100 km radius, two, three, five and seven days, both departures where possible, all three directions and all three fee scopes with the same-coast restriction off. These are overlapping simulations from one run. They cannot establish actual driving savings or forecast skill.
+
+**Checks.** All 1,701 automatic plans matched Stage 21. For 99 additional drive choices we checked six cases each against the prior planner limited to just those two camps. These used unknown setup, noon, 5 PM, a distance 1 km over the cutoff, a veto and a 50% detour rounded up with noon setup. All 594 results matched on decisions, hourly availability and departure comparisons. Offline browser checks at 320, 390 and 1366 pixels covered switching, saving, reloading and returning to the original plan. Simulated changes to forecast availability, conflicting hours, access and wind confirmed the review behavior. The research archive and collection schedule are unchanged.
 
 ## 2026-12-15 UTC · Stage 21 · What came due since the last attempt?
 

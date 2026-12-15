@@ -641,3 +641,29 @@ At 16:47:22 the 06 UTC run had arrived. The older 00 UTC run was still missing. 
 The second loop counts ten hourly targets for the 00 run and four for the 06 run. All 34 stations had speed forecasts for these hours. That gives 476 forecast records across both runs. Some concern the same place and time. Why does a target exactly at receipt count as elapsed?
 
 Use the [collection check](operations.md#is-collection-due) for the live archive. The example above only explains timing. It does not read the archive or start a download.
+
+## 23. Which drive is worth taking?
+
+Imagine two camps that pass the wind tests for the same three days. Neither requires backtracking. The forecast favors A, but its access road takes a long detour. You decide to check B as well. Use these invented numbers to test just the road distance and time lost to travel.
+
+```python
+def check(gain, road_km, extra_hours, first_day, setup):
+    minimum_gain = 15 + 0.05 * road_km
+    lost = sum(hour < setup for hour in first_day)
+    remaining = extra_hours - lost
+    passes = gain >= minimum_gain and remaining >= 3
+    return minimum_gain, remaining, passes
+
+# Daytime gain, one-way road km, extra hours over staying,
+# and the start of every comfortable hour at the destination on day one
+drives = {"A": (24, 195, 9, [9, 12, 14]),
+          "B": (20, 90, 5, [9, 10, 14, 16])}
+
+for name, inputs in drives.items():
+    for setup in [12, 15]:
+        print(name, setup, check(*inputs, setup))
+```
+
+A needs 24.75 Daytime points and offers 24. Even a noon setup leaves the drive too long. B needs 19.5 points and offers 20. Setting up by noon costs two comfortable hours, leaving exactly three extra hours over staying. A 3 PM setup costs another hour and tips the answer back to staying.
+
+Try setting up at 2 PM. Which hour do you keep? The planner counts an hour if you are ready by its start. Then change A to 180 km. These are provisional preferences. You can use [Compare another drive](operations.md#compare-another-drive) to test a second trip without losing the first estimate.

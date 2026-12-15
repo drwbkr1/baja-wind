@@ -38,6 +38,89 @@ test('a new leader never replaces the decision, even when preferences and dates 
   assert.equal(run(one.entry,2,{c:1}).state,'held');
   assert.equal(P.assess(one.entry,camps,null,entry.plan.reviewAt).state,'due');
 });
+test('a different qualified drive requires explicit selection and keeps its own review history',()=>{
+  const wind={b:6,c:8},top=start(wind);
+  const drive={origin:'a',destination:'c',date:top.plan.dates[0]};
+  const chosen=start(wind,{drive});
+  assert.equal(top.plan.target,'b');
+  assert.equal(chosen.plan.target,'c');
+  assert.deepEqual(chosen.plan.alternatives,[top.plan.alternatives[1],top.plan.alternatives[0]]);
+  assert.ok(chosen.plan.baseline.every(d=>d.site==='c'));
+  assert.ok(P.readableTest(chosen.plan,chosen.plan.windTest));
+  assert.equal(run(chosen,0,{b:24,c:8}).state,'held');
+  assert.equal(run(chosen,0,{c:24}).state,'paused');
+  const next=run(chosen,1,{b:5,c:9});
+  assert.equal(next.state,'held');
+  assert.equal(next.entry.plan.target,'c');
+  assert.equal(run(next.entry,2,{b:5,c:24}).state,'worse');
+  assert.equal(run(next.entry,2,{b:24,c:9}).state,'held');
+  for(const change of [
+    p=>p.options.drive.date=p.dates[1],
+    p=>p.options.drive.destination='b',
+    p=>p.options.drive.origin='b',
+    p=>p.alternatives[0].cell=p.home.cell,
+    p=>p.alternatives[0].daytime=p.home.daytime,
+    p=>p.alternatives[0].misses.push('hours')
+  ]){
+    const broken=structuredClone(chosen);
+    change(broken.plan);
+    assert.equal(P.validEntry(broken),false);
+  }
+});
+
+test('manual selection cannot bypass wind, date, distance, grid or access requirements',()=>{
+  const wind={b:6,c:8},model=build(0,issued,wind);
+  const drive={origin:'a',destination:'c',date:start(wind).plan.dates[0]};
+  const issue=(change={},m=model,sites=camps)=>P.issue(sites,m,{origin:'a',drive,...change},issued);
+  const before=structuredClone(model);
+  for(const change of [
+    {radius:30},{wait:true},{drive:null},{drive:'c'},
+    {drive:{...drive,origin:'b'}},{drive:{...drive,destination:'a'}},{drive:{...drive,destination:'missing'}},
+    {arrival:{...drive,destination:'b',hour:10}},{road:{...drive,destination:'b',km:55,blocked:false}}
+  ])assert.equal(issue(change).kind,'unavailable');
+  for(const patch of [{fee_status:'paid'},{review:'hold'},{review:'confirm_host'},{kind:'overnight'}]){
+    const edited=camps.map(s=>s.id==='c'?{...s,...patch}:s);
+    assert.equal(issue({},model,edited).kind,'unavailable');
+  }
+  for(const change of [
+    m=>m.stale=true,m=>m.warning=true,m=>delete m.bySite.c,
+    m=>m.bySite.c.cell=m.bySite.a.cell,m=>m.bySite.c.days[2].hours.pop()
+  ]){
+    const m=structuredClone(model);
+    change(m);
+    assert.equal(issue({},m).kind,'unavailable');
+  }
+  assert.equal(issue({},build(0,issued,{c:13})).kind,'unavailable');
+  assert.equal(issue().target,'c');
+  assert.deepEqual(model,before);
+});
+
+test('manual trips keep the same departure, road and setup vetoes even with a passing competitor',()=>{
+  const wind={c:8};
+  const dates=start(wind).plan.dates;
+  const drive={origin:'a',destination:'c',date:dates[1]};
+  const road={...drive,km:65,blocked:false};
+  const opts={wait:true,drive,road,arrival:{...drive,hour:12}};
+  const chosen=start(wind,opts);
+  assert.deepEqual(chosen.plan.baseline.map(d=>d.site),['a','c','c']);
+  assert.equal(P.timing(chosen.plan).wait.status,'passes');
+  for(const [blocked,km,reason] of [[true,65,'blocked'],[false,400,'road']]){
+    const {plan}=start(wind,{...opts,road:{...road,blocked,km}});
+    assert.equal(plan.target,'a');
+    assert.equal(plan.kind,'stay');
+    assert.deepEqual(plan.alternatives.map(a=>a.misses),[[reason],[]]);
+  }
+  const brief={c:t=>W.local(t,'BC').hour===9?7:10};
+  const late=start(brief,opts);
+  assert.equal(late.plan.kind,'stay');
+  assert.deepEqual(late.plan.alternatives.map(a=>a.misses),[['travel'],[]]);
+  const now=issued+12*HOUR;
+  const trip=P.checkMove(chosen,camps,build(1,now,{b:5,c:13}),now);
+  assert.equal(trip.state,'full');
+  assert.equal(trip.outcome,'short');
+  assert.equal(chosen.plan.target,'c');
+});
+
 test('pause on conflicting same-issue target scores while keeping the original decision',()=>{
   const entry=start();
   const conflict=run(entry,0,{b:21});
