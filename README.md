@@ -58,6 +58,10 @@ Across all 192 saved scenarios, including those without an alternative, the main
 
 In a [follow-up comparison](research/stability.md#how-much-would-2-mph-matter), 19 of 20 proposed moves fell short in at least one of the two hypothetical wind examples. Only six fell short in the next forecast. Try the [Python exercise](research/learning.md#10-would-a-small-wind-change-undo-the-move) to see why we keep this information separate from warnings.
 
+## Do wind errors cancel between stations?
+
+In the [paired station study](research/paired_errors.md), the raw forecast picked the calmer station in 9 of 16 complete November comparisons. Adding October corrections from both stations got 11 right. Using October wind patterns alone got 15 right. Only three forecast weeks were available, all at previously studied stations. We still need independent evidence before estimating the odds of a better campsite. Try the [Python exercise](research/learning.md#11-when-do-two-forecast-errors-cancel) with the public results.
+
 ## Prospective station study
 
 The [winter protocol](research/protocol.md) fixes four training weeks, a week of separation and four test weeks before the first eligible forecast on December 21, 2026. It compares raw IFS with simple corrections and checks whether forecasts detect changes in which station is calmer. There are no winter results yet.

@@ -55,6 +55,10 @@ Six airports supplied [6,142 routine reports](summary/airports.csv) in the same 
 
 Estimate an additive station offset and a separate station-by-hour mean on October 5–November 1. Apply both to November 2–29 at the same stations. Clamp corrected speeds at zero. [Per-station results](summary/baseline.csv) give approximate hour-weighted mean absolute errors of 2.83 mph for raw IFS, 2.50 mph after correction and 2.37 mph for the hour-of-day mean alone. The average by hour has no information about the upcoming weather. Its strong result makes it an important benchmark. This split checks later dates at known sites only. It does not validate interpolation to a new beach.
 
+### Do nearby stations share forecast errors?
+
+The [simultaneous error analysis](paired_errors.md) found that three-day wind errors at Cabo Pulmo and Todos Santos partly canceled in all six complete November comparisons. At San Quintín and San Felipe they added up in five of six. Preserving same-week errors helped describe the northern wind differences but hurt in the south compared with mixing weeks. An October station pattern alone chose correctly in 15 of 16 complete comparisons. These are familiar instruments over three later forecast weeks. Test whether their usual order ever changes before treating frequent correct choices as evidence of weather prediction skill.
+
 ## The next experiment
 
 The first prospective step is the [winter station benchmark](protocol.md). Its schedule and baselines remain fixed. The [autumn replay](learning.md#2-does-a-better-wind-estimate-change-the-choice) and [directional exposure experiment](exposure.md) are exploratory. Upwind features proved sensitive to one training station and offered little evidence for anticipating changes in the usual station order. Expand independent geographic coverage before testing a more complex model.

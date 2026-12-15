@@ -297,3 +297,40 @@ print("Fell short in an example but passed next time",
 The four answers are 20, 19, 6 and 13. Find the week starting October 12. All four moves fell short in an example, yet all four still qualified in the next forecast. What would an automatic veto have done that week?
 
 The next forecast is another prediction. To find out whether you would actually have gained comfortable hours, you would need measurements at both camps over the same dates. Several simulated moves share forecast points, so counting more moves need not give you more independent evidence.
+
+## 11. When do two forecast errors cancel?
+
+Imagine choosing between two beaches. The forecast says A will have 8 mph wind and B will have 9 mph. A three-day difference of −1 mph favors A. What happens if the forecast is 3 mph too low at both sites? Try this with invented readings.
+
+```python
+from statistics import mean
+
+forecast_gap = 8 - 9
+# Each tuple holds actual minus predicted mph at A and B in the same week.
+errors = [(3, 3), (-3, -3)]
+paired = [forecast_gap + a - b for a, b in errors]
+crossed = [forecast_gap + a - b for a, _ in errors for _, b in errors]
+for gaps in (paired, crossed):
+    print(gaps, "mean", mean(gaps), "fraction favoring A", sum(g < 0 for g in gaps) / len(gaps))
+```
+
+When both places change together, the gap stays at −1. Mixing weeks gives four possibilities, including +5, which favors B. The average remains −1. Try replacing the pairs with `[(3, -3), (-3, 3)]`. Which list now has a wider spread?
+
+Now suppose the observed difference is −1 mph. A forecast of +0.1 misses by only 1.1 mph and chooses B. A forecast of −3 misses by 2 mph and chooses A, correctly. Look for this tradeoff in the [public November results](summary/paired_scores.csv) from the project root.
+
+```python
+import csv
+from pathlib import Path
+
+with Path("research/summary/paired_scores.csv").open(encoding="utf-8") as f:
+    rows = list(csv.DictReader(f))
+
+for row in rows:
+    if row["support"] == "complete" and row["group"] == "all":
+        print(row["method"], round(float(row["gap_mae_mph"]), 2), "mph error",
+              row["correct"], "correct out of", row["n"])
+```
+
+The station offset has the smallest average error, 2.24 mph, with 11 correct choices. Using the usual speed by hour gives 2.55 mph error with 15 correct choices. All of these observations come from stations we have seen before. The [study and figure](paired_errors.md) show how the picture changes between station pairs.
+
+Try changing `complete` to `six_per_day`. Six more comparisons enter, all involving La Paz. Then change `all` to `north`. Why does the northern count stay at six under either rule?

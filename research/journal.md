@@ -6,7 +6,15 @@
 2. Track forecast eligibility against the frozen [winter protocol](protocol.md) and report attrition at follow-up.
 3. Preserve Ensenada for a new location test. Check sensor exposure and continuity at Santa Rosalía, and seek a second coastal network with accessible simultaneous observations. Keep future geographic testing separate from the winter benchmark.
 4. Address geographic gaps and validate road entrances and travel assumptions. Keep drive times unknown until then.
-5. Test whether simultaneous observations support more realistic wind examples. Measure how often a forecast change affects the decision using the same dates and camps.
+5. Collect more independent weather episodes and locations before calibrating the atlas wind examples. Test performance when the calmer site changes, including the cost of choosing the windier one.
+
+## 2026-12-15 UTC · Simultaneous station errors
+
+**Research only.** The [paired study](paired_errors.md) compared October error patterns with three later November forecast weeks, separated by a week. In 16 complete comparisons, errors canceled at least partly seven times and amplified each other nine times. The raw gap missed by over 2 mph in 12. A baseline that ignored the new forecast and reused October differences picked the calmer station 15 times. The correction based on simultaneous errors got 11 right.
+
+**Interpretation.** Crossing weeks gave a slightly better overall distribution score than keeping errors together. The result reversed after excluding Cabo Pulmo and in an additional equal-size check chosen after inspecting the main results. The mean choice is identical under every rearrangement by construction. The [Python exercise](learning.md#11-when-do-two-forecast-errors-cancel) illustrates why. We kept the atlas, alerts, study enrollment and winter protocol unchanged.
+
+**Checks.** Verified 14 private receipts and six distinct model points. An independent calculation from the original files reproduced 56 training and evaluation windows, 154 method scores and 294 rearrangement scores. It integrated the squared difference between cumulative distributions directly. Missing readings at La Paz affected all eight incomplete test comparisons. A sensitivity check recovered six. Saved the original and extended private reports separately and verified that their predictions and main results match.
 
 ## 2026-12-15 UTC · Stage 10 · How much would 2 mph matter?
 
