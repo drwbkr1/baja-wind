@@ -6,6 +6,8 @@ The offline atlas compares Daytime and General comfort, accounts for driving and
 
 [Plan a stay](research/operations.md#stable-relocation-plans) · [Check a forecast](research/operations.md#checking-a-saved-forecast) · [Explore the evidence](research/feasibility.md) · [Learn with Python](research/learning.md)
 
+**Stage 28 · What did we plan before the update failed?** Open **Review plan** for the [saved dates and camps](research/operations.md#reading-a-saved-plan-offline). **Notes** opens each camp's access details. The original scores stay folded away during review. **Forecast details** explains how to recover when the atlas can't compare camps. [Try a travel day across two time zones](research/learning.md#29-when-does-the-drive-check-end).
+
 **Stage 27 · Did the forecast finish arriving?** The [archive check](research/operations.md#incomplete-forecast-history) groups missing hours across stations and shows when the same forecast was later accepted. The collector still requires a complete run. [Try a partial forecast in Python](research/learning.md#28-did-all-stations-lose-the-same-hours).
 
 **Stage 26 · Would terrain break a forecast tie?** In an [Ensenada simulation](research/contrast.md), two corrections favored the same site for 15 of 16 wind directions at 10 mph. Only five kept that choice when we varied the positions and direction. All five required extrapolation somewhere in the test. The atlas still excludes same-cell moves. [See the figure](research/summary/contrast.svg) or [try the Python exercise](research/learning.md#27-when-do-two-models-agree-outside-their-training-range).

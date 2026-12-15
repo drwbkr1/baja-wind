@@ -207,9 +207,21 @@ The table compares **Saved** and **Latest** for the same two camps. **Move minus
 
 A check never dismisses a wind warning or changes the saved decision. Expand **Original comparison** to see the original evidence and options. Choose **New comparison** to start over. Only **Replace saved plan** adopts a new decision.
 
+### Reading a saved plan offline
+
+If an update fails, choose **Review plan**. The summary shows the original local dates and the model issue used for the last check. The issue time can precede the download by several hours.
+
+- **Saved move** shows both camps. With **Wait one day**, the starting camp gets the first date. The destination gets the remaining dates. A saved road estimate and setup time describe the proposed trip. The atlas has no record of whether you drove.
+- **Saved stay** keeps the whole window at the starting camp, including when you ruled out a drive. **Saved watch** means there was no suitable comparison.
+- **Notes** opens the camp's record in this copy of the atlas. If the record is missing, the stored name remains visible. Open **Original comparison** for the earlier forecast, hourly scores and any access evidence included with that comparison.
+
+Wind warnings and access changes appear above the summary. **Forecast details** opens the [forecast timing and recovery instructions](#checking-a-saved-forecast) when new comparisons are paused. After a successful refresh, reload the same file in the same browser. A newer issue can prompt a review. It cannot choose a new destination for you.
+
+The summary also appears during a review with a usable forecast, or after the saved travel window closes. The drive check ends after your planned setup time or at 5 PM on the travel date at either camp, whichever comes first. The atlas still checks the planned camp through the review period. Only a new save changes the plan.
+
 ### When to review
 
-Reload the atlas after the forecast file refreshes. The scheduler updates the file. An open tab cannot see a newer file until you reload it. Review messages appear in the atlas only. The normal review is at 5 PM local time at the planned camp on the last date. Use **View plan** or **Review plan** to inspect the original comparison, then **New comparison** to consider a change.
+Reload the atlas after the forecast file refreshes. The scheduler attempts to update the file. An open tab cannot see a newer file until you reload it. Review messages appear in the atlas only. The normal review is at 5 PM local time at the planned camp on the last date. Use **View plan** or **Review plan** to inspect the original comparison, then **New comparison** to consider a change when forecasts are available.
 
 Each newer model cycle checks the camp planned for each date. It uses the original score settings and compares the same remaining hours against the forecast saved at issue, including the current hour and stopping at review time. This captures gradual deterioration. The atlas flags **Review now** if either condition occurs.
 

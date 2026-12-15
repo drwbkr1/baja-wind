@@ -570,6 +570,36 @@ const Planner = (W => {
     return {...facts,state:newer?'newer':'trigger',init:model.init,latest,repeats};
   }
 
+  // The saved destination's local clock determines setup. A travel afternoon
+  // can also finish an hour earlier at the starting camp across the state line.
+  function driveClosed(p,now){
+    if(p.kind!=='move')return false;
+    const day=p.baseline[departure(p)];
+    const setup=day.hours.find(h=>h.hour===(p.options.arrival?.hour??17));
+    if(!setup||now>setup.utc||now>=p.reviewAt)return true;
+    return [p.home,destination(p)].some(camp=>{
+      const state=typeof camp.pin==='string'&&camp.pin.split(',')[0];
+      // Missing location data has its own access review.
+      if(!['BC','BCS'].includes(state))return false;
+      const local=W.local(now,state);
+      return local.date===day.date&&local.hour>=17;
+    });
+  }
+
+  // A saved comparison records intentions. Never infer that the van moved.
+  function savedTrip(assessment,model,now=Date.now()){
+    const {entry:{plan:p},state}=assessment;
+    const start=departure(p),move=p.kind==='move';
+    const closed=driveClosed(p,now);
+    const compare=!!model&&!model.warning&&!model.stale;
+    const stops=move?[
+      {camp:p.home,first:start?p.dates[0]:null,last:start?p.dates[0]:null},
+      {camp:destination(p),first:p.dates[start],last:p.dates.at(-1)}
+    ]:[{camp:p.home,first:p.dates[0],last:p.dates.at(-1)}];
+    return {stops,closed,compare,reference:state!=='held'||closed||!compare,
+      checkDrive:move&&compare&&!closed&&['held','worse'].includes(state)};
+  }
+
   // Read-only. Compare the two saved camps on the saved travel dates, never a rolling window.
   function checkMove(entry,sites,model,now=Date.now()){
     const stop=message=>({state:'unavailable',message});
@@ -578,8 +608,7 @@ const Planner = (W => {
     if(pair.some(s=>!s.evidence||!validSlots(s.firstComfort)))
       return stop('This older plan lacks the original trip details. Start a new comparison.');
     const dates=p.dates.slice(departure(p)),by=p.options.arrival?.hour;
-    const setup=p.baseline[departure(p)].hours.find(h=>h.hour===(by??17));
-    if(!setup||now>setup.utc||now>=p.reviewAt)
+    if(driveClosed(p,now))
       return stop('The saved departure window has passed. Confirm your current camp in a new comparison.');
     const changes=accessChanges(pair,sites,p);
     if(changes.length)return {...stop('Check the updated campsite details before comparing this trip.'),changes};
@@ -605,8 +634,6 @@ const Planner = (W => {
     const today=endpoints.map(s=>W.local(now,s.state));
     const started=today.map(t=>t.date===dates[0]);
     const partial=started.some(Boolean);
-    if(today.some((t,i)=>started[i]&&t.hour>=17))
-      return stop('The travel day has ended. Start a new comparison.');
     const first=started.map((current,i)=>current?Math.max(9,W.local(Math.ceil(now/HOUR)*HOUR,endpoints[i].state).hour):9);
     const periods=grids.map((grid,i)=>dates.map((date,j)=>{
       const d=calendar(grid).find(day=>day.date===date);
@@ -648,6 +675,6 @@ const Planner = (W => {
     return result;
   }
   return {defaults,radii,eligible,evaluate,widen,issue,assess,checkMove,destination,valid,validEntry,distance,travel,timing,
-    departure,remaining,readableTest,roadLimit,minimumRoad,daylight,windReview};
+    departure,remaining,readableTest,roadLimit,minimumRoad,daylight,windReview,savedTrip,driveClosed};
 })(typeof module!=='undefined'?require('./wind.js'):Wind);
 if(typeof module!=='undefined')module.exports=Planner;

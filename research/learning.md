@@ -807,3 +807,29 @@ print(sum(len(hours) for hours in gaps.values()))
 The total stays at 18 missing values, but the second answer changes to false. The [archive check](operations.md#incomplete-forecast-history) compares each recorded list and checks the station roster and fields before grouping errors.
 
 In a real download, leads 73 through 167 were missing throughout the panel. Why are there 95 missing hours? Count both endpoints. If a later retry fills the gap, when could the complete forecast first have supported a decision? Use its actual successful receipt time.
+
+## 29. When does the drive check end?
+
+Suppose you saved a move for January 2. Your starting camp is one hour ahead of the destination. The planner counts daytime hours until 5 PM at each camp. What happens when the destination still has an hour of daylight in the planner but the starting camp has none?
+
+```python
+from datetime import datetime, timedelta, timezone
+
+# Fixed offsets for this example only.
+home = timezone(timedelta(hours=-7))
+away = timezone(timedelta(hours=-8))
+day = datetime(2027, 1, 2)
+home_end = day.replace(hour=17, tzinfo=home)
+away_end = day.replace(hour=17, tzinfo=away)
+setup = day.replace(hour=16, minute=0, tzinfo=away)
+
+for minute in (59, 60, 61):
+    now = day.replace(hour=23, tzinfo=timezone.utc) + timedelta(minutes=minute)
+    open_window = now <= setup and now < min(home_end, away_end)
+    print(now.astimezone(home).strftime("%H:%M"),
+          now.astimezone(away).strftime("%H:%M"), open_window)
+```
+
+At 16:59 at the starting camp the check is still possible. A minute later the destination clock reads 16:00. You have reached the assumed setup time, but the starting camp has reached 17:00, so the check closes. Python compares the two times using their UTC offsets. The atlas uses the local time zone for each site.
+
+Try a setup hour of 15 and start the loop one hour earlier. At exactly 15:00 at the destination, the check is still possible. One minute later the setup assumption has passed. Neither clock tells you whether the van moved. The [saved plan](operations.md#reading-a-saved-plan-offline) keeps the remaining dates for review.

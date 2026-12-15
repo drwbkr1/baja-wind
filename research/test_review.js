@@ -296,6 +296,82 @@ function early(options={},sites=camps,wind={}){
 }
 const byNoon={origin:'a',destination:'b',date:'Jan 1, 2027',hour:12};
 
+test('an offline summary uses the saved dates and camps, including a veto or a watch',()=>{
+  const veto={origin:'a',destination:'b',date:'Jan 2, 2027',km:50,blocked:true};
+  const cases=[
+    [start(),'move',[['a',null,null],['b','Jan 1, 2027','Jan 3, 2027']]],
+    [start({},{wait:true}),'move',[['a','Jan 1, 2027','Jan 1, 2027'],['b','Jan 2, 2027','Jan 3, 2027']]],
+    [start({},{wait:true,road:veto}),'stay',[['a','Jan 1, 2027','Jan 3, 2027']]],
+    [start({},{radius:10}),'watch',[['a','Jan 1, 2027','Jan 3, 2027']]]
+  ];
+  for(const [entry,kind,stops] of cases){
+    assert.equal(entry.plan.kind,kind);
+    const original=structuredClone(entry);
+    for(const model of [null,{warning:true},{stale:true}]){
+      const review=P.assess(entry,camps,model,issued);
+      const trip=P.savedTrip(review,model,issued);
+      assert.equal(trip.reference,true);
+      assert.equal(trip.compare,false);
+      assert.equal(trip.checkDrive,false);
+      assert.deepEqual(trip.stops.map(s=>[s.camp.id,s.first,s.last]),stops);
+    }
+    const restored=P.savedTrip(run(entry,0),build(0,issued),issued);
+    assert.equal(restored.reference,false);
+    assert.equal(restored.compare,true);
+    assert.equal(restored.checkDrive,kind==='move');
+    assert.deepEqual(entry,original);
+  }
+});
+
+test('a saved warning remains visible through an outage, access change and later review',()=>{
+  const now=issued+12*HOUR,entry=run(start(),1,{b:24}).entry,copy=structuredClone(entry);
+  const current=build(1,now,{b:24});
+  for(const [sites,model,t,state,checkDrive,compare] of [
+    [camps,current,now,'worse',true,true],
+    [camps,{...current,warning:true},now,'worse',false,false],
+    [camps.filter(s=>s.id!=='b'),current,now,'access',false,true],
+    [camps,null,entry.plan.reviewAt,'due',false,false]
+  ]){
+    const review=P.assess(entry,sites,model,t);
+    const saved=P.savedTrip(review,model,t);
+    assert.equal(review.state,state);
+    assert.equal(saved.reference,true);
+    assert.equal(saved.checkDrive,checkDrive);
+    assert.equal(saved.compare,compare);
+    assert.equal(saved.stops.at(-1).camp.id,'b');
+    assert.deepEqual(review.entry,copy);
+  }
+});
+
+test('the saved travel window ends after setup without ending the stay or changing the plan',()=>{
+  const entry=early({arrival:byNoon}),original=structuredClone(entry);
+  const noon=Date.parse('2027-01-01T20:00Z');
+  for(const t of [noon-1,noon,noon+1,noon+2*HOUR]){
+    const model=build(2,t),review=P.assess(entry,camps,model,t);
+    const trip=P.savedTrip(review,model,t);
+    assert.equal(review.state,'held');
+    assert.equal(trip.checkDrive,t<=noon);
+    assert.equal(trip.reference,t>noon);
+    assert.equal(P.checkMove(entry,camps,model,t).state,t<=noon?'remaining':'unavailable');
+    assert.equal(trip.compare,true);
+    assert.deepEqual(review.entry.plan,original.plan);
+  }
+});
+
+test('a delayed saved move closes at the earlier local 5 PM in either direction',()=>{
+  for(const origin of ['a','b']){
+    const sites=camps.map(s=>s.id===origin?{...s,state:'BCS'}:s);
+    const entry=early({wait:true},sites),end=Date.parse('2027-01-03T00:00Z');
+    for(const now of [end-24*HOUR,end-1,end,end+1]){
+      const model=build(now<end-HOUR?2:4,now,{},undefined,sites);
+      const trip=P.savedTrip(P.assess(entry,sites,model,now),model,now);
+      assert.equal(trip.closed,now>=end);
+      assert.equal(trip.checkDrive,now<end);
+      assert.equal(P.checkMove(entry,sites,model,now).state==='unavailable',now>=end);
+    }
+  }
+});
+
 test('a calmer starting camp can erase the benefit while the saved decision holds',()=>{
   const entry=early({arrival:byNoon}),original=structuredClone(entry);
   const model=build(0,issued,{a:6,b:6,c:1},{wind:2,gust:10,daytime:90});

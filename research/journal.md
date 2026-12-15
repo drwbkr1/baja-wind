@@ -9,6 +9,14 @@
 5. Collect more independent weather episodes and locations before calibrating the atlas wind examples. The autumn replay had just two changes in which station was calmer. Seek cases with larger changes and simultaneous measurements, then compare comfortable hours after travel against staying.
 6. Compare the assumed detours and setup times in the [second drive study](drive_study.md) with actual trip evidence if it becomes available. Look for cases where camps that share a model point offer different shelter. Keep unverified routes out of operational recommendations.
 
+## 2026-12-15 UTC · Stage 28 · Reading a saved trip after a failed update
+
+**Finding.** With the incomplete December 15 12 UTC update, the planner correctly paused issuance, but opening a saved move still showed a present-tense wind recommendation and an active form that could never save a comparison. A drive could also continue to appear in the banner after its setup time.
+
+**Change.** The [saved plan summary](operations.md#reading-a-saved-plan-offline) shows the local dates, camps, travel assumptions and links to the atlas notes. The original comparison remains available on request. A failed update leads to forecast details. A passed travel window removes the drive check and keeps the plan and review period. The [exercise](learning.md#29-when-does-the-drive-check-end) illustrates the effect of the two local clocks.
+
+**Checks.** Used the actual fallback file offline with test decisions at 320, 390 and 1366 pixels. Verified an immediate move, a delayed move, a vetoed drive, a stay and a watch. The stored decisions survived each review. Simulated a new warning followed by an outage, a missing location, conflicting scores, a clock correction and an open plan crossing its setup time. The checks exercise presentation and timing. They provide no new evidence of forecast skill.
+
 ## 2026-12-15 UTC · Stage 27 · An incomplete forecast across the entire panel
 
 **Finding.** A manual check at the six-hour eligibility boundary found that all 34 station locations lacked required speed, direction and gusts from lead 73 through 167 on the 12 UTC issue. The collector quarantined the response. The separate campsite refresh failed validation and the atlas retained its complete 00 UTC run. Browser checks with saved test decisions confirmed that the atlas paused recommendations while preserving the original stay, watch and move plans.

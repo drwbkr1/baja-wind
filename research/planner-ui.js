@@ -27,7 +27,7 @@ const tripPlanner=(()=>{
     consistency:'Most days need to improve by at least 10 daytime points.',
     'worse-day':'At least one day loses more than 10 daytime points.'
   };
-  let history=[],assessment=null,review=null,persistent=true,invalid=false;
+  let history=[],assessment=null,review=null,savedTrip=null,persistent=true,invalid=false;
   function read(){
     let raw;
     try{raw=localStorage.getItem(key)}catch{persistent=false;return}
@@ -55,6 +55,7 @@ const tripPlanner=(()=>{
     $('trip').classList.toggle('limited',!!last&&noComfort(last.plan));
     const title=$('tripTitle'),status=$('tripStatus'),open=$('tripButton');
     if(!last){
+      savedTrip=null;
       if(!invalid&&outlook.warning){
         $('trip').dataset.state='paused';
         title.textContent='New plans paused';
@@ -75,9 +76,10 @@ const tripPlanner=(()=>{
     assessment=Planner.assess(last,sites,outlook);
     if(assessment.entry!==last){history[0]=assessment.entry;save()}
     review=Planner.windReview(assessment.entry,sites,outlook);
+    savedTrip=Planner.savedTrip(assessment,outlook);
     const p=last.plan,target=Planner.destination(p);
     const labels={worse:'Review now',due:'Review due',access:'Check access',paused:'Check paused'};
-    const headline=p.kind==='move'?moveTitle(p,target.name):
+    const headline=savedTrip.closed?'Saved destination · '+target.name:p.kind==='move'?moveTitle(p,target.name):
       p.alternatives.length?'Stay at '+target.name:'Watching '+target.name;
     const changed=[p.home,p.alternatives[0]].find(s=>s&&s.id===assessment.changedId);
     const flagged=assessment.state==='worse'&&assessment.entry.flag;
@@ -85,7 +87,7 @@ const tripPlanner=(()=>{
     title.textContent=assessment.state==='held'?headline:labels[assessment.state]+' · '+subject;
     $('trip').dataset.state=assessment.state;
     status.textContent=(assessment.state==='held'?
-      (p.kind==='move'?'From '+p.home.name+' · '+(p.options.arrival?'Set up by '+clock(p.options.arrival.hour)+' · ':'Check drive and access · '):
+      (savedTrip.closed?'Travel window passed · ':p.kind==='move'?'From '+p.home.name+' · '+(p.options.arrival?'Set up by '+clock(p.options.arrival.hour)+' · ':'Check drive and access · '):
         (noComfort(p)?'No daytime hours at 80+ in the saved forecast. ':'')+(p.alternatives.length?'':'No comparable alternative · '))+
       p.dates[0].split(',')[0]+' – '+p.dates.at(-1).split(',')[0]+' · Review at 5 PM on '+p.dates.at(-1).split(',')[0]+' local time.'
       :assessment.state==='worse'&&review?
@@ -127,6 +129,7 @@ const tripPlanner=(()=>{
   }
   function display(heading,html){
     $('tripHeading').textContent=heading;body.innerHTML=html;
+    modal.dataset.timing=outlook.status;
     if(!modal.open)modal.showModal();
     modal.scrollTop=0;controls();
   }
@@ -262,19 +265,21 @@ const tripPlanner=(()=>{
       '<span class="stretch">Longest at 80+</span></div>'+rows.map(row).join('')+
       '<small>Bold scores reach 80. Times show the longest stretch at 80+ each day. '+travel+'</small></details>';
   }
-  function choice(p,invalidDistance=false,drives=''){
+  function choice(p,invalidDistance=false,drives='',archived=false){
     const best=p.alternatives[0],move=p.kind==='move';
-    const headline=move?moveTitle(p,best.name):best?'Stay at '+p.home.name:'No comparable camp found';
+    const headline=archived?(move?'Original wind pick · '+best.name:best?'Saved stay · '+p.home.name:'No comparable camp found'):
+      move?moveTitle(p,best.name):best?'Stay at '+p.home.name:'No comparable camp found';
     let why='No other camp matches your filters with a complete forecast on a different grid point. '+
       'Watch this camp to check for worsening wind.';
     if(best){
       why=move?'Before travel, gain '+Wind.num(best.gain)+' Daytime points and '+Wind.num(best.generalGain)+
         ' General points over '+Planner.remaining(p)+' days.':reasons[best.misses[0]];
     }
+    if(archived&&!best)why='No other camp qualified in this comparison.';
     const label=p.options.drive?'Your selection':move?'Wind pick':p.options.road||p.options.arrival?'Drive checked':'Best alternative';
     return '<div class="trip-row"><h3 tabindex="-1">'+esc(invalidDistance?'Check the distance':headline)+'</h3><small>'+span(p)+'</small></div>'+
       (p.options.wait?'<p class="wait-note">'+short(p.dates[0])+' at '+esc(p.home.name)+'. Comparison cards cover '+span(p)+' only.</p>':'')+
-      '<div class="compare-cards">'+card(p.home,'Current camp',best&&!move,p)+(best?card(best,label,move&&!invalidDistance,p):'')+'</div>'+
+      '<div class="compare-cards">'+card(p.home,archived?'Starting camp':'Current camp',best&&!move,p)+(best?card(best,label,move&&!invalidDistance,p):'')+'</div>'+
       '<p class="trip-reason">'+esc(invalidDistance?'Enter a valid distance or leave the field blank.':why)+'</p>'+drives+
       (invalidDistance?'':daylight(p));
   }
@@ -321,7 +326,7 @@ const tripPlanner=(()=>{
         (best.coast!==p.home.coast?'Different coasts or regions. ':'')+
         'Drive time unknown. Check the road, fees and overnight permission.</div>':'');
   }
-  const verdict=p=>choice(p)+(p.kind==='move'||p.options.arrival||p.options.road?evidence(p.alternatives[0]):'')+
+  const verdict=p=>choice(p,false,'',savedTrip.reference)+(p.kind==='move'||p.options.arrival||p.options.road?evidence(p.alternatives[0]):'')+
     savedRoad(p)+tripDetail(p,false);
   function breakdown(p){
     const alt=p.alternatives[0];
@@ -372,8 +377,8 @@ const tripPlanner=(()=>{
         '<button data-current-camp="'+esc(id)+'">Current campsite details</button></div></section>';
     }).join('');
   }
-  function driveCheck(p){
-    if(p.kind!=='move'||!['held','worse'].includes(assessment.state))return '';
+  function driveCheck(){
+    if(!savedTrip.checkDrive)return '';
     return '<section class="drive-check"><div class="trip-row">'+
       '<div><strong>Still worth the drive?</strong><small>Same camps and dates · Saved settings</small></div>'+
       '<button class="main-action" id="beforeDrive" aria-controls="driveResult">Check before leaving</button></div>'+
@@ -452,6 +457,29 @@ const tripPlanner=(()=>{
       (update?'<p>'+update+'</p>':'')+
       '<small>Alert forecast · IFS '+utc(f.init)+'</small><small>'+note+travel+'</small>';
   }
+  function forecastDetails(){
+    if(modal.open)modal.close();
+    showForecastTiming(true);
+    $('edition').focus();
+    $('edition').scrollIntoView({block:'start'});
+  }
+  function record(p,checked){
+    const move=p.kind==='move',o=p.options;
+    const kind={stay:'Saved stay',watch:'Saved watch',move:'Saved move'}[p.kind];
+    const stop=({camp,first,last})=>{
+      const dates=!first?'Starting camp':first===last?first:first+' – '+last;
+      const notes=byId(camp.id)?'<button data-current-camp="'+esc(camp.id)+'" aria-label="Campsite notes for '+esc(camp.name)+'">Notes</button>':
+        '<small>Missing from atlas</small>';
+      return '<div class="trip-row"><div><small>'+esc(dates)+'</small><strong>'+esc(camp.name)+'</strong></div>'+notes+'</div>';
+    };
+    const drive=move?'<p>'+(o.road?.km?o.road.km+' km by road (estimate)':'Road distance unknown')+
+      ' · <span>'+(o.arrival?'Setup by '+clock(o.arrival.hour)+(o.arrival.hour===17?' or later':''):'Setup time unknown')+'</span></p>':
+      p.kind==='watch'?'<p>No alternative to compare.</p>':'';
+    return '<section id="savedTrip" aria-label="Saved comparison dates and camps">'+
+      '<div class="kicker">'+kind+' · Local dates</div>'+savedTrip.stops.map(stop).join('')+drive+
+      (savedTrip.closed&&outlook.status!=='clock'?'<p>The travel window has passed.</p>':'')+
+      '<small>Checked against IFS <span>'+utc(checked)+'</span></small></section>';
+  }
   function view(){
     resetDrives();
     check();
@@ -460,18 +488,26 @@ const tripPlanner=(()=>{
     const {plan:p,flag,checked}=history[0],o=p.options;
     const target=Planner.destination(p);
     const warning=assessment.state!=='held';
+    const {reference,compare}=savedTrip;
     const alert=flag?'<section id="windReview">'+warningDetail(history[0],review)+'</section>':'';
+    const paused=!compare&&assessment.state==='paused';
+    const message=paused?'Forecast check paused. Original plan shown below.':assessment.message;
+    const recovery=compare?'':'<p>'+esc($('timingNote').textContent)+'</p>'+
+      '<button class="main-action" id="recoverForecast">Forecast details</button>';
+    const original=reference||p.kind==='move'?
+      '<details '+(reference?'':'open ')+'id="originalTrip"><summary>Original comparison'+
+        (reference?' <span>IFS '+utc(p.init)+'</span>':'')+'</summary>'+verdict(p)+'</details>':
+      '<div class="kicker">ORIGINAL COMPARISON</div>'+verdict(p);
     display(warning?'Review your plan':'Your saved plan',
-      '<div class="'+(warning?'trip-msg':'trip-reason')+'">'+esc(assessment.message)+alert+'</div>'+
-      changedCamps(p,assessment.changes)+driveCheck(p)+(p.kind==='move'||assessment.changes?
-        '<details '+(assessment.changes?'':'open ')+'id="originalTrip"><summary>Original comparison</summary>'+verdict(p)+'</details>':
-        '<div class="kicker">ORIGINAL COMPARISON</div>'+verdict(p))+
-      '<p>Review at 5 PM on '+esc(p.dates.at(-1))+' at the planned camp. A change in the daily rankings won’t replace this decision.</p>'+
+      '<div class="'+(warning?'trip-msg':'trip-reason')+'">'+esc(message)+alert+recovery+'</div>'+
+      changedCamps(p,assessment.changes)+(reference?record(p,checked):'')+driveCheck()+original+
+      '<p>'+(assessment.state==='due'?'Review was due':'Review')+' at 5 PM on '+esc(p.dates.at(-1))+
+        ' at the planned camp. A change in the daily rankings won’t replace this decision.</p>'+
       '<div class="trip-actions">'+(byId(p.target)?'<button id="showTarget">View planned camp</button>':'')+
-      '<button id="replan" class="main-action">New comparison</button></div>'+
+      (compare?'<button id="replan" class="main-action">New comparison</button>':'')+'</div>'+
       '<p><small>'+esc(scopes[o.scope])+' · '+o.radius+' km radius · '+esc(directions[o.direction])+(o.sameCoast?' · Same coast':'')+
       '<br>Wind '+p.prefs.wind+' mph · Gusts '+p.prefs.gust+' mph · Daytime weight '+p.prefs.daytime+'%'+
-      '<br>Issued '+utc(p.issued)+' · IFS '+utc(p.init)+'<br>Last checked against IFS '+utc(checked)+'</small></p>'+
+      '<br>Issued '+utc(p.issued)+' · IFS '+utc(p.init)+(reference?'':'<br>Last checked against IFS '+utc(checked))+'</small></p>'+
       breakdown(p)+details+'<details><summary>When does a plan need review?</summary>'+
       '<p>On opening a newer atlas, we check remaining hours at each planned camp with the saved settings. For a delayed move we monitor the first date here, then the destination from setup or 9 AM if unknown. A review is flagged for a 20-point daytime drop below 60 with at least three samples left on a date, or two consecutive hours each dropping at least 30 points to below 40.</p>'+
       '<p>Daily picks can change independently. The atlas does not track your movement. Confirm your current location when you compare again.</p></details>'+
@@ -485,7 +521,8 @@ const tripPlanner=(()=>{
       $('beforeDrive').textContent='Check again';
     };
     if($('showTarget'))$('showTarget').onclick=()=>showCamp(target.id);
-    $('replan').onclick=()=>edit();
+    if($('replan'))$('replan').onclick=()=>edit();
+    if($('recoverForecast'))$('recoverForecast').onclick=forecastDetails;
   }
   const optionList=options=>Object.entries(options).map(([k,label])=>'<option value="'+esc(k)+'">'+esc(label)+'</option>').join('');
   const options=()=>({origin:$('origin').value,...(drive?{drive}:{}),days:Number($('duration').value),radius:Number($('radius').value),
@@ -529,14 +566,16 @@ const tripPlanner=(()=>{
   function pausePreview(){
     const result=$('verdict');
     result.textContent='New plans paused. '+$('timingNote').textContent;
+    result.insertAdjacentHTML('beforeend','<button class="main-action" id="recoverForecast">Forecast details</button>');
+    $('recoverForecast').onclick=forecastDetails;
     result.dataset.paused='true';
   }
   function refresh(){
-    const state=assessment?.state;
+    const state=assessment?.state,closed=savedTrip?.closed;
     check();
     if(!modal.open)return;
     if(!$('verdict')){
-      if(state!==assessment?.state)view();
+      if(state!==assessment?.state||closed!==savedTrip?.closed||modal.dataset.timing!==outlook.status)view();
       else if($('windReview'))$('windReview').innerHTML=warningDetail(history[0],review);
       return;
     }
@@ -715,11 +754,8 @@ const tripPlanner=(()=>{
   });
   $('closeTrip').onclick=()=>modal.close();
   $('tripButton').onclick=()=>{
-    if(!invalid&&!history.length&&outlook.warning){
-      showForecastTiming(true);
-      $('edition').focus();
-      $('edition').scrollIntoView({block:'start'});
-    }else view();
+    if(!invalid&&!history.length&&outlook.warning)forecastDetails();
+    else view();
   };
   // A plan replaced in another atlas tab takes precedence over an old preview.
   window.addEventListener('storage',event=>{
@@ -729,5 +765,8 @@ const tripPlanner=(()=>{
     else check();
   });
   read();check();
-  return {edit,refresh};
+  function checkTravelClock(now){
+    if(savedTrip&&savedTrip.closed!==Planner.driveClosed(history[0].plan,now))refresh();
+  }
+  return {edit,refresh,checkTravelClock};
 })();
