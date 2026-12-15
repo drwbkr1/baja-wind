@@ -26,7 +26,7 @@ The [airport clock study](airport_screen.md) found no qualifying pair with the p
 
 [CICESE's La Paz network](https://ualp.cicese.mx/condiciones-ambientales-observadas-en-la-bahia-de-la-paz/) lists coastal sites including El Mogote and San Evaristo. Catalog dates vary. File access and usable overlapping wind histories there remain unverified. We have not established unrestricted redistribution rights for station data.
 
-A [separate CICESE archive](coastal_minutes.md) supplies overlapping minute reports for Ensenada and San Quintín. Both are near stations already in our geographic groups. Ensenada offers a possible test of a local contrast within one model cell. Confirm instrument independence, siting, units, averaging, timing and permitted use before scoring either channel.
+A [separate CICESE archive](coastal_minutes.md) supplies overlapping minute reports for channels ENSB and SNQL. The [location review](coastal_identity.md) found that the SNQL chart and catalogs place it in different research groups. Keep its actual location unresolved. Ensenada offers a possible test of a local contrast within one model cell. Confirm instrument independence, siting, units, averaging, timing and permitted use before scoring either channel.
 
 ## Experiment
 

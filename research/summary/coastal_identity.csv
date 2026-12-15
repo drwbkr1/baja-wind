@@ -1,0 +1,4 @@
+channel,wind_unit,chart_location,chart_gap_km,chart_closest_channel,chart_closest_km,tide_gap_km,tide_code,tide_link,catalog_nearest,catalog_nearest_km,chart_nearest,chart_nearest_km,nearby_groups,use
+ENSB,m/s,agrees,0.00,ENSB,0.000,0.00,ENSM,ENSM,PRESAEMILIOLOPEZZAMORAENSENADA,4.99,PRESAEMILIOLOPEZZAMORAENSENADA,4.99,same,metadata_only
+SNQL,unspecified,conflicts,503.01,STRB,0.030,503.01,SNQN,SNQN,SANQUINTIN,6.48,STA_ROSALIA,0.91,different,metadata_only
+STRB,unspecified,missing,,,,504.98,STRN,SNQN,STA_ROSALIA,0.93,,,missing,metadata_only

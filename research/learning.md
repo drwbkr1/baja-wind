@@ -698,3 +698,28 @@ Seventeen opening forecasts favored moving. Eleven leading drives passed after t
 The October 26 drive went from twelve extra comfortable hours to seven. That still meets the three-hour minimum. Look at `recheck_road_only` to see which other test changed the decision. Keep the original count of passing alternatives as the denominator even if some fail later.
 
 Now try a 200 km radius. How many alternative drives remained, and how often did their forecasts repeat across camps? Compare `other_pass` with `triples` in the [study](drive_study.md). The same starting camps appear at both radii.
+
+## 25. Is a missing location a match?
+
+The [coastal metadata table](summary/coastal_identity.csv) compares each weather chart with its own catalog entry. A blank gap means the chart gave no coordinates. A zero gap means both positions were available and agreed. Read from the project root.
+
+```python
+import csv
+from pathlib import Path
+
+with Path("research/summary/coastal_identity.csv").open(encoding="utf-8") as source:
+    rows = list(csv.DictReader(source))
+
+for row in rows:
+    raw = row["chart_gap_km"]
+    gap = float(raw) if raw else None
+    print(row["channel"], gap, row["chart_location"])
+    if gap is not None and row["nearby_groups"] == "different":
+        print("Catalog near", row["catalog_nearest"])
+        print("Chart near", row["chart_nearest"])
+        print("Closest catalog channel to chart", row["chart_closest_channel"])
+```
+
+ENSB has a gap of 0.0 km, SNQL has 503.01 km and STRB has no chart position. What would happen if we replaced missing values with zero? We would turn an unanswered question into apparent agreement.
+
+SNQL's chart falls near a different reference group. If we used that point to extract terrain or decide which stations to hold out together, the same measurements could enter a different geographic test. For now we can count simultaneous timestamps in the two archives and leave the instrument location unresolved. [Read the review](coastal_identity.md).

@@ -1,6 +1,6 @@
 # Do the coastal stations report at the same time?
 
-**December 15, 2026 UTC · Exploratory availability study.** Ensenada and San Quintín had enough simultaneous wind reports in **13 of 16 three-day windows**. Both locations fall within existing geographic groups. The most useful lead is a pair of instruments about 5 km apart in Ensenada that share one forecast grid point. A future comparison could ask how often a single forecast misses a meaningful local difference.
+**December 15, 2026 UTC · Exploratory availability study.** The ENSB and SNQL archive channels had enough simultaneous reports in **13 of 16 three-day windows**. A [follow-up location check](coastal_identity.md) found conflicting positions for SNQL. These counts establish timing overlap only. At Ensenada the catalog positions of two instruments about 5 km apart shared one forecast point in a December check. A future comparison could ask how often a single forecast misses a meaningful local difference.
 
 We have **no verified forecast errors from these instruments**. We have yet to confirm the wind units at San Quintín, the averaging periods, sensor heights, exposure, source independence or terms for further use. Neither series enters a model, a campsite recommendation or the [winter benchmark](protocol.md).
 
@@ -25,24 +25,24 @@ The [inventory](summary/coastal_inventory.csv) covers eleven Baja entries, inclu
 
 We used the eight weeks from October 5 through November 29, 2026. We saw directory listings, instrument notes and one example day at each selected station before writing the [design](coastal_minutes_design.md). Monday through Wednesday and Thursday through Saturday form two windows per week. Sundays count only for the directory screen. We used the fixed 16:00–23:59 UTC research window for comparability with the [station study](station_screen.md). The atlas uses local time for Daytime comfort.
 
-Across 96 daily files we checked 132,813 rows for station, date, seconds and schema. Within the study hours we checked fields 16 and 17 for direction and speed. We retained zeros and excluded two conflicting reports at 23:59 UTC on October 26 and 28 at San Quintín. Neither channel triggered the flat daytime check. No reported daytime speed or direction fell outside the numerical screen. Gaps in the timestamps still matter. The speed range from zero up to but excluding 100 is a check for unusual codes in the original numbers. We made no unit conversion or physical interpretation.
+Across 96 daily files we checked 132,813 rows for station, date, seconds and schema. Within the study hours we checked fields 16 and 17 for direction and speed. We retained zeros and excluded two conflicting reports at 23:59 UTC on October 26 and 28 in SNQL. Neither channel triggered the flat daytime check. No reported daytime speed or direction fell outside the numerical screen. Gaps in the timestamps still matter. The speed range from zero up to but excluding 100 is a check for unusual codes in the original numbers. We made no unit conversion or physical interpretation.
 
 **21,521 of 23,040 possible minutes** had matching timestamps with a usable speed field at both stations. We counted an hour when at least 45 minutes matched, a day when at least six of its eight hours qualified, and a window when all three days qualified. Requiring a direction in the range 0–360 as well gave identical counts. We did not verify the direction reference or the meaning of a zero direction.
 
-| Minutes required in common | Ensenada hours | San Quintín hours | Common hours / 384 | Days / 48 | Windows / 16 | Excluding first week / 14 |
+| Minutes required in common | ENSB hours | SNQL hours | Common hours / 384 | Days / 48 | Windows / 16 | Excluding first week / 14 |
 |---|---:|---:|---:|---:|---:|---:|
 | **45** | **359** | **379** | **355** | **43** | **13** | **12** |
 | 30 | 363 | 379 | 359 | 43 | 13 | 12 |
 | All 60 | 350 | 353 | 330 | 42 | 12 | 11 |
 | Minute zero alone | 362 | 380 | 359 | 43 | 13 | 12 |
 
-The three windows that fell short under the main rule began October 5, October 12 and November 23. The first two had gaps at Ensenada and the third at San Quintín. Excluding the first week removes the example date we saw before fixing the design. Even the strictest rule met the original threshold of 12 out of 16 across the full period. This is one selected pair during one season. Repeated minutes, days and threshold choices share weather and reporting outages.
+The three windows that fell short under the main rule began October 5, October 12 and November 23. The first two had gaps in ENSB and the third in SNQL. Excluding the first week removes the example date we saw before fixing the design. Even the strictest rule met the original threshold of 12 out of 16 across the full period. This is one selected pair during one season. Repeated minutes, days and threshold choices share weather and reporting outages.
 
 See the [overlap counts](summary/coastal_overlap.csv) and [Python exercise](learning.md#16-do-two-stations-report-at-the-same-time). In the CSV, `available_minutes` counts simultaneous minutes before the hourly rule. The `both` rows require speed and direction. The `minute_zero` rule checks only the reading on the hour.
 
-## Would this test transfer to a new area?
+## How do the catalog positions compare?
 
-The two catalog positions are 163.4 km apart. They meet the 200 km research limit and exceed the planner's default 100 km search radius. Straight-line separation says little about driving effort.
+The two download catalog positions are 163.4 km apart. They meet the 200 km research limit and exceed the planner's default 100 km search radius. This calculation is conditional on the catalog. The SNQL chart puts the channel near a different reference station, so its actual geographic group remains unresolved.
 
 | CICESE position | Closest archived location | Distance | Land grid point |
 |---|---|---:|---|

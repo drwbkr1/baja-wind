@@ -4,10 +4,16 @@
 
 1. Verify the existing schedule against actual unattended collection receipts and scheduler history. Use the current queue to spot gaps. Manual recovery is verified.
 2. Track forecast eligibility against the frozen [winter protocol](protocol.md) and report attrition at follow-up.
-3. Preserve Ensenada for a new location test. Check the CICESE instruments, terms, units and averaging periods before designing a comparison within the shared grid cell. Confirm exposure, reporting continuity and timing for the possible Loreto airport and Santa Rosalía comparison. Seek additional geographic groups for testing grid selection. Keep this separate from the winter benchmark.
+3. Preserve Ensenada for a new location test. Confirm dated instrument height, exposure, averaging, timestamp meaning, independence and permitted uses before comparing winds within the shared grid cell. Resolve the conflicting positions for CICESE channel SNQL before any geographic analysis of its readings. Confirm exposure and timing for the possible Loreto airport and Santa Rosalía comparison. Keep these studies separate from the winter benchmark.
 4. Seek independent overnight evidence for the remaining northern free beach gaps. Check entrances, travel assumptions and whether close camps with different land cells actually experience the modeled wind contrast.
 5. Collect more independent weather episodes and locations before calibrating the atlas wind examples. The autumn replay had just two changes in which station was calmer. Seek cases with larger changes and simultaneous measurements, then compare comfortable hours after travel against staying.
 6. Compare the assumed detours and setup times in the [second drive study](drive_study.md) with actual trip evidence if it becomes available. Look for cases where camps that share a model point offer different shelter. Keep unverified routes out of operational recommendations.
+
+## 2026-12-15 UTC · Stage 24 · Checking the coastal station labels
+
+**Finding.** The San Quintín weather chart places SNQL 503.01 km from its download catalog position, about 30 metres from the Santa Rosalía catalog entry. The [metadata review](coastal_identity.md) shows how the two positions connect to different research groups. The existing 13 qualifying windows measure timing overlap between two channels. Ensenada remains a candidate for a future comparison. None of these channels enters scoring or the atlas.
+
+**Checks.** The catalog and three guides matched the earlier private copies. A separate calculation reproduced the geographic comparisons for all three entries. The [Python exercise](learning.md#25-is-a-missing-location-a-match) preserves the distinction between a matching position, a missing one and a conflict. No reserved outcomes were scored. The existing San Quintín pilot record, collector and winter design are unchanged.
 
 ## 2026-12-15 UTC · Stage 23 · Rechecking the second drive
 
@@ -79,7 +85,7 @@ Offline browser checks covered desktop and narrow phone layouts, saved forecasts
 
 **Research.** The [archive study](coastal_minutes.md) found two CICESE wind channels with daily files listed throughout the autumn screen. Of 384 study hours, 355 had at least 45 simultaneous minutes. Thirteen of 16 windows passed, including 12 of 14 after excluding the week containing the examples seen before the [design](coastal_minutes_design.md).
 
-**Decision.** Both locations belong to existing geographic groups. Ensenada offers a possible future test within a shared forecast cell. San Quintín lacks an explicit speed unit in its field guide. We left the winter design, reserved station outcomes, collector, atlas and saved recommendations unchanged.
+**Decision.** Both catalog positions fall within existing geographic groups. The later [metadata check](coastal_identity.md) found SNQL's actual location unresolved. Ensenada offers a possible future test within a shared forecast cell. San Quintín lacks an explicit speed unit in its field guide. We left the winter design, reserved station outcomes, collector, atlas and saved recommendations unchanged.
 
 **Checks.** A separate SQL calculation reproduced the inventory and coverage counts and identified two conflicting timestamps, both excluded. The [exercise](learning.md#16-do-two-stations-report-at-the-same-time) uses public counts. Raw observations and receipt records remain private.
 
