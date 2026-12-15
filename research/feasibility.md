@@ -22,6 +22,8 @@ Missingness matters. Mexicali EMA had no usable speed in the selected hours, one
 
 Six airports supplied [6,142 routine reports](summary/airports.csv) in the same 56 days through [IEM](https://mesonet.agron.iastate.edu/request/download.phtml?network=MX__ASOS). Only 17 included a numeric gust. Missing gusts remain unknown. Airport reports are a secondary resource and were excluded from scoring. Near-coincident reports from multiple feeds require identity checks before counting them as independent sensors.
 
+The [airport clock study](airport_screen.md) found no qualifying pair with the planned 15-minute tolerance around the hour. A follow-up matching routine reports to nearby ten-minute station readings found a possible Loreto–Santa Rosalía comparison. Coverage depends on how we handle halfway cases. Neither qualifying airport adds an unstudied geographic group.
+
 [CICESE's La Paz network](https://ualp.cicese.mx/condiciones-ambientales-observadas-en-la-bahia-de-la-paz/) lists coastal sites including El Mogote and San Evaristo. Catalog dates vary. File access and usable overlapping wind histories there remain unverified. We have not established unrestricted redistribution rights for station data.
 
 A [separate CICESE archive](coastal_minutes.md) supplies overlapping minute reports for Ensenada and San Quintín. Both are near stations already in our geographic groups. Ensenada offers a possible test of a local contrast within one model cell. Confirm instrument independence, siting, units, averaging, timing and permitted use before scoring either channel.

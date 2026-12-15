@@ -1,0 +1,7 @@
+# Match the station clock to the airport report
+
+**Exploratory follow-up, December 15 UTC.** With the fixed 15:40–22:40 UTC clock and five-minute tolerance, the Loreto airport and Santa Rosalía comparison qualified in six windows. Using the whole hour and allowing 20 minutes between reports gave 15. A fixed clock can miss reports at 46 through 55 minutes after the hour. Try the following before checking the new availability masks.
+
+Use the already selected routine airport report within 20 minutes of the original whole hour. In an airport and Mexican station pair, choose the nearest **scheduled ten-minute mark** to the airport minute, including across an hour boundary. Choose the earlier mark when exactly halfway. Repeat after dropping halfway cases. Select the minute without looking at station data. A missing report for that mark stays missing. No search for a more favorable reading.
+
+Keep the original geography, 100 m cap, overlap rules and timing checks for this comparison. Show the number of reports available at each endpoint, minutes apart, days, three-day windows and complete windows. Check that each target uses a different report at each station, and the absolute difference between reporting minutes never exceeds five. Keep all counts separate from the earlier results. The comparison describes timing only. Any future forecast validation needs its own protocol for time alignment, availability and representativeness.

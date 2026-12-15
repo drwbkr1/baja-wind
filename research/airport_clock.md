@@ -1,0 +1,7 @@
+# A closer clock for the airport comparison
+
+**Exploratory follow-up, December 15 UTC.** We saw that routine airport reports often arrived in the archive with observation times 16–20 minutes before a whole hour. In Loreto, widening the first screen’s clock tolerance from 15 to 20 minutes gave 418 targets instead of 92. A wide tolerance can pair winds measured at different times. Can a common clock bring them closer?
+
+Before checking the additional Mexican station timestamps, fix a target **20 minutes earlier** on the same dates, 15:40 through 22:40 UTC. Apply the original station eligibility and group definitions. For each eligible Mexican station, check for a report in minute 40 using the same cutoff and revision rules as at minute zero. Use the fixed airport procedure on the shifted clock at zero and five minutes of tolerance. Keep airport reports unique, reject ties and check the actual minute difference for airport pairs too. Report the same denominators, timing checks, elevation sensitivity and three-day coverage. Do not transfer a forecast timestamp to an earlier observation.
+
+For a separate check of the daily boundary, repeat at 16:40 through 23:40 UTC using the same rules. All three clocks reuse the same dates. Any improvement in overlap here is exploratory, with no evidence for wind accuracy. Keep the additional masks private. No wind contrasts, forecast verification or new enrollment.

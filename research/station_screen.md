@@ -36,6 +36,8 @@ The [CICESE La Paz catalog](https://ualp.cicese.mx/condiciones-ambientales-obser
 
 A [follow-up study](coastal_minutes.md) found overlapping northern reports in a separate CICESE minute archive. The two stations fall within existing geographic groups. The original inventory below stays fixed.
 
+A [separate clock comparison](airport_screen.md) identified Loreto airport as a possible partner for Santa Rosalía about 173 km away. Only three of 16 windows supplied all 24 paired readings within five minutes under the exploratory matching rule. Loreto airport shares a forecast point with two earlier diagnostics.
+
 ### Accounting for the original 34 IDs
 
 | First reason or retained role at 10 km | IDs |

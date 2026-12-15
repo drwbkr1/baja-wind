@@ -1,0 +1,15 @@
+# Can airport observations fill the gaps?
+
+**December 15, 2026 UTC · Autumn availability design.** We know the [airport totals](summary/airports.csv), geographic groups, catalog positions and elevations, and have seen an example timestamp at 40 minutes past the hour. Loreto airport is about 173 km from Santa Rosalía and in a group with two previous coastal diagnostics. This is an exploratory follow-up to the [station screen](station_screen.md). Freeze these rules before matching the two observation clocks. No forecast errors, speed differences, winter outcomes or model fitting.
+
+## Time
+
+1. Keep the previous snapshot, current station holds and all six IEM airports. Pin the two additional airport receipts before December 15 at 01 UTC. Verify source, routine report request, station identities, units, times and payloads. Use the 448 targets from October 5 through November 29 at 16–23 UTC. Only the first airport receipt spans the study. Never use a later revision or a forecast to fill a gap.
+2. Locate the closest routine airport report within **15 minutes** either side of each target. A report at 15:45 counts for 16:00. Repeat at 0, 5, 10, 20 and 29 minutes. Do not reuse reports, interpolate wind or prefer a report based on its value. Collapse identical reports. Reject conflicting duplicates, an equal distance tie or missing or implausible speed at the closest time. Use the collector's 0–150 knot acceptance range, retaining zero. Missing gusts remain unknown.
+3. For Mexican network stations use the [original minute-zero availability](station_screen.py). Compare timestamps to minute precision. Require each report within the tolerance of its target and the two reports within the same tolerance of each other. Count dates with six or more shared daytime targets, then Monday–Wednesday and Thursday–Saturday windows with all three dates passing. Count 12 of 16 windows as recurring. Report the number of windows with all 24 targets as well.
+
+## Geography
+
+Keep the original 10 km coastal screen, mainland mask, surface consistency rules, 0–100 m elevation, station coverage, training history and constant-speed checks. Check 0–175 m separately to see how much the airport elevation limit matters. Keep the original Mexican station set fixed in both cases. Keep both airport-to-station and airport-to-airport pairs within 200 km, flag those within 100 km, and exclude within-group comparisons. Groups link sites within 10 km or sharing the December forecast point, including chains.
+
+For each clock and elevation cap, show pair coverage even where an airport falls short of the individual history requirement. Separate those diagnostics from qualifying pairs. Separate airports in a group already studied in the pilot from genuinely additional groups. Report changes in the maximum number of recurring pairs without reusing a geographic group. A new instrument in a familiar group can fill a gap without establishing spatial transfer. Airport representativeness, reporting conventions and siting still require review. No additions to the atlas, station benchmark or training sets follow from this screen.

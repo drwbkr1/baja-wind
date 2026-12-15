@@ -1,0 +1,5 @@
+airport,station,halfway,airport_hours,requested,same_minute,median_gap_min,max_gap_min,hours,days,windows,complete
+MMLP,TODOSSANTOS_EMA,earlier,447,447,283,0.0,5,430,53,15,14
+MMLP,TODOSSANTOS_EMA,drop,447,426,283,0,4,409,53,15,6
+MMLT,STA_ROSALIA,earlier,418,418,112,2.0,5,410,54,15,3
+MMLT,STA_ROSALIA,drop,418,375,112,2.0,4,368,48,11,0

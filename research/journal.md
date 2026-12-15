@@ -2,11 +2,19 @@
 
 ## Roadmap
 
-1. Verify the existing schedule against actual unattended collection receipts. Manual recovery is verified.
+1. Verify the existing schedule against actual unattended collection receipts. Show forecasts due now separately from the backlog recorded at the previous attempt. Manual recovery is verified.
 2. Track forecast eligibility against the frozen [winter protocol](protocol.md) and report attrition at follow-up.
-3. Preserve Ensenada for a new location test. Check the CICESE instruments, terms, units and averaging periods before designing a comparison within the shared grid cell. Check exposure and continuity at Santa Rosalía. Seek additional geographic groups for testing whether the grid selection benefit survives outside the original pairs. Keep this separate from the winter benchmark.
+3. Preserve Ensenada for a new location test. Check the CICESE instruments, terms, units and averaging periods before designing a comparison within the shared grid cell. Confirm exposure, reporting continuity and timing for the possible Loreto airport and Santa Rosalía comparison. Seek additional geographic groups for testing grid selection. Keep this separate from the winter benchmark.
 4. Seek independent overnight evidence for the remaining northern free beach gaps. Check entrances, travel assumptions and whether close camps with different land cells actually experience the modeled wind contrast.
 5. Collect more independent weather episodes and locations before calibrating the atlas wind examples. The autumn replay had just two changes in which station was calmer. Seek cases with larger changes and simultaneous measurements, then compare comfortable hours after travel against staying.
+
+## 2026-12-15 UTC · Stage 20 · Matching airport and coastal reports
+
+**Finding.** No airport met the original 15-minute rule around the whole hour. [Matching to the nearest scheduled ten-minute mark](airport_screen.md) gave 15 usable three-day windows each for La Paz airport with Todos Santos and Loreto airport with Santa Rosalía. Only three Loreto windows were complete. Dropping halfway cases reduced its usable count to 11, below the 12-window screen. Both airport locations belong to previously studied groups. Neither enters the atlas or the winter comparison.
+
+**Checks.** The pre-cutoff replay checked 63 receipts, including the two airport downloads. A separate calculation checked all 6,142 autumn airport timestamps and the aggregate tables. The original and two follow-up designs stay separate. The [Python exercise](learning.md#21-how-much-wind-data-can-a-passing-window-lack) counts incomplete comparisons.
+
+**Operations.** A manual collection recovered the December 15 00 and 06 UTC cycles at their actual afternoon receipt times. The last stored collector report had shown zero outstanding cycles before either came due. The schedule is configured, with unattended collection still to verify.
 
 ## 2026-12-15 UTC · Stage 19 · Would leaving have helped?
 

@@ -585,3 +585,28 @@ for row in rows:
 The zero margin gave ten helpful moves and one harmful move. At 2 mph, four helped and none hurt. We avoided one mistake and gave up six helpful moves. We missed 16 chances for some wind relief. A tiny difference counts here even if you would never pack up for it.
 
 The cost imagines that each move needs 1 mph of relief to be worth the effort. Divide the total cost by all 22 decisions because the average wind saving includes stays. Try `cost = 0` to reproduce the [figure](summary/move_study.svg). Then change `origin` to `"favorite"`. Why does the same rule look so different? The second run reuses the same observations. Never add the two sample sizes.
+
+## 21. How much wind data can a passing window lack?
+
+The [airport study](airport_screen.md) counted eight target hours per day. A three-day window passes if each day has six or more paired readings. So a window can pass with six readings missing. Imagine losing all six on one day instead. The same total now fails.
+
+Try the two ways of handling a report at 15:45, halfway between 15:40 and 15:50. The first uses the earlier station reading. The second drops this airport report. Run from the project root with the [public table](summary/airport_matches.csv).
+
+```python
+import csv
+
+with open("research/summary/airport_matches.csv", encoding="utf-8") as f:
+    rows = list(csv.DictReader(f))
+
+for row in rows:
+    passed = int(row["windows"])
+    full = int(row["complete"])
+    partial = passed - full
+    failed = 16 - passed
+    print(row["airport"], row["halfway"],
+          "full", full, "partial", partial, "failed", failed)
+```
+
+With the earlier match, both pairs pass 15 windows. MMLP (La Paz) has one partial window and MMLT (Loreto) has twelve. What happens if you require twelve **complete** windows? Now try twelve **passing** windows and drop halfway reports. Look for a pair whose eligibility changes with the clock rule.
+
+Each row reuses the same dates. The [figure](summary/airport_matches.svg) groups windows by coverage. We still need to check what period each wind reading represents before using it to evaluate a forecast.
