@@ -930,3 +930,27 @@ The first forecast needs setup by 11 AM. At noon, only the 3 PM hour remains tha
 Change 11 to 14 in the saved list. Its cutoff moves to 2 PM even though the total number of comfortable hours stays the same. Try changing the next day's count to five. Even missing the whole first day now leaves enough time. The [planner](operations.md#check-before-leaving) uses the actual hours in each forecast and keeps the original decision.
 
 For a real forecast replay, open the [comparison table](summary/setup_recheck.csv). Six settings went from `by_11` to `by_12`. Those six cases shared a single pair of forecast points. A larger number of ways to search does not give us more independent weather events.
+
+## 34. Did the three-hour lead hold?
+
+Imagine two beaches. One has 15 hours of wind at or below 9 mph and the other has 12. That's a three-hour lead. Now check six readings within each hour. If one of those 15 passing hours actually has only two passing readings, the lead shrinks to 2⅓ equivalent hours. The same beach wins, but the gap falls short.
+
+How often did the [station study](sampling.md) see that kind of change? Run this in the public project folder.
+
+```python
+import csv
+
+with open("research/summary/sampling_changes.csv", encoding="utf-8") as f:
+    for row in csv.DictReader(f):
+        if row["panel"] != "six" or row["region"] != "all":
+            continue
+        if row["first"] != "nominal" or row["second"] != "forward":
+            continue
+        changed = sum(int(row[k]) for k in ("lost", "gained", "flipped"))
+        net = int(row["second_leads"]) - int(row["first_leads"])
+        print(row["support"], changed, "of", row["n"], "changed, net", net)
+```
+
+On the complete windows, the count of leads drops from 13 to 12. Subtraction alone suggests one change. Two leads disappeared and one appeared, so **three comparisons changed**. A flip would change which station was ahead by at least three hours while leaving the total count alone.
+
+Try changing `"all"` to `"north"` and then `"south"`. Which region gained a lead? Compare only the first row from each run. The other rows reuse many of the same hours. A qualifying speed advantage is one part of a travel decision. Gusts, the drive and time spent setting up can still make staying the better choice.

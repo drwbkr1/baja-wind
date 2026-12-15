@@ -8,6 +8,13 @@
 4. Seek independent overnight van evidence for the five remaining starting camps without a free beach comparison within 100 km. Prioritize the northern Gulf, where no free beach lead yet qualifies. Check entrances and whether nearby camps with different model points experience the forecast wind contrast.
 5. Collect more independent weather episodes and locations before calibrating the atlas wind examples. The autumn replay had just two changes in which station was calmer. Seek cases with larger changes and simultaneous measurements, then compare comfortable hours after travel against staying.
 6. Compare the assumed detours and setup times in the [second drive study](drive_study.md) with actual trip evidence if it becomes available. Test [setup cutoffs](stability.md#when-does-a-move-depend-on-early-setup) on more weather events. Keep unverified routes out of operational recommendations.
+7. Verify what each station's wind and gust reports represent before extending the [sampling study](sampling.md) to comfort. Keep individual reports and score both the ranking and the size of the advantage. Evaluate the effect of shared weather and of losing southern observations.
+
+## 2026-12-15 UTC · Stage 33 · Measuring the size of the wind advantage
+
+**Finding.** Six readings an hour preserved the winner in 14 complete station comparisons. The [three-hour check](sampling.md) changed three times. Of ten predicted leads from unadjusted IFS, five held and five favored the wrong station. The local frequency baseline got 12 rankings right but missed nine of 12 qualifying leads. The [figure](summary/sampling.svg) separates cases with no call from incorrect calls. The [exercise](learning.md#34-did-the-three-hour-lead-hold) shows how a net count hides changes.
+
+**Evidence.** Reused the autumn pilot and frozen transfer fits. Independently reconstructed 1,848 sets of hourly predictions from archived inputs, geographic profiles and fitted coefficients. Verified 24 three-day comparisons and the 12 remaining comparisons without Cabo Pulmo. Just 14 of the original 24 had complete simultaneous reports. No gust, campsite or winter outcomes entered this study. No change to collection, scores or saved plans.
 
 ## 2026-12-15 UTC · Stage 32 · Showing when the van needs to be ready
 

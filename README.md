@@ -6,12 +6,14 @@ The offline atlas compares Daytime and General comfort, accounts for driving and
 
 [Plan a stay](research/operations.md#stable-relocation-plans) · [Check a forecast](research/operations.md#checking-a-saved-forecast) · [Explore the evidence](research/feasibility.md) · [Learn with Python](research/learning.md)
 
+**Stage 33 · Would the wind advantage last?** In a [station study](research/sampling.md), checking six readings per hour kept the same location ahead in all 14 complete comparisons. Three leads crossed the three-hour threshold. [Compare the forecasts](research/summary/sampling.svg) or [explore the counts in Python](research/learning.md#34-did-the-three-hour-lead-hold).
+
 **Stage 32 · How early would we need to arrive?** When a move depends on early setup, the [planner](research/operations.md#what-is-left-after-the-drive) shows the latest qualifying hour beside the decision. **Check before leaving** compares the saved and updated times for the same trip. [Try a two-day drive in Python](research/learning.md#33-how-late-can-we-set-up).
 
-**Stage 31 · Which camps tie for the best score?** Open the [tie below the picks](research/operations.md#when-camps-tie) to see every camp sharing the top displayed score. The atlas groups camps that share one forecast point. In one seven-day outlook, seven camps tied for first on the same day. [Count the ties in Python](research/learning.md#32-how-many-camps-share-the-top-score).
-
 <details>
-<summary>Earlier releases · stages 13–30</summary>
+<summary>Earlier releases · stages 13–31</summary>
+
+**Stage 31 · Which camps tie for the best score?** Open the [tie below the picks](research/operations.md#when-camps-tie) to see every camp sharing the top displayed score. The atlas groups camps that share one forecast point. In one seven-day outlook, seven camps tied for first on the same day. [Count the ties in Python](research/learning.md#32-how-many-camps-share-the-top-score).
 
 **Stage 30 · Are there free beach camps in this search?** The [free beach count](research/operations.md#finding-beach-camps) follows your map filters. When it reaches zero, you can include approximate pins or check beaches with other fees where available. A new review of one existing area gave two more starting camps a comparison within 100 km. Both favored staying. [Explore the counts in Python](research/learning.md#31-how-many-starting-camps-gained-a-comparison).
 
@@ -94,6 +96,8 @@ After the first download, run `python research/sites.py` to rebuild from cached 
 In eight weeks of autumn 2026, a 9 km forecast had a mean absolute error of **2.90 mph** across 2,638 daytime station observations. For pairs within 200 km, the forecast picked the calmer station **15 out of 32 times** when the predicted difference was below 2 mph. Small differences provide little reason to pack up camp.
 
 This pilot measures wind speeds at selected weather stations. Campsite shelter, winter performance and the benefit of changing locations remain open questions.
+
+In a smaller [comparison using six reports per hour](research/sampling.md), unadjusted IFS predicted a three-hour advantage ten times. Five leads held up. In the other five, the opposite station had more readings at or below 9 mph. The study covers sustained winds only.
 
 ## Can terrain tell us which place will be calmer?
 
