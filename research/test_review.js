@@ -342,3 +342,37 @@ test('suppress new examples for a warning, shortfall, incomplete data or a parti
     assert.equal(result.windTest,undefined);
   }
 });
+
+const drive={origin:'a',destination:'b',date:'Jan 1, 2027',km:150,blocked:false};
+
+test('a saved detour can fail only the distance test on a new issue',()=>{
+  const e=early({road:drive,arrival:byNoon});
+  const copy=structuredClone(e);
+  const model=build(0,issued,{a:12,b:8,c:1});
+  const checked=P.checkMove(e,camps,model,issued);
+  assert.equal(checked.state,'full');
+  assert.deepEqual(checked.misses,['road']);
+  assert.equal(checked.roadLimit,100);
+  assert.equal(checked.outcome,'short');
+  assert.equal(checked.windTest,undefined);
+  assert.equal(P.checkMove(early({arrival:byNoon}),camps,model,issued).outcome,'enough');
+  assert.equal(P.assess(e,camps,model,issued).state,'held');
+  const partial=Date.parse('2027-01-01T18:30Z');
+  const r=P.checkMove(e,camps,build(2,partial),partial);
+  assert.equal(r.state,'remaining');
+  assert.equal(r.roadLimit,undefined);
+  assert.deepEqual(e,copy);
+});
+
+test('both ends of a road check matter even for a saved stay',()=>{
+  for(const road of [drive,{...drive,blocked:true,km:null},{...drive,km:700}]){
+    const entry=start({},{road});
+    for(const i of [0,1]){
+      const edited=structuredClone(camps);
+      edited[i].access_notes='Changed access';
+      assert.equal(P.assess(entry,edited,build(0,issued),issued).state,'access');
+    }
+    const worse=entry.plan.kind==='move'?{b:35}:{a:35};
+    assert.equal(run(entry,1,worse).state,'worse');
+  }
+});

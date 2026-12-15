@@ -29,6 +29,8 @@ test('fresh advice can flip when home improves without triggering a review',()=>
     assert.equal(a.windTest.windier.result,'passes');
     assert.equal(b.kind,'stay');
     assert.equal(b.windTest,undefined);
+    assert.equal(b.detours,undefined);
+    assert.deepEqual(a.detours,{directCeiling:12,limit:700,short:[false,false]});
     assert.equal(a.first.kind,'stay');
     assert.deepEqual([a.first.homeHours,a.first.updatedHomeHours],[0,24]);
     assert(a.first.originalMoveMisses.includes('hours'));
@@ -37,6 +39,12 @@ test('fresh advice can flip when home improves without triggering a review',()=>
     assert.equal(a.review,null);
   }
   assert.deepEqual(data,original);
+});
+
+test('a 50 km detour can preserve the original move while 100 km rules it out',()=>{
+  const [a]=R.run(simulation(id=>id==='a'?12:8)).series[0].rows;
+  assert.equal(a.kind,'move');
+  assert.deepEqual(a.detours,{directCeiling:12,limit:100,short:[false,true]});
 });
 
 test('Daytime rank swaps independently of the recommendation',()=>{

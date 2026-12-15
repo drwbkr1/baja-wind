@@ -1,4 +1,4 @@
-// Rank by wind first. A supplied arrival time can veto only the proposed trip.
+// Rank by wind first. Trip details can veto only the proposed drive.
 const Planner = (W => {
   const VERSION = 1;
   const HOUR = 3600000;
@@ -56,16 +56,37 @@ const Planner = (W => {
   function travel(alt,days,hour){
     if(!validHour(hour)||!Number.isInteger(days)||days<2||days>7||!validSlots(alt?.firstComfort)||
        !Number.isInteger(alt.hoursGained)||alt.hoursGained<days||alt.hoursGained>8*days||
-       (alt.misses!==undefined&&(!Array.isArray(alt.misses)||alt.misses.some(k=>k!=='travel'))))return null;
+       (alt.misses!==undefined&&(!Array.isArray(alt.misses)||alt.misses.some(k=>!tripMisses.includes(k)))))return null;
     const lost=alt.firstComfort.filter(h=>h<hour).length;
     // The first slot we cannot afford to lose is still usable if settled by its start.
     const latest=alt.firstComfort[alt.hoursGained-days]??17;
     return {lost,net:alt.hoursGained-lost,latest};
   }
   function matchesTrip(a,origin,best,date){
-    return !!a&&typeof a==='object'&&!Array.isArray(a)&&validHour(a.hour)&&
+    return !!a&&typeof a==='object'&&!Array.isArray(a)&&
       typeof a.origin==='string'&&a.origin===origin&&typeof a.destination==='string'&&
       a.destination===best?.id&&a.destination!==origin&&typeof a.date==='string'&&a.date===date;
+  }
+  const tripMisses=['blocked','road','travel'];
+  const costFor=(km,backtrack)=>.05*km+(backtrack?5:0);
+  const directCost=alt=>costFor(alt.km,alt.backtrack);
+  const roadCost=(alt,road)=>costFor(Math.max(alt.km,road.km??0),alt.backtrack);
+  const minimumRoad=alt=>Math.max(1,Math.round(alt.km));
+  function validRoad(road,origin,best,date){
+    return matchesTrip(road,origin,best,date)&&typeof road.blocked==='boolean'&&
+      (road.km===null?road.blocked:Number.isSafeInteger(road.km)&&road.km>=minimumRoad(best));
+  }
+  // Largest whole km satisfying the same unrounded Daytime test as the planner.
+  function roadLimit(alt,gain=alt.gain){
+    const passes=km=>gain>=15+costFor(km,alt.backtrack);
+    if(!passes(alt.km))return null;
+    const km=Math.floor((gain-15-(alt.backtrack?5:0))*20);
+    return passes(km+1)?km+1:passes(km)?km:km-1;
+  }
+  function roadMisses(alt,road){
+    const misses=road.blocked?['blocked']:[];
+    if(alt.gain<15+roadCost(alt,road))misses.push('road');
+    return misses;
   }
   function tests(home,away,cost,start){
     const days=home.daily.length-start;
@@ -87,7 +108,7 @@ const Planner = (W => {
   function comparison(origin,home,s,away,options,km){
     const north=s.lat-origin.lat;
     const backtrack=(options.direction==='south'&&north>.1)||(options.direction==='north'&&north<-.1);
-    const cost=.05*km+(backtrack?5:0);
+    const cost=costFor(km,backtrack);
     return {...away,km,backtrack,cost,...tests(home,away,cost,options.wait?1:0)};
   }
   // Two separate what-ifs for the same proposed move. Never rank another camp
@@ -138,10 +159,12 @@ const Planner = (W => {
     const stay=totals(p.home.daily).hours;
     const option=start=>{
       const segment=s=>({...s,...totals(s.daily.slice(start))});
-      const {hoursGained,misses}=tests(segment(p.home),segment(alt),alt.cost,start);
+      const {hoursGained,misses,gain}=tests(segment(p.home),segment(alt),alt.cost,start);
       const net=h=>hoursGained-alt.daily[start].slots.filter(t=>t<h).length;
       const low=net(hour??17),high=net(hour??9),needed=p.dates.length-start;
-      const status=misses.length?'wind':high<needed?'travel':low<needed?'conditional':'passes';
+      const status=p.options.road?.blocked?'blocked':
+        misses[0]==='daytime'&&gain>=15+directCost(alt)?'road':
+        misses.length?'wind':high<needed?'travel':low<needed?'conditional':'passes';
       return {low:stay+low,high:stay+high,status};
     };
     return {stay,leave:option(0),wait:option(1)};
@@ -179,8 +202,17 @@ const Planner = (W => {
       Math.round(b.daytime-b.cost)-Math.round(a.daytime-a.cost)||
       Number(free({fee_status:b.fee}))-Number(free({fee_status:a.fee}))||a.km-b.km||a.id.localeCompare(b.id));
     const best=alternatives[0];
+    if(o.road!==undefined){
+      if(!validRoad(o.road,origin.id,best,dates[start])||best.misses.length)
+        return issueError('Check the road distance, camps and travel date before comparing again.');
+      const {destination,date,km,blocked}=o.road;
+      o.road={origin:origin.id,destination,date,km,blocked};
+      best.cost=roadCost(best,o.road);
+      best.misses=roadMisses(best,o.road);
+    }
     if(o.arrival!==undefined){
-      if(!matchesTrip(o.arrival,origin.id,best,dates[start])||best.misses.length)
+      if(!matchesTrip(o.arrival,origin.id,best,dates[start])||!validHour(o.arrival.hour)||
+         best.misses.some(k=>!tripMisses.includes(k)))
         return issueError('Check the arrival time for this route and first date before comparing again.');
       const {destination,date,hour}=o.arrival;
       o.arrival={origin:origin.id,destination,date,hour};
@@ -218,7 +250,7 @@ const Planner = (W => {
   const timestamp=t=>Number.isFinite(t)&&Number.isFinite(new Date(t).getTime());
   const scores=d=>Number.isFinite(d?.daytime)&&Number.isFinite(d.general)&&Number.isInteger(d.hours);
   function validTrip(plan){
-    const {arrival,origin}=plan.options;
+    const {arrival,origin,road}=plan.options;
     const start=departure(plan),days=remaining(plan);
     const records=[plan.home,...plan.alternatives],best=plan.alternatives[0];
     // Earlier v1 plans have neither snapshot. Never invent one from today's catalog.
@@ -231,6 +263,23 @@ const Planner = (W => {
     if(!legacy&&!records.every(s=>s.evidence&&typeof s.evidence==='object'&&!Array.isArray(s.evidence)&&
         evidenceFields.every(k=>typeof s.evidence[k]==='string')&&validSlots(s.firstComfort)&&
         s.firstComfort.length===s.daily[start].hours))return false;
+    if(road!==undefined){
+      if(legacy||!timed||!validRoad(road,origin,best,plan.dates[start])||
+         typeof best.backtrack!=='boolean'||best.km<0||best.cost!==roadCost(best,road)||
+         plan.alternatives.slice(1).some(a=>a.misses.some(k=>tripMisses.includes(k))))return false;
+      const expected=tests(plan.home,best,directCost(best),start);
+      if(expected.misses.length||expected.gain!==best.gain||expected.hoursGained!==best.hoursGained)return false;
+      const reasons=roadMisses(best,road);
+      if(arrival!==undefined){
+        if(!matchesTrip(arrival,origin,best,plan.dates[start]))return false;
+        const trip=travel(best,days,arrival.hour);
+        if(!trip)return false;
+        if(trip.net<days)reasons.push('travel');
+      }
+      return plan.kind===(reasons.length?'stay':'move')&&JSON.stringify(reasons)===JSON.stringify(best.misses);
+    }
+    if(plan.alternatives.some(a=>a.misses.includes('road')||a.misses.includes('blocked')||
+       a.cost!==directCost(a)))return false;
     if(arrival===undefined)return !plan.alternatives.some(a=>a.misses.includes('travel'))&&
       (legacy||plan.kind!=='move'||(best.hoursGained===best.hours-plan.home.hours&&!!travel(best,days,17)));
     if(legacy||!matchesTrip(arrival,origin,best,plan.dates[start])||
@@ -332,8 +381,9 @@ const Planner = (W => {
     if(!validEntry(entry))return status('paused','This saved plan cannot be read. Make a fresh comparison.');
     const target=destination(plan);
     if(now>=plan.reviewAt)return status('due','Review date reached. Confirm your current camp before comparing again.');
-    // Arrival assumptions bind both ends, including when arriving late led to staying.
-    const endpoints=plan.options.arrival||plan.options.wait&&plan.kind==='move'?[plan.home,plan.alternatives[0]]:[target];
+    // Trip assumptions bind both ends even when they led to staying.
+    const endpoints=plan.options.road||plan.options.arrival||plan.options.wait&&plan.kind==='move'?
+      [plan.home,plan.alternatives[0]]:[target];
     const changed=endpoints.find(saved=>accessChanged(saved,sites,plan));
     if(changed)return {...status('access','Details changed for '+changed.name+'. Check current access before relying on this plan.'),
       changedId:changed.id};
@@ -420,16 +470,20 @@ const Planner = (W => {
     });
     const original=totalsFor(...pair),current=totalsFor(...updated);
     const required=dates.length;
-    const misses=partial?[]:tests(updated[0],updated[1],best.cost,0).misses;
+    const latest=partial?null:tests(updated[0],updated[1],best.cost,0);
+    const misses=latest?.misses??[];
+    if(p.options.road&&misses[0]==='daytime'&&latest.gain>=15+directCost(best))misses[0]='road';
     if(current.high-current.stay<required&&!misses.includes('hours'))misses.push(by?'travel':'hours');
     const outcome=misses.length?'short':current.low-current.stay<required?'conditional':'enough';
     const review=!!entry.flag||status.state==='worse';
     const result={state:partial?'remaining':'full',original,current,required,outcome,misses,
       review,init:model.init,first,scores:partial?null:updated.map(s=>({daytime:s.daytime,general:s.general}))};
+    if(latest&&p.options.road)result.roadLimit=roadLimit(best,latest.gain);
     if(!partial&&!review&&!misses.length)
       result.windTest=windTest(periods,grids,p.prefs,best.cost,by);
     return result;
   }
-  return {defaults,eligible,evaluate,issue,assess,checkMove,destination,valid,validEntry,distance,travel,timing,departure,remaining,readableTest};
+  return {defaults,eligible,evaluate,issue,assess,checkMove,destination,valid,validEntry,distance,travel,timing,
+    departure,remaining,readableTest,roadLimit,minimumRoad};
 })(typeof module!=='undefined'?require('./wind.js'):Wind);
 if(typeof module!=='undefined')module.exports=Planner;

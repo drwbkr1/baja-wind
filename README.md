@@ -2,11 +2,11 @@
 
 Can a seven-day wind forecast help a van camper choose between a few days here and a few days farther down the Baja California peninsula?
 
-**Stage 10 · What if the wind is off by 2 mph?** When the planner suggests a move, open the [wind comparison](research/operations.md#what-if-the-wind-is-off-by-2-mph) to see how much comfortable time you would gain if it were calmer here or windier there. Each example explains which requirement the trip would miss. These are hypothetical changes. They leave your plan and alerts alone.
+**Stage 11 · Is the detour worth it?** When wind favors a move, the [road check](research/operations.md#check-the-road-distance) shows how far you could drive before the Daytime gain falls short. Enter a one-way distance in km or rule out the drive. If the trip falls short, the planner recommends staying. It keeps the same two camps in view.
 
 To start a plan, choose **Compare camps** or **Plan from here**. The [relocation planner](research/operations.md#stable-relocation-plans) compares your current camp with free camps within 100 km over the next three full days by default. The comfortable hours table compares staying with both departure dates for the same destination. Choose **Wait one day** to keep the first day here and compare the remaining dates.
 
-When wind favors a move, review the access notes and tell the planner when you expect to be set up. It subtracts comfortable hours you would miss. If the remaining gain is too small, it recommends staying.
+Review the access notes and tell the planner when you expect to be set up. It subtracts comfortable hours you would miss. If the remaining gain is too small, it recommends staying. The [wind comparison](research/operations.md#what-if-the-wind-is-off-by-2-mph) also shows what would happen if it were 2 mph calmer here or windier there.
 
 Leave the time unknown to compare early and late arrival. There is no automatic routing. **Save plan** keeps the decision through changes in daily rankings. Reload the updated atlas to check for a major forecast decline or changes to the site's access information.
 
@@ -14,7 +14,7 @@ After saving a move, choose **View plan → Check before leaving** to see whethe
 
 The [offline road study](research/roads.md) explains why road proximity alone is insufficient for a van trip. Its optional tools test connectivity separately from the operational atlas.
 
-The [three daily wind picks](research/operations.md#top-wind-picks) let you explore the forecast independently. Select a pick to locate it on the map. Choose **Free beach camps** to narrow the comparison to beachside camping leads with reports of no charge. Distances are straight lines. Confirm driving time, vehicle access, fees and overnight permission locally.
+The [three daily wind picks](research/operations.md#top-wind-picks) let you explore the forecast independently. Select a pick to locate it on the map. Choose **Free beach camps** to narrow the comparison to beachside camping leads with reports of no charge. The search radius always uses straight-line distance. Confirm driving time, vehicle access, fees and overnight permission locally.
 
 [Daytime](research/operations.md#wind-comfort) covers 9 AM to 5 PM local time. General gives those hours 75% of the weight by default. Both scores run from 0 to 100, with higher values indicating calmer conditions. **Score settings** previews how changing your wind and gust preferences affects the selected date. Switch to **Wind** to see the forecast in mph. These are provisional preference scores and have yet to be tested against campers' experience.
 

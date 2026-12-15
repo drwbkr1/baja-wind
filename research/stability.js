@@ -83,6 +83,21 @@ function follow(sites,frames,plan) {
   return {checks,review};
 }
 
+// Illustrative extra km only, with no inference from a road network.
+function detours(sites,start,plan) {
+  const best=plan.alternatives[0],limit=P.roadLimit(best);
+  const directCeiling=Math.ceil(best.km);
+  const short=[50,100].map(extra=>{
+    const road={origin:plan.home.id,destination:best.id,date:plan.dates[0],
+      km:directCeiling+extra,blocked:false};
+    const p=P.issue(sites,start.model,{...plan.options,road},start.clock);
+    assert(P.valid(p)&&p.alternatives[0].id===best.id&&p.dates[0]===road.date);
+    assert.equal(p.kind,road.km>limit?'stay':'move');
+    return p.kind==='stay';
+  });
+  return {directCeiling,limit,short};
+}
+
 function episode(sites,frames,origin,mornings) {
   const [start,next]=frames;
   const plan=choice(sites,start,origin);
@@ -99,7 +114,9 @@ function episode(sites,frames,origin,mornings) {
   }
   return {init:iso(plan.init),simulated:iso(plan.issued),dates:plan.dates,reviewAt:iso(plan.reviewAt),
     origin,homeCell:plan.home.cell,kind:plan.kind,target:plan.target,cell:P.destination(plan).cell,
-    alternatives:plan.alternatives.length,windTest:plan.windTest,first,...follow(sites,frames,plan),morning};
+    alternatives:plan.alternatives.length,windTest:plan.windTest,
+    detours:plan.kind==='move'?detours(sites,start,plan):undefined,
+    first,...follow(sites,frames,plan),morning};
 }
 
 function run({sites,weeks,delays}) {

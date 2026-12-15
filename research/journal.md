@@ -8,6 +8,14 @@
 4. Address geographic gaps and validate road entrances and travel assumptions. Keep drive times unknown until then.
 5. Collect more independent weather episodes and locations before calibrating the atlas wind examples. Test performance when the calmer site changes, including the cost of choosing the windier one.
 
+## 2026-12-15 UTC · Stage 11 · Is the detour worth it?
+
+**Atlas.** The [road check](operations.md#check-the-road-distance) shows how far the Daytime improvement would justify driving. Enter a one-way estimate or rule out the proposed drive. Either can lead to staying without switching destinations. The saved plan keeps the estimate for later checks. The search still uses direct distances and setup time remains a separate decision.
+
+**Evidence.** In the [autumn replay](stability.md#how-much-does-a-detour-matter), 4 of 20 opening moves fell short with a hypothetical 50 km detour and 12 with 100 km. Try the [Python exercise](learning.md#12-is-a-detour-worth-the-drive). The offline road graph still lacks sufficient coverage to supply automatic routes.
+
+**Checks.** With road details blank, 21,240 comparisons across the archived forecasts and settings agreed with the previous version. We checked both sides of the distance cutoff for every move in that comparison. Desktop and phone tests covered editing, saving, reloading, changing the trip and handling unavailable or conflicting forecasts. Existing alert rules and research collection are unchanged.
+
 ## 2026-12-15 UTC · Simultaneous station errors
 
 **Research only.** The [paired study](paired_errors.md) compared October error patterns with three later November forecast weeks, separated by a week. In 16 complete comparisons, errors canceled at least partly seven times and amplified each other nine times. The raw gap missed by over 2 mph in 12. A baseline that ignored the new forecast and reused October differences picked the calmer station 15 times. The correction based on simultaneous errors got 11 right.

@@ -89,12 +89,22 @@ These are provisional preferences. Scores use unrounded values and give each dat
 | Test | Requirement |
 |---|---|
 | Daytime comfort | Current mean below 80 and alternative mean at least 60 |
-| Daytime gain | At least 15 points plus 0.05 points per direct km and 5 more for backtracking |
+| Daytime gain | At least 15 points plus 0.05 points per km and 5 more for backtracking |
 | General comfort | At least 10 points better on average |
 | Comfortable daytime hours | At least one additional hour per day on average |
 | Consistency | At least 10 Daytime points better on more than half the dates, with no date losing over 10 points |
 
 For example, a camp 80 km away must improve Daytime by at least 19 points, or 24 if it involves backtracking. Backtracking means more than 0.1° of latitude opposite the selected travel direction. **Either way** removes that penalty. Rank passing camps by mean Daytime after subtracting distance and direction penalties. Ties at the nearest whole point favor free, then nearer camps, then stable IDs. Road distances can be much longer, especially between coasts. Check travel time, access, overnight permission and fees independently.
+
+### Check the road distance
+
+The search radius and initial ranking use straight-line distances. When wind favors a move, **Daytime score cutoff** shows the longest whole-kilometre drive that still meets the Daytime gain requirement. For example, a 20-point gain with no backtracking covers 100 km. At 101 km the planner favors staying. The cutoff uses the unrounded scores. It says nothing about whether a road exists or how long the drive will take.
+
+Enter your one-way **Road distance (km)** in whole kilometres or leave it blank to keep the direct distance. The minimum entry is the rounded distance between the pins, at least 1 km. The penalty uses the larger of the entry and the unrounded direct distance. A trip can pass the distance test and still leave too few comfortable hours after setup.
+
+Choose **Rule out this drive for this comparison** to stay even if the distance is unknown. Neither a long drive nor ruling it out triggers a switch to a third camp. The two departure rows use the same road details to compare dates. Selecting a different departure, changing either camp or starting a new comparison clears those details.
+
+**Save plan** keeps the road details with the decision and includes them in the private JSON export. Before the travel date, **Check before leaving** compares the saved distance with the latest cutoff for a saved move. The result leaves the original decision and alert rules alone. Plans saved without road details still use direct distance.
 
 ### What is left after the drive
 
@@ -144,7 +154,7 @@ Each newer model cycle checks the camp planned for each date. It uses the origin
 
 An early review stays flagged until the regular review or a replacement. A better competitor never triggers a review. No check automatically substitutes a different camp. For a move with a setup time, destination monitoring begins at that hour. A delayed move checks the first local date at the current camp through 11 PM, then the destination from setup or 9 AM local time if unknown. The intervening travel period is unmonitored. A streak of worsening hours cannot span different camps. Missing matching hours, conflicting comfort scores for the same model run, older runs, a changed model point or a failed or stale forecast pause verification.
 
-Changes to the planned pin, precision, coast, eligibility, fee status, applicable beach restriction or saved access, fee or overnight notes prompt an access check. Delayed moves and comparisons with an arrival time watch both endpoints, including when travel led to staying. **Current campsite details** opens the updated record. The saved comparison keeps the original evidence. Updating only a source link or check date leaves the plan in place. Older saved plans remain readable and show only the information originally recorded.
+Changes to the planned pin, precision, coast, eligibility, fee status, applicable beach restriction or saved access, fee or overnight notes prompt an access check. Delayed moves and comparisons with an arrival time or road details watch both endpoints, including when travel led to staying. **Current campsite details** opens the updated record. The saved comparison keeps the original evidence. Updating only a source link or check date leaves the plan in place. Older saved plans remain readable and show only the information originally recorded.
 
 ### Private decision history
 

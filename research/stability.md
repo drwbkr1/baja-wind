@@ -26,6 +26,14 @@ With setup time unknown, a move counts as falling short only if even a 9 AM setu
 
 These 20 camp-weeks represent 19 distinct ordered pairs of forecast cells counted once per week. Several share weather or the same endpoint. The examples shift one camp all day and night while holding the other fixed. Forecast updates can change both camps by different amounts each hour. These counts describe sensitivity to our preferences. They cannot predict a camper's experience or establish the value of cancelling a trip. We kept the comparison optional and the alert rules unchanged.
 
+### How much does a detour matter?
+
+We repeated the 20 opening moves with the same dates, forecast, two camps and unknown setup time. For each proposed drive, round the direct distance up to a whole kilometre, then add 50 or 100 km. Feed each distance separately to the [road check](operations.md#check-the-road-distance). Check the decision against the maximum distance the original Daytime gain allows.
+
+Of 20 moves, 4 fell short with 50 extra km and 12 fell short with 100 extra km. The second count includes all four from the first. Eight moves still qualified with the longer detour. These [weekly counts](summary/detours.csv) cover 19 ordered forecast cell pairs counted once per week. Shared weather and repeated camps limit how much independent evidence we have.
+
+These are illustrative distances chosen to test the existing penalty. We have no observed drive lengths, arrival times or camper ratings in this replay. The experiment shows why a road estimate could matter. It cannot tell us how many drives would actually be worthwhile or what penalty to use.
+
 ### When did plans ask for a review?
 
 | Simulated use | Plans with an early review out of 192 | Distinct planned cells counted once per week |
@@ -93,10 +101,11 @@ To rerun from the original private snapshot with Python 3.12 and Node.js, use th
 python research/stability.py
 python research/stability.py --weekly
 python research/stability.py --wind-test
+python research/stability.py --detours
 python research/stability.py --save
 ```
 
-The last command writes a private, content-addressed JSON report under `data/experiments/stability-v1`. It includes scenario identifiers, model points, dates, hourly counts, wind examples, the first alert, settings, software versions, input hashes and source code hashes. Keep it and the snapshot out of Git. Only the aggregate CSVs are intended for publication.
+The last command writes a private, content-addressed JSON report under `data/experiments/stability-v1`. It includes scenario identifiers, model points, dates, hourly counts, wind examples, detour tests, the first alert, settings, software versions, input hashes and source code hashes. Keep it and the snapshot out of Git. Only the aggregate CSVs are intended for publication.
 
 For a **new private acquisition**, prepare the [private catalog](operations.md) first. Run `python research/stability.py --fetch` only if the provider's [terms](https://open-meteo.com/en/terms) and usage limits permit the workload. The command sends only unique weather points rounded to 0.01° for eligible camping leads marked `forecast_point=rounded`. The study supports one batch of up to 40 points per issue. Rerunning acquisition with the same catalog skips existing validated files. A changed roster or damaged file stops the run. Keep the original snapshot intact. A fresh download can differ from the published experiment.
 

@@ -334,3 +334,24 @@ for row in rows:
 The station offset has the smallest average error, 2.24 mph, with 11 correct choices. Using the usual speed by hour gives 2.55 mph error with 15 correct choices. All of these observations come from stations we have seen before. The [study and figure](paired_errors.md) show how the picture changes between station pairs.
 
 Try changing `complete` to `six_per_day`. Six more comparisons enter, all involving La Paz. Then change `all` to `north`. Why does the northern count stay at six under either rule?
+
+## 12. Is a detour worth the drive?
+
+A move can be attractive across a bay and much less appealing once you drive around it. How often could distance alone change the decision? Start with the [weekly counts](summary/detours.csv) from the autumn replay. Run this from the project root.
+
+```python
+import csv
+
+with open("research/summary/detours.csv", newline="", encoding="utf-8") as source:
+    weeks = list(csv.DictReader(source))
+
+moves = sum(int(row["moves"]) for row in weeks)
+print("Original moves", moves)
+for km in (50, 100):
+    short = sum(int(row[f"extra_{km}_km_short"]) for row in weeks)
+    print("Extra km", km, "Still worth moving", moves - short)
+```
+
+You should see 20 original moves, then 16 and 8 that still meet the rule. We rounded each original straight-line distance up to the next whole km before adding the extra distance. All other inputs stayed the same. The trips that fall short at 50 extra km also fall short at 100. Subtract 8 from 16 to find how many more trips changed when the detour doubled.
+
+Try a 20-point Daytime gain. Subtract the minimum 15 points and divide the remaining 5 by the cost of 0.05 points per km. How far could you go? What happens if backtracking costs another 5 points? These are [preferences to test](operations.md#check-the-road-distance). We still need actual travel and comfort observations to evaluate them.

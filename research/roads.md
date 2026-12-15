@@ -2,6 +2,8 @@
 
 **Experimental coverage check · 15 December 2026 UTC.** Keep the atlas's drive time unknown. A straight line is useful for finding nearby candidates, but even two camps close to mapped roads may have no connection in a conservative road graph. No estimated driving time, road status or directions follow from this experiment.
 
+You can [enter your own road distance](operations.md#check-the-road-distance) for the proposed drive. The atlas keeps this offline experiment separate from the decision.
+
 ## What was checked
 
 We compared all 24 camping leads eligible for the planner before price, weather and shared forecast cell filters. A radius of 100 km gave 46 pairs, each tested in both directions. Sixteen of the pairs spanned different coasts or regions. All fell within a single state's extract. A pair spanning two extracts would remain in the count as unavailable.

@@ -180,3 +180,25 @@ class Stability(unittest.TestCase):
         report["manifest"]["omitted_weeks"].append(first)
         with self.assertRaisesRegex(ValueError,"all weeks"):
             st.wind_test_csv(report)
+
+    def test_detours_export_includes_zero_weeks_and_never_identifies_a_route(self):
+        weekly = {d.isoformat():dict(move=0,move_cell_pairs_by_week=0)
+                  for d in list(st.schedule())[::st.ISSUES]}
+        first = next(iter(weekly))
+        weekly[first].update(move=3,move_cell_pairs_by_week=2)
+        rows = [dict(kind="move",init=first,origin="private",
+                     detours=dict(directCeiling=50,limit=km,short=flags))
+                for km,flags in [(100,[False,True]),(99,[True,True]),(150,[False,False])]]
+        report = dict(manifest=dict(omitted_weeks=[]),series=[dict(delay=10,weekly=weekly,rows=rows)])
+        csv_text = st.detour_csv(report)
+        self.assertNotIn("private",csv_text)
+        data = list(csv.reader(io.StringIO(csv_text)))
+        self.assertEqual(len(data),st.WEEKS+1)
+        self.assertEqual(data[1],[first[:10],"3","2","1","2"])
+        self.assertEqual(data[-1][1:],["0"]*4)
+        rows[0]["detours"]["short"][0] = True
+        with self.assertRaisesRegex(ValueError,"cutoff"):
+            st.detour_csv(report)
+        report["manifest"]["omitted_weeks"].append(first)
+        with self.assertRaisesRegex(ValueError,"all weeks"):
+            st.detour_csv(report)

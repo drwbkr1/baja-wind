@@ -293,3 +293,84 @@ test('optional examples never displace the saved plan and are absent from watche
     assert.equal(P.evaluate(...scenario(input)).windTest,undefined);
   }
 });
+
+const road={origin:'a',destination:'b',date:'Jan 1, 2027',km:100,blocked:false};
+
+test('test the proposed road against the Daytime cutoff without changing radius or runner-up',()=>{
+  // 65 here, 85 there. Gain 20 pays for exactly 100 km without backtracking.
+  const [sites,model,opts]=scenario({a:12,b:8,opts:{radius:50}});
+  sites.push({...sites[1],id:'c',lat:30.4});
+  model.bySite.c={...model.bySite.b,cell:'other'};
+  const input=structuredClone({model,road});
+  const pick=changes=>P.issue(sites,model,{...opts,road:{...road,...changes}},model.fetched);
+  const at=pick({});
+  assert.equal(at.kind,'move');
+  assert.equal(P.roadLimit(at.alternatives[0]),100);
+  assert.deepEqual(at.alternatives.map(a=>a.misses),[[],[]]);
+  assert.equal(at.alternatives[0].cost,5);
+  const stay=pick({km:101});
+  assert.deepEqual([stay.kind,stay.target,stay.alternatives[0].id],['stay','a','b']);
+  assert.deepEqual(stay.alternatives.map(a=>a.misses),[['road'],[]]);
+  assert.equal(P.timing(stay).leave.status,'road');
+  assert.equal(stay.windTest,undefined);
+  const blocked=pick({km:null,blocked:true});
+  assert.equal(blocked.kind,'stay');
+  assert.equal(P.timing(blocked).wait.status,'blocked');
+  assert.equal(blocked.alternatives[0].cost,.05*blocked.alternatives[0].km);
+  for(const p of [at,stay,blocked]){
+    assert.ok(P.valid(JSON.parse(JSON.stringify(p))));
+    assert(p.baseline.every(d=>d.site===p.target));
+  }
+  assert.deepEqual({model,road},input);
+});
+
+test('road length can only add distance and must belong to the selected qualifying trip',()=>{
+  for(const change of [{origin:'z'},{destination:'c'},{date:'Jan 2, 2027'},{km:0},{km:-1},
+      {km:32},{km:65.5},{km:'80'},{km:NaN},{km:Infinity},{km:null},{blocked:1},{km:1e21}])
+    expect('unavailable',{opts:{road:{...road,...change}}});
+  expect('unavailable',{opts:{road:null}});
+  expect('unavailable',{opts:{road},sameCell:true});
+  expect('unavailable',{opts:{road},a:5});
+  expect('unavailable',{opts:{road,wait:true}});
+  const near=P.evaluate(...scenario({opts:{road:{...road,km:33}}})).alternatives[0];
+  assert(near.km>33);
+  assert.equal(near.cost,near.km*.05);
+  const back=P.evaluate(...scenario({opts:{road,direction:'south'}}));
+  assert.equal(back.alternatives[0].cost,10);
+  assert.equal(P.roadLimit(back.alternatives[0]),200);
+  assert.equal(P.roadLimit({...near,gain:15}),null);
+  assert.equal(P.roadLimit(near,15+.05*84),84);
+});
+
+test('detours, local access and setup time can each veto a delayed move',()=>{
+  const b=(d,h)=>h===9?7:9.1;
+  const date='Jan 2, 2027';
+  const get=(km,blocked,hour)=>{
+    const opts={wait:true,arrival:{...arrival,date,hour},road:{...road,date,km,blocked}};
+    const [sites,model,o]=scenario({a:14,b,opts});
+    const p=P.issue(sites,model,o,model.fetched);
+    assert.ok(P.valid(p));
+    return p;
+  };
+  const near=get(50,false,9),late=get(50,false,10),far=get(300,false,9);
+  assert.equal(near.kind,'move');
+  assert.deepEqual(near.baseline.map(d=>d.site),['a','b','b']);
+  assert.deepEqual(late.alternatives[0].misses,['travel']);
+  assert.deepEqual(far.alternatives[0].misses,['road']);
+  const all=get(300,true,10);
+  assert.deepEqual(all.alternatives[0].misses,['blocked','road','travel']);
+  assert.equal(all.kind,'stay');
+  for(const change of [p=>p.options.road.date=p.dates[0],p=>p.options.road.destination='c',
+    p=>p.options.road.km=50,p=>delete p.options.road,p=>p.alternatives[0].misses.pop(),
+    p=>p.options.road.blocked=false,p=>p.alternatives[0].cost=0]){
+    const bad=structuredClone(all);
+    change(bad);
+    assert.equal(P.valid(bad),false);
+  }
+});
+
+test('wind scenarios recompute with the supplied trip distance',()=>{
+  const get=opts=>P.evaluate(...scenario({a:14,b:8,opts}));
+  assert.equal(get({}).windTest.calmer.result,'passes');
+  assert.equal(get({road:{...road,km:110}}).windTest.calmer.result,'daytime');
+});
