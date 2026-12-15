@@ -90,3 +90,21 @@ for ready in [9, 12, 13, 17]:
 Noon leaves three extra hours. By 1 PM only two remain. The wind forecast is identical in both cases. Try replacing 12 with 15 and see when the advice changes. A windy hour spent driving costs no comfortable time in this calculation.
 
 In [planner.js](planner.js), `summarize` creates `firstComfort`, `travel` calculates the remaining gain and `evaluate` tests the leading wind choice. A private decision export retains `hoursGained` before travel and the assumed setup hour in `options.arrival` if supplied. Those values are forecasts and assumptions. They provide no evidence that the trip happened.
+
+## 4. Are nearby roads actually connected?
+
+Read the [offline road experiment](roads.md). With the private report present, run this example from the project root. Replace the folder name if you used a different snapshot.
+
+```python
+from pathlib import Path
+from collections import Counter
+import json
+
+report = json.loads(Path("data/roads/dec15/road-study-v1.json").read_bytes())
+for profile in ["roads", "include_tracks"]:
+    checks = [pair[profile] for pair in report["pairs"]]
+    print(profile, Counter(check["status"] for check in checks))
+    print("Sensitive to fords", sum(check.get("ford_sensitive", False) for check in checks))
+```
+
+Each pair appears in both directions because a one-way road can change the return trip. Follow `nearest` and `paths` in [road_study.py](road_study.py). One finds a node close to a camp. The other asks whether the graph connects two such nodes. Neither establishes that a van can reach the selected spot.

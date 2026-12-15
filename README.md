@@ -6,6 +6,8 @@ Can a seven-day wind forecast help a van camper choose between a few days here a
 
 Leave the time unknown to compare early and late arrival. There is no automatic routing. **Save plan** keeps the decision through changes in daily rankings. Reload the updated atlas to check for a major forecast decline or changes to the site's access information.
 
+The [offline road study](research/roads.md) explains why road proximity alone is insufficient for a van trip. Its optional tools test connectivity separately from the operational atlas.
+
 The [three daily wind picks](research/operations.md#top-wind-picks) let you explore the forecast independently. Select a pick to locate it on the map. Choose **Free beach camps** to narrow the comparison to beachside camping leads with reports of no charge. Distances are straight lines. Confirm driving time, vehicle access, fees and overnight permission locally.
 
 [Daytime](research/operations.md#wind-comfort) covers 9 AM to 5 PM local time. General gives those hours 75% of the weight by default. Both scores run from 0 to 100, with higher values indicating calmer conditions. **Score settings** previews how changing your wind and gust preferences affects the selected date. Switch to **Wind** to see the forecast in mph. These are provisional preference scores and have yet to be tested against campers' experience.

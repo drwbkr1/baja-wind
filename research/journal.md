@@ -4,8 +4,12 @@
 
 1. Verify the existing schedule against actual unattended collection receipts. Manual recovery is verified.
 2. Track forecast eligibility against the frozen [winter protocol](protocol.md) and report attrition at follow-up.
-3. Evaluate whether private offline road data can support travel estimates. Compare leaving tomorrow, waiting a day and staying through the whole period.
+3. Compare leaving tomorrow, waiting a day and staying through the whole period. Keep drive times unknown until road entrances and travel assumptions can be validated.
 4. Address geographic gaps, evaluate directional exposure and test transfer across coastal sectors. Advance a correction only when it helps decisions on held-out data.
+
+## 2026-12-15 UTC · Offline road feasibility
+
+**Inconclusive for driving times.** The [road study](roads.md) found an eligible node within 1 km of 21 of 24 camps without using tracks. Just 13 of 46 nearby pairs connected under that screen. Water crossing tags affected 36 directed comparisons. The offline replay verified the source geometry and recorded lengths. These results support preserving explicit uncertainty about the drive. No campsite pins were sent to a route service. No changes to saved plans or collection.
 
 ## 2026-12-15 UTC · Stage 7 · Arrival and access
 
