@@ -6,12 +6,14 @@ The offline atlas compares Daytime and General comfort, accounts for driving and
 
 [Plan a stay](research/operations.md#stable-relocation-plans) · [Check a forecast](research/operations.md#checking-a-saved-forecast) · [Explore the evidence](research/feasibility.md) · [Learn with Python](research/learning.md)
 
+**Stage 30 · Are there free beach camps in this search?** The [free beach count](research/operations.md#finding-beach-camps) follows your map filters. When it reaches zero, you can include approximate pins or check beaches with other fees where available. A new review of one existing area gave two more starting camps a comparison within 100 km. Both favored staying. [Explore the counts in Python](research/learning.md#31-how-many-starting-camps-gained-a-comparison).
+
 **Stage 29 · Do the stored winds match the downloads?** The [offline archive audit](research/operations.md#checking-forecast-values) compares every accepted forecast row with the original response, including the station, grid point and target time. [Try changing a single value in Python](research/learning.md#30-can-a-wind-change-without-changing-the-row-count).
 
-**Stage 28 · What did we plan before the update failed?** Open **Review plan** for the [saved dates and camps](research/operations.md#reading-a-saved-plan-offline). **Notes** opens each camp's access details. The original scores stay folded away during review. **Forecast details** explains how to recover when the atlas can't compare camps. [Try a travel day across two time zones](research/learning.md#29-when-does-the-drive-check-end).
-
 <details>
-<summary>Earlier releases · stages 13–27</summary>
+<summary>Earlier releases · stages 13–28</summary>
+
+**Stage 28 · What did we plan before the update failed?** Open **Review plan** for the [saved dates and camps](research/operations.md#reading-a-saved-plan-offline). **Notes** opens each camp's access details. The original scores stay folded away during review. **Forecast details** explains how to recover when the atlas can't compare camps. [Try a travel day across two time zones](research/learning.md#29-when-does-the-drive-check-end).
 
 **Stage 27 · Did the forecast finish arriving?** The [archive check](research/operations.md#incomplete-forecast-history) groups missing hours across stations and shows when the same forecast was later accepted. The collector still requires a complete run. [Try a partial forecast in Python](research/learning.md#28-did-all-stations-lose-the-same-hours).
 
@@ -47,7 +49,7 @@ The offline atlas compares Daytime and General comfort, accounts for driving and
 
 ## Using the atlas
 
-The private atlas has 57 locations, including 27 planning candidates and 13 free beach leads. Adding a northern beach gave two more starting camps a comparison on the same three dates. Both comparisons favored staying. See [how we counted](research/learning.md#14-did-the-new-camps-fill-a-gap).
+The private atlas has 57 locations, including 27 planning candidates and 14 free beach leads. One operator lists camping as free and 13 leads rely on visitor reports. Only one of the 14 has a site pin. The other pins identify areas where the overnight van space still needs confirmation.
 
 **Can the van get there?** Each wind pick distinguishes a site pin from an approximate area. Check the approach and overnight evidence before entering a road distance. If details change after you save a plan, [Review plan](research/operations.md#when-to-review) shows what changed at each affected camp. Wind warnings remain visible during an access review.
 

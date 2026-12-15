@@ -137,6 +137,9 @@ svg.plot{cursor:crosshair;height:auto;fill:#4c6664;font-size:12px;margin-top:4px
 #beaches[aria-pressed=true]{color:white;background:#12675f;border-color:#12675f}
 #beaches svg{width:19px;height:17px;cursor:pointer;touch-action:auto}
 #beachCount{background:#d9eee9;color:#075e58;border-radius:10px;padding:0 6px}
+#beachInfo{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap;margin:0 0 10px;font-size:14px;color:#315952;line-height:1.4}
+#beachInfo:empty{display:none}
+#beachInfo button{font-size:13px;font-weight:650;color:#075e58;border-color:#96bcb4;padding:8px 12px}
 #how{color:#275d58;background:transparent;text-decoration:underline;text-underline-offset:3px;border:0;padding-inline:3px;font-weight:500}
 #method{background:#eef2eb;padding:9px 14px;margin:0 0 10px;border-radius:9px;color:#345953;font-size:13px}
 #winners{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
@@ -346,11 +349,12 @@ button.from-here{padding:4px 8px;color:#116458;background:#edf4ee;margin:6px 0 0
 <button id="how" aria-controls="method" aria-expanded="false">How picks work</button>
 </div></div>
 <div id="method" hidden>We compare full local dates and show up to three camps with the highest selected comfort scores, one per forecast grid point. A tie favors free beach camps, then other free camps and more precise pins. Daytime covers 9 AM–5 PM. General includes all hours, with extra weight on daytime. A score of 100 is calmest. Small gaps can be forecast noise. Parking stops, host arrangements and holds stay out of the picks. Confirm overnight access and current fees before you go.</div>
+<div id="beachInfo" role="status" tabindex="-1"></div>
 <div id="winners" aria-live="polite"></div><div id="why" role="status"></div>
 </section>
 <nav>
 <input type="search" id="q" placeholder="Town or campsite" aria-label="Find a place">
-<select id="price" aria-label="Fee evidence"><option value="">All fees</option><option value="beach">Free beach camps</option><option value="free">All free leads</option><option value="free_verified">Host lists free</option><option value="free_reported">Reported free</option><option value="paid">Paid options</option><option value="unclear">Variable or unknown</option></select>
+<select id="price" aria-label="Fee evidence"><option value="">All fees</option><option value="beach">Free beach camps</option><option value="beach_all">Beach camps · all fees</option><option value="free">All free leads</option><option value="free_verified">Host lists free</option><option value="free_reported">Reported free</option><option value="paid">Paid options</option><option value="unclear">Variable or unknown</option></select>
 <select id="stay" aria-label="Stay type"><option value="">All stays</option><option value="camp">Camping leads</option><option value="dispersed">Informal camping</option><option value="campground">Campgrounds</option><option value="overnight">Short stops</option><option value="host">Host arrangements</option></select>
 <select id="coast" aria-label="Coast"><option value="">All coasts</option><option>Pacific</option><option>Gulf</option><option>Inland</option></select>
 <select id="state" aria-label="State"><option value="">Both states</option><option value="BC">Baja California</option><option value="BCS">Baja California Sur</option></select>
@@ -520,7 +524,7 @@ function updatePicks(){
  $('pickDay').innerHTML=days.map((d,i)=>'<option value="'+i+'">'+(i?d.weekday+', ':'Partial · ')+d.month+' '+d.day+'</option>').join('');
  $('pickDay').disabled=!days.length;
  $('pickDay').value=day;
- $('why').textContent=reason;
+ $('why').textContent=!visible.length&&beachFilter()&&!outlook.warning?'':reason;
  $('beaches').setAttribute('aria-pressed',String($('price').value==='beach'));
  for(const b of document.querySelectorAll('[data-rank]'))b.setAttribute('aria-pressed',String(metric===b.dataset.rank));
  $('winners').innerHTML=picks.map((s,i)=>{
@@ -529,8 +533,7 @@ function updatePicks(){
    '<b>'+Wind.num(c[k])+'</b>'+(k==='daytime'?'Daytime':'General')+'</span>').join('');
   return '<button class="pick-card" data-id="'+s.id+'" aria-pressed="'+(s===selected)+'">'+
    '<span class="place">'+(i+1)+'</span><span class="pick-name"><strong>'+esc(s.name)+'</strong>'+
-   '<small>'+esc(s.region)+' · '+fees[s.fee_status][0]+(s.shore==='beach'?' · Beachside':'')+
-    (s.precision==='area'?' · Area pin':' · Site pin')+'</small></span>'+
+   '<small>'+esc(s.region)+' · '+fees[s.fee_status][0]+' · '+pinLabel(s)+'</small></span>'+
    '<span class="pick-stats">'+stats+'</span></button>';
  }).join('');
 }
@@ -619,7 +622,7 @@ function choose(s,move=false){
  }
  const [f,c]=fees[s.fee_status];
  const urls=[s.source_url,...(s.check_url?s.check_url.split('|'):[])];
- $('detail').innerHTML='<button class="back-picks">↑ Top picks</button><div class="kicker">'+esc(s.state)+' &nbsp; / &nbsp; '+esc(s.coast.toUpperCase())+(s.shore==='beach'?' &nbsp; / &nbsp; BEACHSIDE':'')+'</div><h2>'+esc(s.name)+'</h2>'+
+ $('detail').innerHTML='<button class="back-picks">↑ Top picks</button><div class="kicker">'+esc(s.state)+' &nbsp; / &nbsp; '+esc(s.coast.toUpperCase())+(s.shore==='beach'?' &nbsp; / &nbsp; '+beachLabel(s).toUpperCase():'')+'</div><h2>'+esc(s.name)+'</h2>'+
  '<div>'+esc(s.region)+' · '+kind[s.kind]+'</div><span class="badge" style="color:'+c+'">'+f+'</span><span class="badge" style="color:'+(s.review==='hold'?'#a24521':'#5c6555')+'">'+review[s.review]+'</span>'+
  (Planner.eligible(s)?'<button class="from-here" id="fromHere">Plan from here</button>':'')+
  '<div id="tabs"><button data-tab="wind">Wind outlook</button><button data-tab="about">Campsite details</button></div>'+
@@ -638,24 +641,60 @@ function choose(s,move=false){
  displayWind();showTab(tab);
  $('detail').scrollTop=0;draw();
 }
+function beachLabel(s){return s.precision==='area'?'Beach area':'Beachside'}
+function pinLabel(s){
+ if(s.shore==='beach')return s.precision==='area'?'Beach area pin':'Beachside · Site pin';
+ return s.precision==='area'?'Area pin':'Site pin';
+}
+function beachFilter(){return ['beach','beach_all'].includes($('price').value)}
+function showBeachInfo(b,price){
+ const info=$('beachInfo'),all=price==='beach_all';
+ $('beachCount').textContent=b.free;
+ info.replaceChildren();
+ if(!beachFilter())return;
+ const plural=n=>n===1?'':'s';
+ const message=document.createElement('span');
+ info.append(message);
+ if(b.rows.length){
+  const other=b.rows.length-b.free-b.paid;
+  const parts=[b.listed&&b.listed+' listed free by host',b.reported&&b.reported+' reported free',
+   b.paid&&b.paid+' paid',other&&other+' variable or unknown fee',
+   b.areas&&b.areas+' area pin'+plural(b.areas)];
+  message.textContent=parts.filter(Boolean).join(' · ')+'. Confirm overnight van parking and fees.';
+  return;
+ }
+ message.textContent='No '+(all?'':'free ')+'beach camps match these filters.';
+ function offer(label,change){
+  const button=document.createElement('button');
+  button.textContent=label;
+  button.onclick=()=>{change();render();info.focus()};
+  info.append(button);
+ }
+ if(b.hiddenAreas)offer('Include '+b.hiddenAreas+' area pin'+plural(b.hiddenAreas),()=>$('exact').checked=false);
+ if(!all&&b.total)offer(b.allPaid?'Show '+b.total+' paid beach camp'+plural(b.total):
+  'Beach camps · all fees ('+b.total+')',()=>$('price').value='beach_all');
+ if(!b.hiddenAreas&&!b.total)message.textContent+=' Try a different area or stay type.';
+}
 function render(){
  const p=$('price').value,stay=$('stay').value;
- visible=sites.filter(s=>norm([s.name,s.region,s.id].join(' ')).includes(norm($('q').value.trim())) &&
- (!stay||s.kind===stay||(stay==='camp'&&['dispersed','campground'].includes(s.kind)))&&
+ const matches=sites.filter(s=>norm([s.name,s.region,s.id].join(' ')).includes(norm($('q').value.trim())) &&
+ (!stay||s.kind===stay||(stay==='camp'&&Wind.camping(s)))&&
  (!$('coast').value||s.coast===$('coast').value)&&(!$('state').value||s.state===$('state').value)&&
- (!$('exact').checked||s.precision==='site')&&(!$('skip').checked||s.review!=='hold')&&
- (!p||s.fee_status===p||(p==='beach'&&Wind.freeBeach(s))||(p==='free'&&s.fee_status.startsWith('free'))||(p==='unclear'&&['variable','unknown'].includes(s.fee_status))));
+ (!$('skip').checked||s.review!=='hold'));
+ const beach=Wind.beachSummary(matches,$('exact').checked,p==='beach_all');
+ showBeachInfo(beach,p);
+ visible=beachFilter()?beach.rows:matches.filter(s=>
+ (!$('exact').checked||s.precision==='site')&&
+ (!p||s.fee_status===p||(p==='free'&&s.fee_status.startsWith('free'))||(p==='unclear'&&['variable','unknown'].includes(s.fee_status))));
  const rank=s=>s.review==='hold'?6:Object.keys(fees).indexOf(s.fee_status), order=$('order').value;
  visible.sort((a,b)=>(order==='free'||order==='picks'?rank(a)-rank(b):0)||(order==='north'?a.lat-b.lat:b.lat-a.lat));
  $('list').innerHTML=visible.map(s=>'<button data-id="'+s.id+'"><strong>'+esc(s.name)+'</strong><small>'+esc(s.region)+' · '+esc(s.coast)+'</small><span>'+dot(fees[s.fee_status][1])+fees[s.fee_status][0]+' · '+(s.review==='hold'?'On hold':s.precision==='area'?'Area pin':'Site pin')+'</span><span class="forecast-line"></span><span class="pair"></span></button>').join('');
  compare();$('panel').scrollTop=0;choose(order==='picks'&&picks.length?picks[0]:visible[0]);fit();
 }
-$('beachCount').textContent=sites.filter(Wind.freeBeach).length;
-$('beaches').title='All reported or host-listed free beach camps before regional filters. Verify overnight access.';
+$('beaches').title='Free beach leads matching the current search, region, stay type and pin filters. Verify overnight access.';
 $('beaches').onclick=()=>{
  const active=$('price').value==='beach';
  $('price').value=active?'':'beach';
- if(!active){$('stay').value='';$('order').value='picks'}
  render();
 };
 $('how').onclick=()=>{

@@ -293,4 +293,25 @@ test('tie breaks use displayed scores and the free beach filter requires explici
   ]);
   assert.deepEqual(top(),['beach','other','paid']);
   assert.deepEqual(camps.filter(Wind.freeBeach).map(s=>s.id),['beach','verified']);
+  assert.deepEqual(Wind.beachSummary(camps,false,false).rows,camps.filter(Wind.freeBeach));
+  assert.deepEqual(Wind.beachSummary(camps,false,true).rows.map(s=>s.id),['beach','paid','unclear','verified']);
+});
+
+test('beach counts follow the selected region and pin type independently of wind coverage and fees',()=>{
+  const {camps}=ranking([
+    ['reported',null,null],['listed',90,85,{fee_status:'free_verified',kind:'campground'}],
+    ['paid',70,70,{fee_status:'paid',precision:'site'}],['unknown',80,80,{fee_status:'unknown'}]
+  ]);
+  const summary=(siteOnly,allFees,scope=camps)=>Wind.beachSummary(scope,siteOnly,allFees);
+  const strict=summary(true,false);
+  assert.deepEqual(strict,{rows:[],free:0,total:1,allPaid:true,listed:0,reported:0,paid:0,areas:0,hiddenAreas:2});
+  assert.deepEqual(summary(true,true).rows,[camps[2]]);
+  assert.equal(summary(true,true).hiddenAreas,3);
+  const free=summary(false,false);
+  assert.deepEqual(free.rows,camps.slice(0,2));
+  assert.deepEqual([free.free,free.listed,free.reported,free.areas,free.hiddenAreas],[2,1,1,2,0]);
+  const all=summary(false,true);
+  assert.deepEqual([all.free,all.paid,all.total,all.areas,all.allPaid],[2,1,4,3,false]);
+  assert.equal(summary(false,false,camps.slice(1)).free,1);
+  assert.equal(summary(false,false,[]).total,0);
 });

@@ -858,3 +858,27 @@ for lead, (source, row) in enumerate(zip(expected, stored, strict=True)):
 Both checks print `True`. The comparison finds the changed value at lead 0. A missing gust gives us no speed estimate. A zero reports a measurement or prediction of zero.
 
 Try swapping the final two gusts instead. The average stays the same, but both hours are wrong. The [archive audit](operations.md#checking-forecast-values) keeps the time and station attached to every value. Even a perfect match tells us only that the saved rows reproduce the download. How accurate the forecast was requires independent observations.
+
+## 31. How many starting camps gained a comparison?
+
+Suppose one area already in the atlas has better evidence for free beach camping. How many more places could you start from and still have a second camp to compare? Read the [two catalog summaries](summary/beach_coverage.csv) from the project root with Python.
+
+```python
+import csv
+
+with open("research/summary/beach_coverage.csv", encoding="utf-8") as file:
+    rows = list(csv.DictReader(file))
+
+for row in rows:
+    if row["scope"] != "beach":
+        continue
+    total = int(row["origins"])
+    compared = total - int(row["watch"])
+    moves = int(row["move"])
+    assert compared == int(row["stay"]) + moves
+    print(row["catalog"], compared, "of", total, "compared,", moves, "moves")
+```
+
+The number with a comparison rises from 20 to 22 of the same 27 starts. A **watch** means there was no qualifying alternative. A **stay** means an alternative was available but the move test failed. Both new comparisons favored staying. We checked the individual transitions privately because identical totals can hide a different mix of decisions.
+
+Change `"beach"` to `"free"`. The count stays at 23. The new beach evidence concerns an area that already qualified under the broader free filter. Both runs used the same forecast and dates, a 100 km straight-line radius and a different forecast cell for each alternative relative to the starting camp. These counts measure choices in the catalog. They cannot establish whether a drive was possible or a forecast was accurate.

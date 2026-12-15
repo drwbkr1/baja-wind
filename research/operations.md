@@ -106,6 +106,14 @@ Rank by the displayed whole-number score. Ties favor free beach camps, then othe
 
 A high rank means relatively favorable forecast wind within this search. Small score gaps can be forecast noise. Daily picks never change a saved plan.
 
+### Finding beach camps
+
+**Free beach camps** counts leads matching your text, state, coast, stay type and pin filters. It previews the free beach filter even when you are looking at paid camps. Select it to see the fee evidence and number of area pins. Those pins mark a general area where a source describes beach camping. The actual overnight space for a van may be farther inland. Selecting the button again restores all fee categories. The other filters and sort order stay in place.
+
+Zero means no qualifying lead in this search. Where possible, **Include area pins** relaxes only **Site pins only**. The paid option or **Beach camps · all fees** keeps the same area and pin filter while showing other fee categories. The all-fees view can include uncertain prices. Both beach views exclude holds, hosts and short overnight stops.
+
+The count works offline, even while new wind picks are paused. Two nearby camps sharing a forecast point count as two leads and get at most one wind pick. The relocation planner uses its own distance, travel and fee settings. Browsing paid beaches never opts a plan into paid alternatives.
+
 ## Stable relocation plans
 
 Choose **Compare camps** above the daily picks, then select your current camp. **Plan from here** in the site panel preselects that camp. No location tracking is involved. Use **Daily comparison** to inspect the dates, scores, comfortable hours and alternatives. Browsing leaves the current decision in place. Only **Save plan** or **Replace saved plan** adopts a comparison.

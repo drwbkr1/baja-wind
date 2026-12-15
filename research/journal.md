@@ -5,9 +5,17 @@
 1. Verify the existing schedule against actual unattended collection receipts and scheduler history. Use the current queue to spot gaps. Manual recovery is verified.
 2. Track forecast eligibility against the frozen [winter protocol](protocol.md) and report attrition at follow-up.
 3. Preserve Ensenada for a new location test. Confirm dated instrument height, exposure, averaging, timestamp meaning, independence and permitted uses before comparing winds within the shared grid cell. Resolve the conflicting positions for CICESE channel SNQL before any geographic analysis of its readings. Confirm exposure and timing for the possible Loreto airport and Santa Rosalía comparison. Keep these studies separate from the winter benchmark.
-4. Seek independent overnight evidence for the remaining northern free beach gaps. Check entrances, travel assumptions and whether close camps with different land cells actually experience the modeled wind contrast.
+4. Seek independent overnight van evidence for the five remaining starting camps without a free beach comparison within 100 km. Prioritize the northern Gulf, where no free beach lead yet qualifies. Check entrances and whether nearby camps with different model points experience the forecast wind contrast.
 5. Collect more independent weather episodes and locations before calibrating the atlas wind examples. The autumn replay had just two changes in which station was calmer. Seek cases with larger changes and simultaneous measurements, then compare comfortable hours after travel against staying.
 6. Compare the assumed detours and setup times in the [second drive study](drive_study.md) with actual trip evidence if it becomes available. Look for cases where camps that share a model point offer different shelter. Keep unverified routes out of operational recommendations.
+
+## 2026-12-15 UTC · Stage 30 · Free beach coverage
+
+**Finding and change.** One filtered search showed 13 free beach camps on the button and zero on the map. The [counter](operations.md#finding-beach-camps) now previews the actual result and offers explicit ways to widen an empty search. An operator describes free camping at designated areas including small beaches. A separate travel guide describes overnight camping. We updated the beach tag and notes on one existing area, keeping its coordinates, fee status and approximate precision. Confirm reservations and an overnight van space directly. Thirteen of the 14 free beach leads have area pins.
+
+**Controlled replay.** Used the December 15 00 UTC forecast at receipt at 16:47:34 UTC for both catalogs. All 57 wind series were identical. Compared December 16–18 from each of the same 27 starting camps with default comfort, either direction, any coast and 100 km direct. An independent spherical distance calculation and grid check reproduced every alternative. The [aggregate counts](summary/beach_coverage.csv) and [exercise](learning.md#31-how-many-starting-camps-gained-a-comparison) show 20 starts with a free beach comparison before review and 22 after. Two watches became stays. No new move qualified. The broader free and all-camp comparisons retained every decision and baseline. This one forecast measures coverage only.
+
+**Checks.** Tested filter counts, pin precision, fees, search, sorting and the map offline from 320 to 1366 pixels. During the actual incomplete update, 5,103 test plans kept their decisions and paused wind checks. Of these, 202 also flagged changed access evidence. The updated [shoreline screen](roads.md#checking-beach-pins) covers 43 beach leads including holds. All location records and individual decisions remain private.
 
 ## 2026-12-15 UTC · Stage 29 · Matching the forecast archive to the downloads
 

@@ -136,7 +136,21 @@ const Wind = (() => {
 
   const camping = s=>s.kind==='campground'||s.kind==='dispersed';
   const free = s=>['free_verified','free_reported'].includes(s.fee_status);
-  const freeBeach = s=>s.shore==='beach'&&free(s)&&camping(s)&&s.review==='check_local';
+  const beachCamp = s=>s.shore==='beach'&&camping(s)&&s.review==='check_local';
+  const freeBeach = s=>beachCamp(s)&&free(s);
+  // Start from the same text, region and stay filters as the map. These are
+  // camping leads, so no forecast, ranking or shared-cell test belongs here.
+  function beachSummary(matches,siteOnly,allFees){
+    const camps=matches.filter(beachCamp);
+    const pins=siteOnly?camps.filter(s=>s.precision==='site'):camps;
+    const unpaid=pins.filter(free);
+    const rows=allFees?pins:unpaid;
+    const count=fee=>rows.filter(s=>s.fee_status===fee).length;
+    return {rows,free:unpaid.length,total:pins.length,allPaid:pins.length>0&&pins.every(s=>s.fee_status==='paid'),
+      listed:count('free_verified'),reported:count('free_reported'),paid:count('paid'),
+      areas:rows.filter(s=>s.precision==='area').length,
+      hiddenAreas:siteOnly?camps.filter(s=>s.precision==='area'&&(allFees||free(s))).length:0};
+  }
   function shortlist(sites,model,day,metric) {
     if(model.stale||model.warning)return {picks:[],reason:'Top picks paused. '+(model.status==='clock'?
       'Check your device date and time.':model.init!=null?'Scores are for saved dates only.':'Browse campsite details until a forecast is available.')};
@@ -261,6 +275,6 @@ const Wind = (() => {
     pick(offset===0?0:Math.max(0,hours.findIndex(h=>h.hour===12)));
   }
   return {freshness,build,show,num,direction,local,defaults,settings,scoreHour,comfort,comfortCutoff,stretches,hourLabel,
-    camping,freeBeach,shortlist};
+    camping,freeBeach,beachSummary,shortlist};
 })();
 if(typeof module!=='undefined')module.exports=Wind;
