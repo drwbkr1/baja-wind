@@ -356,6 +356,35 @@ button.from-here{padding:4px 8px;color:#116458;background:#edf4ee;margin:6px 0 0
 #trip{margin:10px 0 12px;padding:10px 13px}
 #trip small{margin:0}
 #trip small[hidden]{display:none}
+#campWind{width:100%;order:4;border-top:1px solid #265e502e;font-size:13px;color:#25534d}
+#campWind summary{cursor:pointer;font-weight:600;padding:8px 0 0;line-height:1.45}
+#campWind summary::marker{color:#19685d}
+#campWhen{font-weight:500}
+#campWind[data-dip] #campWhen{color:#874416}
+#campHours{margin:10px 0 2px;display:grid;grid-template-columns:minmax(240px,1fr) minmax(330px,1.2fr);gap:15px}
+.here-copy{align-self:center}
+.here-copy h3{font-size:15px;margin:0 0 6px}
+.here-copy p{margin:4px 0}
+.here-copy small{padding-top:5px;line-height:1.45}
+.here-week{display:grid;gap:3px;align-content:center}
+.here-hours,#trip button.here-day{display:grid;grid-template-columns:55px repeat(8,minmax(0,1fr)) 12px;gap:3px;align-items:center;text-align:center;font-size:12px;padding:4px 7px}
+.here-day{border:1px solid transparent;background:#fffefa99;min-height:35px}
+.here-hours{font-size:11px;padding-block:0}
+.here-day:hover,.here-day:focus-visible{border-color:#18675e}
+.here-day b,.here-hours b{text-align:left}
+.here-day i,.here-key i{border-radius:3px;height:13px;background:#218174}
+.here-day i.dip,.here-key i.dip{background:repeating-linear-gradient(120deg,#c97536 0 4px,#e59960 4px 6px)}
+.here-day i.past{height:2px;background:#bccbc6}
+.here-day:after{content:'›';font-size:18px;color:#17675a;line-height:1}
+.here-key{display:flex;align-items:center;gap:5px;font-size:12px;flex-wrap:wrap;margin-top:4px}
+.here-key i{display:inline-block;width:15px;height:10px}
+.here-key .dip{margin-left:6px}
+.here-key span{margin-left:auto}
+@media(max-width:740px){
+ #campHours{grid-template-columns:1fr;gap:9px}
+ .here-hours,#trip button.here-day{grid-template-columns:49px repeat(8,minmax(0,1fr)) 9px;padding-inline:4px;gap:2px}
+ .here-key span{margin-left:0}
+}
 #trip #tripTitle button{display:inline;background:none;font:inherit;color:#145a50;border:0;padding:0;text-decoration:underline;text-underline-offset:3px;text-align:left}
 #trip .trip-copy{min-width:160px}
 #home{max-width:min(34%,430px);font-size:14px;font-weight:600;color:#164f49}
@@ -605,6 +634,10 @@ body:has(dialog[open]){overflow:hidden}
 <button class="main-action" id="tripButton">Compare camps</button>
 <div id="homeAdvice" hidden><span></span><button id="compareHome">Compare from here</button></div>
 <small id="homeNote" hidden>Current camp is saved in this tab only.</small>
+<details id="campWind" hidden>
+ <summary>Camp forecast <span id="campWhen"></span></summary>
+ <div id="campHours"></div>
+</details>
 </section>
 <section id="recommend" aria-labelledby="pickTitle">
 <div class="pick-tools"><h2 id="pickTitle">Top wind picks</h2><span id="stayCaption"></span>
@@ -693,7 +726,7 @@ const link=(url,title)=>'<a href="'+esc(url)+'" target="_blank" rel="noopener no
 const pt=([lon,lat])=>[(lon+118.25)*54,(33.6-lat)*61];
 const xy=s=>pt([s.lon,s.lat]);
 const dot=c=>'<i class="dot" style="background:'+c+'"></i>';
-let visible=[],selected,cx=270,cy=345,zoom=1,picks=[],metric='daytime';
+let visible=[],selected,detailSite,stationFocus,cx=270,cy=345,zoom=1,picks=[],metric='daytime';
 let center=null,ring=[],filtered=[];
 $('nearCenter').innerHTML='<option value="">Choose a camp</option>'+sites.filter(Planner.eligible)
  .sort((a,b)=>b.lat-a.lat).map(s=>'<option value="'+esc(s.id)+'">'+esc(s.name)+' · '+esc(s.region)+'</option>').join('');
@@ -723,6 +756,8 @@ function findHome(id){return sites.find(s=>s.id===id&&Planner.eligible(s))||null
 try{home=findHome(localStorage.getItem(homeKey))}catch{}
 $('home').value=home?.id||'';
 function setHome(id,save=true){
+ stationFocus=null;
+ if(home?.id!==id)$('campWind').open=false;
  home=findHome(id);
  $('home').value=home?.id||'';
  if(save)try{
@@ -870,11 +905,13 @@ function draw(){
   '<path d="M'+ring.map(p=>p.join(',')).join('L')+'Z" fill="#157b6b" fill-opacity=".07" stroke="#12675f" stroke-width="2" stroke-dasharray="6 5" vector-effect="non-scaling-stroke"/>'+
   '<circle cx="'+xy(center)[0]+'" cy="'+xy(center)[1]+'" r="'+20/zoom+'" stroke="#ad5716" stroke-width="2.5" fill="#fff1d8" vector-effect="non-scaling-stroke"/>':'';
  let pins='';
+ const reference=stationFocus||selected;
  if($('wx').checked)for(const [k,s] of Object.entries(stations)){
   const [x,y]=xy(s);
-  if(k===selected?.nearest_recent){
-   const [a,b]=xy(selected);
+  if(k===reference?.nearest_recent){
+   const [a,b]=xy(reference);
    pins+='<g class="nearest-mark" pointer-events="none"><path d="M'+a+' '+b+'L'+x+' '+y+'" stroke="#325078" stroke-dasharray="4 5" stroke-width="1.6" vector-effect="non-scaling-stroke"/>'+
+    '<circle cx="'+a+'" cy="'+b+'" r="'+12/zoom+'" fill="none" stroke="#325078" stroke-width="2" vector-effect="non-scaling-stroke"/>'+
     '<circle cx="'+x+'" cy="'+y+'" r="'+16/zoom+'" fill="#ffffffb0" stroke="#325078" stroke-width="2.5" vector-effect="non-scaling-stroke"/></g>';
   }
   pins+='<path transform="translate('+x+' '+y+') scale('+1/zoom+')" d="M-6 0H6M0 -6V6" stroke="#263b4e" stroke-width="2.6"><title>'+esc(s.name)+' · '+esc(k)+'</title></path>';
@@ -899,6 +936,7 @@ function draw(){
  $('marker').innerHTML=pins;
 }
 function fit(){
+ stationFocus=null;
  let pts=center?ring:visible.map(xy);
  if(pts.length===0||(!center&&visible.length===sites.length)){cx=270;cy=345;zoom=1}
  else {
@@ -997,6 +1035,7 @@ const rowFor=s=>s&&$('list').querySelector('.stop[data-id="'+s.id+'"]');
 function compare(){
  updatePicks();
  tripPlanner.showHome();
+ showCampWind();
  const anchor=center||home;
  const sort=$('order');
  sort.querySelector('[value=score]').disabled=!!outlook.warning||outlook.init==null;
@@ -1094,8 +1133,59 @@ function showStay(p){
   $('wind').querySelector('.day-label').scrollIntoView({block:'nearest'});
  };
 }
+function showCampWind(){
+ const box=$('campWind'),body=$('campHours');
+ const forecastWindow=home&&Wind.campWindow(outlook,home.id);
+ box.hidden=!forecastWindow;
+ if(!forecastWindow){box.open=false;body.replaceChildren();$('campWhen').textContent='';return}
+ const {rows,dip,calmer,isolated,current}=forecastWindow;
+ const days=outlook.bySite[home.id].days;
+ const dayName=i=>i?days[i].weekday+' '+days[i].day:'Today';
+ const clock=h=>(h%12||12)+(h<12?' AM':' PM');
+ const span=s=>dayName(s.offset)+' '+clock(s.start)+'–'+clock(s.end);
+ const when=s=>{
+  const part=s.end<=12?'morning':s.start>=12?'afternoon':'';
+  if(!s.offset)return part?'this '+part:'today';
+  return days[s.offset].weekday+(part?' '+part:' '+days[s.offset].day);
+ };
+ const lowNow=current&&current.score<Wind.comfortCutoff&&!(dip?.offset===0&&dip.start===current.hour);
+ box.toggleAttribute('data-dip',!!(dip||lowNow));
+ $('campWhen').textContent=' · '+(lowNow?'Below 80 this hour':dip?'Lower comfort '+when(dip):
+   isolated?'Only isolated dips below 80':'Daytime scores stay at 80+');
+ const now=lowNow?'<p><b>This hour</b> · Wind '+Wind.num(current.speed)+' mph · gusts to '+Wind.num(current.gust)+' mph</p>':'';
+ const detail=dip?'<p><b>First dip</b> · '+span(dip)+'<br>Wind '+Wind.num(dip.mean)+
+   ' mph on average · gusts to '+Wind.num(dip.peak)+' mph</p>':'';
+ const next=calmer?'<p><b>'+(dip?'Calmer again':'Next calm stretch')+'</b> · '+span(calmer)+'</p>':
+   '<p>No later stretch at 80+ in this outlook.</p>';
+ const labels=Array.from({length:8},(_,i)=>9+i);
+ function renderDay(row){
+  const date=dayName(row.offset);
+  const low=row.hours.find(h=>h.score<Wind.comfortCutoff);
+  const start=row.dip?.start??low?.hour??row.hours[0].hour;
+  const cells=labels.map(hour=>{
+   const h=row.hours.find(sample=>sample.hour===hour);
+   const state=!h?'past':h.score<Wind.comfortCutoff?'dip':'good';
+   const tip=clock(hour)+(h?' · '+Wind.hourLabel(h.score):' · Passed');
+   return '<i class="'+state+'" title="'+tip+'"></i>';
+  });
+  const alt=row.hours.map(h=>clock(h.hour)+' score '+Wind.hourLabel(h.score)).join(', ');
+  return '<button class="here-day" data-offset="'+row.offset+'" data-start="'+start+'" aria-label="'+
+   date+', open hourly forecast. '+alt+'"><b>'+date+'</b>'+cells.join('')+'</button>';
+ }
+ body.innerHTML='<div class="here-copy"><h3>'+esc(home.name)+'</h3>'+now+detail+next+
+  '<small>Through '+dayName(5)+' · 9 AM–5 PM local, including the hour in progress. '+
+  'Two hourly scores in a row below 80 mark a dip. Two at 80+ mark a calmer stretch. Timing can shift.</small></div>'+
+  '<div class="here-week"><div class="here-hours" aria-hidden="true"><b>Start</b>'+
+  labels.map(h=>'<span>'+(h%12||12)+'</span>').join('')+'</div>'+rows.map(renderDay).join('')+
+  '<div class="here-key"><i></i>80+<i class="dip"></i>Below 80<span>Select a day for hours</span></div></div>';
+ for(const b of body.querySelectorAll('button'))b.onclick=()=>{
+  checkClock();
+  const offset=Number(b.dataset.offset);
+  if(b.isConnected)seeMore('wind',offset,home,days[offset].hours.find(h=>h.hour===Number(b.dataset.start)).utc);
+ };
+}
 function stationAge(now=Date.now()){
- const s=stations[selected?.nearest_recent];
+ const s=stations[detailSite?.nearest_recent];
  if(!s)return;
  const age=now-Date.parse(s.report_utc),check=Date.parse(asof+'Z');
  const invalid=!Number.isFinite(age)||!Number.isFinite(check)||age<0||now<check;
@@ -1106,22 +1196,23 @@ function stationAge(now=Date.now()){
  }
 }
 function stationInfo(box){
- const s=stations[selected.nearest_recent];
+ const site=detailSite,s=stations[site.nearest_recent];
  if(!s)return;
  const section=document.createElement('details');
  section.className='station-info';
  const stamp=t=>t.slice(0,16).replace('T',' ')+' UTC';
- const cell=outlook.bySite[selected.id]?.cell;
+ const cell=outlook.bySite[site.id]?.cell;
  const comparable=cell&&s.point&&s.init===forecast?.init&&outlook.init===Date.parse(s.init);
  const point=!comparable?'Model point comparison unavailable':
    cell===s.point.join(',')?'Same IFS point as this camp':'Different IFS point from this camp';
- section.innerHTML='<summary>Nearest station · '+esc(s.name)+' · '+selected.station_km+' km</summary>'+
+ section.innerHTML='<summary>Nearest station · '+esc(s.name)+' · '+site.station_km+' km</summary>'+
    esc(s.agency==='IEM'?'Airport via IEM':s.agency)+' · Last report <span class="station-age"></span> · '+point+
    '<p>Exposure can differ from camp. Reports do not change the scores.</p><button type="button">Show on map</button>'+
    '<small>Report '+esc(stamp(s.report_utc))+' · Saved '+esc(stamp(s.receipt_utc))+' · Checked '+esc(stamp(asof))+'</small>';
  section.querySelector('button').onclick=()=>{
   $('siteDialog').close();
-  const [x,y]=xy(s),[a,b]=xy(selected);
+  stationFocus=site;
+  const [x,y]=xy(s),[a,b]=xy(site);
   cx=(a+x)/2;cy=(b+y)/2;
   zoom=Math.max(1,Math.min(60,365/Math.abs(a-x),430/Math.abs(b-y)));
   $('wx').checked=true;draw();
@@ -1130,20 +1221,20 @@ function stationInfo(box){
  box.append(section);
  stationAge();
 }
-function displayWind(){
- if(!selected)return;
+function displayWind(focusUtc){
+ if(!detailSite)return;
  if($('fromHere')){
   $('fromHere').hidden=outlook.warning;
   $('fromHere').textContent=day===1?'Plan from here':'Plan from here · tomorrow';
  }
- Wind.show($('wind'),outlook,selected,inspectDay??day,inspectDate,weekView,view=>{
-  weekView=view;displayWind();
+ Wind.show($('wind'),outlook,detailSite,inspectDay??day,inspectDate,weekView,view=>{
+  weekView=view;displayWind(inspectedHour()?.utc);
   $('wind').querySelector('[data-view="'+view+'"]').focus({preventScroll:true});
- });
- const period=pickLength>1&&stayFor(selected.id);
+ },focusUtc);
+ const period=pickLength>1&&stayFor(detailSite.id);
  if(period)showStay(period);
  stationInfo($('wind'));
- if(outlook.warning&&outlook.bySite[selected.id]){
+ if(outlook.warning&&outlook.bySite[detailSite.id]){
   const note=document.createElement('div');note.className='wind-warning';
   note.textContent=outlook.message+' · Saved outlook only. Check the dates before using it.';
   $('wind').prepend(note);
@@ -1185,6 +1276,7 @@ $('prefForm').onsubmit=e=>{
 };
 $('closeSite').onclick=()=>$('siteDialog').close();
 function choose(s,move=false){
+ stationFocus=null;
  selected=s;inspectDay=null;
  $('quick')?.remove();
  for(const b of document.querySelectorAll('#winners button,#tiedList button'))b.setAttribute('aria-pressed',String(b.dataset.id===s?.id));
@@ -1196,9 +1288,9 @@ function choose(s,move=false){
  }
  expand(s);draw();
 }
-function seeMore(which,offset=day){
- const s=selected;
+function seeMore(which,offset=day,s=selected,focusUtc){
  if(!s)return;
+ detailSite=s;
  inspectDay=offset;
  $('siteName').textContent=s.name;
  const [f,c]=fees[s.fee_status];
@@ -1218,8 +1310,9 @@ function seeMore(which,offset=day){
  for(const b of $('tabs').children)b.onclick=()=>showTab(b.dataset.tab);
  if($('fromHere'))$('fromHere').onclick=()=>{$('siteDialog').close();tripPlanner.edit(s.id)};
  $('siteDialog').showModal();
- displayWind();showTab(which);
- $('siteDialog').scrollTop=0;
+ displayWind(focusUtc);showTab(which);
+ const anchor=focusUtc!=null&&$('wind').querySelector('.day-label');
+ $('siteDialog').scrollTop=anchor?anchor.offsetTop-$('siteName').parentNode.offsetHeight-6:0;
 }
 function beachLabel(s){return s.precision==='area'?'Beach area':'Beachside'}
 function pinLabel(s){
@@ -1348,8 +1441,8 @@ $('list').onclick=e=>{
  if(selected)reveal(s);
 };
 $('roads').onchange=draw;
-$('wx').onchange=draw;$('fit').onclick=fit;
-$('plus').onclick=()=>{if(selected){[cx,cy]=xy(selected)} zoom=Math.min(60,zoom*2);draw()};
+$('wx').onchange=()=>{stationFocus=null;draw()};$('fit').onclick=fit;
+$('plus').onclick=()=>{if(stationFocus||selected){[cx,cy]=xy(stationFocus||selected)} zoom=Math.min(60,zoom*2);draw()};
 $('minus').onclick=()=>{zoom=Math.max(1,zoom/2);if(zoom===1){cx=270;cy=345}draw()};
 let drag=null;
 svg.onpointerdown=e=>{drag=[e.clientX,e.clientY,cx,cy,e.target.closest('[data-id]')?.dataset.id];svg.setPointerCapture(e.pointerId)};
@@ -1367,9 +1460,19 @@ function loadAtlas(){
 }
 window.addEventListener('hashchange',loadAtlas);
 loadAtlas();
+function inspectedHour(){
+ if(!$('siteDialog').open)return;
+ const slider=$('wind').querySelector('.scrub');
+ return slider&&outlook.bySite[detailSite.id]?.days[inspectDay]?.hours[slider.valueAsNumber];
+}
 function refreshScores(now=Date.now()){
+ const hour=inspectedHour();
  outlook=Wind.build(forecast,sites,now,prefs);edition();compare();draw();
- if($('siteDialog').open)displayWind();
+ if($('siteDialog').open){
+  // An hourly tick can advance the local date or remove the first column.
+  if(hour)inspectDay=Math.max(0,outlook.bySite[detailSite.id]?.days.findIndex(d=>d.date===hour.date)??0);
+  displayWind(hour?.utc);
+ }
  if($('preferences').open)previewScores();
  tripPlanner.refresh();
 }

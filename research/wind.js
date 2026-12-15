@@ -72,6 +72,42 @@ const Wind = (() => {
     return {mean:speed.length ? speed.reduce((a,b)=>a+b)/speed.length : null,
       peak:gust.length ? Math.max(...gust) : null};
   }
+  // Current camp only. Keep the current forecast hour, then the next five full local
+  // days, independent of the date selector and any saved decision's original settings.
+  function campWindow(model,id) {
+    const days=model?.bySite?.[id]?.days.slice(0,6);
+    if(!days||days.length!==6||model.warning||model.stale||!days.slice(1).every(complete))return null;
+    const rows=[],spells=[];
+    const first=days[0].hours[0];
+    if(!first||first.utc!==Math.max(model.hour,Math.floor(model.fetched/HOUR))*HOUR)return null;
+    let previous=null,isolated=false;
+    for(const [offset,day] of days.entries()){
+      for(const h of day.hours){
+        if(h.date!==day.date||(previous!==null&&h.utc!==previous+HOUR))return null;
+        previous=h.utc;
+      }
+      const hours=day.hours.filter(isDay);
+      const start=offset?9:Math.min(17,Math.max(first.hour,9));
+      if(hours.length!==17-start||hours.some((h,i)=>h.hour!==i+start||!Number.isFinite(h.score)))return null;
+      if(!hours.length)continue;
+      const row={offset,day,hours};
+      rows.push(row);
+      // A single outlying sample is visible in the row but does not start a stretch.
+      for(let i=0;i<hours.length;){
+        const begin=i,low=hours[i].score<comfortCutoff;
+        while(i<hours.length&&(hours[i].score<comfortCutoff)===low)i++;
+        if(i-begin<2){if(low)isolated=true;continue}
+        const block=hours.slice(begin,i);
+        const spell={offset,low,start:block[0].hour,end:block.at(-1).hour+1,...summary(block)};
+        spells.push(spell);
+        if(low&&!row.dip)row.dip=spell;
+      }
+    }
+    const dip=spells.find(s=>s.low);
+    const calmer=spells.find(s=>!s.low&&(!dip||s.offset>dip.offset||
+      (s.offset===dip.offset&&s.start>=dip.end)));
+    return {rows,dip,calmer,isolated,current:isDay(first)?first:null};
+  }
   // Match outlook.eligible_run. A newer full run becomes eligible after 12 + 6 hours.
   // This file cannot tell whether another download actually succeeded.
   function freshness(fc,clock) {
@@ -289,7 +325,7 @@ const Wind = (() => {
       '</tbody></table></div><div class="heat-key"><small>Arrows point toward the wind source.</small>'+
       '<span>0 '+heatColors.map(c=>'<i style="background:'+c+'"></i>').join('')+' 30+ mph</span></div>';
   }
-  function show(panel,model,site,offset,onDay,view='comfort',onView) {
+  function show(panel,model,site,offset,onDay,view='comfort',onView,focusUtc) {
     const fc=model.bySite[site.id];
     if(!fc){panel.textContent='No wind forecast saved for this location.';return}
     const days=fc.days, day=days[offset];
@@ -360,9 +396,10 @@ const Wind = (() => {
       const f=((e.clientX-rect.left)/rect.width*414-30)/355;
       pick(Math.round(Math.max(0,Math.min(1,f))*(hours.length-1)));
     };
-    pick(offset===0?0:Math.max(0,hours.findIndex(h=>h.hour===12)));
+    const target=hours.findIndex(h=>h.utc===focusUtc);
+    pick(target>=0?target:offset===0?0:Math.max(0,hours.findIndex(h=>h.hour===12)));
   }
   return {freshness,build,show,num,direction,local,defaults,settings,scoreHour,comfort,comfortCutoff,stretches,hourLabel,
-    heat,hourly,camping,freeBeach,beachSummary,complete,period,scoredCamps,shortlist};
+    heat,hourly,campWindow,camping,freeBeach,beachSummary,complete,period,scoredCamps,shortlist};
 })();
 if(typeof module!=='undefined')module.exports=Wind;

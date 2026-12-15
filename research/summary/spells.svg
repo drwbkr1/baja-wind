@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="758" height="508" viewBox="0 0 758 508" font-family="Arial,sans-serif" role="img" aria-labelledby="title desc">
+<title id="title">Timing the first windy stretch across 85 station days</title>
+<desc id="desc">33 days had a stretch. 52 did not. Unadjusted IFS had 9 starts within one hour, 3 farther off, 21 misses and 13 false calls. Direction model had 11 starts within one hour, 7 farther off, 15 misses and 20 false calls. Direction + geography had 9 starts within one hour, 9 farther off, 15 misses and 19 false calls. Local bias correction had 17 starts within one hour, 8 farther off, 8 misses and 17 false calls. Local mean by hour had 6 starts within one hour, 10 farther off, 17 misses and 14 false calls. Never predict a spell had 0 starts within one hour, 0 farther off, 33 misses and 0 false calls.</desc>
+<rect width="758" height="508" fill="#faf9f4"/>
+<text x="22" y="28" fill="#12675f" font-size="13" font-weight="700" text-anchor="start">BAJA    /    NOVEMBER 2026    /    SIX STATIONS</text>
+<text x="22" y="64" fill="#193836" font-size="27" font-weight="700" text-anchor="start">Did the forecast catch the first windy stretch?</text>
+<text x="22" y="93" fill="#193836" font-size="17" font-weight="400" text-anchor="start">A stretch starts with two consecutive hourly readings above 9 mph.</text>
+<rect x="22" y="117" width="14" height="14" fill="#12675f"/>
+<text x="43" y="130" fill="#193836" font-size="15" font-weight="600" text-anchor="start">Within one hour</text>
+<rect x="204" y="117" width="14" height="14" fill="#f4c572"/>
+<text x="225" y="130" fill="#193836" font-size="15" font-weight="600" text-anchor="start">Over one hour off</text>
+<rect x="429" y="117" width="14" height="14" fill="#d5dfdf"/>
+<text x="450" y="130" fill="#193836" font-size="15" font-weight="600" text-anchor="start">Missed</text>
+<rect x="564" y="117" width="14" height="14" fill="#a14832"/>
+<text x="585" y="130" fill="#193836" font-size="15" font-weight="600" text-anchor="start">False call</text>
+<text x="217" y="166" fill="#193836" font-size="16" font-weight="700" text-anchor="start">33 days with a stretch</text>
+<text x="560" y="166" fill="#193836" font-size="16" font-weight="700" text-anchor="start">52 days without</text>
+<text x="22" y="199" fill="#193836" font-size="16" font-weight="500" text-anchor="start">Unadjusted IFS</text>
+<rect x="217" y="179" width="81" height="28" fill="#12675f"/>
+<text x="257.5" y="199" fill="white" font-size="15" font-weight="700" text-anchor="middle">9</text>
+<rect x="298" y="179" width="27" height="28" fill="#f4c572"/>
+<text x="311.5" y="199" fill="#193836" font-size="15" font-weight="700" text-anchor="middle">3</text>
+<rect x="325" y="179" width="189" height="28" fill="#d5dfdf"/>
+<text x="419.5" y="199" fill="#193836" font-size="15" font-weight="700" text-anchor="middle">21</text>
+<rect x="560" y="179" width="156" height="28" fill="#ede7de"/>
+<rect x="560" y="179" width="39" height="28" fill="#a14832"/>
+<text x="609" y="199" fill="#193836" font-size="15" font-weight="700" text-anchor="start">13</text>
+<text x="22" y="241" fill="#193836" font-size="16" font-weight="500" text-anchor="start">Direction model</text>
+<rect x="217" y="221" width="99" height="28" fill="#12675f"/>
+<text x="266.5" y="241" fill="white" font-size="15" font-weight="700" text-anchor="middle">11</text>
+<rect x="316" y="221" width="63" height="28" fill="#f4c572"/>
+<text x="347.5" y="241" fill="#193836" font-size="15" font-weight="700" text-anchor="middle">7</text>
+<rect x="379" y="221" width="135" height="28" fill="#d5dfdf"/>
+<text x="446.5" y="241" fill="#193836" font-size="15" font-weight="700" text-anchor="middle">15</text>
+<rect x="560" y="221" width="156" height="28" fill="#ede7de"/>
+<rect x="560" y="221" width="60" height="28" fill="#a14832"/>
+<text x="630" y="241" fill="#193836" font-size="15" font-weight="700" text-anchor="start">20</text>
+<text x="22" y="283" fill="#193836" font-size="16" font-weight="500" text-anchor="start">Direction + geography</text>
+<rect x="217" y="263" width="81" height="28" fill="#12675f"/>
+<text x="257.5" y="283" fill="white" font-size="15" font-weight="700" text-anchor="middle">9</text>
+<rect x="298" y="263" width="81" height="28" fill="#f4c572"/>
+<text x="338.5" y="283" fill="#193836" font-size="15" font-weight="700" text-anchor="middle">9</text>
+<rect x="379" y="263" width="135" height="28" fill="#d5dfdf"/>
+<text x="446.5" y="283" fill="#193836" font-size="15" font-weight="700" text-anchor="middle">15</text>
+<rect x="560" y="263" width="156" height="28" fill="#ede7de"/>
+<rect x="560" y="263" width="57" height="28" fill="#a14832"/>
+<text x="627" y="283" fill="#193836" font-size="15" font-weight="700" text-anchor="start">19</text>
+<text x="22" y="325" fill="#193836" font-size="16" font-weight="500" text-anchor="start">Local bias correction</text>
+<rect x="217" y="305" width="153" height="28" fill="#12675f"/>
+<text x="293.5" y="325" fill="white" font-size="15" font-weight="700" text-anchor="middle">17</text>
+<rect x="370" y="305" width="72" height="28" fill="#f4c572"/>
+<text x="406.0" y="325" fill="#193836" font-size="15" font-weight="700" text-anchor="middle">8</text>
+<rect x="442" y="305" width="72" height="28" fill="#d5dfdf"/>
+<text x="478.0" y="325" fill="#193836" font-size="15" font-weight="700" text-anchor="middle">8</text>
+<rect x="560" y="305" width="156" height="28" fill="#ede7de"/>
+<rect x="560" y="305" width="51" height="28" fill="#a14832"/>
+<text x="621" y="325" fill="#193836" font-size="15" font-weight="700" text-anchor="start">17</text>
+<text x="22" y="367" fill="#193836" font-size="16" font-weight="500" text-anchor="start">Local mean by hour</text>
+<rect x="217" y="347" width="54" height="28" fill="#12675f"/>
+<text x="244.0" y="367" fill="white" font-size="15" font-weight="700" text-anchor="middle">6</text>
+<rect x="271" y="347" width="90" height="28" fill="#f4c572"/>
+<text x="316.0" y="367" fill="#193836" font-size="15" font-weight="700" text-anchor="middle">10</text>
+<rect x="361" y="347" width="153" height="28" fill="#d5dfdf"/>
+<text x="437.5" y="367" fill="#193836" font-size="15" font-weight="700" text-anchor="middle">17</text>
+<rect x="560" y="347" width="156" height="28" fill="#ede7de"/>
+<rect x="560" y="347" width="42" height="28" fill="#a14832"/>
+<text x="612" y="367" fill="#193836" font-size="15" font-weight="700" text-anchor="start">14</text>
+<text x="22" y="409" fill="#193836" font-size="16" font-weight="500" text-anchor="start">Never predict a spell</text>
+<rect x="217" y="389" width="297" height="28" fill="#d5dfdf"/>
+<text x="365.5" y="409" fill="#193836" font-size="15" font-weight="700" text-anchor="middle">33</text>
+<rect x="560" y="389" width="156" height="28" fill="#ede7de"/>
+<rect x="560" y="389" width="0" height="28" fill="#a14832"/>
+<text x="570" y="409" fill="#193836" font-size="15" font-weight="700" text-anchor="start">0</text>
+<rect x="22" y="431" width="694" height="1" fill="#ccd9d4"/>
+<text x="22" y="456" fill="#465f5d" font-size="15" font-weight="400" text-anchor="start">Each bar covers the full count above it. Five of 90 station days lacked a complete record.</text>
+<text x="22" y="482" fill="#465f5d" font-size="15" font-weight="400" text-anchor="start">Three issue weeks. Sustained speed only. Local models need history at the target station.</text>
+</svg>

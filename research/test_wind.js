@@ -35,6 +35,80 @@ function example(date='2026-12-14') {
 }
 const atCapture = fc => Wind.build(fc,sites,Date.parse(fc.fetched));
 
+function campSeries() {
+  const fc=example();
+  const g=fc.data.north;
+  g.speed=Array(216).fill(0);g.gust=Array(216).fill(0);
+  return {fc,g};
+}
+test('current camp keeps the current local hour and does not join evenings to mornings',()=>{
+  const {fc,g}=campSeries();
+  // In BC these lead hours are today at 1, 2 and 4 PM, then tomorrow at 9 AM.
+  for(const i of [9,10,12,29])g.speed[i]=10*1.609344;
+  let w=Wind.campWindow(atCapture(fc),'north');
+  assert.equal(w.rows.length,6);
+  assert.deepEqual(w.rows[0].hours.map(h=>h.hour),[14,15,16]);
+  assert.equal(w.dip,undefined);
+  assert.equal(w.isolated,true);
+  g.gust[11]=39*1.609344;
+  w=Wind.campWindow(atCapture(fc),'north');
+  assert.deepEqual([w.dip.offset,w.dip.start,w.dip.end,Math.round(w.dip.peak)],[0,14,17,39]);
+  assert.deepEqual([w.calmer.offset,w.calmer.start,w.calmer.end],[1,10,17]);
+  const later=Wind.build(fc,sites,Date.parse(fc.init)+13*HOUR);
+  w=Wind.campWindow(later,'north');
+  assert.equal(w.rows[0].offset,1);
+  assert.equal(w.dip,undefined);
+});
+test('first dip and next calmer interval use exact scores, preferences and five future dates',()=>{
+  const {fc,g}=campSeries();
+  // A pair at exactly 80 qualifies as calmer. An unrounded 79.95 does not.
+  for(const i of [29,30,33,34])g.gust[i]=35*1.609344;
+  for(const i of [31,32,35,36,149,150])g.gust[i]=35.05*1.609344;
+  let w=Wind.campWindow(atCapture(fc),'north');
+  assert.deepEqual([w.dip.offset,w.dip.start,w.dip.end],[1,11,13]);
+  assert.deepEqual([w.calmer.offset,w.calmer.start,w.calmer.end],[1,13,15]);
+  const custom=Wind.build(fc,sites,Date.parse(fc.fetched),{wind:5,gust:30,daytime:75});
+  assert.equal(Wind.campWindow(custom,'north').dip,undefined);
+  g.gust.fill(0,29,37);
+  assert.equal(Wind.campWindow(atCapture(fc),'north').dip,undefined);
+  g.gust[125]=g.gust[126]=40*1.609344;
+  w=Wind.campWindow(atCapture(fc),'north');
+  assert.equal(w.dip.offset,5);
+});
+test('no live current-camp summary when coverage or time is suspect',()=>{
+  const {fc,g}=campSeries();
+  assert.equal(Wind.campWindow(atCapture(fc),'opt-out'),null);
+  assert.equal(Wind.campWindow(atCapture({...fc,failed:true}),'north'),null);
+  for(const age of [0,24,300]){
+    const model=Wind.build(fc,sites,Date.parse(fc.init)+age*HOUR);
+    assert.equal(Wind.campWindow(model,'north'),null);
+  }
+  const broken=atCapture(fc);
+  broken.bySite.north.days[0].hours.shift();
+  assert.equal(Wind.campWindow(broken,'north'),null);
+  g.gust[12]=null;
+  assert.equal(Wind.campWindow(atCapture(fc),'north'),null);
+  g.gust[12]=0;g.speed[29]=null;
+  assert.equal(Wind.campWindow(atCapture(fc),'north'),null);
+  g.speed.pop();
+  assert.equal(Wind.campWindow(atCapture(fc),'north'),null);
+});
+test('daytime rows respect both Baja clocks, year boundaries and daylight changes',()=>{
+  for(const date of ['2026-03-07','2026-10-31','2026-12-31']){
+    const fc=example(date),m=atCapture(fc);
+    const n=Wind.campWindow(m,'north'),s=Wind.campWindow(m,'south');
+    assert.equal(n.rows[1].hours.length,8);
+    assert.equal(s.rows[1].hours.length,8);
+    assert.equal(n.rows[1].hours[0].hour,9);
+    assert.equal(s.rows[1].hours[0].hour,9);
+    if(date==='2026-12-31'){
+      assert.equal(n.rows[1].day.date,'Jan 1, 2027');
+      assert.equal(n.rows[0].hours.length,3);
+      assert.equal(s.rows[0].hours.length,2);
+    }
+  }
+});
+
 test('remainder and seven local days use site time, with separate daytime statistics',()=>{
   const model = atCapture(example());
   assert.equal(model.warning,false);

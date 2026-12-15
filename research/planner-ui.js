@@ -64,7 +64,7 @@ const tripPlanner=(()=>{
     const options=homeOptions(),p=Planner.evaluate(sites,outlook,options);
     const title=p.kind==='move'?'Wind favors '+p.alternatives[0].name:
       p.kind==='watch'?'No comparable camp nearby':p.kind==='stay'?
-        (p.home.daytime>=80?'Stay here · already comfortable':'Stay here · too little gain'):'Comparison unavailable';
+        (p.home.daytime>=80?'Stay here · strong daytime average':'Stay here · too little gain'):'Comparison unavailable';
     const scope=options.scope==='beach'?'free beach camps':'free camps';
     const note=p.reason||('Next '+options.days+' days · '+scope+' within '+options.radius+' km direct'+
       (p.kind==='move'?' · Check drive and access':noComfort(p)?' · No calm daytime hours at 80+':''));

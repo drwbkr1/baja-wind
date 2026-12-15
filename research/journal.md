@@ -10,6 +10,15 @@
 6. The [road comparison](road_choices.md) found no starting camp with mapped distances to two wind-qualified alternatives in the replay. Prioritize verifying two entrances and both drives from one origin. Compare the [paired tests](trip_trial.md) with actual setup times and simultaneous wind observations at both camps. Test [setup cutoffs](stability.md#when-does-a-move-depend-on-early-setup) on more weather events. Keep unverified routes out of operational recommendations.
 7. Verify what each station's wind and gust reports represent before extending the [sampling study](sampling.md) to comfort. Keep individual reports and score both the ranking and the size of the advantage. Evaluate the effect of shared weather and of losing southern observations.
 8. The [current roster](nearby.md) supports two northern searches with multiple free beach forecast points at 100 km. They overlap. Prioritize new observations spanning distinct points and credible options on the northern Gulf. Recheck [weekend rankings](local_picks.md) with the same access evidence and comparable dates before attributing a difference to forecast skill.
+9. Check whether station-specific improvements in [wind timing](spells.md) survive a longer independent period. Separate prediction of an event from prediction of its start. Keep exact arrival-time claims and automatic warnings out of the comparison until they have support.
+
+## 2026-12-15 UTC · Stage 42 · Finding windier stretches under a good average
+
+**Camp forecast** now shows the first stretch of two hourly scores below 80 and the next stretch at 80 or above. In one current forecast a camp averaging 81 had a dip on all five afternoons. The location list, ranking window and saved decisions remain independent. The forecast chart can follow a selected hour across midnight. Opening station context for a filtered camp preserves the filter.
+
+The [station timing replay](spells.md) used the [fixed development design](spell_design.md). Five of 90 station days lacked complete nominal observations. Adding exposure to the direction model gained two well-timed starts and lost four. Removing Cabo Pulmo left no well-timed geography starts in 22 observed events. The [chart](summary/spells.svg) and [exercise](learning.md#42-when-did-the-wind-pick-up) compare methods and false calls. No changes to live forecast values or winter evaluation.
+
+Recomputed the original terrain and direction fits and checked all 1,848 sets of hourly predictions. Independently reconstructed event timing for 198 daily and five-day cases across the two panels. Browser checks covered six widths, filtered current camps, saved plans, settings, missing forecasts, clock changes and offline use. The 16,038 planner comparisons agreed with revision b409f79.
 
 ## 2026-12-15 UTC · Stage 41 · A five-day map and current camp
 

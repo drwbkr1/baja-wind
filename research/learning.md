@@ -1153,3 +1153,33 @@ for row in rows:
 ```
 
 At 10 km without the point requirement, three Monday choices had coverage at both ends. Zero had a valid pair. With matching points and two hypothetical monitors, four choices had a pair but they all described one trip. Change the filter to 25 km and look at the number of distinct trips. Why would a forecast error at a station 25 km away be a poor substitute for a campsite observation? See the [study](observation_gaps.md).
+
+## 42. When did the wind pick up?
+
+Imagine a windy afternoon starting at 1 PM. A forecast that first picks it up at 4 PM gets the day right but misses three hours. How often did the [station forecasts](spells.md) catch the start within one hour, and how many false calls did they make?
+
+Run this from the repository root. The [public data](summary/spells.csv) count the first two consecutive sustained speeds above 9 mph on each station day. A reading exactly at 9 mph does not qualify.
+
+```python
+import csv
+
+with open("research/summary/spells.csv", encoding="utf-8", newline="") as source:
+    rows = list(csv.DictReader(source))
+
+for row in rows:
+    if (row["days"], row["panel"], row["reference"], row["subset"]) != ("1", "six", "nominal", "all"):
+        continue
+    events = int(row["observed"])
+    quiet = int(row["n"]) - events
+    on_time = int(row["within_one"])
+    missed = int(row["missed"])
+    false = int(row["false_call"])
+    off_time = int(row["both"]) - on_time
+    assert on_time + off_time + missed == events
+    assert false + int(row["clear"]) == quiet
+    print(row["method"], f"{on_time}/{events} within one hour", f"{false}/{quiet} false calls")
+```
+
+Unadjusted IFS caught nine starts within one hour and gave 13 false calls. Local bias correction caught 17 but also made 17 false calls. The first fraction counts only days with a spell. The second counts only days without one. Which mistake would cost you more on a day when you planned to leave camp?
+
+Try changing `"nominal"` to `"matched_nominal"`, then to `"majority"` or `"unanimous"`. Those three use exactly the same 83 complete days. Does an unchanged count of well-timed starts mean that exactly the same days were predicted correctly? The [sampling comparison](spells.md#how-much-does-the-observation-clock-matter) checks the overlap.

@@ -188,6 +188,16 @@ You can choose two through seven days, a straight-line radius from 25 to 300 km 
 
 Only campgrounds and dispersed camps marked `check_local` qualify. Alternatives must have complete forecasts for the same local dates at a different model point from the current camp. Incomplete current-camp data or an old or failed forecast prevents a new plan. With no comparable alternative, **Watch this camp** saves the forecast for review without issuing a stay or move recommendation.
 
+### Wind at the current camp
+
+Set a current camp to see **Camp forecast** below the comparison. This line uses the current forecast for that camp, even when a filter hides its pin or a saved move has another destination. The outlook covers the remaining 9 AM–5 PM hours today and the next five full local dates. It follows the current score settings. Browsing other dates or changing the planning window leaves this outlook unchanged.
+
+Expand the line to see when comfort may dip and recover. Solid teal means the hourly score reaches 80. Orange stripes mark lower scores. Dashes are hours that have already passed. A dip needs at least two adjacent scores below 80 on one date. The next calmer stretch needs at least two adjacent scores at 80 or above. A lone low reading in the current hour gets its own short note. The app includes the current hour in progress, so the time still available can be shorter than the span shown. Wind is the mean during the dip. Gusts show the highest forecast gust in that span.
+
+Select a day to open the chart and hourly table at its first dip, otherwise its first isolated low score or the first available daytime hour. The chart follows that hour across a local midnight while it remains in the forecast. Closing it keeps your list, filters and saved decision. A stale, failed or incomplete outlook can hide this summary. It triggers no alerts, makes no new trip decisions and never checks a saved plan against new preference settings.
+
+Take exact timing as an estimate. The [station experiment](spells.md) tested sustained wind above 9 mph separately from the app's personal wind and gust scores.
+
 ### Daytime by hour
 
 **Stay** means the comparison did not justify the proposed drive. You can still have a windy day. When a stay or watch has no daytime hours scoring 80 or higher across the entire window, the current camp card and saved banner turn amber. An access or forecast review takes precedence.

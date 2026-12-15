@@ -6,6 +6,8 @@ The offline atlas compares Daytime and General comfort, accounts for driving and
 
 [Plan a stay](research/operations.md#stable-relocation-plans) · [Check a forecast](research/operations.md#checking-a-saved-forecast) · [Explore the evidence](research/feasibility.md) · [Learn with Python](research/learning.md)
 
+**Stage 42 · When might the wind pick up?** Open [Camp forecast](research/operations.md#wind-at-the-current-camp) for the first dip in daytime comfort and the next calmer stretch. In an [autumn station replay](research/spells.md), unadjusted IFS timed nine of 33 observed starts within one hour. [Compare misses and false calls in Python](research/learning.md#42-when-did-the-wind-pick-up).
+
 **Stage 41 · Five days at a glance**. Set a current camp for a [stay or move comparison](research/operations.md#stable-relocation-plans). Explore three wind picks beside a larger [offline road map](research/roads.md#displaying-roads-in-the-atlas). Expand a location for the week, then open **See more** for hourly scores, wind direction and gusts.
 
 **Stage 40 · Can we observe both ends of a move?** The [observation study](research/observation_gaps.md) found no qualifying pair among 84 autumn wind choices under the 10 km and matched forecast point rule. [Recheck the counts in Python](research/learning.md#41-can-we-observe-both-ends-of-a-drive).
@@ -76,6 +78,8 @@ The private atlas has 57 locations, including 27 planning candidates and 14 free
 **Can the van get there?** Open a location to check its pin type and access notes. Check the approach and overnight evidence before entering a road distance. If details change after you save a plan, [Review plan](research/operations.md#when-to-review) shows what changed at each affected camp. Wind warnings remain visible during an access review.
 
 **Top wind picks** starts with the next five full days. Choose another window or a single day in one menu. Select your current camp above the picks for a preview. The [relocation planner](research/operations.md#stable-relocation-plans) starts tomorrow and initially compares free camps within 100 km in a straight line. A first comparison uses the selected length for two to seven days or five days for a single-date search. Open **Review & save** for travel estimates and **More options** for departure, direction and alternative camps.
+
+Open **Camp forecast** below your current camp to see windier hours and calmer stretches through the next five full dates. Choosing a day opens the chart and hourly table. This forecast follows your current preferences. Saved-plan alerts still use the settings you saved.
 
 The [road check](research/operations.md#check-the-road-distance) shows how far the Daytime gain would justify driving. Enter a one-way distance in km or rule out this drive. Set the hour you expect to be ready at camp to subtract comfortable hours you would miss. If the remaining gain is too small, the planner recommends staying. The [wind comparison](research/operations.md#what-if-the-wind-is-off-by-2-mph) also shows what would happen if it were 2 mph calmer here or windier there.
 
