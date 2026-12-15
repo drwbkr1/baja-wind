@@ -8,6 +8,14 @@
 4. Seek independent overnight evidence for the remaining northern free beach gaps. Check entrances, travel assumptions and whether close camps with different land cells actually experience the modeled wind contrast.
 5. Collect more independent weather episodes and locations before calibrating the atlas wind examples. Test performance when the calmer site changes, including the cost of choosing the windier one.
 
+## 2026-12-15 UTC · Stage 17 · When does the wind change?
+
+**Atlas.** A replayed warning gave a date and a score drop but left out that it applied from 2 to 4 AM. [Review plan](operations.md#reading-a-wind-warning) now shows the local interval, original and alert scores, and forecast wind and gusts when available. A newer forecast is checked for those same hours. The first warning remains in place. No new data fields are required in saved plans.
+
+**Research.** In the [autumn replay](stability.md#did-the-next-check-show-the-same-decline) only five of nine first warnings under the main schedule could be checked in full at the next opening. One still met the same test. Four other windows had passed. We preserved the original review rules and added a [lesson on counting comparable cases](learning.md#18-is-the-same-warning-still-in-the-next-forecast).
+
+**Checks.** Independently reconstructed the warning and follow-up counts from hourly forecast files for 768 plan simulations under four schedules across 4,608 follow-up checks. The four earlier replay tables matched. Offline desktop and phone checks covered elapsed hours, missing and conflicting forecasts, simultaneous access changes, delayed moves, midnight and the repeated hour during a clock change. Local collection and the winter study remain separate.
+
 ## 2026-12-15 UTC · Stage 16 · When can we sit outside?
 
 **Problem.** The planner highlighted staying in green even when the forecast offered zero comfortable hours. With the December 14 12 UTC IFS forecast retrieved December 15 at 03:28 UTC, three of 18 default stays had zero hours at 80+ across December 15–17. Seven of those 18 had at least one such day. One of four watches also had zero comfortable hours throughout. Five origins favored a move. These 27 simulations use one forecast with the same free camp, 100 km, three-day settings and unknown setup time. They describe planning examples without measured campsite outcomes.

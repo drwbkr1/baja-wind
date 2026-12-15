@@ -2,6 +2,8 @@
 
 Can a seven-day wind forecast help a van camper choose between a few days here and a few days farther down the Baja California peninsula?
 
+**Stage 17 · When is the wind expected to get worse?** Open **Review plan** to see the [exact local hours](research/operations.md#reading-a-wind-warning) that triggered a warning. A newer atlas can show how those hours have changed without dropping the warning or replacing your plan. In the [autumn replay](research/stability.md#did-the-next-check-show-the-same-decline), four of nine warning windows had passed by the next check. [Explore the counts in Python](research/learning.md#18-is-the-same-warning-still-in-the-next-forecast).
+
 **Stage 16 · When can we sit outside?** A stay can still be windy. In **Compare camps**, open [Daytime by hour](research/operations.md#daytime-by-hour) to see the longest comfortable stretch each day at the planned camp. The chart opens automatically when a day has forecast hours left but none reach 80. It accounts for your setup time and preserves the original forecast when you save a plan. [Explore consecutive hours in Python](research/learning.md#17-can-you-count-on-two-hours-outside-together).
 
 **Stage 15 · Can we measure wind differences within one grid cell?** The [coastal archive study](research/coastal_minutes.md) found simultaneous reports at Ensenada and San Quintín in 13 of 16 three-day windows. In Ensenada two nearby stations share a forecast point. Checking their instruments and timing comes before comparing winds. [Try the five-minute Python exercise](research/learning.md#16-do-two-stations-report-at-the-same-time).

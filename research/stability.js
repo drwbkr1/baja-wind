@@ -74,7 +74,18 @@ function follow(sites,frames,plan) {
     if(entry.flag&&!review){
       const {type,date,before,after,utc,hours}=entry.flag;
       assert.equal(entry.flag.init,f.model.init);
+      const view=P.windReview(entry,sites,f.model,f.clock);
+      assert.equal(view.state,'trigger');
+      const first=view.rows[0],next=frames[i+1];
+      let followUp='last';
+      if(next){
+        const later=P.windReview(entry,sites,next.model,next.clock);
+        assert(['newer','past'].includes(later.state),'Incomplete alert follow-up');
+        followUp=later.state==='past'?'elapsed':later.repeats===null?'partial':
+          later.repeats?'repeated':'below_trigger';
+      }
       review={index:i,init,simulated,type,date,before,after,
+        firstHour:iso(first.utc),localHour:first.hour,followUp,
         ...(type==='daytime'?{hours}:{secondHour:iso(utc)})};
     }
     checks.push({init,simulated,state:result.state,...outlook(plan,f)});

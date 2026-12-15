@@ -156,3 +156,31 @@ test('changing wind alone can reverse a drive even after fixing the alternatives
   nearest.init=weeks[0][1].init;
   assert.throws(()=>grid.replay(data),/Issues differ/);
 });
+
+test('repeated local hours have distinct offsets in a clock-change warning',()=>{
+  const data=simulation((id,i,h)=>i===1&&[32,33].includes(h)?22:5);
+  const P=require('./planner.js');
+  for(const [i,run] of data.weeks[0].entries())
+    run.init=new Date(Date.parse('2026-10-31T00:00Z')+i*12*3600000).toISOString();
+  const [first,second]=data.weeks[0].map(x=>R.frame(data.sites,x,10));
+  const plan=R.choice(data.sites,first,'a');
+  const {entry}=P.assess({plan,checked:plan.init},data.sites,second.model,second.clock);
+  const details=P.windReview(entry,data.sites,second.model,second.clock);
+  assert.equal(details.state,'trigger');
+  assert.deepEqual(details.rows.map(h=>h.hour),[1,1]);
+  assert.notEqual(details.rows[0].offset,details.rows[1].offset);
+  assert.equal(details.end.hour,2);
+});
+
+test('count a repeated first warning only for the same full interval at the next opening',()=>{
+  for(const [hours,result] of [[[32,33],'elapsed'],[[33,34],'partial'],[[35,36],'repeated']]){
+    const sim=simulation((id,i,h)=>i>0&&hours.includes(h)?22:5);
+    const [a]=R.run(sim).series[0].rows;
+    assert.equal(a.review.index,1);
+    assert.equal(a.review.followUp,result);
+    assert.equal(a.review.localHour,hours[0]-32);
+    assert.equal(Date.parse(a.review.firstHour)-Date.parse(a.review.simulated),(hours[0]-22)*3600000);
+  }
+  const earlier=simulation((id,i,h)=>i===1&&[35,36].includes(h)?22:5);
+  assert.equal(R.run(earlier).series[0].rows[0].review.followUp,'below_trigger');
+});

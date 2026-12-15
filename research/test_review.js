@@ -460,3 +460,89 @@ test('an access review cannot hide a new decline at an unchanged pin or suppress
     assert.match(review.message,/location changed/);
   }
 });
+
+test('the first alert follows the affected camp across midnight even after another update',()=>{
+  const now=issued+12*HOUR,second=Date.parse('2027-01-02T08:00Z');
+  const wind={b:t=>[second-HOUR,second].includes(t)?25:5};
+  const model=build(1,now,wind,{wind:12,gust:30,daytime:80});
+  const {entry}=P.assess(start(),camps,model,now);
+  const copy=structuredClone(entry);
+  const r=P.windReview(entry,camps,model,now);
+  assert.equal(r.state,'trigger');
+  assert.equal(r.camp.id,'b');
+  assert.equal(r.repeats,null);
+  assert.deepEqual(r.rows.map(h=>[h.date,h.hour,h.before,h.after]),
+    [['Jan 1, 2027',23,95,15],['Jan 2, 2027',0,95,15]]);
+  assert.equal(r.end.hour,1);
+  assert.ok(r.latest.every(h=>h.score===15&&h.speed===25&&h.gust===25));
+  for(const [change,repeats] of [[wind,true],[{b:6},false],[{b:t=>t===second?22:5},false]]){
+    const t=now+12*HOUR;
+    const update=P.windReview(entry,camps,build(2,t,change),t);
+    assert.equal(update.state,'newer');
+    assert.deepEqual(update.rows,r.rows);
+    assert.equal(update.repeats,repeats);
+  }
+  const some=P.windReview(entry,camps,build(3,second,wind),second+HOUR/2);
+  assert.equal(some.latest.length,1);
+  assert.equal(some.repeats,null);
+  const past=P.windReview(entry,camps,null,second+HOUR);
+  assert.equal(past.state,'past');
+  assert.equal(past.latest,undefined);
+  assert.deepEqual(entry,copy);
+});
+
+test('partial daytime and setup limits reconstruct only the first warning window',()=>{
+  const entry=early({arrival:byNoon});
+  const now=issued;
+  const model=build(0,now,{b:15});
+  const result=P.assess(entry,camps,model,now);
+  assert.equal(result.entry.flag.type,'daytime');
+  const r=P.windReview(result.entry,camps,model,now);
+  assert.deepEqual(r.rows.map(h=>h.hour),[12,13,14,15,16]);
+  assert.equal(r.end.hour,17);
+  const next=now+12*HOUR;
+  assert.equal(P.windReview(result.entry,camps,build(1,next,{b:15}),next).repeats,true);
+  const check=Date.parse('2027-01-01T22:30Z');
+  const partial=build(2,check,{b:15});
+  const first=P.assess(entry,camps,partial,check).entry;
+  const warning=P.windReview(first,camps,partial,check);
+  assert.deepEqual(warning.rows.map(h=>h.hour),[14,15,16]);
+  assert.equal(warning.latest.length,3);
+});
+
+test('a delayed move identifies a warning at home and respects access and data problems',()=>{
+  const t=issued+12*HOUR;
+  const model=build(1,t,{a:26});
+  const e=P.assess(start({a:11},{wait:true}),camps,model,t).entry;
+  assert.equal(P.windReview(e,camps,model,t).camp.id,'a');
+  const moved=camps.map(s=>s.id==='a'?{...s,lat:28}:s);
+  const changed=camps.map(s=>s.id==='a'?{...s,review:'hold'}:s);
+  assert.equal(P.windReview(e,changed,model,t).state,'trigger');
+  assert.equal(P.windReview(e,moved,model,t).state,'paused');
+  for(const broken of [null,{...model,warning:true},{...model,stale:true},build(0,t),build(1,t,{a:5})]){
+    const r=P.windReview(e,camps,broken,t);
+    assert.equal(r.state,'paused');
+    assert.equal(r.latest,undefined);
+    assert.equal(r.rows.length,2);
+  }
+  for(const change of [g=>g.days[0].hours.pop(),g=>g.cell='other',g=>g.days[0].hours[0].speed=null,
+      g=>g.days[0].hours.push(g.days[0].hours[0])]){
+    const copy=structuredClone(model);
+    change(copy.bySite.a);
+    assert.equal(P.windReview(e,camps,copy,t).state,'paused');
+  }
+});
+
+test('unverifiable warning details preserve the saved alert without inventing times',()=>{
+  const t=issued+12*HOUR,model=build(1,t,{b:25});
+  const original=start();
+  assert.equal(P.windReview(original,camps,model,t),null);
+  const {entry}=P.assess(original,camps,model,t);
+  for(const edit of [e=>delete e.checkedHours,e=>delete e.flag.detected,e=>e.flag.utc+=1,
+      e=>e.flag.before--,e=>e.checkedHours[0][1]++,e=>e.flag.detected+=12*HOUR]){
+    const bad=structuredClone(entry);
+    edit(bad);
+    assert.equal(P.windReview(bad,camps,model,t),null);
+    assert.equal(P.assess(bad,camps,model,t).state,'worse');
+  }
+});

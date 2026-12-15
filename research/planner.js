@@ -369,6 +369,12 @@ const Planner = (W => {
       (!f||(['daytime','consecutive'].includes(f.type)&&entry.plan.dates.includes(f.date)&&
         [f.before,f.after].every(Number.isFinite)&&f.init===entry.checked));
   }
+  const severeDrop=(before,after)=>before-after>=30&&after<40;
+  const daytimeDrop=(before,after)=>before-after>=20&&after<60;
+  function monitored(plan,day,h){
+    return plan.kind!=='move'||day.date!==plan.dates[departure(plan)]||
+      h.hour>=(plan.options.arrival?.hour??(plan.options.wait?9:0));
+  }
   function deterioration(plan,model,now,prior){
     const checkedHours=[];
     let streak=0,previous=null,warning=null,site=null,current;
@@ -384,8 +390,7 @@ const Planner = (W => {
       const daytime=[];
       for(const old of saved.hours){
         if(old.utc<Math.floor(now/HOUR)*HOUR||old.utc>=plan.reviewAt)continue;
-        if(plan.kind==='move'&&saved.date===plan.dates[departure(plan)]&&
-            old.hour<(plan.options.arrival?.hour??(plan.options.wait?9:0)))continue;
+        if(!monitored(plan,saved,old))continue;
         const fresh=current.get(old.utc);
         if(!fresh||fresh.hour!==old.hour||fresh.date!==saved.date)return {missing:true};
         const value=W.scoreHour(fresh,plan.prefs);
@@ -393,7 +398,7 @@ const Planner = (W => {
         if(prior&&(prior==='original'?old.score:prior.get(old.utc))!==value)return {conflict:true};
         checkedHours.push([old.utc,value]);
         if(old.hour>=9&&old.hour<17)daytime.push([old.score,value]);
-        const severe=old.score-value>=30&&value<40;
+        const severe=severeDrop(old.score,value);
         streak=severe?(previous?.utc===old.utc-HOUR?streak+1:1):0;
         if(streak===2&&!warning)warning={type:'consecutive',date:saved.date,utc:old.utc,
           before:(previous.score+old.score)/2,after:(previous.value+value)/2};
@@ -401,7 +406,7 @@ const Planner = (W => {
       }
       if(daytime.length>=3){
         const before=avg(daytime.map(pair=>pair[0])),after=avg(daytime.map(pair=>pair[1]));
-        if(before-after>=20&&after<60&&!warning)
+        if(daytimeDrop(before,after)&&!warning)
           warning={type:'daytime',date:saved.date,before,after,hours:daytime.length};
       }
     }
@@ -482,6 +487,71 @@ const Planner = (W => {
     return {state:next.flag?'worse':'held',entry:next,message:next.flag?
       'The planned camp has a materially worse forecast. Review before changing course.':'No major deterioration at the planned camp.'};
   }
+  // Recover the exact hours of the first warning from the original plan and
+  // the checked scores retained with it. Never infer past wind from a score.
+  function warningWindow(entry){
+    const f=entry?.flag,p=entry?.plan;
+    if(!f||!validEntry(entry)||!entry.checkedHours||!timestamp(f.detected)||f.init<=p.init||
+       f.detected<f.init||f.detected>=p.reviewAt)return null;
+    const checked=new Map(entry.checkedHours),rows=[];
+    const pair=f.type==='consecutive',first=Math.floor(f.detected/HOUR)*HOUR;
+    if(pair?!timestamp(f.utc):!Number.isInteger(f.hours)||f.hours<3||f.hours>8)return null;
+    for(const d of p.baseline){
+      for(const h of d.hours){
+        if(h.utc<first||h.utc>=p.reviewAt)continue;
+        if(pair?h.utc!==f.utc-HOUR&&h.utc!==f.utc:d.date!==f.date||h.hour<9||h.hour>=17)continue;
+        if(!monitored(p,d,h))continue;
+        rows.push({id:d.site??p.target,date:d.date,utc:h.utc,hour:h.hour,before:h.score,after:checked.get(h.utc)});
+      }
+    }
+    if(rows.length!==(pair?2:f.hours)||rows.at(-1).date!==f.date)return null;
+    const camp=rows[0].id===p.home.id?p.home:destination(p);
+    const state=typeof camp.pin==='string'&&camp.pin.split(',')[0];
+    if(!['BC','BCS'].includes(state))return null;
+    for(const [i,r] of rows.entries()){
+      if(r.id!==camp.id||i&&r.utc!==rows[i-1].utc+HOUR||
+         ![r.before,r.after].every(n=>Number.isFinite(n)&&n>=0&&n<=100))return null;
+      const stamp=W.local(r.utc,state);
+      if(stamp.date!==r.date||stamp.hour!==r.hour)return null;
+      r.offset=stamp.offset;
+    }
+    if(avg(rows.map(r=>r.before))!==f.before||avg(rows.map(r=>r.after))!==f.after||
+       !(pair?rows.every(r=>severeDrop(r.before,r.after)):daytimeDrop(f.before,f.after)))return null;
+    return {camp,rows,end:W.local(rows.at(-1).utc+HOUR,state)};
+  }
+
+  // Inspect this file's forecast without acknowledging the alert or recording another decision.
+  function windReview(entry,sites,model,now=Date.now()){
+    const facts=warningWindow(entry);
+    if(!facts)return null;
+    const {camp,rows}=facts;
+    const pending=rows.filter(r=>r.utc+HOUR>now);
+    const pause=message=>({...facts,state:'paused',message});
+    if(!pending.length)return {...facts,state:'past',message:'These hours have passed. The original warning stays on file.'};
+    if(!timestamp(model?.fetched)||model.fetched>now+300000||model.init>model.fetched||
+       now<entry.flag.detected-300000)return pause('Check the forecast and device time.');
+    const status=assess({...entry,flag:undefined},sites,model,now);
+    if(status.state==='access'&&status.windState==='paused')
+      return pause('The current location or forecast could not be verified.');
+    if(!['access','held','worse'].includes(status.state))return pause(status.message);
+    const current=calendar(model.bySite[camp.id]).flatMap(d=>d.hours);
+    const latest=[];
+    for(const r of pending){
+      const matches=current.filter(h=>h.utc===r.utc);
+      if(matches.length!==1)return pause('The forecast hours could not be matched.');
+      const h=matches[0],score=W.scoreHour(h,entry.plan.prefs);
+      if(h.hour!==r.hour||h.date!==r.date||!Number.isFinite(score)||
+          model.init===entry.flag.init&&score!==r.after)
+        return pause('The forecast conflicts with the saved warning.');
+      latest.push({utc:r.utc,score,speed:h.speed,gust:h.gust});
+    }
+    const newer=model.init!==entry.flag.init;
+    const repeats=!newer||pending.length!==rows.length?null:entry.flag.type==='consecutive'?
+      rows.every((r,i)=>severeDrop(r.before,latest[i].score)):
+      daytimeDrop(entry.flag.before,avg(latest.map(h=>h.score)));
+    return {...facts,state:newer?'newer':'trigger',init:model.init,latest,repeats};
+  }
+
   // Read-only. Compare the two saved camps on the saved travel dates, never a rolling window.
   function checkMove(entry,sites,model,now=Date.now()){
     const stop=message=>({state:'unavailable',message});
@@ -560,6 +630,6 @@ const Planner = (W => {
     return result;
   }
   return {defaults,radii,eligible,evaluate,widen,issue,assess,checkMove,destination,valid,validEntry,distance,travel,timing,
-    departure,remaining,readableTest,roadLimit,minimumRoad,daylight};
+    departure,remaining,readableTest,roadLimit,minimumRoad,daylight,windReview};
 })(typeof module!=='undefined'?require('./wind.js'):Wind);
 if(typeof module!=='undefined')module.exports=Planner;

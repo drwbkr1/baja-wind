@@ -27,7 +27,7 @@ const tripPlanner=(()=>{
     consistency:'Most days need to improve by at least 10 daytime points.',
     'worse-day':'At least one day loses more than 10 daytime points.'
   };
-  let history=[],assessment=null,persistent=true,invalid=false;
+  let history=[],assessment=null,review=null,persistent=true,invalid=false;
   function read(){
     let raw;
     try{raw=localStorage.getItem(key)}catch{persistent=false;return}
@@ -60,11 +60,12 @@ const tripPlanner=(()=>{
       status.textContent=invalid?'Saved plans could not be read. Clear them to start a new comparison.':
         'Choose your current camp to compare the next three days. Daily rankings won’t change a saved plan.';
       open.textContent=invalid?'Review storage':'Compare camps';
-      assessment=null;
+      assessment=review=null;
       return;
     }
     assessment=Planner.assess(last,sites,outlook);
     if(assessment.entry!==last){history[0]=assessment.entry;save()}
+    review=Planner.windReview(assessment.entry,sites,outlook);
     const p=last.plan,target=Planner.destination(p);
     const labels={worse:'Review now',due:'Review due',access:'Check access',paused:'Check paused'};
     const headline=p.kind==='move'?moveTitle(p,target.name):
@@ -78,7 +79,9 @@ const tripPlanner=(()=>{
       (p.kind==='move'?'From '+p.home.name+' · '+(p.options.arrival?'Set up by '+clock(p.options.arrival.hour)+' · ':'Check drive and access · '):
         (noComfort(p)?'No daytime hours at 80+ in the saved forecast. ':'')+(p.alternatives.length?'':'No comparable alternative · '))+
       p.dates[0].split(',')[0]+' – '+p.dates.at(-1).split(',')[0]+' · Review at 5 PM on '+p.dates.at(-1).split(',')[0]+' local time.'
-      :assessment.message)+(persistent?'':' Browser storage is unavailable. This tab only.');
+      :assessment.state==='worse'&&review?
+        interval(review)+(review.state==='past'?' · Flagged hours have passed.':' · Review the wind change.'):
+        assessment.message)+(persistent?'':' Browser storage is unavailable. This tab only.');
     open.textContent=assessment.state==='held'?'View plan':'Review plan';
   }
   const details='<details><summary>When is moving worth it?</summary>'+
@@ -396,6 +399,48 @@ const tripPlanner=(()=>{
       windTest(p,r.windTest,true)+
       '<small>IFS '+utc(r.init)+' · Saved plan unchanged. Check drive time and access locally.</small>';
   }
+  // Local day boundaries and repeated clock hours both matter for overnight reviews.
+  function interval({rows,end}){
+    const first=rows[0];
+    const offsets=first.offset!==end.offset;
+    const label=(r,date)=>(date?r.date.split(',')[0]+' · ':'')+clock(r.hour)+(offsets?' '+r.offset:'');
+    return label(first,true)+' – '+label(end,end.date!==first.date)+' local';
+  }
+  function warningDetail(entry,review){
+    const f=entry.flag;
+    if(!review)return '<p>'+short(f.date)+' · Average comfort fell from '+Wind.num(f.before)+' to '+
+      Wind.num(f.after)+'. The exact hours could not be verified.</p>';
+    const {camp,rows,end,state,latest}=review;
+    const newer=state==='newer';
+    const offsets=rows[0].offset!==end.offset;
+    const days=rows[0].date!==rows.at(-1).date;
+    const label=(score,limit)=>score<limit&&Wind.num(score)===limit?'&lt;'+limit:Wind.hourLabel(score);
+    const cutoff=f.type==='daytime'?60:40;
+    const row=r=>{
+      const current=latest?.find(h=>h.utc===r.utc);
+      const time=(days?short(r.date)+' · ':'')+clock(r.hour)+(offsets?' '+r.offset:'');
+      const wind=current?current.speed.toFixed(1)+' / '+current.gust.toFixed(1):'—';
+      return '<tr><th scope="row">'+time+'</th><td>'+Wind.hourLabel(r.before)+'</td>'+
+        '<td class="trigger">'+label(r.after,cutoff)+'</td>'+
+        (newer?'<td>'+label(current?.score,cutoff)+'</td>':'')+
+        (latest?'<td>'+wind+'</td>':'')+'</tr>';
+    };
+    const update=review.repeats===true?'These hours still meet the warning threshold.':
+      review.repeats===false?'These hours no longer meet the same test. Review the rest of the forecast.':'';
+    const note=latest?(newer?'Latest scores and wind from IFS '+utc(review.init)+'. ':
+      'Wind and gusts from this file for the same IFS run. ')+(latest.length<rows.length?'Dashes mark past hours. ':'')+
+      'Only the flagged hours are shown.':esc(review.message);
+    const travel=entry.plan.kind==='move'&&!entry.plan.options.arrival&&
+      rows.some(r=>r.date===leaveDay(entry.plan))?' Setup time unknown. Some hours may be before arrival.':'';
+    return '<strong>'+esc(interval(review))+'</strong><div>'+esc(camp.name)+'</div>'+
+      '<p>'+(f.type==='daytime'?'Remaining daytime':'Two consecutive hours')+' · Average comfort fell from '+
+      Wind.num(f.before)+' to '+label(f.after,cutoff)+'.</p>'+
+      '<table aria-label="Wind alert at the planned camp"><thead><tr><th>Start</th><th>Saved</th><th>Alert</th>'+
+      (newer?'<th>Latest</th>':'')+(latest?'<th>Wind / gust<br>mph</th>':'')+'</tr></thead><tbody>'+
+      rows.map(row).join('')+'</tbody></table>'+
+      (update?'<p>'+update+'</p>':'')+
+      '<small>Alert forecast · IFS '+utc(f.init)+'</small><small>'+note+travel+'</small>';
+  }
   function view(){
     check();
     if(invalid){display('Saved plans','<p>Stored plan data is unreadable. No decision has been applied.</p>'+maintenance());return}
@@ -403,8 +448,7 @@ const tripPlanner=(()=>{
     const {plan:p,flag,checked}=history[0],o=p.options;
     const target=Planner.destination(p);
     const warning=assessment.state!=='held';
-    const alert=flag?'<p>'+short(flag.date)+' · '+(flag.type==='daytime'?'Remaining daytime':'Two consecutive hours')+
-      ' fell from '+Wind.num(flag.before)+' to '+Wind.num(flag.after)+' at '+esc(affected(p,flag).name)+'. No substitute was selected.</p>':'';
+    const alert=flag?'<section id="windReview">'+warningDetail(history[0],review)+'</section>':'';
     display(warning?'Review your plan':'Your saved plan',
       '<div class="'+(warning?'trip-msg':'trip-reason')+'">'+esc(assessment.message)+alert+'</div>'+
       changedCamps(p,assessment.changes)+driveCheck(p)+(p.kind==='move'||assessment.changes?
@@ -442,6 +486,7 @@ const tripPlanner=(()=>{
     if(!modal.open)return;
     if(!$('verdict')){
       if(state!==assessment?.state)view();
+      else if($('windReview'))$('windReview').innerHTML=warningDetail(history[0],review);
       return;
     }
     if(!previewed||!$('savePlan'))return;

@@ -140,9 +140,33 @@ class Stability(unittest.TestCase):
         for row in table:
             self.assertEqual(row.pop("week_utc")[:4],"2026")
             self.assertTrue(all(v.isdigit() for v in row.values()))
+        alerts = list(csv.DictReader(io.StringIO(st.alerts_csv(report))))
+        self.assertEqual([r["schedule"] for r in alerts],["10h","8h","11h","morning"])
+        for r in alerts:
+            self.assertEqual((r["plans"],r["alerts"],r["min_lead_h"],r["max_lead_h"]),("8","0","",""))
         report["manifest"]["omitted_weeks"] = ["missing"]
         with self.assertRaisesRegex(ValueError,"all weeks"):
+            st.alerts_csv(report)
+        with self.assertRaisesRegex(ValueError,"all weeks"):
             st.weekly_csv(report)
+
+    def test_follow_up_separates_overlapping_groups_and_elapsed_hours(self):
+        def scenario(group,outcome):
+            review = dict(firstHour="2026-11-03T13:00:00Z",simulated="2026-11-03T10:00:00Z",
+                          localHour=5,index=2 if outcome=="last" else 1,followUp=outcome)
+            return dict(init="week",cell=group,checks=[{},{}],review=review,
+                        morning=dict(review=None,checks=[{}]))
+        rows = [scenario("private",k) for k in ["repeated","repeated","partial","elapsed","last"]]
+        rows.append(scenario("other","below_trigger"))
+        report = dict(manifest={"omitted_weeks":[]},series=[
+            dict(delay=n,rows=rows,weekly=dict.fromkeys(range(8))) for n in st.DELAYS])
+        output = st.alerts_csv(report)
+        self.assertNotIn("private",output)
+        self.assertEqual(list(csv.reader(io.StringIO(output)))[1],
+                         ["10h","6","6","2","3","3","6","2","1","1","1","1","2","1"])
+        rows[0]["review"]["followUp"]="last"
+        with self.assertRaisesRegex(ValueError,"follow-up"):
+            st.alerts_csv(report)
 
     def test_shared_routes_and_persistent_warnings_count_once_per_unit(self):
         move = dict(kind="move",init="w",target="b",homeCell="x",cell="y",

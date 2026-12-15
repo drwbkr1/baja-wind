@@ -61,6 +61,21 @@ The earlier checks added eight reviews. All eight were daytime declines with fou
 
 **Keep the thresholds provisional.** One week accounted for 13 of the 28 Daytime changes. Weather, locations and comparison sets repeat. No observation tells us which plan actually felt better or which of the extra warnings would have been useful.
 
+### Did the next check show the same decline?
+
+**Exploratory follow-up.** We knew the warning counts before this check. Take only the first warning in each plan. Measure the hours from the simulated check to the start of the first affected hour. At the next scheduled opening, compare the exact same hours with the original forecast, using the same camp and preferences. Apply the original test for those hours. A warning elsewhere or later does not count as a repeat.
+
+| Opening schedule | First warnings | Entire interval comparable | Same test met again | Partly elapsed | Fully elapsed | No later check |
+|---|---:|---:|---:|---:|---:|---:|
+| 10 hours after each run | 9 | 5 | 1 | 0 | 4 | 0 |
+| 8 hours | 17 | 5 | 1 | 0 | 9 | 3 |
+| 11 hours | 9 | 5 | 1 | 0 | 4 | 0 |
+| Mornings at 16 UTC | 3 | 1 | 0 | 0 | 0 | 2 |
+
+In the main 10-hour schedule the warning windows began 1 to 59 hours after the check. Three began outside the 9 AM–5 PM Daytime period. The five comparable intervals represented four distinct planned grid points counted by week. In four of the five scenarios the next forecast fell short of the original warning threshold. The same test still held in one. This is a comparison of forecasts with substantial shared weather and locations. It cannot establish actual conditions, false alarm rates or whether a drive would help. The atlas keeps the original warning and [shows the newer scores separately](operations.md#reading-a-wind-warning).
+
+The [aggregate table](summary/alerts.csv) counts all 192 plans for each schedule. The columns `repeated` and `below_trigger` together give the comparable total. A window still counts in full at the start of its first hour. The remaining outcomes are `partial`, `elapsed` and `last` for a warning at the final opening. The cell counts group by opening week and planned forecast point within each schedule. Do not pool these schedules. Try the [Python exercise](learning.md#18-is-the-same-warning-still-in-the-next-forecast).
+
 ## What can a 9 km forecast distinguish here?
 
 The 24 eligible leads used 24 rounded weather points but only 21 distinct IFS cells. The median distance from a catalog pin to the returned grid point was 6.6 km. Four were more than 9 km away, with a maximum of 13.7 km. The provider selected land cells. Some catalog pins represent areas.
@@ -113,6 +128,7 @@ To rerun from the original private snapshot with Python 3.12 and Node.js, use th
 python research/stability.py
 python research/stability.py --weekly
 python research/stability.py --wind-test
+python research/stability.py --alerts
 python research/stability.py --detours
 python research/stability.py --save
 ```

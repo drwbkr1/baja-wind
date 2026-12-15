@@ -186,6 +186,16 @@ Open **Review plan** to see each affected camp. **When saved** reveals the previ
 
 While access is under review, the atlas keeps checking the original wind forecast against newer runs at the same locations. A wind decline and an access change can appear together under **Check access**. A moved pin or missing record pauses that comparison. Existing wind warnings remain visible. The atlas withholds a fresh drive assessment until you resolve access in a new comparison. Only an explicit save replaces a plan.
 
+### Reading a wind warning
+
+Open **Review plan** to see when the change affects the planned camp. The first warning stays visible even if a later forecast improves. The interval uses the camp's local clock and can cross midnight. If the clock changes during the interval, the atlas shows the GMT offsets. A delayed move can trigger a warning at the starting camp before you leave.
+
+- **Saved** gives the original hourly scores. **Alert** gives the scores from the first run that prompted review. The mean change above the table refers to these two columns. A daytime warning includes the applicable hours through 5 PM, beginning with the hour in progress if the day has started and skipping time before a known setup. The overnight test can also apply during the day.
+- **Latest** appears when the file contains a usable newer forecast. Wind and gusts in mph come from the forecast in this file, using the same grid point. Scores use the original preferences. Wind speeds cannot be reconstructed from the saved scores alone.
+- If the entire interval is still available, the atlas checks the same test against the original scores for those hours. Another part of the stay could still be windy. Dashes mark elapsed hours and a partial window gets no new verdict. The current hour counts until it ends.
+
+The original warning stays visible if the data expire, a location changes, a saved score conflicts with a copy of the alert run, or the next forecast is incomplete. In those cases the atlas withholds the new readings. A plan missing the detailed warning record retains its summary. Reviewing the table neither dismisses the warning nor writes a new decision. The last checked cycle on a flagged plan remains the one that raised the warning. The table identifies any newer forecast separately.
+
 ### Private decision history
 
 The browser keeps up to 30 decisions locally. Only the newest is active. **Export decisions** downloads a private JSON file with the comparison, site identifiers and pins, evidence, setup assumption, exclusion reasons, scoring preferences, issue and forecast times, original hourly scores, last checked cycle and scores, and any deterioration flag. When checking a newer run for a move, the atlas also stores the two camps' hourly scores for that issue in `checkedRoute` to detect conflicting copies. Using **Check before leaving** adds no history record.

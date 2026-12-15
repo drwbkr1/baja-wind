@@ -333,6 +333,46 @@ def move_weeks(report):
         yield week[:10],summary["move_cell_pairs_by_week"],moves
 
 
+def alerts_csv(report):
+    """Recheck the first alert's exact hours at the next simulated opening."""
+    primary,early,late = report["series"]
+    collect.require([s["delay"] for s in report["series"]]==DELAYS and not report["manifest"]["omitted_weeks"]
+                    and len(primary["weekly"])==WEEKS,"Need all weeks for alert timing")
+    output = io.StringIO()
+    writer = csv.writer(output,lineterminator="\n")
+    outcomes = ["repeated","below_trigger","partial","elapsed","last"]
+    writer.writerow(["schedule","plans","alerts","cell_weeks","min_lead_h","max_lead_h",
+                     "starts_outside_daytime",*outcomes,"comparable_cell_weeks","repeated_cell_weeks"])
+    for name,series in [("10h",primary),("8h",early),("11h",late),("morning",primary)]:
+        rows = series["rows"]
+        groups,compared,repeated = set(),set(),set()
+        counts,leads = Counter(),[]
+        outside = 0
+        for row in rows:
+            run = row["morning"] if name=="morning" else row
+            alert = run["review"]
+            if not alert:
+                continue
+            group = row["init"],row["cell"]
+            groups.add(group)
+            dt = datetime.fromisoformat(alert["firstHour"])-datetime.fromisoformat(alert["simulated"])
+            lead = dt.total_seconds()/3600
+            collect.require(lead>=0 and lead.is_integer() and 0<=alert["localHour"]<24,"Invalid alert clock")
+            leads.append(int(lead))
+            outside += not 9<=alert["localHour"]<17
+            result = alert["followUp"]
+            collect.require(result in outcomes and (result=="last")==(
+                alert["index"]==len(run["checks"])),"Unexpected alert follow-up")
+            counts[result] += 1
+            if result in ("repeated","below_trigger"):
+                compared.add(group)
+                if result=="repeated":
+                    repeated.add(group)
+        writer.writerow([name,len(rows),len(leads),len(groups),min(leads,default=""),max(leads,default=""),
+                         outside,*[counts[k] for k in outcomes],len(compared),len(repeated)])
+    return output.getvalue()
+
+
 def detour_csv(report):
     """Count hypothetical detours that vetoed the original trip at each distance."""
     output = io.StringIO()
@@ -402,6 +442,7 @@ def main():
     actions.add_argument("--save",action="store_true",help="Keep a private report with simulated decisions")
     actions.add_argument("--weekly",action="store_true",help="Print complete, aggregate weekly counts as CSV")
     actions.add_argument("--wind-test",action="store_true",help="Print aggregate 2 mph scenarios as CSV")
+    actions.add_argument("--alerts",action="store_true",help="Print first warning timing and next-check counts")
     actions.add_argument("--detours",action="store_true",help="Print aggregate 50 and 100 km detour tests")
     actions.add_argument("--catalog",type=Path,metavar="CSV",help="Compare access and fees on the original pins")
     args = parser.parse_args()
@@ -413,6 +454,9 @@ def main():
     m = report["manifest"]
     if args.catalog:
         print(catalog_csv(report),end="")
+        return 0
+    if args.alerts:
+        print(alerts_csv(report),end="")
         return 0
     if args.weekly or args.wind_test or args.detours:
         if m["omitted_weeks"]:

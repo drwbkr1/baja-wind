@@ -496,3 +496,28 @@ for name, scores in days.items():
 At 11 AM the scattered forecast leaves three comfortable hours, each on its own. The other forecast leaves just two, together from 11 AM to 1 PM. The end of a window is when the last comfortable hour finishes. Python's `max` returns the first longest run when lengths tie.
 
 Try `ready=17` and then replace 79.8 with 80. The planner [marks missed hours](operations.md#daytime-by-hour) with dashes and keeps the unrounded cutoff. The move test still uses the total gain in comfortable hours. Whether uninterrupted time matters enough to change that rule is a question for field use.
+
+## 18. Is the same warning still in the next forecast?
+
+A warning can cover hours that will have passed before you next open the atlas. Counting those as forecasts that improved would give the wrong answer. Start with the [warning timing table](summary/alerts.csv) and the main twice-daily schedule. The example assumes you open each run ten hours after initialization.
+
+```python
+import csv
+
+with open("research/summary/alerts.csv", encoding="utf-8", newline="") as source:
+    schedules = {row["schedule"]: row for row in csv.DictReader(source)}
+
+row = schedules["10h"]
+outcomes = ["repeated", "below_trigger", "partial", "elapsed", "last"]
+counts = {k: int(row[k]) for k in outcomes}
+assert sum(counts.values()) == int(row["alerts"])
+
+comparable = counts["repeated"] + counts["below_trigger"]
+print("Full windows", comparable, "of", row["alerts"])
+print("Still meet the same test", counts["repeated"], "of", comparable)
+print("Distinct forecast cells by week", row["comparable_cell_weeks"])
+```
+
+Five of nine warnings still had a full window to check. Only one of the five met the same test again. Those five represent four forecast cells counted separately by week, since two plans shared a cell. These counts describe changes between forecasts. They cannot establish that a warning was right or wrong.
+
+Try `morning`. How many first warnings happened at the last scheduled check? The [replay notes](stability.md#did-the-next-check-show-the-same-decline) explain what happens to each warning.
