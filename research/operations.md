@@ -118,9 +118,13 @@ Use the optional [shoreline check](roads.md#checking-beach-pins) when reviewing 
 
 ## Top wind picks
 
-Choose a start date, a length of stay and **Daytime** or **General** to compare up to three camping leads in the filtered results. The default is one day. The matching numbers on the map identify the picks. Select a card to view that camp. **Picks first** places them above the rest of the list, which retains free-first ordering. Changing the score or dates leaves the open camp in view.
+**Top wind picks** starts with the next five full days and the Daytime score. One selector offers consecutive dates starting tomorrow, individual dates and later stays. The date span beside the title tells you what is being ranked. Use **More options** next to the search field for General ranking, coast, state, holds and pin precision.
 
-Only campgrounds and dispersed camps marked `check_local` with a usable forecast qualify. A hold, short parking stop or host arrangement stays out of the picks. **Free beach camps** additionally requires a beach tag and `free_verified` or `free_reported`. Each card shows the fee category and pin type. An **Area pin** can cover several approaches or parking areas. A **Site pin** may come from a visitor. Check the vehicle entrance, permitted overnight parking and any fees separately. Held locations remain searchable with their forecasts and the reason for review.
+Choose a card, map pin or location to expand the week in the list. Each column shows Daytime, General, daytime mean wind and peak daytime gust. Select a date for hourly detail or open **See more** for the chart, access evidence and sources. Select the same row again to collapse it. **Picks first** promotes the three numbered locations above a free-first list. **Highest score** sorts all displayed locations by the selected score, including locations excluded from recommendations. **Nearest first** uses the search center when set, otherwise the current camp.
+
+The [offline road layer](roads.md#displaying-roads-in-the-atlas) shows major roads by default. Zoom in for smaller roads. The top-right **Menu** holds the forecast clock, scoring explanation, ties, station switch and sources. Open **Nearest station** at the bottom of the wind panel to check the last report and locate the station. Its timestamp, receipt time and station check are distinct. The layer uses recent reports from a completed collection snapshot and excludes location holds. A point comparison requires the same model issue. These reports never alter scores.
+
+Only campgrounds and dispersed camps marked `check_local` with a usable forecast qualify. A hold, short parking stop or host arrangement stays out of the picks. **Free beach camps** additionally requires a beach tag and `free_verified` or `free_reported`. See the expanded camp and its details for fee and pin evidence. An **Area pin** can cover several approaches or parking areas. A **Site pin** may come from a visitor. Check the vehicle entrance, permitted overnight parking and any fees separately. Held locations remain searchable with their forecasts and the reason for review.
 
 Rank by the displayed whole-number score. Ties favor free beach camps, then other free camps, site pins, and finally stable IDs. Show one representative per returned forecast grid point. Pause ranking when the forecast is stale, missing or failed, for the partial date, and when sites span different local dates at midnight. The atlas still displays available saved forecasts.
 
@@ -128,19 +132,19 @@ A high rank means relatively favorable forecast wind within this search. Small s
 
 ### Searching near a camp
 
-Choose **Near a camp** above the picks. The search starts around the open camp if it qualifies for planning. Otherwise choose one from the list, ordered north to south. You can also open a camp and choose **Search nearby**. The default radius is 100 km. Choose 25, 50, 100, 150, 200 or 300 km.
+Choose **Near a camp** at the top of the map. The search starts around the open camp if it qualifies for planning. Otherwise it uses the current camp if set. Choose another from the north-to-south list or expand any eligible camp and choose **Search nearby**. The default radius is 100 km. Choose 25, 50, 100, 150, 200 or 300 km.
 
 The orange ring marks your center. The dashed outline shows the search boundary. Opening another card, pin or tie leaves the center fixed. Use **Search nearby** on that camp to move the center. Each distance measures a straight line from the center to the pin. The filter uses the full distance before rounding. Area pins can be approximate and a road trip around a bay or across the mountains can take much longer than the map suggests.
 
-Try **Free beach camps** and three days from Friday. The map, list, beach count and wind picks follow the radius together. The center camp can win if it meets the filters. The orange ring remains even if a fee or coast filter hides that camp. If you typed its name, choose **Clear search text** to see other nearby camps. **All distances** removes just the radius. **Reset** also clears the other filters and returns to tomorrow for one day.
+Try **Free beach camps** in the fee menu and **Next 3 days**. The nearby bar changes color and shows the center, radius and number of matching locations. Use its controls to change the search without leaving the map. The center can win if it meets the filters. Its orange ring remains even if a filter hides the camp. If you typed its name, choose **Clear search text** to see other nearby camps. **Clear radius** removes the distance filter. **Reset** clears browsing filters and returns to five days while keeping your current camp and saved plan.
 
 The search works offline with the saved catalog, even when wind picks are paused. The atlas does not save the search center or request device location. The [relocation planner](#stable-relocation-plans) has its own starting camp, radius and travel checks. A new first card leaves a saved plan unchanged. The [weekend replay](local_picks.md) shows how often the first card changed and changed back.
 
 ### Counting forecast points
 
-Check the line below the radius. **2 camps share 1 forecast point** means the weather model gives both camps the same wind series. A headland or local shelter could still make them feel different. Separate points can also have the same rounded score.
+Open **Forecast coverage** below the radius when available. **2 camps share 1 forecast point** means the weather model gives both camps the same wind series. A headland or local shelter could still make them feel different. Separate points can also have the same rounded score.
 
-The count includes every camp that can be scored for the selected dates and measure, even beyond the three cards. The free beach count above it counts leads regardless of forecast availability. A hidden center contributes to neither the scored camps nor the forecast points.
+The count includes every camp that can be scored for the selected dates and measure, even beyond the three cards. The location count includes matches regardless of forecast availability. A hidden center contributes to neither the scored camps nor the forecast points.
 
 With fewer than two points, the atlas checks each larger radius up to 300 km. If one adds a point for the same dates and filters, you can see the distance and coast of the nearest camp using a new point. Select the button to widen just the radius. The search can still end with a single point if it started empty. A paused forecast, conflicting local dates or insufficient coverage can prevent a comparison.
 
@@ -148,23 +152,23 @@ With fewer than two points, the atlas checks each larger radius up to 300 km. If
 
 ### Comparing a whole stay
 
-For example, pick Friday and **3 days** to compare Friday through Sunday. Each full local day gets equal weight, including on a clock change. The atlas averages each score before rounding. A multi-day comparison requires complete wind and gust forecasts at each camp for the whole window, including nights. If the dates run past the seventh full day, choose an earlier start or fewer days. The atlas never shortens the requested stay.
+For a weekend, select the Friday–Sunday range under **Later stays** when it fits in the outlook. Each full local day gets equal weight, including on a clock change. The atlas averages each score before rounding. A multi-day comparison requires complete wind and gust forecasts at each camp for the whole window, including nights. The menu offers only windows that fit. The atlas never shortens the requested stay.
 
-Each card shows the average Daytime and General scores, the number of daytime hours at 80 or above and the lowest daily score for the selected measure. **20/24 h at 80+** means 20 of the 24 daytime hours on a three-day stay. This count always uses 9 AM–5 PM, even when ranking by General. A strong average can hide a windy finish. The list shows average daytime wind and the highest daytime gust over the same dates.
+The **See more** window shows the average Daytime and General scores, the number of daytime hours at 80 or above and the lowest daily score for the selected measure. **20 of 24 daytime hours at 80+** means 20 of the 24 daytime hours on a three-day stay. This count always uses 9 AM–5 PM, even when ranking by General. A strong average can hide a windy finish. The expanded week shows these winds for each date.
 
-Open a pick and select **Lowest Daytime score** or **Lowest General score** to see that day's hourly forecast. The first minimum wins an exact tie. An underline marks each compared date in the seven-day forecast. You can explore another date without shifting a multi-day comparison. Use the controls above the picks to change its start or length. In one-day mode, selecting a daily forecast also changes the ranking date. **Reset** returns to one day. The picks follow the rolling local calendar and reset on reload.
+In **See more**, select **Lowest Daytime score** or **Lowest General score** to inspect the lowest day. The first minimum wins an exact tie. An underline marks each compared date. Exploring other days leaves the comparison unchanged, including when comparing just one day. **Reset** and reload return to the next five full dates.
 
 The [worked example](learning.md#36-does-the-first-day-pick-still-win) compares the leading camp for the first day with the leading camp for a three-day stay. Both are forecast comparisons before driving. Check stay limits, access, fees and travel time before making plans.
 
 ### When camps tie
 
-If two or more camps share the highest displayed score for the selected dates and measure, expand the line below the picks. It includes every eligible leader in this search, even if the three cards are full. Select a name to open its forecast and locate its pin. The numbers on the map stay with the original cards.
+If two or more camps share the highest displayed score for the selected dates and measure, open **Menu** and expand the tie under **Wind picks**. It includes every eligible leader in this search, even if the three cards are full. Select a name to open its forecast and locate its pin. The numbers on the map stay with the original cards.
 
 **Shared forecast point** groups camps using the same model wind series. Two camps can share a point even if their actual exposure differs. The planner skips drives between them. Different points can also have equal scores because we round to whole numbers and give full credit to a range of calm conditions. Check hourly gusts, access and drive time before choosing between tied camps. Browsing this list leaves a saved plan intact.
 
 ### Finding beach camps
 
-**Free beach camps** counts leads matching your text, state, coast, stay type and pin filters. It previews the free beach filter even when you are looking at paid camps. Select it to see the fee evidence and number of area pins. Those pins mark a general area where a source describes beach camping. The actual overnight space for a van may be farther inland. Selecting the button again restores all fee categories. The other filters and sort order stay in place.
+Select **Free beach camps** in the fee menu for leads matching the other filters. Check the breakdown of fee evidence and the number of approximate pins. The actual overnight space for a van may be farther inland. Choose **All fees** to clear that restriction.
 
 Zero means no qualifying lead in this search. Where possible, **Include area pins** relaxes only **Site pins only**. The paid option or **Beach camps · all fees** keeps the same area and pin filter while showing other fee categories. The all-fees view can include uncertain prices. Both beach views exclude holds, hosts and short overnight stops.
 
@@ -172,11 +176,15 @@ The count works offline, even while new wind picks are paused. Two nearby camps 
 
 ## Stable relocation plans
 
-Choose **Compare camps** above the wind picks, then select your current camp. **Plan from here** in the site panel preselects that camp. No location tracking is involved. Use **Daily comparison** to inspect the dates, scores, comfortable hours and alternatives. Browsing leaves the current decision in place. Only **Save plan** or **Replace saved plan** adopts a comparison.
+Select **Current camp** on the home screen or expand a location and choose **Set current camp**. This stores a camp identifier in the current browser where possible. Clear it with the first option in the selector or **Clear current camp** in that row. The app never requests your device location. Browsing pins or changing a nearby search leaves the current camp alone.
 
-**Planning starts tomorrow** at your current camp, even if the picks start later. The default is three full local dates. The first comparison and **Plan from here** use the length selected above the picks if it is two through seven days. Starting a new comparison from a saved plan retains its previous duration. Check the dates in the preview. Departure resets to tomorrow.
+The first preview compares staying with other qualifying free camps, initially within 100 km in a straight line. A visible proposed destination links to its row. Use **Review & save** for the trip checks. With no current camp set, **Compare camps** opens the same planner without an origin. **Plan from here** in the details opens a separate comparison. **Daily comparison** shows the dates, scores, comfortable hours and alternatives.
 
-You can choose two through seven days, a straight-line radius from 25 to 300 km (default 100), travel direction, and whether to stay on the same coast or inland region. The first comparison starts with free camps, or free beach camps if that filter is active. **All camps** also permits paid or uncertain fees. New comparisons retain the previous planner filters and direction. Confirm your current camp each time.
+A saved decision and its alerts take priority over the preview. Choosing a different current camp can show a separate preview underneath. Only an explicit save or replacement changes the decision.
+
+**Planning starts tomorrow** at your current camp, even if the picks start later. The default is five full local dates. The first comparison and **Plan from here** use the length selected above the picks if it is two through seven days. Starting a new comparison from a saved plan retains its previous duration. Check the dates in the preview. Departure resets to tomorrow.
+
+You can choose two through seven days, a straight-line radius from 25 to 300 km (default 100), and travel direction. The optional region restriction is under **More options** alongside direction, departure and the fee scope. The first comparison starts with free camps, or free beach camps if that filter is active. **All camps** also permits paid or uncertain fees. A new comparison from a saved plan retains the previous planner filters and direction. Confirm your current camp each time.
 
 Only campgrounds and dispersed camps marked `check_local` qualify. Alternatives must have complete forecasts for the same local dates at a different model point from the current camp. Incomplete current-camp data or an old or failed forecast prevents a new plan. With no comparable alternative, **Watch this camp** saves the forecast for review without issuing a stay or move recommendation.
 
@@ -354,8 +362,8 @@ Run `python research/sites.py --refresh` to update the forecast, station overlay
 
 Open or reload `data/sites/index.html` in a browser. The map, forecasts and details work offline. External references and map links need internet access. The companion `campsites.geojson` uses longitude then latitude and includes the nearest recent station by great-circle distance at build time. The archive collector never reads the site list.
 
-- **Timing.** The atlas requests the latest 00 or 12 UTC [ECMWF IFS run](https://open-meteo.com/en/docs/single-runs-api) at least six hours old. The shorter cycles cannot cover the whole week. The 216 hourly values start at initialization, allowing time for publication and local calendar boundaries. Open the forecast age at the top of the atlas for the run and download times in UTC.
-- **Comparison.** Select any day in the wind panel. The list shows the mean 10 m speed and highest gust value among the eight hourly samples from 9 AM through 4 PM in each site's time zone. The separate button for today includes every hour from the current hour through 11 PM. BC uses America/Tijuana and BCS uses America/Mazatlan. Local dates may differ around midnight. Speeds are in mph. The hourly table gives wind direction as the bearing it comes from. Forecasts leave access flags unchanged.
+- **Timing.** The atlas requests the latest 00 or 12 UTC [ECMWF IFS run](https://open-meteo.com/en/docs/single-runs-api) at least six hours old. The shorter cycles cannot cover the whole week. The 216 hourly values start at initialization, allowing time for publication and local calendar boundaries. Open **Menu** and select the forecast age for the run and download times in UTC.
+- **Comparison.** Select any day in the wind panel. The expanded week shows the mean 10 m speed and highest gust value among the eight hourly samples from 9 AM through 4 PM in each site's time zone. The separate button for today includes every hour from the current hour through 11 PM. BC uses America/Tijuana and BCS uses America/Mazatlan. Local dates may differ around midnight. Speeds are in mph. The hourly table gives wind direction as the bearing it comes from. Forecasts leave access flags unchanged.
 - **Resolution.** The [IFS product](https://open-meteo.com/en/docs/ecmwf-api) reports gusts over the preceding three hours. A gust can therefore reflect conditions before the selected period. The provider interpolates the hourly timeline from coarser steps beyond hour 90. The atlas displays the distance to the chosen land grid point and flags shared grid points. A 9 km forecast can miss wind shelter at individual sites. The station overlay is for context only.
 - **Recovery.** The private `data/sites/forecasts` folder holds compressed responses, request URLs, timestamps and SHA-256 checksums. Repeated calls reuse valid snapshots. A failed refresh returns a nonzero exit code and shows a warning with the last valid matching snapshot. Without a matching snapshot the failed refresh leaves the previous atlas in place. At 24 hours after initialization, the page flags the saved outlook and preserves the original dates. Reload after the next successful refresh to see new values.
 
@@ -363,7 +371,7 @@ Private downloads, site coordinates, the map, SQLite files and future trip logs 
 
 ### Checking a saved forecast
 
-The age at the top counts whole hours since the IFS run started. Open it to see when the last batch arrived, when the next full run becomes eligible and when comparisons pause. The station layer shows its own UTC check date. Each camp's hourly chart uses local time.
+The age under **Menu** counts whole hours since the IFS run started. Open it to see when the last batch arrived, when the next full run becomes eligible and when comparisons pause. The station layer shows its own UTC check date. Each camp's hourly chart uses local time.
 
 | What you see | What it means |
 | --- | --- |
@@ -391,7 +399,7 @@ After a failed attempt, `python research/sites.py` can rebuild offline from the 
 
 ## Wind comfort
 
-Select **Comfort** for seven days of scores or **Wind** for daytime means and peak gusts in mph. Select a day to update the list and chart. The panel also shows the highest gust for the full local date. The remaining hours today receive individual scores only. This keeps short evening windows separate from complete dates.
+Select **Comfort** for seven days of scores or **Wind** for daytime means and peak gusts in mph. Select a day to update the chart and hourly table. Select an hour to move the chart cursor or use the slider. On small screens swipe through the columns. Arrows point toward the source of the wind. Both speed rows use the same 5 mph bands, from blue below 5 through red at 30 or more. These colors are independent of score settings. The panel also shows the highest gust for the full local date. The remaining hours today receive individual scores only. This keeps short evening windows separate from complete dates.
 
 Both scores use the same hourly scale. Start at 100 and subtract two penalties using unrounded mph.
 
@@ -404,6 +412,6 @@ For example, a 10 mph wind with a 20 mph gust scores 70. The gust penalty is sma
 
 - **Daytime** averages the eight hourly scores from 9 AM through 4 PM local time. The atlas counts hours scoring at least 80 and shows the longest consecutive stretch, taking the earliest in a tie. An hour just below 80 that would otherwise round to 80 displays as `<80`.
 - **General** combines the Daytime score with the mean of all remaining hours on that same date, including early morning and evening. The default weights are 75% and 25%. A Daytime score of 70 with an average of 90 for the other hours gives 75 overall. Averaging each period first preserves the weights when local clocks change.
-- **Score settings** adjusts the thresholds and daytime weight for all sites. Apply saves just those three values in browser storage where available. Defaults restores the original values in the preview. Apply confirms the change. Settings stay in the current tab when storage is unavailable. No forecast request is needed. While viewing a partial day the preview uses the next full date.
+- **Score settings** beside the title adjusts the thresholds and daytime weight for all sites. Apply saves just those three values in browser storage where available. Defaults restores the original values in the preview. Apply confirms the change. Settings stay in the current tab when storage is unavailable. No forecast request is needed. The preview uses the first date of the selected window.
 
 The scores describe forecast wind preferences. They leave the station study, site access flags and travel plans unchanged. A shared grid point can hide differences in shelter. Scores are uncalibrated and cannot establish safety, a probability of comfort or a worthwhile reason to move. For future evaluation, record the model run, profile and scoring version alongside the prediction and collect independent comfort observations before inspecting the score.

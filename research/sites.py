@@ -5,14 +5,15 @@ import gzip
 import hashlib
 import json
 import re
-import sqlite3
 from datetime import date
 from pathlib import Path
 from urllib.parse import urlsplit
 from urllib.request import Request, urlopen
 
+from atlas_map import read_layers
 from evaluate import distance
 from outlook import atomic_write, outlook
+from station_context import overlay
 
 DATA = Path(__file__).resolve().parents[1] / "data"
 ROOT = DATA / "sites"
@@ -75,27 +76,22 @@ def background(folder):
     return json.loads(path.read_text(encoding="utf-8"))["shapes"]
 
 
-def overlay(folder):
-    archive = folder/"wind.sqlite3"
-    if not archive.exists() or not (folder/"status.json").exists():
-        return "", {}
-    with sqlite3.connect(archive.as_uri()+"?mode=ro",uri=True) as db:
-        panel = json.loads(db.execute("SELECT info FROM raw WHERE key='panel'").fetchone()[0])
-    status = json.loads((folder/"status.json").read_text())
-    return status["finished_utc"], {k:s for k,s in panel.items() if
-                                    status["stations"][k]["status"] == "recent"}
-
-
 def build(folder=ROOT, refresh=False):
     rows = read_sites(folder/"campsites.csv")
     forecast = outlook(folder, rows, refresh)
-    as_of, stations = overlay(folder.parent/"archive")
+    as_of, stations = overlay(folder.parent/"archive", forecast["init"] if forecast else None)
     features = []
     for r in rows:
         loc = (r["lat"], r["lon"])
         if stations:
             km, key = min((distance(loc, (s["lat"], s["lon"])), k) for k,s in stations.items())
-            r.update(nearest_recent=key, station_km=round(km,1), station_check_utc=as_of)
+            s = stations[key]
+            r.update(nearest_recent=key, station_km=round(km,1), station_check_utc=as_of,
+                     station_report_utc=s["report_utc"], station_receipt_utc=s["receipt_utc"])
+            grid = forecast["data"].get(r["id"]) if forecast else None
+            if grid and s.get("point"):
+                r.update(station_same_point=s["point"] == [grid["lat"], grid["lon"]],
+                         station_point_init=s["init"])
         features.append(dict(type="Feature", id=r["id"], properties=r,
                              geometry=dict(type="Point", coordinates=list(reversed(loc)))))
     template = Path(__file__).with_name("sites.html").read_text(encoding="utf-8")
@@ -103,6 +99,8 @@ def build(folder=ROOT, refresh=False):
     template = template.replace("/* PLANNER_MODULE */", Path(__file__).with_name("planner.js").read_text(encoding="utf-8"))
     template = template.replace("/* PLANNER_UI */", Path(__file__).with_name("planner-ui.js").read_text(encoding="utf-8"))
     payload = dict(sites=rows, shapes=background(folder), stations=stations, asof=as_of, forecast=forecast)
+    template = template.replace("__LAYERS__", json.dumps(read_layers(folder), ensure_ascii=False,
+                                separators=(",", ":")).replace("<", "\\u003c"))
     page = template.replace("__CATALOG__",json.dumps(payload,ensure_ascii=False).replace("<","\\u003c"))
     atomic_write(folder/"campsites.geojson", json.dumps(
         dict(type="FeatureCollection", features=features),ensure_ascii=False,indent=2).encode())

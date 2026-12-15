@@ -6,12 +6,16 @@ The offline atlas compares Daytime and General comfort, accounts for driving and
 
 [Plan a stay](research/operations.md#stable-relocation-plans) · [Check a forecast](research/operations.md#checking-a-saved-forecast) · [Explore the evidence](research/feasibility.md) · [Learn with Python](research/learning.md)
 
+**Stage 41 · Five days at a glance**. Set a current camp for a [stay or move comparison](research/operations.md#stable-relocation-plans). Explore three wind picks beside a larger [offline road map](research/roads.md#displaying-roads-in-the-atlas). Expand a location for the week, then open **See more** for hourly scores, wind direction and gusts.
+
+**Stage 40 · Can we observe both ends of a move?** The [observation study](research/observation_gaps.md) found no qualifying pair among 84 autumn wind choices under the 10 km and matched forecast point rule. [Recheck the counts in Python](research/learning.md#41-can-we-observe-both-ends-of-a-drive).
+
+<details>
+<summary>Earlier releases · stages 13–39</summary>
+
 **Stage 39 · Which drive leaves more time outside?** [Compare another drive](research/operations.md#compare-another-drive) shows each camp’s gain over staying after setup. Each uses its own travel estimates. The [road study](research/road_choices.md) found only two connected trips among 15 distinct wind choices on the screened network without tracks. [Check the counts in Python](research/learning.md#40-how-many-drives-can-we-compare).
 
 **Stage 38 · Is the drive still worth it?** [Test a road distance or setup time](research/operations.md#testing-a-saved-drive) without replacing a saved move. If the forecast has changed, see what changed the verdict. In an [autumn replay](research/trip_trial.md), two of 17 moves passed each change on its own but fell short when the changes were combined. [Try the comparison in Python](research/learning.md#39-what-changed-the-drive).
-
-<details>
-<summary>Earlier releases · stages 13–37</summary>
 
 **Stage 37 · Can the forecast tell these beaches apart?** [Near a camp](research/operations.md#counting-forecast-points) counts distinct forecast points and flags camps on the opposite coast. At 100 km, 20 of 27 searches found multiple free beach leads. Only 17 had more than one forecast point. [Explore the comparison](research/nearby.md) or [check the numbers in Python](research/learning.md#38-how-many-nearby-camps-have-different-forecasts).
 
@@ -69,9 +73,9 @@ The offline atlas compares Daytime and General comfort, accounts for driving and
 
 The private atlas has 57 locations, including 27 planning candidates and 14 free beach leads. One operator lists camping as free and 13 leads rely on visitor reports. Only one of the 14 has a site pin. The other pins identify areas where the overnight van space still needs confirmation.
 
-**Can the van get there?** Each wind pick distinguishes a site pin from an approximate area. Check the approach and overnight evidence before entering a road distance. If details change after you save a plan, [Review plan](research/operations.md#when-to-review) shows what changed at each affected camp. Wind warnings remain visible during an access review.
+**Can the van get there?** Open a location to check its pin type and access notes. Check the approach and overnight evidence before entering a road distance. If details change after you save a plan, [Review plan](research/operations.md#when-to-review) shows what changed at each affected camp. Wind warnings remain visible during an access review.
 
-To browse, select a start date and stay length under **Top wind picks**. For a decision about leaving your current camp, choose **Compare camps** or **Plan from here**. The [relocation planner](research/operations.md#stable-relocation-plans) always starts tomorrow. It defaults to three days and free camps within 100 km. A first comparison uses your selected length if you chose two or more days. Choose **Wait one day** to keep the first day here and compare the remaining dates.
+**Top wind picks** starts with the next five full days. Choose another window or a single day in one menu. Select your current camp above the picks for a preview. The [relocation planner](research/operations.md#stable-relocation-plans) starts tomorrow and initially compares free camps within 100 km in a straight line. A first comparison uses the selected length for two to seven days or five days for a single-date search. Open **Review & save** for travel estimates and **More options** for departure, direction and alternative camps.
 
 The [road check](research/operations.md#check-the-road-distance) shows how far the Daytime gain would justify driving. Enter a one-way distance in km or rule out this drive. Set the hour you expect to be ready at camp to subtract comfortable hours you would miss. If the remaining gain is too small, the planner recommends staying. The [wind comparison](research/operations.md#what-if-the-wind-is-off-by-2-mph) also shows what would happen if it were 2 mph calmer here or windier there.
 

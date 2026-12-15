@@ -4,6 +4,22 @@
 
 You can [enter your own road distance](operations.md#check-the-road-distance) for the proposed drive. The atlas keeps this offline experiment separate from the decision. A [follow-up with actual wind picks](road_choices.md) tests whether the network covers both choices when several camps qualify.
 
+## Displaying roads in the atlas
+
+**Roads** adds simplified road lines to the offline map. Zoom in to reveal secondary and tertiary roads. Town labels provide context at different scales. A line can omit a turn restriction, ferry, washout or access problem. A missing line can mean that a road falls outside these display classes. The planner still requires a separate road distance and setup estimate when assessing a particular drive.
+
+The optional builder reads the verified state extracts and shoreline archive already used by the [road study](#what-was-checked) and [exposure study](exposure.md). Use the road environment with osmium for the first command and the exposure environment with Shapely and pyshp for the second. Replace the two source directory arguments with the private folders holding the files and receipts.
+
+```text
+python research/atlas_map.py roads ROAD_SOURCE_DIRECTORY
+python research/atlas_map.py shore SHORE_SOURCE_DIRECTORY
+python research/sites.py
+```
+
+Each layer has its own digest in the private `data/sites` folder. Routine builds read these files with the standard library. A damaged or absent road layer leaves pins and search available. A missing shoreline falls back to the cached Natural Earth boundaries. The generated HTML needs no tile server. Current extracts date from December 13 in BC and December 7 in BCS, 2026. See **Menu** in the file for its own dates.
+
+Roads and towns © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL 1.0, via OpenStreetMap France. The builder includes motorway, trunk, primary, secondary and tertiary ways, excluding area features and ways marked private or no access. The coastline uses simplified GSHHG 2.3.7 level one polygons by Wessel and Smith, LGPL v3. Map geometry is for display only. Keep these derived layers, source receipts and the combined atlas private.
+
 ## What was checked
 
 We compared all 24 camping leads eligible for the planner before price, weather and shared forecast cell filters. A radius of 100 km gave 46 pairs, each tested in both directions. Sixteen of the pairs spanned different coasts or regions. All fell within a single state's extract. A pair spanning two extracts would remain in the count as unavailable.

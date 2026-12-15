@@ -14,26 +14,15 @@ small,.kicker{font-size:12px;color:#476662}.kicker{font-weight:750;letter-spacin
 button,input,select{font:inherit;color:inherit;background:#fffefa;border:1px solid #c4d1ca;border-radius:8px;padding:8px 12px}
 button,select,label{cursor:pointer}button:hover{background:#eef5ef}button:focus-visible,a:focus-visible{outline:3px solid #d18335}
 input[type=checkbox]{accent-color:#12675f}input[type=search]{flex:1;min-width:174px}
-nav{margin-bottom:16px}nav label{font-size:13px}
-.grid{display:grid;gap:14px;grid-template-columns:minmax(240px,1fr) minmax(245px,.86fr) minmax(395px,1.22fr)}
-.grid>section,.grid>article{height:clamp(490px,calc(100vh - 335px),850px);background:#fffefa;border:1px solid #d5dbd2;border-radius:14px;overflow:auto}
+nav{margin-bottom:12px}nav label{font-size:13px}
 section#map{background:#daeae9;position:relative;overflow:hidden;isolation:isolate}
 svg{width:100%;height:100%;display:block;touch-action:none;cursor:grab}svg:active{cursor:grabbing}
-#tools{position:absolute;top:14px;right:14px;display:flex;gap:4px}
-#tools button{padding:4px 11px;font-weight:600;background:#fffefae8}
 #marker{cursor:pointer}
-#layer{position:absolute;bottom:14px;left:14px;background:#fffc;border-radius:6px;padding:6px;font-size:12px}
-#count{position:sticky;top:0;background:#fffefa;padding:13px 15px;border-bottom:1px solid #d5dbd2;font-weight:650}
-#list button{border:0;border-radius:0;text-align:left;width:100%;padding:12px 14px;border-bottom:1px solid #e2e6de}
-#list button[aria-pressed=true]{background:#e6f2eb;box-shadow:inset 4px 0 #116458}
-#list strong{font-size:15px;line-height:1.28;display:block}
-#list span{display:block;font-size:12px;margin-top:5px}
 article{padding:20px}p{margin:6px 0 11px}a{color:#146458;text-underline-offset:3px;overflow-wrap:anywhere}
 .badge{border:1px solid currentColor;display:inline-block;font-size:12px;font-weight:600;padding:3px 7px;border-radius:7px;margin:10px 3px 2px 0}
 .dot{display:inline-block;border-radius:50%;width:10px;height:10px;margin-right:4px}
 #legend{margin:13px 0;gap:16px;font-size:13px}
 .note{border-top:1px solid #cfdad6;padding-top:12px;font-size:13px;color:#44605d}
-#fileStatus{text-align:right}
 #edition{color:#17675a;font-size:14px;font-weight:650;padding:6px 10px;border-color:#adc9be}
 #edition:after{content:"";display:inline-block;width:6px;height:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-3px) rotate(45deg);margin-left:10px}
 #edition[aria-expanded=true]:after{transform:rotate(225deg)}
@@ -48,7 +37,6 @@ article{padding:20px}p{margin:6px 0 11px}a{color:#146458;text-underline-offset:3
 #timing code{overflow-wrap:anywhere}
 @media(max-width:630px){
  #fileStatus{width:100%;text-align:left}
- #meta{display:none}
  #edition{width:100%;min-height:40px}
  #timing dl{display:block}
  #timing dl div{display:flex;align-items:baseline;justify-content:space-between;gap:4px;flex-wrap:wrap}
@@ -56,9 +44,6 @@ article{padding:20px}p{margin:6px 0 11px}a{color:#146458;text-underline-offset:3
  #timing code{display:block;font-size:12px;margin-top:5px}
 }
 #edition.warn,.wind-warning{color:#9e411d;background:#fcf0dd;padding:6px;border-radius:7px}
-#list .forecast-line{font-size:13px;color:#075e58;font-weight:650;margin-top:6px}
-#list .forecast-line i{color:#a64c27;font-style:normal}
-#count{z-index:1}#count small{display:block;font-weight:500}
 #detail{padding:17px;scrollbar-gutter:stable}
 #detail h2{font-size:clamp(24px,2.1vw,32px)}
 #tabs{display:flex;padding:3px;background:#edf1e9;border-radius:10px;margin:14px 0}
@@ -86,10 +71,13 @@ svg.plot{cursor:crosshair;height:auto;fill:#4c6664;font-size:12px;margin-top:4px
 .scrub{width:100%;padding:0;margin:7px 0 12px;accent-color:#146458;cursor:pointer}
 #wind details{border-top:1px solid #dce2d8;font-size:13px}
 #wind summary{cursor:pointer;font-weight:650;padding:8px 0;color:#17675a}
-#wind table{width:100%;border-collapse:collapse;text-align:right;font-size:12px;font-variant-numeric:tabular-nums}
-#wind td,#wind th{padding:5px 2px;border-bottom:1px solid #e5e8e1}
-#wind :is(th,td):first-child{text-align:left}
 .grid-info{margin:0 0 10px}
+.station-info{font-size:13px;color:#345751;background:#edf4f1;border:1px solid #d4e3dc;border-radius:10px;
+ margin:10px 0;padding:10px 12px;line-height:1.45;overflow-wrap:anywhere}
+.station-info button{padding:5px 8px;font-size:12px;font-weight:650;background:#fffefa;color:#075e58}
+.station-info small{display:block;font-size:12px;margin-top:5px}
+.station-age{font-weight:650}
+.station-age.old{color:#874519}
 .wind-warning{font-size:13px;margin-bottom:6px}
 .switch{display:flex;gap:2px;padding:2px;background:#edf1e9;border-radius:8px}
 .switch button{font-size:12px;font-weight:650;padding:5px 9px;background:none;border:0;border-radius:6px}
@@ -106,11 +94,6 @@ svg.plot{cursor:crosshair;height:auto;fill:#4c6664;font-size:12px;margin-top:4px
 .track{margin-top:4px;height:5px;border-radius:8px;overflow:hidden;background:#e8ebe6}
 .track>div{height:100%;border-radius:8px;background:currentColor}
 .score-note{font-size:12px;color:#365854;border-bottom:1px solid #dce2d8;margin:7px 0 10px;padding-bottom:8px}
-.adjust{font-size:12px;white-space:nowrap;padding:5px 8px;font-weight:650;color:#116458}
-#list .pair{display:flex;justify-content:flex-start;flex-wrap:wrap;gap:4px 14px;font-size:13px;font-variant-numeric:tabular-nums}
-#list .pair:empty{display:none}
-#list .pair b{font-weight:600}
-#list .pair strong{display:inline}
 .readout b{color:#365854}
 #preferences{width:min(440px,94vw);max-height:90dvh;border:1px solid #c4d1ca;background:#fffefa;color:inherit;border-radius:16px;padding:21px;box-shadow:0 12px 60px #112e2b44}
 #preferences::backdrop{background:#123c395c}
@@ -127,25 +110,10 @@ svg.plot{cursor:crosshair;height:auto;fill:#4c6664;font-size:12px;margin-top:4px
 .actions button{font-size:14px;padding:7px 11px}
 .actions button[type=submit]{background:#116458;color:#fff;border-color:#116458}
 #restore{margin-right:auto;border-color:transparent;color:#116458;padding-left:0}
-#recommend{margin-bottom:14px}
-.pick-tools,.pick-name,.pick-stats,.pick-heading,.pick-controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.pick-tools{justify-content:space-between;margin:0 0 9px;padding-top:10px;border-top:1px solid #d5dbd2}
-.pick-tools h2{font-size:25px}
-.pick-tools select,.pick-tools button{font-size:13px;font-weight:600;padding:6px 10px}
-.pick-tools .switch{background:#e1e9df}
-.pick-dates{display:flex;gap:6px}
-#stayCaption{margin:0 0 9px;color:#315952;font-size:14px}
-#stayCaption:empty{display:none}
-.pick-card .stay-line{display:block;color:#275d58;font-size:13px;line-height:1.4;margin-top:5px}
-.pick-card .stay-line span{white-space:nowrap}
 .stay-summary{margin:9px 0 2px;padding:9px 11px;background:#edf3ec;border-radius:8px;color:#254942;font-size:13px}
 .stay-summary strong{font-size:14px;display:block}
 .stay-summary button{padding:4px 0;background:none;border:0;text-decoration:underline;text-underline-offset:3px;font-weight:600}
 .week button.in-stay{border-bottom:3px solid #19786c;padding-bottom:4px}
-#beaches{display:inline-flex;align-items:center;gap:7px;border-color:#96bcb4;color:#075e58}
-#beaches[aria-pressed=true]{color:white;background:#12675f;border-color:#12675f}
-#beaches svg{width:19px;height:17px;cursor:pointer;touch-action:auto}
-#beachCount{background:#d9eee9;color:#075e58;border-radius:10px;padding:0 6px}
 #nearby{border-color:#96bcb4;color:#075e58}
 #nearby[aria-expanded=true]{color:white;background:#12675f}
 #nearBar{background:#eaf1eb;border:1px solid #c7dcd2;border-radius:10px;padding:10px 12px;margin-bottom:10px}
@@ -193,34 +161,14 @@ svg.plot{cursor:crosshair;height:auto;fill:#4c6664;font-size:12px;margin-top:4px
 .pick-name{display:block;min-width:0;flex:1}
 .pick-name strong{display:block;font-size:15px;line-height:1.22;overflow-wrap:anywhere}
 .pick-name small{display:block;margin-top:4px;line-height:1.35}
-.pick-stats{gap:8px;flex-wrap:nowrap;justify-content:end;text-align:center}
-.pick-stats span{display:grid;font-size:11px;font-weight:550}
-.pick-stats b{font-size:23px;line-height:1.15;font-weight:550;letter-spacing:-.8px;font-variant-numeric:tabular-nums}
-.pick-stats .lead{font-weight:750}
-.pick-stats .lead b{font-weight:800}
 #why{color:#425f5a;background:#edf1e9;border-radius:8px;font-size:14px;padding:12px}
 #why:empty{display:none}
-.back-picks{display:none}
-.comfort-caption{font-size:12px;color:#486863}
-#list .pair{font-size:13px;margin-top:7px;gap:7px 14px}
-#list .pair strong{font-size:17px}
-#list button[aria-pressed=true] .pair{border-color:#c6ded7}
-#list .pair .lead{text-decoration:underline;text-underline-offset:3px}
-@media(max-width:1130px){.pick-card{gap:7px;padding:10px}.pick-name strong{font-size:14px}.pick-stats b{font-size:21px}.place{width:24px;height:24px;font-size:13px}.pick-stats{gap:5px}}
-@media(max-width:1000px){.back-picks{display:inline-block;float:right;font-size:12px;padding:4px 9px}.pick-card{display:grid;grid-template-columns:26px 1fr;align-content:start}.pick-stats{grid-column:1/-1;justify-content:space-evenly;align-self:end}.pick-stats span{display:flex;align-items:baseline;gap:4px}.pick-tools{gap:6px}.pick-controls,.pick-heading{gap:7px}}
-@media(max-width:760px){#winners{grid-template-columns:1fr;gap:6px}.pick-card{display:flex;gap:9px}.pick-stats span{display:grid;gap:0}.pick-stats{gap:8px;align-self:center}.pick-heading,.pick-controls{justify-content:space-between;width:100%}.pick-tools h2{font-size:22px}.pick-tools select,.pick-tools button{padding:5px 7px;font-size:12px}.pick-name small{margin-top:2px}.comfort-caption{display:none}#how{font-size:12px}#beaches{gap:4px}#beaches svg{display:none}}
-@media(max-width:460px){#detail{padding:12px;scrollbar-gutter:auto}.forecast-title strong{font-size:19px}.switch button{padding:5px 7px}.forecast-key{gap:5px}.week{gap:3px}.week button b{font-size:17px}.week.scores button em{font-size:14px}.readout{font-size:12px}.adjust{padding:5px}.score-note{gap:6px}#preferences{padding:16px}}
-@media(max-width:385px){.pick-heading .pick-dates{width:100%}.pick-dates select{flex:1}.pick-card .stay-line{font-size:12px}}
-@media(min-width:1001px) and (max-width:1400px){nav{gap:7px}nav select,nav button{font-size:13px;padding:8px 6px}nav label{font-size:12px}input[type=search]{font-size:14px;min-width:135px}#detail{padding:14px}}
-@media(max-width:1000px){.grid{grid-template-columns:1fr 1fr}.grid>article{height:auto;grid-column:1/-1}.grid>section{height:470px}}
-@media(max-width:630px){.grid{display:flex;flex-direction:column;gap:9px}.grid>section{height:400px}.grid>section#panel{height:215px}nav{gap:6px}nav>*{max-width:100%}input[type=search]{flex-basis:100%}main{padding:16px}header small{display:none}article{padding:15px}#legend{gap:9px}}
 #trip,.trip-row,.trip-actions,.trip-inputs label,.compare-cards,.trip-metrics,.trip-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 #trip{border:1px solid #adc9be;border-radius:12px;background:#e6f0e9;padding:12px 15px;margin:12px 0 15px;gap:12px}
 #trip[data-state=worse],#trip[data-state=paused],#trip[data-state=access],#trip[data-state=due]{background:#fff1db;border-color:#dab78c}
 #trip .trip-copy{flex:1;min-width:220px}
 #trip strong{font-size:17px;line-height:1.3;display:block}
 #trip small{display:block;font-size:13px;margin-top:3px}
-#trip .trip-icon{width:34px;height:34px;cursor:default;color:#17675a;touch-action:auto}
 #trip button,#tripDialog button,.from-here{font-size:13px;font-weight:600;padding:7px 12px}
 button.main-action{color:#fff;background:#145a50;border:1px solid #145a50}
 button.main-action:hover{background:#0c473e}
@@ -389,10 +337,243 @@ button.from-here{padding:4px 8px;color:#116458;background:#edf4ee;margin:6px 0 0
 #tripContent .maintenance button{border:0;text-decoration:underline;text-underline-offset:3px;color:#476662;font-weight:500;padding:4px 0}
 .maintenance{display:flex;justify-content:space-between;margin-top:10px;gap:10px;flex-wrap:wrap}
 @media(max-width:630px){#trip{gap:7px;padding:10px}#trip .trip-icon{display:none}#trip .trip-copy{flex-basis:100%}#tripContent{padding:12px}.trip-bar{padding:9px 12px}.trip-bar h2{font-size:22px}.trip-actions{gap:6px}.trip-inputs{gap:8px}.trip-inputs select{font-size:13px}.choice{min-width:100%}.trip-metrics b{display:inline-block;margin-right:3px;font-size:17px}}
+/* Home and navigation */
+.mast{position:relative;gap:14px;margin:0}
+.mast h1,.mast button,#guide>summary,#nearby,.map-bar,.list-bar,.site-head,.pick-tools,.quick-actions,.hour-title,.heat-key{display:flex;align-items:center;gap:8px}
+.mast h1{margin-right:auto;font-size:36px;gap:11px}
+.mast svg,#nearby svg{width:19px;height:19px;touch-action:auto;cursor:inherit;color:#17675a}
+.mast .compass{width:36px;height:36px}
+.mast button,#guide>summary,nav button{font-size:14px;font-weight:600;color:#13574f}
+.mast #settings,#guide>summary,#more,#reset{border:0;background:transparent;padding:8px 6px}
+#guide>summary{cursor:pointer;list-style:none}
+#guide>summary::-webkit-details-marker{display:none}
+#guide[open]>summary,#guide>summary:hover,.mast #settings:hover,#more:hover,#reset:hover{background:#e5ede4;border-radius:7px}
+.menu{position:absolute;z-index:5;right:0;top:100%;background:#fffefa;padding:0 17px 15px;border:1px solid #c8d6c9;border-radius:12px;width:min(445px,100%);box-shadow:0 10px 35px #142c2a29;max-height:78dvh;overflow:auto;font-size:14px}
+.menu h3{font:21px Georgia,serif;margin:14px 0 8px}
+#layer:not([hidden]){display:block;margin:7px 0}
+#guide #meta{display:block}
+#guide #edition{font-size:13px}
+#trip{margin:10px 0 12px;padding:10px 13px}
+#trip small{margin:0}
+#trip small[hidden]{display:none}
+#trip #tripTitle button{display:inline;background:none;font:inherit;color:#145a50;border:0;padding:0;text-decoration:underline;text-underline-offset:3px;text-align:left}
+#trip .trip-copy{min-width:160px}
+#home{max-width:min(34%,430px);font-size:14px;font-weight:600;color:#164f49}
+#homeAdvice,#homeNote{width:100%;font-size:13px}
+#homeAdvice{border-top:1px solid #bdcbbf;padding-top:8px}
+#homeAdvice button{margin-left:5px}
+.home-label{font-size:13px;color:#315952;font-weight:650}
+.pick-tools{margin-bottom:8px;flex-wrap:wrap;gap:12px}
+.pick-tools h2{font-size:24px;margin:0}
+.pick-tools select,.list-bar select,nav select,nav input,.map-bar button,.map-bar label,.quick-actions button{font-size:14px;padding:7px 9px}
+#pickLength{margin-left:auto;font-weight:600;max-width:44%;width:158px}
+#pickLength.wide{width:auto;max-width:100%}
+#stayCaption{color:#476662;font-size:13px}
+.pick-score{font-size:24px;font-variant-numeric:tabular-nums}
+.pick-name small{margin-top:2px}
+.pick-card{padding:10px 13px}
+nav{margin:13px 0;gap:9px}
+nav input[type=search]{width:0;min-width:0;padding-left:12px}
+nav select{min-width:0}
+#more:after{display:inline-block;content:"";width:6px;height:6px;border:solid currentColor;border-width:0 1.7px 1.7px 0;transform:translateY(-3px) rotate(45deg);margin-left:10px}
+#more[aria-expanded=true]:after{transform:rotate(225deg)}
+#reset{font-weight:500}
+#extra:not([hidden]){display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap;width:100%;padding:10px;background:#edf1e9;border-radius:9px}
+#extra .switch{margin-left:auto;background:#d8e4d9}
+/* Map and list share the same viewport. */
+.grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(360px,1fr);gap:14px}
+.grid>section{height:clamp(555px,calc(100dvh - 362px),920px);min-width:0;background:#fffefa;border:1px solid #c8d7cd;border-radius:13px;overflow:hidden;display:flex;flex-direction:column}
+.map-bar,.list-bar{padding:9px 12px;min-height:54px;border-bottom:1px solid #d3dfd5;background:#fffefa}
+.map-bar{flex-wrap:wrap;gap:7px}
+.map-bar button,.map-bar label{font-weight:600;color:#17574f;min-height:35px}
+#roadToggle{padding:6px 4px}
+#roadToggle input{vertical-align:-1px}
+#tools{display:flex;gap:4px;margin-left:auto}
+#tools button{padding:4px 10px}
+#tools :is(#plus,#minus){font-size:19px;line-height:1}
+#map.near{border-color:#bc7e3e}
+#map.near .map-bar{background:#faf0dc}
+#map.near #nearby{background:#98501d;border-color:#98501d}
+#map.near #nearby svg,#nearby[aria-expanded=true] svg{color:white}
+#nearBar{border:0;border-radius:0;border-bottom:1px solid #dbbc93;margin:0;background:#fff5df;max-height:45%;overflow:auto;padding:9px 12px}
+#nearBar .camp-choice{flex:1 1 220px}
+#nearCenter{width:0;flex:1}
+#nearStatus{font-weight:650}
+#nearDetails{font-size:13px;cursor:pointer;color:#345751}
+#nearDetails[open]{width:100%}
+#nearDetails summary{padding:3px 0}
+.canvas{position:relative;flex:1;min-height:0;background:linear-gradient(135deg,#e1eeea,#c5e1e2)}
+#geo{position:absolute;inset:0}
+#towns text{font-weight:600;fill:#514c3d;paint-order:stroke;stroke:#fffdf1;stroke-width:3px;stroke-linejoin:round}
+.credit{position:absolute;left:0;bottom:0;background:#fffefad6;color:#385854;text-decoration:none;font-size:11px;padding:2px 7px;border-radius:0 6px 0 0}
+.list-bar,.site-head,.hour-title,.heat-key{justify-content:space-between}
+.list-bar strong{font:21px Georgia,serif}
+#list{position:relative;overflow:auto;flex:1}
+.empty{padding:15px}
+.stop{display:flex;align-items:center;gap:12px;text-align:left;width:100%;padding:9px 15px 9px 12px;border:0;border-radius:0;border-bottom:1px solid #dce3d9}
+.stop:focus-visible{outline-offset:-3px}
+.stop .name{flex:1;overflow-wrap:anywhere;font-size:14px}
+.stop small{display:block;margin-top:1px}
+.stop .dot{margin:0 7px}
+.stop .place{width:24px;height:24px;font-size:13px}
+.stop .grade{font-weight:750;font-size:16px;font-variant-numeric:tabular-nums}
+.caret{border-right:1.5px solid #52736c;border-bottom:1.5px solid #52736c;transform:rotate(45deg);width:7px;height:7px}
+.stop[aria-expanded=true] .caret{transform:rotate(225deg)}
+.stop[aria-expanded=true],#quick{background:#e8f2eb;box-shadow:inset 3px 0 #156457}
+.stop[aria-expanded=true]{border-color:transparent}
+#quick{padding:2px 12px 13px}
+.quick-actions{margin-top:12px;flex-wrap:wrap;gap:6px}
+.quick-actions button{font-size:12px;font-weight:600}
+#seeMore{margin-left:auto}
+.mini-week{display:grid;grid-template-columns:70px repeat(7,minmax(0,1fr));gap:3px 1px;align-items:center;font-size:12px;text-align:center;font-variant-numeric:tabular-nums}
+.mini-week span{text-align:left}
+.mini-week button{font-size:12px;padding:4px 0;border-radius:6px;line-height:1.35}
+.mini-week .included{border-bottom:3px solid #17675a;padding-bottom:2px}
+.mini-week b{font-size:14px}
+.mini-week .mean,.mini-week .peak{font-weight:500}
+.mini-week .peak{color:#984522}
+#quick .wind-warning{padding:4px}
+#legend{gap:8px 16px}
+/* Camp details and the scrollable forecast */
+#siteDialog{width:min(1110px,96vw);max-width:96vw;max-height:93dvh;border:1px solid #c4d1ca;border-radius:15px;padding:0;background:#fffefa;color:inherit;overscroll-behavior:contain}
+#siteDialog::backdrop{background:#123c3966}
+body:has(dialog[open]){overflow:hidden}
+.site-head{position:sticky;top:0;z-index:3;background:#fffefa;border-bottom:1px solid #dce2d8;padding:10px 17px}
+.site-head h2{font-size:25px}
+#closeSite{font-size:14px}
+#detail{padding-top:10px}
+#wind .plot{max-width:605px;margin:auto}
+#wind .scrub{display:block;max-width:605px;margin:10px auto}
+#wind .readout{justify-content:center;flex-wrap:wrap;gap:5px 14px}
+.hour-title{margin:15px 0 7px}
+.hour-scroll{position:relative;max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;border-radius:8px;border:1px solid #d7e0d8;scroll-snap-type:x mandatory;scroll-padding-inline-start:53px;container-type:inline-size}
+.hour-scroll table{border-spacing:0;width:100%;font-size:13px;font-variant-numeric:tabular-nums;line-height:1.3;text-align:center}
+.hour-scroll td,.hour-scroll th{padding:6px 2px;min-width:calc((100cqw - 53px) / var(--slots,4));border-bottom:1px solid #fff;cursor:pointer}
+.hour-scroll thead th:not(:first-child){scroll-snap-align:start}
+@container(min-width:306px){.hour-scroll table{--slots:5}}
+@container(min-width:362px){.hour-scroll table{--slots:6}}
+@container(min-width:460px){.hour-scroll table{--slots:8}}
+@container(min-width:570px){.hour-scroll table{--slots:10}}
+@container(min-width:665px){.hour-scroll table{--slots:12}}
+@container(min-width:825px){.hour-scroll table{--slots:15}}
+@container(min-width:975px){.hour-scroll table{--slots:18}}
+@container(min-width:1040px){.hour-scroll table{--slots:24}}
+.hour-scroll th{white-space:nowrap;background:#e9f0ed;font-size:12px}
+.hour-scroll tr>:first-child{position:sticky;left:0;z-index:1;cursor:default;min-width:53px}
+.hour-scroll th button{padding:3px 0;width:100%;background:none;border:0;font-weight:650}
+.hour-scroll th button:focus-visible{outline-offset:-2px}
+.hour-scroll .chosen{box-shadow:inset 2px 0 #276158,inset -2px 0 #276158}
+.hour-scroll th.chosen{background:#17574f;color:#fff}
+.bearing{display:block;font-size:11px;color:#456058}
+.bearing span{font:20px/1 system-ui;display:block;margin:auto;width:20px;color:#123f3d}
+.heat-key{flex-wrap:wrap;font-size:12px;color:#476662;margin:8px 0 12px}
+.heat-key span{display:flex;align-items:center;gap:2px}
+.heat-key i{width:15px;height:11px}
+@media(min-width:1100px){
+ .hour-scroll th{font-size:11px}
+ .hour-scroll td{font-size:12px}
+}
+@media(max-width:1050px){
+ .grid{grid-template-columns:minmax(0,1.35fr) minmax(345px,1fr)}
+ .pick-card{gap:7px;padding:9px}.pick-name strong{font-size:14px}.pick-score{font-size:20px}
+ nav{gap:6px}nav select,nav button,.map-bar button,.map-bar label{font-size:13px}
+ #home{max-width:32%}
+ #winners{gap:7px}
+}
+@media(max-width:850px){
+ main{padding:12px}
+ .grid{grid-template-columns:minmax(0,1fr) minmax(326px,.85fr);gap:8px}
+ .map-bar{padding:8px 6px;gap:4px}
+ #tools button{padding:4px 8px}
+ .map-bar button{padding:5px 7px}
+ .stop{gap:8px}
+ .list-bar strong{font-size:19px}
+ .quick-actions button{padding:7px 6px}
+ .pick-name small{font-size:11px}
+ .pick-card .place{width:23px;height:23px}
+ #trip{gap:8px}
+ .home-label{display:none}
+ #home{max-width:38%}
+ nav select{max-width:22%}
+}
+@media(max-width:740px){
+ .grid{grid-template-columns:1fr}
+ .grid #map{height:clamp(454px,65dvh,620px)}
+ .grid #map:has(#nearBar:not([hidden])){height:clamp(520px,82dvh,730px)}
+ .grid #panel{height:clamp(435px,70dvh,650px)}
+ .mast{gap:7px}
+ .mast h1{font-size:28px;gap:6px}
+ .mast .compass{width:29px;height:29px}
+ .mast #settings span,.home-label{display:none}
+ #home{max-width:100%;min-width:0;flex:1}
+ #trip .trip-copy{order:2;flex-basis:100%}
+ #trip .trip-copy:has(#tripTitle:empty){display:none}
+ #trip #tripButton{font-size:12px;padding:7px 8px}
+ .pick-tools{gap:5px 9px}
+ .pick-tools h2{font-size:22px}
+ #stayCaption{font-size:12px}
+ #winners{grid-template-columns:1fr;gap:4px}
+ .pick-card{padding:7px 10px;gap:10px;border-radius:8px}
+ .pick-name small{margin-top:1px;font-size:12px}
+ nav{display:grid;grid-template-columns:1fr 1fr auto;gap:6px;margin:9px 0}
+ nav input[type=search]{grid-column:1/3;width:100%}
+ nav select{max-width:100%;width:100%;padding:7px 4px}
+ nav #extra{grid-column:1/-1}
+ #more{grid-row:1;grid-column:3}
+ #more,#reset{font-size:13px;padding:7px 4px}
+ #extra select{width:auto;max-width:100%}
+ #extra .switch{margin-left:0}
+ #nearBar{gap:5px}
+ #nearBar .camp-choice{flex-basis:100%}
+ #nearDetails{order:3}
+ #nearStatus{font-size:12px}
+ #detail{padding:10px 12px}
+ .site-head{padding:8px 12px}
+ .site-head h2{font-size:21px}
+ .forecast-title strong{font-size:19px}
+ .switch button{padding:6px}
+ .week{gap:3px}
+ .week button b{font-size:16px}
+ .week.scores button em{font-size:14px}
+ .readout{font-size:13px;gap:4px 10px}
+ #legend{font-size:12px}
+}
+@media(max-width:540px){
+ #stayCaption{order:3;width:100%}
+ #trip{padding:8px}
+ #home{font-size:13px;padding:7px}
+ .mast #settings,#guide>summary{padding:6px}
+ .mast h1{font-size:25px}
+ .map-bar label,.map-bar button{font-size:12px}
+ #tools button{padding:5px 8px}
+}
+@media(max-width:380px){
+ main{padding:8px}
+ .mast{gap:0}.mast h1{font-size:22px}
+ .mast .compass{width:24px;height:24px}
+ #guide>summary{gap:4px}
+ #home{flex-basis:150px;font-size:12px}
+ #trip #tripButton{padding:7px 5px}
+ .map-bar{gap:1px}
+ #nearby{gap:2px;padding:5px}
+ #tools button{padding:4px 6px}
+ #roadToggle{padding:4px 1px}
+ .mini-week{grid-template-columns:61px repeat(7,minmax(0,1fr))}
+ #quick{padding:2px 7px 10px}
+ .quick-actions{gap:4px}
+ .quick-actions button{font-size:11px;padding:8px 5px}
+ .list-bar{padding:7px}
+ .week button{font-size:11px}
+}
 </style>
 <main>
-<header><div><div class="kicker">BAJA WIND &nbsp; / &nbsp; PRIVATE FIELD GUIDE</div><h1>Campsite atlas</h1></div>
-<div id="fileStatus"><button id="edition" aria-expanded="false" aria-controls="timing"></button><small id="meta"></small></div></header>
+<header class="mast">
+<h1><svg viewBox="0 0 36 36" class="compass" aria-hidden="true" stroke="currentColor" stroke-width="1.8" fill="none"><circle cx="18" cy="18" r="15"/><path d="M23.8 9.4L20 20l-10 6.6 5-12Z"/><path d="M23.8 9.4L20 20l-5-5.4Z" fill="currentColor"/></svg> Campsite atlas</h1>
+<button id="settings" aria-label="Score settings" title="Score settings"><svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" aria-hidden="true"><path d="M2 7h5m5 0h10M2 17h10m5 0h5"/><circle cx="9" cy="7" r="2.5"/><circle cx="15" cy="17" r="2.5"/></svg><span>Score settings</span></button>
+<details id="guide"><summary><svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg> Menu</summary>
+<div class="menu">
+<h3>Forecast &amp; updates</h3>
+<div id="fileStatus"><button id="edition" aria-expanded="false" aria-controls="timing"></button><small id="meta"></small></div>
 <section id="timing" hidden aria-label="Forecast timing and updates">
 <dl id="runTimes">
  <div><dt>IFS 9 km run</dt><dd id="runTime"></dd></div>
@@ -404,61 +585,74 @@ button.from-here{padding:4px 8px;color:#116458;background:#edf4ee;margin:6px 0 0
 <p>This page works offline. Reload the file after the next successful update. If you copied it to another device, open the updated copy there.</p>
 <p>To retry, wait until you’re online and any update has finished. Run this in the project folder on your computer. <code>python research/sites.py --refresh</code></p>
 </section>
-<section id="trip" aria-label="Stay or move">
-<svg viewBox="0 0 36 36" class="trip-icon" aria-hidden="true" stroke="currentColor" stroke-width="1.8" fill="none"><circle cx="18" cy="18" r="15"/><path d="M23.8 9.4L20 20l-10 6.6 5-12Z"/><path d="M23.8 9.4L20 20l-5-5.4Z" fill="currentColor"/></svg>
-<div class="trip-copy" aria-live="polite"><strong id="tripTitle">Stay or move?</strong><small id="tripStatus"></small></div>
-<button class="main-action" id="tripButton">Compare camps</button>
-</section>
-<section id="recommend" aria-labelledby="pickTitle">
-<div class="pick-tools">
-<div class="pick-heading"><h2 id="pickTitle">Top wind picks</h2>
-<div class="pick-dates"><select id="pickDay" aria-label="Comparison start date"></select>
-<select id="pickLength" aria-label="Length of stay for wind picks"></select></div>
-<span class="comfort-caption">Comfort out of 100</span></div>
-<div class="pick-controls">
-<div class="switch" role="group" aria-label="Rank by comfort score">
-<button data-rank="daytime" aria-pressed="true">Daytime</button><button data-rank="general" aria-pressed="false">General</button></div>
-<button id="beaches" aria-pressed="false"><svg viewBox="0 0 22 18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M1 12Q3.5 9 6 12T11 12T16 12T21 12M1 16Q3.5 13 6 16T11 16T16 16T21 16M6 8a5 5 0 0 1 10 0"/></svg>Free beach camps <span id="beachCount"></span></button>
-<button id="nearby" aria-controls="nearBar" aria-expanded="false">Near a camp</button>
+<h3>Wind picks</h3>
 <button id="how" aria-controls="method" aria-expanded="false">How picks work</button>
-</div></div>
-<div id="nearBar" hidden>
-<label class="camp-choice">From <select id="nearCenter" aria-label="Camp at the center of the search"></select></label>
-<label>Within <select id="nearKm" aria-label="Straight-line search radius"></select></label>
-<small id="nearStatus" role="status"></small>
-<button id="clearQuery" hidden>Clear search text</button>
-<button id="clearNear">All distances</button>
-<div id="pointInfo" role="status"></div>
-</div>
-<div id="method" hidden>Choose a start date and one to seven full days. We average the daily scores before rounding, giving each day equal weight. The lowest day shows where that average can hide a windy spell. Select a day in the outlook to inspect it without changing a multi-day stay.<br>We show up to three camps, one per forecast point. A tie favors free beach camps, then other free camps and more precise pins. Daytime covers 9 AM–5 PM. General includes all hours, with extra weight on daytime. A score of 100 is calmest. Small gaps can be forecast noise. Parking stops, host arrangements and holds stay out of the picks. Confirm overnight access and current fees before you go.</div>
-<div id="stayCaption" role="status"></div>
-<div id="beachInfo" role="status" tabindex="-1"></div>
-<div id="winners" aria-live="polite"></div><div id="why" role="status"></div>
+<div id="method" hidden>Compare consecutive full days starting tomorrow or choose one specific date. We average the daily scores before rounding, giving each day equal weight. Open a camp to see individual days. Select a day in the outlook to inspect it without changing a multi-day stay.<br>We show up to three camps, one per forecast point. A tie favors free beach camps, then other free camps and more precise pins. Daytime covers 9 AM–5 PM. General includes all hours, with extra weight on daytime. A score of 100 is calmest. Small gaps can be forecast noise. Parking stops, host arrangements and holds stay out of the picks. Confirm overnight access and current fees before you go.</div>
 <details id="ties" hidden>
 <summary id="tieTitle"></summary>
 <p>These camps share the highest displayed score. Numbers match the map. Only one camp per forecast point can appear in the top three.</p>
 <div id="tiedList"></div>
 </details>
+<h3>Map &amp; sources</h3>
+<label id="layer"><input type="checkbox" id="wx"> Wind stations <span id="stationDate"></span></label>
+<p id="roadNote"></p>
+<div class="note">Free refers to the reported price only. Confirm overnight van access, stay limits and any reserve fees before relying on a location. Area pins are approximate. Distances are straight lines. <span id="shoreNote"></span> <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth</a> boundaries · Station layer from SMN, SEMAR and IEM · Roads, towns, some locations and shoreline checks © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> (ODbL 1.0), via OpenStreetMap France.</div>
+</div></details></header>
+<section id="trip" aria-label="Stay or move">
+<label for="home" class="home-label">Current camp</label>
+<select id="home" aria-label="Select your current camp"></select>
+<div class="trip-copy" aria-live="polite"><strong id="tripTitle">Stay or move?</strong><small id="tripStatus"></small></div>
+<button class="main-action" id="tripButton">Compare camps</button>
+<div id="homeAdvice" hidden><span></span><button id="compareHome">Compare from here</button></div>
+<small id="homeNote" hidden>Current camp is saved in this tab only.</small>
 </section>
-<nav>
+<section id="recommend" aria-labelledby="pickTitle">
+<div class="pick-tools"><h2 id="pickTitle">Top wind picks</h2><span id="stayCaption"></span>
+<select id="pickLength" aria-label="Wind picks by length of stay or single date"></select></div>
+<div id="winners" aria-live="polite"></div><div id="why" role="status"></div>
+</section>
+<nav aria-label="Filter locations">
 <input type="search" id="q" placeholder="Town or campsite" aria-label="Find a place">
 <select id="price" aria-label="Fee evidence"><option value="">All fees</option><option value="beach">Free beach camps</option><option value="beach_all">Beach camps · all fees</option><option value="free">All free leads</option><option value="free_verified">Host lists free</option><option value="free_reported">Reported free</option><option value="paid">Paid options</option><option value="unclear">Variable or unknown</option></select>
 <select id="stay" aria-label="Stay type"><option value="">All stays</option><option value="camp">Camping leads</option><option value="dispersed">Informal camping</option><option value="campground">Campgrounds</option><option value="overnight">Short stops</option><option value="host">Host arrangements</option></select>
+<button id="more" aria-expanded="false" aria-controls="extra">More options</button>
+<button id="reset">Reset</button>
+<div id="extra" hidden>
 <select id="coast" aria-label="Coast"><option value="">All coasts</option><option>Pacific</option><option>Gulf</option><option>Inland</option></select>
 <select id="state" aria-label="State"><option value="">Both states</option><option value="BC">Baja California</option><option value="BCS">Baja California Sur</option></select>
-<select id="order" aria-label="Sort"><option value="picks">Picks first</option><option value="free">Free first</option><option value="south">North to south</option><option value="north">South to north</option></select>
 <label><input type="checkbox" id="skip"> Hide holds</label><label><input type="checkbox" id="exact"> Site pins only</label>
-<button id="reset">Reset</button></nav>
+<div class="switch" role="group" aria-label="Rank by comfort score">
+<button data-rank="daytime" aria-pressed="true">Daytime</button><button data-rank="general" aria-pressed="false">General</button></div>
+</div></nav>
+<div id="beachInfo" role="status" tabindex="-1"></div>
 <div class="grid">
-<section id="map"><svg viewBox="0 0 540 690" id="geo" aria-label="Baja overview with selectable campsite leads"></svg>
+<section id="map" aria-label="Campsite map">
+<div class="map-bar">
+<button id="nearby" aria-controls="nearBar" aria-expanded="false"><svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4"/></svg> Near a camp</button>
+<label id="roadToggle"><input type="checkbox" id="roads" checked> Roads</label>
 <div id="tools"><button id="minus" aria-label="Zoom out">−</button><button id="plus" aria-label="Zoom in">+</button><button id="fit">Fit</button></div>
-<label id="layer"><input type="checkbox" id="wx"> Wind stations <span id="stationDate"></span></label></section>
-<section id="panel"><div id="count" aria-live="polite"></div><div id="list"></div></section>
-<article id="detail" aria-live="polite"></article>
+</div>
+<div id="nearBar" hidden>
+<label class="camp-choice">From <select id="nearCenter" aria-label="Camp at the center of the search"></select></label>
+<label>Within <select id="nearKm" aria-label="Straight-line search radius"></select></label>
+<button id="clearNear">Clear radius</button>
+<small id="nearStatus" role="status"></small>
+<button id="clearQuery" hidden>Clear search text</button>
+<details id="nearDetails"><summary>Forecast coverage</summary><div id="pointInfo" role="status"></div></details>
+</div>
+<div class="canvas"><svg viewBox="0 0 540 690" id="geo" aria-label="Baja overview with selectable campsite leads"></svg>
+<a class="credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>
+</div></section>
+<section id="panel" aria-label="Locations"><div class="list-bar"><strong id="count" aria-live="polite"></strong>
+<select id="order" aria-label="Sort locations"><option value="picks">Picks first</option><option value="score">Highest score</option><option value="distance">Nearest first</option><option value="free">Free first</option><option value="south">North to south</option><option value="north">South to north</option></select></div>
+<div id="list"></div></section>
 </div>
 <div id="legend" class="row"></div>
-<div class="note">Free refers to the reported price only. Confirm overnight van access, stay limits and any reserve fees before relying on a location. Area pins are approximate. The map shows geographic proximity only. <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth</a> boundaries · Station layer from SMN, SEMAR and IEM · Some locations and shoreline checks © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> (ODbL 1.0), via OpenStreetMap France.</div>
 </main>
+<dialog id="siteDialog" aria-labelledby="siteName">
+<div class="site-head"><h2 id="siteName"></h2><button id="closeSite">Close</button></div>
+<article id="detail"></article>
+</dialog>
 <dialog id="tripDialog" aria-labelledby="tripHeading">
 <div class="trip-bar"><h2 id="tripHeading">Stay or move?</h2><button id="closeTrip">Close</button></div>
 <div id="tripContent"></div>
@@ -487,6 +681,7 @@ button.from-here{padding:4px 8px;color:#116458;background:#edf4ee;margin:6px 0 0
 <script>
 /* WIND_MODULE */
 /* PLANNER_MODULE */
+const layers=__LAYERS__;
 const {sites,shapes,stations,asof,forecast}=__CATALOG__;
 const $=id=>document.getElementById(id),svg=$('geo');
 const fees={free_verified:['Host lists free','#006657'],free_reported:['Reported free','#147b86'],paid:['Paid','#6d568d'],variable:['Variable','#af5526'],unknown:['Unknown','#606864']};
@@ -520,9 +715,36 @@ try{
  canStore=true;
 }catch{} // Offline file viewers may disable browser storage.
 let outlook=Wind.build(forecast,sites,Date.now(),prefs),day=1,tab=outlook.init!=null?'wind':'about',weekView='comfort';
-let pickLength=1,inspectDay=null;
-$('pickLength').innerHTML=[1,2,3,4,5,6,7].map(n=>'<option value="'+n+'">'+n+(n===1?' day':' days')+'</option>').join('');
+let pickLength=5,inspectDay=null;
+const homeKey='baja.wind.home.v1';
+let home=null;
+$('home').innerHTML=$('nearCenter').innerHTML.replace('Choose a camp','Select your current camp');
+function findHome(id){return sites.find(s=>s.id===id&&Planner.eligible(s))||null}
+try{home=findHome(localStorage.getItem(homeKey))}catch{}
+$('home').value=home?.id||'';
+function setHome(id,save=true){
+ home=findHome(id);
+ $('home').value=home?.id||'';
+ if(save)try{
+  if(home)localStorage.setItem(homeKey,home.id);
+  else localStorage.removeItem(homeKey);
+  $('homeNote').hidden=true;
+ }catch{$('homeNote').hidden=false}
+ compare();draw();
+}
+$('home').onchange=()=>setHome($('home').value);
+window.addEventListener('storage',e=>{if(e.key===homeKey||e.key===null)setHome(e.newValue,false)});
+document.addEventListener('pointerdown',e=>{if(!$('guide').contains(e.target))$('guide').open=false});
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&$('guide').open){$('guide').open=false;$('guide').querySelector('summary').focus()}
+});
+$('more').onclick=()=>{
+ $('extra').hidden=!$('extra').hidden;
+ $('more').setAttribute('aria-expanded',String(!$('extra').hidden));
+};
+$('settings').onclick=openSettings;
 function showForecastTiming(open){
+ if(open)$('guide').open=true;
  $('timing').hidden=!open;
  $('edition').setAttribute('aria-expanded',String(open));
 }
@@ -553,17 +775,72 @@ function edition(){
 }
 edition();
 $('layer').hidden=!Object.keys(stations).length;
-$('stationDate').textContent='· '+asof.slice(0,10)+' UTC';
+$('stationDate').textContent='· Checked '+asof.slice(0,10)+' UTC';
 $('meta').textContent=sites.length+' locations · Sources checked '+sites.map(s=>s.checked_on).sort().at(-1);
 $('legend').innerHTML='<span>①–③ Wind picks</span>'+Object.values(fees).map(([n,c])=>'<span>'+dot(c)+n+'</span>').join('')+'<span>○ Area pin &nbsp; ● Site pin &nbsp; + Station</span>';
-let land='';
-for(const [code,g] of Object.entries(shapes)){
- const paths=g.type==='Polygon'?[g.coordinates]:g.coordinates;
- const d=paths.flatMap(poly=>poly.map(ring=>'M'+ring.map(p=>pt(p).map(v=>v.toFixed(2)).join(',')).join('L')+'Z')).join('');
- land+='<path d="'+d+'" fill="'+(code.startsWith('MX-BC')?'#fbf6e6':'#e6e9da')+'" fill-rule="evenodd" stroke="#a5b7aa" stroke-width=".8" vector-effect="non-scaling-stroke"/>';
+const coords=([x,y])=>pt([x/10000,y/10000]);
+const pathOf=line=>'M'+line.map(p=>coords(p).map(v=>v.toFixed(3)).join(',')).join('L');
+let land='',roads='';
+if(layers.shore){
+ const states=Object.entries(shapes).filter(([code])=>code.startsWith('MX-BC')).map(([,g])=>{
+  const paths=g.type==='Polygon'?[g.coordinates]:g.coordinates;
+  return paths.map(poly=>'M'+poly[0].map(p=>pt(p).map(v=>v.toFixed(2)).join(',')).join('L')+'Z').join('');
+ }).join('');
+ land='<path id="coastline" d="'+layers.shore.rings.map(line=>pathOf(line)+'Z').join('')+
+   '" fill="#e5e7d7" stroke="#96aea1" stroke-width=".9" vector-effect="non-scaling-stroke"/>'+
+   '<clipPath id="onLand"><use href="#coastline"/></clipPath>'+
+   '<path d="'+states+'" fill="#faf3df" stroke="#a4ac96" stroke-width=".8" vector-effect="non-scaling-stroke" clip-path="url(#onLand)"/>';
+ $('shoreNote').textContent='Coastline from GSHHG 2.3.7, Wessel & Smith (LGPLv3), simplified. ';
+}else{
+ for(const [code,g] of Object.entries(shapes)){
+  const paths=g.type==='Polygon'?[g.coordinates]:g.coordinates;
+  const d=paths.flatMap(poly=>poly.map(ring=>'M'+ring.map(p=>pt(p).map(v=>v.toFixed(2)).join(',')).join('L')+'Z')).join('');
+  land+='<path d="'+d+'" fill="'+(code.startsWith('MX-BC')?'#fbf6e6':'#e6e9da')+'" fill-rule="evenodd" stroke="#a5b7aa" stroke-width=".8" vector-effect="non-scaling-stroke"/>';
+ }
+}
+$('roadToggle').hidden=!layers.roads;
+$('roads').checked=!!layers.roads;
+$('roadNote').textContent=layers.roads?'Roads · BC '+layers.roads.dates.BC+' · BCS '+layers.roads.dates.BCS+
+ '. Zoom for smaller roads. Some approaches are missing. Verify access and drive distance separately.':'Road layer unavailable in this copy.';
+if(layers.roads){
+ roads=layers.roads.lines.map((group,i)=>'<path data-level="'+i+'" d="'+group.map(pathOf).join('')+
+  '" fill="none" stroke="'+['#c77c43','#d09152','#bf986d','#bcaa91'][i]+'" stroke-linecap="round" vector-effect="non-scaling-stroke"/>').reverse().join('');
 }
 land+='<g id="oceans" fill="#557a79" font-family="Georgia" font-style="italic" font-size="18" text-anchor="middle"><text x="101" y="410">Pacific Ocean</text><text transform="translate(354 280) rotate(60)">Gulf of California</text></g>';
-svg.innerHTML='<g id="surface"><g>'+land+'</g><g id="searchArea" pointer-events="none"></g><g id="marker"></g></g>';
+svg.innerHTML='<defs><pattern id="graticule" patternUnits="userSpaceOnUse" x="13.5" y="36.6" width="54" height="61">'+
+ '<path d="M0 61V0H54" stroke="#658f8c" stroke-opacity=".16" fill="none" vector-effect="non-scaling-stroke"/></pattern></defs>'+
+ '<g id="surface"><g pointer-events="none">'+land+'<rect x="-900" y="-300" width="2600" height="1400" fill="url(#graticule)"/>'+
+ '<g id="highways">'+roads+'</g><g id="towns"></g><g id="searchArea"></g></g><g id="marker"></g></g>';
+function drawContext(offsets){
+ const enabled=$('roads').checked;
+ $('highways').style.display=enabled?'':'none';
+ for(const path of $('highways').children){
+  const i=Number(path.dataset.level);
+  path.style.display=zoom>=[0,1,3,7][i]?'':'none';
+  path.setAttribute('stroke-width',[1.65,1.15,.9,.65][i]*Math.min(1.8,Math.sqrt(zoom)));
+ }
+ const boxes=[],labels=[];
+ for(const site of visible){
+  const [x,y]=xy(site),[dx,dy]=offsets.get(site)||[0,0],r=picks.includes(site)?19:10;
+  boxes.push([(x-cx)*zoom+dx,(y-cy)*zoom+dy,r,r]);
+ }
+ const halfWidth=svg.clientWidth/Math.min(svg.clientWidth/540,svg.clientHeight/690)/2;
+ for(const town of layers.roads?.towns||[]){
+  const [a,b]=coords(town),x=(a-cx)*zoom,y=(b-cy)*zoom;
+  const name=town[2],city=town[3]==='city';
+  if(Math.abs(x)>halfWidth||Math.abs(y)>350||(!city&&zoom<3.5))continue;
+  const size=city?17:15,w=name.length*size*.29;
+  const shift=[[w+15,0],[-w-15,0],[0,-23],[0,23],[w+20,-22],[w+20,22],[-w-20,-22],[-w-20,22]].find(([dx,dy])=>
+    Math.abs(x+dx)+w+4<halfWidth&&Math.abs(y+dy)<330&&
+    boxes.every(([u,v,p,q])=>Math.abs(x+dx-u)>w+p+6||Math.abs(y+dy-v)>11+q));
+  if(!shift)continue;
+  boxes.push([x+shift[0],y+shift[1],w,10]);
+  const endX=shift[0]-Math.sign(shift[0])*(w+2);
+  labels.push('<g transform="translate('+a+' '+b+') scale('+1/zoom+')"><path d="M0 0L'+endX+' '+(shift[1]*.75)+'" stroke="#807d64"/><circle r="3" fill="#796b59"/>'+
+    '<text x="'+shift[0]+'" y="'+(shift[1]+5)+'" font-size="'+size+'" text-anchor="middle">'+esc(name)+'</text></g>');
+ }
+ $('towns').innerHTML=labels.join('');
+}
 // Offset only the numbered labels when nearby picks would cover each other.
 // Distances here are in the map's viewBox units after zooming.
 function labelOffsets(){
@@ -595,13 +872,20 @@ function draw(){
  let pins='';
  if($('wx').checked)for(const [k,s] of Object.entries(stations)){
   const [x,y]=xy(s);
-  pins+='<path transform="translate('+x+' '+y+') scale('+1/zoom+')" d="M-6 0H6M0 -6V6" stroke="#263b4e" stroke-width="2.6"><title>'+esc(k)+'</title></path>';
+  if(k===selected?.nearest_recent){
+   const [a,b]=xy(selected);
+   pins+='<g class="nearest-mark" pointer-events="none"><path d="M'+a+' '+b+'L'+x+' '+y+'" stroke="#325078" stroke-dasharray="4 5" stroke-width="1.6" vector-effect="non-scaling-stroke"/>'+
+    '<circle cx="'+x+'" cy="'+y+'" r="'+16/zoom+'" fill="#ffffffb0" stroke="#325078" stroke-width="2.5" vector-effect="non-scaling-stroke"/></g>';
+  }
+  pins+='<path transform="translate('+x+' '+y+') scale('+1/zoom+')" d="M-6 0H6M0 -6V6" stroke="#263b4e" stroke-width="2.6"><title>'+esc(s.name)+' · '+esc(k)+'</title></path>';
  }
  const offsets=labelOffsets(),priority=s=>s===selected?5:picks.includes(s)?3-picks.indexOf(s):0;
+ drawContext(offsets);
  for(const s of [...visible].sort((a,b)=>priority(a)-priority(b))){
   const [x,y]=xy(s), c=fees[s.fee_status][1],active=selected===s;
   const rank=picks.indexOf(s)+1;
   pins+='<g data-id="'+s.id+'" transform="translate('+x+' '+y+') scale('+1/zoom+')"><title>'+esc(s.name)+'</title>';
+  if(home===s)pins+='<circle r="20" stroke="#16625b" stroke-width="2" fill="none" stroke-dasharray="5 3"/>';
   if(rank){
    const [dx,dy]=offsets.get(s);
    if(dx||dy)pins+='<path d="M0 0L'+dx+' '+dy+'" stroke="#164f49" stroke-width="2"/><circle r="4" fill="#164f49" stroke="white"/>';
@@ -648,14 +932,6 @@ function pickDates(p){
  const start=p.days?.[0]||p, end=p.days?.at(-1);
  return start.month+' '+start.day+(end?'–'+(start.month===end.month?'':end.month+' ')+end.day:'');
 }
-function stayLine(p){
- if(!p.days)return '';
- const low=lowDay(p);
- const score=Wind.num(low.comfort[metric]);
- const label=p.days.every(d=>Wind.num(d.comfort[metric])===score)?'All days '+score:'Low '+score+' on '+low.weekday;
- return '<span class="stay-line"><span>'+p.comfort.comfortable+'/'+(8*p.days.length)+' h at 80+</span> · '+
-   '<span>'+label+'</span></span>';
-}
 function showPoints(){
  const info=$('pointInfo');
  info.replaceChildren();
@@ -696,47 +972,95 @@ function updatePicks(){
  showTie(tie);
  const reference=picks[0]||visible.find(s=>outlook.bySite[s.id]);
  const days=(outlook.bySite[reference?.id]||Object.values(outlook.bySite)[0])?.days||[];
- $('pickDay').innerHTML=days.map((d,i)=>'<option value="'+i+'">'+(i?d.weekday+', ':'Partial · ')+d.month+' '+d.day+'</option>').join('');
- $('pickDay').disabled=!days.length;
- $('pickDay').value=day;
- $('pickLength').disabled=!days.length;
- $('pickLength').value=pickLength;
- $('stayCaption').textContent=picks.length&&pickLength>1?
-   pickDates(stayFor(picks[0].id))+' · Average scores, daytime hours at 80+ and lowest '+metricLabel()+' score':'';
+ const next=days.slice(1);
+ $('pickLength').innerHTML='<optgroup label="'+(outlook.warning?'Saved window':'Starting tomorrow')+'">'+
+  next.map((d,i)=>'<option value="'+(i+1)+'">'+(i===0?(outlook.warning?'First day':'Tomorrow'):(outlook.warning?'Saved ':'Next ')+(i+1)+' days')+'</option>').join('')+
+  '</optgroup><optgroup label="Single date">'+next.slice(1).map((d,i)=>'<option value="date'+(i+2)+'">'+d.weekday+', '+d.month+' '+d.day+'</option>').join('')+
+  '</optgroup><optgroup label="Later stays">'+next.slice(1,-1).map((start,i)=>next.slice(i+2).map((end,j)=>
+    '<option value="date'+(i+2)+'-'+(j+2)+'">'+start.weekday+' '+start.day+' – '+end.weekday+' '+end.day+' · '+(j+2)+' days</option>').join('')).join('')+'</optgroup>';
+ $('pickLength').disabled=!next.length;
+ $('pickLength').value=day===1?pickLength:'date'+day+(pickLength>1?'-'+pickLength:'');
+ $('pickLength').classList.toggle('wide',day>1&&pickLength>1);
+ const period=stayFor(reference?.id);
+ $('stayCaption').textContent=period?pickDates(period)+' · '+metricLabel()+' score':'';
  $('why').textContent=!visible.length&&beachFilter()&&!outlook.warning?'':reason;
- $('beaches').setAttribute('aria-pressed',String($('price').value==='beach'));
  for(const b of document.querySelectorAll('[data-rank]'))b.setAttribute('aria-pressed',String(metric===b.dataset.rank));
  $('winners').innerHTML=picks.map((s,i)=>{
-  const p=stayFor(s.id),c=p.comfort;
-  const stats=['daytime','general'].map(k=>'<span class="'+k+(k===metric?' lead':'')+'">'+
-   '<b>'+Wind.num(c[k])+'</b>'+(k==='daytime'?'Daytime':'General')+'</span>').join('');
+  const score=Wind.num(stayFor(s.id).comfort[metric]);
   return '<button class="pick-card" data-id="'+s.id+'" aria-pressed="'+(s===selected)+'">'+
    '<span class="place">'+(i+1)+'</span><span class="pick-name"><strong>'+esc(s.name)+'</strong>'+
-   '<small>'+proximity(s)+esc(s.region)+' · '+fees[s.fee_status][0]+' · '+pinLabel(s)+'</small>'+stayLine(p)+'</span>'+
-   '<span class="pick-stats">'+stats+'</span></button>';
+   '<small>'+esc(s.region)+' · '+esc(s.coast)+'</small></span>'+
+   '<b class="pick-score '+metric+'" aria-label="'+metricLabel()+' score '+score+'">'+score+'</b></button>';
  }).join('');
 }
+const rowFor=s=>s&&$('list').querySelector('.stop[data-id="'+s.id+'"]');
 function compare(){
  updatePicks();
- $('count').textContent=visible.length+' of '+sites.length+' locations';
- if(outlook.init==null)return;
- const label=document.createElement('small');
- label.textContent=day?(outlook.warning?'Saved scores only · ':'')+
-  (pickLength>1?pickLength+'-day averages · Peak daytime gust':'Daytime wind & gust · Comfort out of 100'):(outlook.warning?'Saved hours':'Remaining hours')+' · peak gust · mph';
- $('count').append(label);
- for(const b of $('list').children){
-  const d=day?stayFor(b.dataset.id):outlook.bySite[b.dataset.id]?.days[0];
-  const line=b.querySelector('.forecast-line');
-  line.innerHTML=d?pickDates(d)+' &nbsp; '+Wind.num(d.mean)+' mph · <i>Gust '+Wind.num(d.peak)+'</i>':
-    day&&pickLength>1?'Full stay unavailable':'Wind unavailable';
-  b.querySelector('.pair').innerHTML=day&&d?'<b class="daytime'+(metric==='daytime'?' lead':'')+'">Daytime <strong>'+Wind.num(d.comfort.daytime)+'</strong></b>'+
-    '<b class="general'+(metric==='general'?' lead':'')+'">General <strong>'+Wind.num(d.comfort.general)+'</strong></b>':'';
- }
- if($('order').value==='picks'){
-  // Base order is free first. Promote the same three locations shown on the map.
-  const rows=new Map([...$('list').children].map(b=>[b.dataset.id,b]));
-  for(const s of [...picks,...visible.filter(s=>!picks.includes(s))])$('list').append(rows.get(s.id));
-  $('panel').scrollTop=0;
+ tripPlanner.showHome();
+ const anchor=center||home;
+ const sort=$('order');
+ sort.querySelector('[value=score]').disabled=!!outlook.warning||outlook.init==null;
+ if(sort.value==='score'&&sort.selectedOptions[0].disabled)sort.value='picks';
+ sort.querySelector('[value=distance]').disabled=!anchor;
+ if(!anchor&&sort.value==='distance')sort.value='picks';
+ const distance=s=>Planner.distance(anchor,s);
+ const grade=s=>stayFor(s.id)?.comfort[metric]??-1;
+ const fee=s=>s.review==='hold'?6:Object.keys(fees).indexOf(s.fee_status);
+ const priority=s=>picks.includes(s)?picks.indexOf(s):3;
+ const order=sort.value;
+ const rows=[...visible].sort((a,b)=>(order==='distance'?distance(a)-distance(b):
+  order==='score'?grade(b)-grade(a):order==='picks'?priority(a)-priority(b):0)||
+  (order==='free'||order==='picks'?fee(a)-fee(b):0)||(order==='north'?a.lat-b.lat:b.lat-a.lat));
+ $('count').textContent=rows.length+' location'+(rows.length===1?'':'s')+(outlook.warning&&outlook.init!=null?' · Saved':'');
+ $('list').innerHTML=rows.map(s=>{
+  const rank=picks.indexOf(s)+1;
+  const location=center||order==='distance'?s===anchor?(center?'Search center':'Current camp'):
+    (distance(s)<1?'&lt;1':Math.round(distance(s)))+' km direct'+(opposite(s.coast)?' · Opposite coast':''):s===home?'Current camp':'';
+  const note=[location,fees[s.fee_status][0],s.review==='hold'?'On hold':s.precision==='area'?'Area pin':''].filter(Boolean).join(' · ');
+  const value=grade(s),score=value<0?'—':Wind.num(value);
+  return '<button class="stop" data-id="'+s.id+'" aria-expanded="'+(s===selected)+'">'+
+    (rank?'<span class="place">'+rank+'</span>':dot(fees[s.fee_status][1]))+
+    '<span class="name"><strong>'+esc(s.name)+'</strong><small>'+note+'</small></span>'+
+    (outlook.init==null?'':'<span class="grade '+metric+'" title="'+metricLabel()+' score" aria-label="'+metricLabel()+' score '+score+'">'+score+'</span>')+
+    '<span class="caret" aria-hidden="true"></span></button>';
+ }).join('')||'<p class="empty">No locations match. Try a wider radius or reset the filters.</p>';
+ if(selected)expand(selected);
+}
+function expand(s){
+ const row=rowFor(s);
+ if(!row)return;
+ const quick=document.createElement('div'),grid=outlook.bySite[s.id];
+ quick.id='quick';
+ const days=grid?.days.slice(1)||[];
+ const line=(name,key,read)=>'<span class="'+key+'">'+name+'</span>'+days.map(d=>'<b class="'+key+'">'+Wind.num(read(d))+'</b>').join('');
+ quick.innerHTML=(s.review==='hold'?'<strong>On hold · excluded from new plans</strong>':'')+
+   (outlook.warning?'<p class="wind-warning">'+esc(outlook.message)+' · Reference only</p>':'')+
+   (days.length?'<div class="mini-week" role="group" aria-label="Seven-day outlook, daytime wind and gusts in mph">'+
+     '<span>7 days</span>'+days.map((d,i)=>'<button data-date="'+(i+1)+'" aria-label="Hourly forecast '+d.date+'" class="'+
+     (i+1>=day&&i+1<day+pickLength?'included':'')+'">'+d.weekday+'<br>'+d.day+'</button>').join('')+
+     line('Daytime','daytime',d=>d.comfort.daytime)+line('General','general',d=>d.comfort.general)+
+     line('Wind mph','mean',d=>d.mean)+line('Gust mph','peak',d=>d.peak)+'</div>':'<p>No outlook saved for this camp.</p>')+
+   '<div class="quick-actions">'+(Planner.eligible(s)?'<button id="setCurrent">'+(s===home?'Clear current camp':'Set current camp')+'</button>'+
+     (s===center?'':'<button id="findNearby">Search nearby</button>'):'')+
+     '<button class="main-action" id="seeMore">See more</button></div>';
+ row.after(quick);
+ quick.querySelectorAll('[data-date]').forEach(b=>b.onclick=()=>seeMore('wind',Number(b.dataset.date)));
+ $('seeMore').onclick=()=>seeMore(grid?'wind':'about');
+ if($('setCurrent'))$('setCurrent').onclick=()=>{
+  setHome(s===home?'':s.id);
+  $('home').focus({preventScroll:true});
+  $('trip').scrollIntoView({block:'nearest'});
+ };
+ if($('findNearby'))$('findNearby').onclick=()=>openNear(s);
+}
+function reveal(s){
+ const row=rowFor(s),list=$('list');
+ if(!row)return;
+ list.scrollTop=row.offsetTop;
+ const box=$('quick').getBoundingClientRect();
+ if(box.bottom>innerHeight||box.top<0){
+  if($('panel').clientHeight>innerHeight)$('quick').scrollIntoView({block:'center'});
+  else $('panel').scrollIntoView({block:'nearest'});
  }
 }
 function showTab(which){
@@ -745,8 +1069,7 @@ function showTab(which){
  $('wind').hidden=tab!=='wind';$('about').hidden=tab!=='about';
 }
 function inspectDate(chosen){
- if(pickLength>1)inspectDay=chosen;
- else {day=chosen;compare();draw()}
+ inspectDay=chosen;
  displayWind();
  $('wind').querySelector('[data-day="'+chosen+'"]')?.focus({preventScroll:true});
 }
@@ -771,6 +1094,42 @@ function showStay(p){
   $('wind').querySelector('.day-label').scrollIntoView({block:'nearest'});
  };
 }
+function stationAge(now=Date.now()){
+ const s=stations[selected?.nearest_recent];
+ if(!s)return;
+ const age=now-Date.parse(s.report_utc),check=Date.parse(asof+'Z');
+ const invalid=!Number.isFinite(age)||!Number.isFinite(check)||age<0||now<check;
+ const hours=Math.floor(age/3600000);
+ for(const tag of document.querySelectorAll('.station-age')){
+  tag.textContent=invalid?'Check device clock':(hours?hours+' h old':'Under 1 h old')+(hours>=24?' · Archived':'');
+  tag.classList.toggle('old',invalid||hours>=24);
+ }
+}
+function stationInfo(box){
+ const s=stations[selected.nearest_recent];
+ if(!s)return;
+ const section=document.createElement('details');
+ section.className='station-info';
+ const stamp=t=>t.slice(0,16).replace('T',' ')+' UTC';
+ const cell=outlook.bySite[selected.id]?.cell;
+ const comparable=cell&&s.point&&s.init===forecast?.init&&outlook.init===Date.parse(s.init);
+ const point=!comparable?'Model point comparison unavailable':
+   cell===s.point.join(',')?'Same IFS point as this camp':'Different IFS point from this camp';
+ section.innerHTML='<summary>Nearest station · '+esc(s.name)+' · '+selected.station_km+' km</summary>'+
+   esc(s.agency==='IEM'?'Airport via IEM':s.agency)+' · Last report <span class="station-age"></span> · '+point+
+   '<p>Exposure can differ from camp. Reports do not change the scores.</p><button type="button">Show on map</button>'+
+   '<small>Report '+esc(stamp(s.report_utc))+' · Saved '+esc(stamp(s.receipt_utc))+' · Checked '+esc(stamp(asof))+'</small>';
+ section.querySelector('button').onclick=()=>{
+  $('siteDialog').close();
+  const [x,y]=xy(s),[a,b]=xy(selected);
+  cx=(a+x)/2;cy=(b+y)/2;
+  zoom=Math.max(1,Math.min(60,365/Math.abs(a-x),430/Math.abs(b-y)));
+  $('wx').checked=true;draw();
+  $('map').scrollIntoView({block:'center'});
+ };
+ box.append(section);
+ stationAge();
+}
 function displayWind(){
  if(!selected)return;
  if($('fromHere')){
@@ -780,9 +1139,10 @@ function displayWind(){
  Wind.show($('wind'),outlook,selected,inspectDay??day,inspectDate,weekView,view=>{
   weekView=view;displayWind();
   $('wind').querySelector('[data-view="'+view+'"]').focus({preventScroll:true});
- },openSettings);
+ });
  const period=pickLength>1&&stayFor(selected.id);
  if(period)showStay(period);
+ stationInfo($('wind'));
  if(outlook.warning&&outlook.bySite[selected.id]){
   const note=document.createElement('div');note.className='wind-warning';
   note.textContent=outlook.message+' · Saved outlook only. Check the dates before using it.';
@@ -797,9 +1157,11 @@ function previewScores(){
  $('windValue').value=p.wind+' mph';
  $('gustValue').value=p.gust+' mph';
  $('weightValue').value=p.daytime+'%';
- const d=Wind.build(forecast,[selected],Date.now(),p).bySite[selected.id].days[(inspectDay??day)||1];
+ const sample=selected||home||picks[0]||sites[0];
+ const d=Wind.build(forecast,[sample],Date.now(),p).bySite[sample.id]?.days[day];
+ if(!d){$('preview').textContent='No forecast for a score preview.';return}
  const c=d.comfort;
- $('preview').innerHTML='<strong>'+esc(selected.name)+' · '+(outlook.warning?'Saved · '+d.date:d.month+' '+d.day)+'</strong>'+
+ $('preview').innerHTML='<strong>'+esc(sample.name)+' · '+(outlook.warning?'Saved · '+d.date:d.month+' '+d.day)+'</strong>'+
   '<b class="daytime">Daytime '+Wind.num(c.daytime)+'</b><b class="general">General '+Wind.num(c.general)+'</b>'+
   '<small>Other hours score '+Wind.num(c.other)+' and count for '+(100-p.daytime)+'%.</small>';
 }
@@ -820,22 +1182,30 @@ $('prefForm').onsubmit=e=>{
  try{localStorage.setItem(profileKey,JSON.stringify(prefs))}catch{canStore=false}
  $('preferences').close();
  refreshScores();
- $('wind').querySelector('.adjust')?.focus({preventScroll:true});
 };
+$('closeSite').onclick=()=>$('siteDialog').close();
 function choose(s,move=false){
  selected=s;inspectDay=null;
- for(const b of document.querySelectorAll('#list button,#winners button,#tiedList button'))b.setAttribute('aria-pressed',String(b.dataset.id===s?.id));
- if(!s){$('detail').textContent='No matching stops. Try removing a filter.';draw();return}
+ $('quick')?.remove();
+ for(const b of document.querySelectorAll('#winners button,#tiedList button'))b.setAttribute('aria-pressed',String(b.dataset.id===s?.id));
+ for(const b of document.querySelectorAll('.stop'))b.setAttribute('aria-expanded',String(b.dataset.id===s?.id));
+ if(!s){draw();return}
  if(move){
   const [x,y]=xy(s);
   if(Math.abs(cx-x)*zoom>245||Math.abs(cy-y)*zoom>295){cx=x;cy=y}
  }
+ expand(s);draw();
+}
+function seeMore(which,offset=day){
+ const s=selected;
+ if(!s)return;
+ inspectDay=offset;
+ $('siteName').textContent=s.name;
  const [f,c]=fees[s.fee_status];
  const urls=[s.source_url,...(s.check_url?s.check_url.split('|'):[])];
- $('detail').innerHTML='<button class="back-picks">↑ Top picks</button><div class="kicker">'+esc(s.state)+' &nbsp; / &nbsp; '+esc(s.coast.toUpperCase())+(s.shore==='beach'?' &nbsp; / &nbsp; '+beachLabel(s).toUpperCase():'')+'</div><h2>'+esc(s.name)+'</h2>'+
+ $('detail').innerHTML='<div class="kicker">'+esc(s.state)+' &nbsp; / &nbsp; '+esc(s.coast.toUpperCase())+(s.shore==='beach'?' &nbsp; / &nbsp; '+beachLabel(s).toUpperCase():'')+'</div>'+
  '<div>'+proximity(s)+esc(s.region)+' · '+kind[s.kind]+'</div><span class="badge" style="color:'+c+'">'+f+'</span><span class="badge" style="color:'+(s.review==='hold'?'#a24521':'#5c6555')+'">'+review[s.review]+'</span>'+
  (Planner.eligible(s)?'<button class="from-here" id="fromHere">Plan from here</button>':'')+
- (Planner.eligible(s)&&s!==center?'<button class="from-here" id="findNearby">Search nearby</button>':'')+
  '<div id="tabs"><button data-tab="wind">Wind outlook</button><button data-tab="about">Campsite details</button></div>'+
  (s.review==='hold'?'<div class="access-update"><strong>Excluded from new plans</strong><p>'+esc(s.access_notes)+'</p></div>':'')+
  '<div id="wind"></div><div id="about">'+
@@ -844,14 +1214,12 @@ function choose(s,move=false){
  (s.precision==='area'?'<p class="area-warning">Confirm the van entrance and overnight parking separately.</p>':'')+
  s.lat.toFixed(5)+', '+s.lon.toFixed(5)+' · '+link('https://www.google.com/maps/search/?api=1&query='+s.lat+','+s.lon,s.precision==='area'?'View area':'View map')+
  '<h3>Overnight evidence</h3><p>'+esc(s.overnight_evidence)+'</p><h3>Fees</h3><p>'+esc(s.fee_detail)+'</p>'+
- (s.nearest_recent?'<h3>Nearest station in this snapshot</h3>'+esc(stations[s.nearest_recent].name)+' · '+s.station_km+' km<br><small>Recent readings at the '+asof.slice(0,16).replace('T',' ')+' UTC check. Exposure may differ.</small>':'')+
  '<h3>Source notes</h3><small>Checked '+esc(s.checked_on)+'</small>'+urls.map((u,i)=>'<div>'+link(u,new URL(u).hostname.replace(/^www\./,''))+(i?'':' · '+esc(s.source_date))+'</div>').join('')+'</div>';
  for(const b of $('tabs').children)b.onclick=()=>showTab(b.dataset.tab);
- if($('fromHere'))$('fromHere').onclick=()=>tripPlanner.edit(s.id);
- if($('findNearby'))$('findNearby').onclick=()=>openNear(s);
- $('detail').querySelector('.back-picks').onclick=()=>$('recommend').scrollIntoView();
- displayWind();showTab(tab);
- $('detail').scrollTop=0;draw();
+ if($('fromHere'))$('fromHere').onclick=()=>{$('siteDialog').close();tripPlanner.edit(s.id)};
+ $('siteDialog').showModal();
+ displayWind();showTab(which);
+ $('siteDialog').scrollTop=0;
 }
 function beachLabel(s){return s.precision==='area'?'Beach area':'Beachside'}
 function pinLabel(s){
@@ -861,7 +1229,6 @@ function pinLabel(s){
 function beachFilter(){return ['beach','beach_all'].includes($('price').value)}
 function showBeachInfo(b,price){
  const info=$('beachInfo'),all=price==='beach_all';
- $('beachCount').textContent=b.free;
  info.replaceChildren();
  if(!beachFilter())return;
  const plural=n=>n===1?'':'s';
@@ -891,8 +1258,9 @@ function openNear(s){
  $('nearBar').hidden=false;
  $('nearby').setAttribute('aria-expanded','true');
  $('nearCenter').value=Planner.eligible(s)?s.id:'';
+ if(Planner.eligible(s))$('order').value='distance';
  render();
- $('recommend').scrollIntoView({block:'start'});
+ $('map').scrollIntoView({block:'nearest'});
  $('nearCenter').focus({preventScroll:true});
 }
 function closeNear(){
@@ -900,11 +1268,16 @@ function closeNear(){
  $('nearby').setAttribute('aria-expanded','false');
  $('nearCenter').value='';
  $('nearKm').value=Planner.defaults.radius;
+ if($('order').value==='distance')$('order').value='picks';
 }
 $('clearNear').onclick=()=>{closeNear();render();$('nearby').focus()};
 $('clearQuery').onclick=()=>{$('q').value='';render();$('nearCenter').focus()};
-$('nearby').onclick=()=>{if($('nearBar').hidden)openNear(selected);else $('clearNear').click()};
-$('nearCenter').onchange=$('nearKm').onchange=()=>render();
+$('nearby').onclick=()=>{if($('nearBar').hidden)openNear(Planner.eligible(selected)?selected:home);else $('clearNear').click()};
+$('nearCenter').onchange=()=>{
+ if($('nearCenter').value)$('order').value='distance';
+ render();
+};
+$('nearKm').onchange=render;
 function render(){
  const p=$('price').value,stay=$('stay').value;
  center=$('nearBar').hidden?null:sites.find(s=>s.id===$('nearCenter').value);
@@ -922,46 +1295,59 @@ function render(){
  (!$('exact').checked||s.precision==='site')&&
  (!p||s.fee_status===p||(p==='free'&&s.fee_status.startsWith('free'))||(p==='unclear'&&['variable','unknown'].includes(s.fee_status))));
  visible=within(filtered);
- const rank=s=>s.review==='hold'?6:Object.keys(fees).indexOf(s.fee_status), order=$('order').value;
- visible.sort((a,b)=>(order==='free'||order==='picks'?rank(a)-rank(b):0)||(order==='north'?a.lat-b.lat:b.lat-a.lat));
  $('nearStatus').textContent=center?
-   'Orange ring marks '+center.name+'. '+(visible.includes(center)?'':'Filters hide the center camp. ')+
-   'Straight-line distances. Check the roads.':'Choose a camp to limit results by distance.';
+   visible.length+' location'+(visible.length===1?'':'s')+' within '+radius+' km direct'+(visible.includes(center)?'':' · Center hidden by filters'):
+   'Choose a camp to search by straight-line distance.';
  $('nearKm').disabled=!center;
- $('list').innerHTML=visible.map(s=>'<button data-id="'+s.id+'"><strong>'+esc(s.name)+'</strong><small>'+proximity(s)+esc(s.region)+' · '+esc(s.coast)+'</small><span>'+dot(fees[s.fee_status][1])+fees[s.fee_status][0]+' · '+(s.review==='hold'?'On hold':s.precision==='area'?'Area pin':'Site pin')+'</span><span class="forecast-line"></span><span class="pair"></span></button>').join('');
- compare();$('panel').scrollTop=0;choose(order==='picks'&&picks.length?picks[0]:visible[0]);fit();
+ $('map').classList.toggle('near',!!center);
+ $('more').textContent='More options'+(['coast','state'].some(k=>$(k).value)||$('exact').checked||$('skip').checked||metric!=='daytime'?' •':'');
+ if(!visible.includes(selected))selected=null;
+ compare();
+ $('nearDetails').hidden=!$('pointInfo').childElementCount;
+ $('list').scrollTop=0;
+ if(selected)$('list').scrollTop=rowFor(selected).offsetTop;
+ fit();
 }
-$('beaches').title='Free beach leads matching the current search, region, stay type and pin filters. Verify overnight access.';
-$('beaches').onclick=()=>{
- const active=$('price').value==='beach';
- $('price').value=active?'':'beach';
- render();
-};
 $('how').onclick=()=>{
  $('method').hidden=!$('method').hidden;
  $('how').setAttribute('aria-expanded',String(!$('method').hidden));
 };
 for(const b of document.querySelectorAll('[data-rank]'))b.onclick=()=>{
- metric=b.dataset.rank;compare();draw();
- if(pickLength>1)displayWind();
+ metric=b.dataset.rank;render();
 };
-$('pickDay').onchange=$('pickLength').onchange=()=>{
- day=Number($('pickDay').value);pickLength=Number($('pickLength').value);inspectDay=null;
- compare();draw();displayWind();
+$('pickLength').onchange=()=>{
+ const value=$('pickLength').value;
+ const [start,length=1]=value.slice(4).split('-').map(Number);
+ day=value.startsWith('date')?start:1;
+ pickLength=value.startsWith('date')?length:Number(value);
+ inspectDay=null;
+ compare();draw();$('list').scrollTop=0;
 };
 $('winners').onclick=$('tiedList').onclick=e=>{
  const b=e.target.closest('button');
  if(!b)return;
- tab='wind';
+ $('guide').open=false;
  choose(visible.find(s=>s.id===b.dataset.id),true);
- const current=$('list').querySelector('[aria-pressed=true]');
- $('panel').scrollTop=current.offsetTop-$('list').offsetTop;
- if(matchMedia('(max-width:1000px)').matches)$('detail').scrollIntoView();
- else if($('ties').open)$('detail').scrollIntoView({block:'nearest'});
+ reveal(selected);
 };
-for(const id of ['q','coast','price','stay','state','order','skip','exact'])$(id).oninput=render;
-$('reset').onclick=()=>{closeNear();for(let id of ['q','coast','state','price','stay'])$(id).value='';$('order').value='picks';$('skip').checked=$('exact').checked=$('wx').checked=false;metric='daytime';day=1;pickLength=1;render()};
-$('list').onclick=e=>{let b=e.target.closest('button');if(b)choose(visible.find(s=>s.id===b.dataset.id),true)};
+for(const id of ['q','coast','price','stay','state','skip','exact'])$(id).oninput=render;
+$('order').onchange=()=>{compare();$('list').scrollTop=0};
+$('reset').onclick=()=>{
+ closeNear();
+ for(const id of ['q','coast','state','price','stay'])$(id).value='';
+ $('order').value='picks';$('skip').checked=$('exact').checked=$('wx').checked=false;
+ $('roads').checked=!!layers.roads;
+ if(!$('extra').hidden)$('more').click();
+ metric='daytime';day=1;pickLength=5;selected=null;render();
+};
+$('list').onclick=e=>{
+ const b=e.target.closest('.stop');
+ if(!b)return;
+ const s=visible.find(s=>s.id===b.dataset.id);
+ choose(s===selected?null:s,true);
+ if(selected)reveal(s);
+};
+$('roads').onchange=draw;
 $('wx').onchange=draw;$('fit').onclick=fit;
 $('plus').onclick=()=>{if(selected){[cx,cy]=xy(selected)} zoom=Math.min(60,zoom*2);draw()};
 $('minus').onclick=()=>{zoom=Math.max(1,zoom/2);if(zoom===1){cx=270;cy=345}draw()};
@@ -970,7 +1356,7 @@ svg.onpointerdown=e=>{drag=[e.clientX,e.clientY,cx,cy,e.target.closest('[data-id
 svg.onpointermove=e=>{if(!drag)return;let scale=svg.getScreenCTM().a*zoom;cx=drag[2]-(e.clientX-drag[0])/scale;cy=drag[3]-(e.clientY-drag[1])/scale;draw()};
 svg.onpointerup=e=>{if(drag?.[4]&&Math.hypot(e.clientX-drag[0],e.clientY-drag[1])<6){
  const s=visible.find(s=>s.id===drag[4]);choose(s);
- const b=$('list').querySelector('[aria-pressed=true]');$('panel').scrollTop=b.offsetTop-$('list').offsetTop;
+  reveal(s);
 }drag=null};
 svg.onpointercancel=()=>drag=null;
 /* PLANNER_UI */
@@ -982,13 +1368,16 @@ function loadAtlas(){
 window.addEventListener('hashchange',loadAtlas);
 loadAtlas();
 function refreshScores(now=Date.now()){
- outlook=Wind.build(forecast,sites,now,prefs);edition();compare();draw();displayWind();
+ outlook=Wind.build(forecast,sites,now,prefs);edition();compare();draw();
+ if($('siteDialog').open)displayWind();
  if($('preferences').open)previewScores();
  tripPlanner.refresh();
 }
+window.addEventListener('resize',draw);
 // Suspended tabs can miss timer ticks. A clock correction can change status within an hour.
 function checkClock(){
  const now=Date.now(),current=Wind.freshness(forecast,now);
+ stationAge(now);
  if(current.hour!==outlook.hour||current.status!==outlook.status)refreshScores(now);
  else tripPlanner.checkTravelClock(now);
 }

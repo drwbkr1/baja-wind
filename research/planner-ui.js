@@ -45,6 +45,45 @@ const tripPlanner=(()=>{
       persistent=true;
     }catch{persistent=false}
   }
+  function homeOptions(){
+    return {...Planner.defaults,origin:home?.id,days:pickLength>1?pickLength:5,
+      scope:$('price').value==='beach'?'beach':'free'};
+  }
+  function showHome(){
+    const last=history[0],extra=$('homeAdvice');
+    extra.hidden=true;
+    if(invalid||outlook.warning)return;
+    // A saved decision takes precedence until explicitly replaced, even on a new run.
+    if(last&&(!home||last.plan.home.id===home.id))return;
+    if(!last){
+      $('tripTitle').textContent='';
+      $('tripStatus').textContent=home?'':'See whether a move is worth the drive.';
+      $('tripButton').textContent=home?'Review & save':'Compare camps';
+    }
+    if(!home)return;
+    const options=homeOptions(),p=Planner.evaluate(sites,outlook,options);
+    const title=p.kind==='move'?'Wind favors '+p.alternatives[0].name:
+      p.kind==='watch'?'No comparable camp nearby':p.kind==='stay'?
+        (p.home.daytime>=80?'Stay here · already comfortable':'Stay here · too little gain'):'Comparison unavailable';
+    const scope=options.scope==='beach'?'free beach camps':'free camps';
+    const note=p.reason||('Next '+options.days+' days · '+scope+' within '+options.radius+' km direct'+
+      (p.kind==='move'?' · Check drive and access':noComfort(p)?' · No calm daytime hours at 80+':''));
+    if(last){
+      extra.hidden=false;
+      extra.querySelector('span').textContent='From '+home.name+' · '+title+' · '+note;
+    }else{
+      $('tripTitle').textContent=title;
+      const target=p.kind==='move'&&visible.find(s=>s.id===p.target);
+      if(target){
+        const link=document.createElement('button');
+        link.textContent=target.name;
+        link.onclick=()=>{choose(target,true);reveal(target)};
+        $('tripTitle').replaceChildren('Wind favors ',link);
+      }
+      $('tripStatus').textContent=note;
+    }
+  }
+  $('compareHome').onclick=()=>edit(home.id,true);
   function check(){
     // Do not leave a time-sensitive result on screen after an hourly refresh.
     if(modal.open&&$('driveResult')&&!$('driveResult').hidden){
@@ -53,6 +92,7 @@ const tripPlanner=(()=>{
       $('beforeDrive').textContent='Check again';
     }
     const last=history[0];
+    $('homeAdvice').hidden=true;
     $('trip').classList.toggle('limited',!!last&&noComfort(last.plan));
     const title=$('tripTitle'),status=$('tripStatus'),open=$('tripButton');
     if(!last){
@@ -67,10 +107,11 @@ const tripPlanner=(()=>{
         return;
       }
       $('trip').dataset.state=invalid?'paused':'empty';
-      title.textContent='Stay or move?';
-      status.textContent=invalid?'Saved plans could not be read. Clear them to start a new comparison.':
-        'Compare camps starting tomorrow. Browsing wind picks won’t change a saved plan.';
-      open.textContent=invalid?'Review storage':'Compare camps';
+      if(invalid){
+        title.textContent='Saved plans could not be read';
+        status.textContent='Review storage to start a new comparison.';
+        open.textContent='Review storage';
+      }else showHome();
       assessment=review=null;
       return;
     }
@@ -98,6 +139,7 @@ const tripPlanner=(()=>{
         interval(review)+(review.state==='past'?' · Flagged hours have passed.':' · Review the wind change.'):
         assessment.message)+(persistent?'':' Browser storage is unavailable. This tab only.');
     open.textContent=assessment.state==='held'?'View plan':'Review plan';
+    showHome();
   }
   const details='<details><summary>When is moving worth it?</summary>'+
     '<p>Start with staying. Compare the next complete local dates with other camping leads in a different forecast cell. A move must meet every test.</p>'+
@@ -369,10 +411,7 @@ const tripPlanner=(()=>{
     if(!s)return;
     modal.close();
     if(!visible.includes(s))$('reset').click();
-    tab=panel;choose(s,true);
-    const b=$('list').querySelector('[aria-pressed=true]');
-    if(b)$('panel').scrollTop=b.offsetTop-$('list').offsetTop;
-    $('detail').scrollIntoView({block:'nearest'});
+    choose(s,true);seeMore(panel);
   }
   function changedCamps(p,changes){
     const labels={access_notes:'Access',fee_detail:'Fee notes',overnight_evidence:'Overnight evidence'};
@@ -718,6 +757,8 @@ const tripPlanner=(()=>{
     }
     $('depart').disabled=shortTrip;
     $('waitHint').hidden=!shortTrip;
+    $('tripOptions').querySelector('summary').textContent='More options · '+scopes[$('planScope').value]+
+      ($('sameCoast').checked?' · Region filter':'')+($('depart').value==='later'?' · Wait one day':'');
     const o=options(),result=$('verdict');
     delete result.dataset.paused;
     if(outlook.warning){pausePreview();return}
@@ -823,25 +864,26 @@ const tripPlanner=(()=>{
     history=[{plan:p,checked:p.init},...history].slice(0,30);
     save();view();
   }
-  function edit(id){
+  function edit(id,fromHome=false){
     if(invalid){view();return}
     resetDrives();
     const saved=history[0]?.plan;
-    const o=saved?.options||{...Planner.defaults,scope:$('price').value==='beach'?'beach':'free'};
+    const o=fromHome?homeOptions():saved?.options||homeOptions();
     const length=pickLength>1&&(id||!saved)?pickLength:o.days;
     display('Stay or move?',
       '<p>Planning starts <strong>tomorrow</strong> at your current camp. '+
       (day>1?'Your wind picks start later. ':'')+'Staying is the default. Browsing the map won’t alter your plan.</p>'+
-      '<div class="trip-inputs" id="tripInputs">'+
+      '<div id="tripInputs"><div class="trip-inputs">'+
       '<label>Current camp<select id="origin"><option value="">Choose your current camp</option>'+
       origins.map(s=>'<option value="'+esc(s.id)+'">'+esc(s.name)+' · '+esc(s.region)+'</option>').join('')+'</select></label>'+
       '<label>Planning window<select id="duration">'+[2,3,4,5,6,7].map(n=>'<option value="'+n+'">'+n+' full days</option>').join('')+'</select></label>'+
+      '<label>Straight-line radius<select id="radius">'+Planner.radii.map(n=>'<option value="'+n+'">'+n+' km</option>').join('')+'</select></label></div>'+
+      '<details id="tripOptions"><summary>More options · '+scopes[o.scope]+(o.sameCoast?' · Region filter':'')+'</summary><div class="trip-inputs">'+
       '<label>Departure<select id="depart"><option value="first">Tomorrow</option><option value="later">Wait one day</option></select></label>'+
-      '<label>Straight-line radius<select id="radius">'+Planner.radii.map(n=>'<option value="'+n+'">'+n+' km</option>').join('')+'</select></label>'+
       '<label>Travel direction<select id="direction">'+optionList(directions)+'</select></label>'+
       '<label>Alternatives<select id="planScope">'+optionList(scopes)+'</select></label>'+
       '<label class="same"><input type="checkbox" id="sameCoast"> Same coast or inland region only</label></div>'+
-      '<p id="waitHint" hidden>Choose three days or more to compare waiting a day.</p>'+
+      '<p id="waitHint" hidden>Choose three days or more to compare waiting a day.</p></details></div>'+
       '<div id="verdict" aria-live="polite"></div>'+details+
       '<p><small>Only campgrounds and dispersed camps without a hold are available. This comparison uses its own filters. Distances are straight lines. Reload the atlas after a forecast refresh to check a saved plan.</small></p>'+
       privacy()+(saved?'<div class="trip-actions"><button id="cancelEdit">Back to saved plan</button></div>':''));
@@ -873,6 +915,7 @@ const tripPlanner=(()=>{
   $('closeTrip').onclick=()=>modal.close();
   $('tripButton').onclick=()=>{
     if(!invalid&&!history.length&&outlook.warning)forecastDetails();
+    else if(!invalid&&!history.length&&home)edit(home.id,true);
     else view();
   };
   // A plan replaced in another atlas tab takes precedence over an old preview.
@@ -894,5 +937,5 @@ const tripPlanner=(()=>{
       delete result.dataset.firstHour;
     }
   }
-  return {edit,refresh,checkTravelClock};
+  return {edit,refresh,checkTravelClock,showHome};
 })();

@@ -2,6 +2,22 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const Wind = require('./wind.js');
+test('fixed mph shading and missing cells',()=>{
+  assert.equal(Wind.heat(null),null);
+  assert.equal(Wind.heat(NaN),null);
+  assert.equal(Wind.heat(0),Wind.heat(4.9));
+  assert.equal(Wind.heat(30),Wind.heat(58));
+  assert.equal(new Set([0,5,10,15,20,25,30].map(Wind.heat)).size,7);
+});
+test('hourly table keeps repeated local hours and bearings in forecast order',()=>{
+  const table=Wind.hourly([
+    {hour:1,offset:'GMT-7',score:79.89,direction:90,speed:5,gust:30},
+    {hour:1,offset:'GMT-8',score:null,direction:null,speed:null,gust:null}]);
+  assert.match(table,/1 AM<br>GMT-7.*1 AM<br>GMT-8/);
+  assert.match(table,/Score.*&lt;80.*From.*rotate\(90deg\).*Wind.*5\.0.*Gust.*30\.0/);
+  assert.equal(table.match(/background:#/g).length,9); // two values and seven legend swatches
+  assert.doesNotMatch(table,/null|NaN|undefined/);
+});
 const HOUR = 3600000;
 const sites = [
   {id:'north',name:'A',state:'BC'},

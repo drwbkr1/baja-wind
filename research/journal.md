@@ -11,6 +11,18 @@
 7. Verify what each station's wind and gust reports represent before extending the [sampling study](sampling.md) to comfort. Keep individual reports and score both the ranking and the size of the advantage. Evaluate the effect of shared weather and of losing southern observations.
 8. The [current roster](nearby.md) supports two northern searches with multiple free beach forecast points at 100 km. They overlap. Prioritize new observations spanning distinct points and credible options on the northern Gulf. Recheck [weekend rankings](local_picks.md) with the same access evidence and comparable dates before attributing a difference to forecast skill.
 
+## 2026-12-15 UTC · Stage 41 · A five-day map and current camp
+
+The [atlas](operations.md#top-wind-picks) shows a current camp preview, three numbered picks and one date selector. The list expands to seven days alongside the map. In **See more**, the chart and horizontal hourly table share the selected hour. The [road layer](roads.md#displaying-roads-in-the-atlas) provides map context. Distance filters remain straight lines.
+
+Offline browser checks covered 320, 390, 768, 1024, 1366 and 1440 pixel widths, later stays, pin selection, changing the current camp, saved comparisons and hourly inspection. Tests also covered missing layers, blocked storage, stale and failed issues and a cutoff while the details were open. All 16,038 planner outputs in the comparison against revision 256b692 matched. No changes to relocation rules, collector or schedule.
+
+## 2026-12-15 UTC · Stage 40 · What can the nearest station tell us?
+
+The optional station layer checks the latest report against the collection snapshot and compares forecast points only within the same issue. A separate [autumn coverage check](observation_gaps.md) found no valid pair for 84 choices on 15 distinct trips within 10 km and on matching points. Three hypothetical monitors could cover two distinct trips on Mondays. The tied placements differ in which alternatives could be compared together. Verify actual overnight spaces and access before considering field measurements.
+
+Reproduced 16 coverage scenarios and six exploratory travel comparisons. Checked the current map against the research archive for all 57 pins. The nearest station is context only. The public [exercise](learning.md#41-can-we-observe-both-ends-of-a-drive) shows why coverage at both ends can still yield no usable comparison.
+
 ## 2026-12-15 UTC · Stage 39 · Comparing drives after setup
 
 **Change.** [Compare another drive](operations.md#compare-another-drive) shows the selected trip and other wind-qualified camps against the same stay. Each row uses its own one-way road estimate and setup time. In the December 15 12 UTC forecast, the first pick for two days offered five extra hours before travel. With 1 PM setup it offered one. Another camp offered two extra hours with setup by 10 AM. These are example arrival times. The atlas preserves the original ordering and leaves the choice to the camper.

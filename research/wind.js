@@ -253,16 +253,43 @@ const Wind = (() => {
 
   function breakdown(day,partial) {
     const c=day.comfort;
-    const settingsButton='<button type="button" class="adjust">Score settings</button>';
-    if(partial)return '<div class="score-note">Partial day · hourly scores only. '+settingsButton+'</div>';
+    if(partial)return '<div class="score-note">Partial day · hourly scores only.</div>';
     const meter=(label,key)=>'<div class="measure '+key+'"><div>'+label+' <b>'+num(c[key])+'</b></div>'+
       '<div class="track"><div style="width:'+(c[key]??0)+'%"></div></div></div>';
     let stretch=c.comfortable===null?'Daytime data incomplete':c.comfortable+' of 8 daytime hours score '+comfortCutoff+'+';
     if(c.longest)stretch+='<br>Longest stretch · '+time(c.longest.start)+' – '+time(c.longest.end);
     return '<div class="score-bars" aria-label="Wind comfort out of 100">'+meter('Daytime','daytime')+meter('General','general')+'</div>'+
-      '<div class="score-note"><span>'+stretch+'</span>'+settingsButton+'</div>';
+      '<div class="score-note"><span>'+stretch+'</span></div>';
   }
-  function show(panel,model,site,offset,onDay,view='comfort',onView,onAdjust) {
+  // Fixed mph colors let the same speed look the same across sites, days and personal settings.
+  const heatColors=['#c1def6','#dbeefa','#e2f4ef','#fcf2d6','#ffdfb1','#f9bb98','#f59e94'];
+  function heat(value){
+    return Number.isFinite(value)?heatColors[Math.max(0,Math.min(6,Math.floor(value/5)))]:null;
+  }
+  function hourly(hours){
+    const bearing=h=>{
+      const d=h.direction;
+      if(!Number.isFinite(d))return '—';
+      return '<span class="bearing" title="From '+direction(d)+' · '+d+'°">'+
+        '<span aria-hidden="true" style="transform:rotate('+d+'deg)">↑</span>'+direction(d)+'</span>';
+    };
+    const wind=k=>h=>{
+      const color=heat(h[k]);
+      return '<td'+(color?' style="background:'+color+'"':'')+'>'+decimal(h[k])+'</td>';
+    };
+    const row=(title,cell)=>'<tr><th scope="row">'+title+'</th>'+hours.map(cell).join('')+'</tr>';
+    const repeated=new Set(hours.map(h=>h.hour)).size<hours.length;
+    return '<div class="hour-title"><strong>Hourly forecast</strong><small>Local time · mph</small></div>'+
+      '<div class="hour-scroll" tabindex="0" role="region" aria-label="Scroll through hourly wind">'+
+      '<table aria-label="Hourly forecast"><thead><tr><th scope="col">Local</th>'+
+      hours.map((h,i)=>'<th scope="col"><button type="button" data-hour="'+i+'">'+time(h.hour)+
+        (repeated?'<br>'+h.offset:'')+'</button></th>').join('')+'</tr></thead><tbody>'+
+      row('Score',h=>'<td><b>'+hourLabel(h.score)+'</b></td>')+
+      row('From',h=>'<td>'+bearing(h)+'</td>')+row('Wind',wind('speed'))+row('Gust',wind('gust'))+
+      '</tbody></table></div><div class="heat-key"><small>Arrows point toward the wind source.</small>'+
+      '<span>0 '+heatColors.map(c=>'<i style="background:'+c+'"></i>').join('')+' 30+ mph</span></div>';
+  }
+  function show(panel,model,site,offset,onDay,view='comfort',onView) {
     const fc=model.bySite[site.id];
     if(!fc){panel.textContent='No wind forecast saved for this location.';return}
     const days=fc.days, day=days[offset];
@@ -291,9 +318,7 @@ const Wind = (() => {
       '<div class="forecast-key"><span>Wind</span><span>Gust</span><small>mph · '+offsets+' · '+hours.length+(hours.length===1?' hour':' hours')+'</small></div>'+
       (axes?chart(hours,axes)+'<div class="readout" aria-live="polite"></div>'+
       '<input class="scrub" type="range" min="0" max="'+(hours.length-1)+'" aria-label="Hourly wind time">':'<p>Incomplete hourly forecast. See available hours below.</p>')+
-      '<details><summary>Hourly forecast &amp; comfort</summary><table><thead><tr><th>Local</th><th>Wind</th><th>From</th><th>Gust</th><th>Score</th></tr></thead><tbody>'+
-      hours.map(h=>'<tr><td>'+time(h.hour)+' '+h.offset+'</td><td>'+decimal(h.speed)+'</td><td>'+direction(h.direction)+' '+h.direction+'°</td><td>'+decimal(h.gust)+'</td><td>'+hourLabel(h.score)+'</td></tr>').join('')+
-      '</tbody></table></details><div class="grid-info">Model point '+fc.km.toFixed(1)+' km from pin'+
+      hourly(hours)+'<div class="grid-info">Model point '+fc.km.toFixed(1)+' km from pin'+
       (fc.shares.length>1?' · Shared by '+fc.shares.length+' locations':'')+'</div>'+
       '<details class="method"><summary>Forecast source and limits</summary>'+
       '<p>10 m wind from <a href="https://open-meteo.com/en/docs/ecmwf-api" target="_blank" rel="noopener">ECMWF IFS via Open-Meteo</a>. Saved '+new Date(model.fetched).toISOString().slice(0,16).replace('T',' ')+' UTC.</p>'+
@@ -302,10 +327,25 @@ const Wind = (() => {
       '<p>Modified ECMWF data · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></p></details>';
     for(const b of panel.querySelectorAll('[data-day]'))b.onclick=()=>onDay(Number(b.dataset.day));
     for(const b of panel.querySelectorAll('[data-view]'))b.onclick=()=>onView(b.dataset.view);
-    panel.querySelector('.adjust').onclick=onAdjust;
-    if(!axes)return;
+    if(!axes){
+      for(const b of panel.querySelectorAll('[data-hour]'))b.disabled=true;
+      return;
+    }
     const slider=panel.querySelector('.scrub'),plot=panel.querySelector('.plot');
+    const scroller=panel.querySelector('.hour-scroll'),table=scroller.querySelector('table');
+    table.onclick=e=>{
+      const cell=e.target.closest('th,td');
+      if(cell?.cellIndex>0)pick(cell.cellIndex-1);
+    };
     function pick(i){
+      const column=table.rows[0].cells[i+1];
+      for(const row of table.rows){
+        row.querySelector('.chosen')?.classList.remove('chosen');
+        row.cells[i+1].classList.add('chosen');
+      }
+      const left=column.offsetLeft-table.rows[0].cells[0].offsetWidth,right=column.offsetLeft+column.offsetWidth;
+      if(left<scroller.scrollLeft||right>scroller.scrollLeft+scroller.clientWidth)
+        scroller.scrollLeft=column.offsetLeft-(scroller.clientWidth-column.offsetWidth)/2;
       const h=hours[i], x=axes.x(i), y=axes.y;
       plot.querySelector('#cursor').innerHTML='<path stroke="#748c87" d="M'+x+' 8V117"/>'+
         '<circle cx="'+x+'" cy="'+y(h.speed)+'" r="4" fill="#08736b"/><circle cx="'+x+'" cy="'+y(h.gust)+'" r="3.5" fill="#b4532c"/>';
@@ -323,6 +363,6 @@ const Wind = (() => {
     pick(offset===0?0:Math.max(0,hours.findIndex(h=>h.hour===12)));
   }
   return {freshness,build,show,num,direction,local,defaults,settings,scoreHour,comfort,comfortCutoff,stretches,hourLabel,
-    camping,freeBeach,beachSummary,complete,period,scoredCamps,shortlist};
+    heat,hourly,camping,freeBeach,beachSummary,complete,period,scoredCamps,shortlist};
 })();
 if(typeof module!=='undefined')module.exports=Wind;

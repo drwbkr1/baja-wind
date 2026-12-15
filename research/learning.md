@@ -1129,3 +1129,27 @@ print("Distinct trips and mapped trips", support["distinct"], support["mapped"])
 The 22 wind choices included four mapped drives. The four starts with multiple choices had **zero** paired distances. A percentage here would divide by zero. Across the eight weeks, those four mapped drives covered only two distinct trips.
 
 Change `"mon"` to `"tue-thu"`, then try `"include_tracks"` as the profile. Does adding a mapped drive give you a comparison between two destinations? The [study](road_choices.md) explains why an absent road length stays unknown.
+
+## 41. Can we observe both ends of a drive?
+
+A station may be near each endpoint and still tell us nothing about the difference. Count choices with coverage at both ends, then check how many have two separate instruments reporting at the same hours.
+
+Run this from the repository root. The public [coverage table](summary/observation_gaps.csv) contains counts only.
+
+```python
+import csv
+
+with open("research/summary/observation_gaps.csv", encoding="utf-8", newline="") as source:
+    rows = list(csv.DictReader(source))
+
+for row in rows:
+    if row["starts"] != "mon" or row["radius_km"] != "10":
+        continue
+    neither, one, both, paired = (int(row[k]) for k in ("neither", "one", "both", "paired"))
+    assert neither + one + both == int(row["choices"])
+    assert paired <= both
+    print("Match point", row["same_point"], "extra monitors allowed", row["budget"],
+          "both ends", both, "paired", paired, "distinct trips", row["paired_distinct"])
+```
+
+At 10 km without the point requirement, three Monday choices had coverage at both ends. Zero had a valid pair. With matching points and two hypothetical monitors, four choices had a pair but they all described one trip. Change the filter to 25 km and look at the number of distinct trips. Why would a forecast error at a station 25 km away be a poor substitute for a campsite observation? See the [study](observation_gaps.md).
