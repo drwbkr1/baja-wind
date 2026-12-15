@@ -2,7 +2,7 @@
 
 **Experimental coverage check · 15 December 2026 UTC.** Keep the atlas's drive time unknown. A straight line is useful for finding nearby candidates, but even two camps close to mapped roads may have no connection in a conservative road graph. No estimated driving time, road status or directions follow from this experiment.
 
-You can [enter your own road distance](operations.md#check-the-road-distance) for the proposed drive. The atlas keeps this offline experiment separate from the decision.
+You can [enter your own road distance](operations.md#check-the-road-distance) for the proposed drive. The atlas keeps this offline experiment separate from the decision. A [follow-up with actual wind picks](road_choices.md) tests whether the network covers both choices when several camps qualify.
 
 ## What was checked
 

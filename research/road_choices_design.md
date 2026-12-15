@@ -1,0 +1,11 @@
+# How many wind comparisons have comparable road evidence?
+
+Exploratory design · December 15, 2026 UTC. We already know the coverage of the earlier road graph, the wind and travel counts in the drive study and that all 80 ordered pairs in the reviewed 100 km panel match entries in the older graph. Freeze this comparison before joining individual wind picks to graph outcomes. No withheld data or observed travel.
+
+Use the [drive study](drive_study.md) openings at 100 km, 23 starting camps and eight Monday issues. Repeat Tuesday through Thursday separately. Retain all openings, including weeks with no move. Use the same wind order, three full dates, fee screen, either direction and both coasts. Include every wind-qualified alternative.
+
+Use the private [road screen](roads.md) without tracks first. Repeat including tracks. Keep the direction of travel. Check roster positions, graph inputs and pair identities against the frozen snapshots. Never bridge an unmatched pin, a disconnected graph or a ford. Count these as unknown. Count mapped trips involving area pins, unlisted surface information and both endpoint gaps within 250 m. Count distinct ordered forecast point pairs for mapped trips in each weekly row.
+
+For each mapped drive only, test the larger of the mapped length and the direct distance, rounded up to the next integer kilometre if needed. No connecting road is assumed at the endpoints. This is a cost sensitivity test, with no route, time or access inference. Compare against rounded-up direct and direct plus 50 km on the exact same drives, all with noon setup. Repeat all three at 3 PM. Compare predicted comfortable hours after setup with staying.
+
+Count openings with a mapped first choice, a mapped first and at least one mapped alternative, and all wind choices mapped among openings with multiple choices. Count how often a mapped alternative qualifies when a mapped leader fails and how often a passing alternative is shorter while retaining at least as many comfortable hours as a passing leader. Count each opening once per question. Do not replace the lead. Report assumptions, missingness and small or empty groups explicitly. These scenarios do not change the atlas ranking or estimate real driving distances.

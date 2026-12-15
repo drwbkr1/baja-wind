@@ -107,7 +107,7 @@ const tripPlanner=(()=>{
     '<li>Gain 10 Daytime points on most days. No day can lose more than 10.</li></ul>'+
     '<p>We rank qualifying camps by daytime comfort after distance and direction costs. Close ties favor free then nearer sites. These are provisional preferences.</p>'+
     '<p>The radius and initial ranking use straight-line distances. Enter whole road km for the proposed trip to test a detour. We use the longer distance. The cutoff reflects the Daytime score only.</p>'+
-    '<p>Compare another drive lists other camps that pass the wind tests. Each drive keeps its own road and setup details while you compare. Changing your current camp or departure clears them. Only the displayed drive is saved.</p>'+
+    '<p>Compare another drive shows the gain over staying after setup. Each drive keeps its own road and setup details while you compare. Changing your current camp or departure clears them. Only the displayed drive is saved.</p>'+
     '<p>Waiting keeps the first day at your camp. We test the remaining dates against the same travel cost, with at least two days at the destination. Changing departure can change the leading camp.</p>'+
     '<p>Choose the first full hour you can enjoy after driving and setting up. We remove earlier comfortable hours on the travel date. We assume no time outside before leaving that day. Scores still describe full days. A late arrival can rule out the move without picking a different route.</p>'+
     '</details>';
@@ -624,31 +624,44 @@ const tripPlanner=(()=>{
   }
   const invalidKm=(value,a)=>value!==''&&(!/^\d+$/.test(value)||!Number.isSafeInteger(Number(value))||
     Number(value)<Planner.minimumRoad(a));
-  function driveNote(a,p){
-    const d=drafts.get(a.id);
-    if(!d||d.date!==leaveDay(p))return '';
-    if(invalidKm(d.value,a))return 'Check distance';
-    if(d.blocked)return 'Ruled out';
-    if(Number(d.value)>Planner.roadLimit(a))return 'Drive too far';
-    const days=Planner.remaining(p);
-    if(d.arrival&&Planner.travel(a,days,d.arrival.hour).net<days)return 'Too few hours after setup';
-    return [d.value&&Number(d.value)+' km by road',d.arrival&&'Setup by '+clock(d.arrival.hour)].filter(Boolean).join(' · ');
-  }
   function otherDrives(initial){
     if(initial.kind!=='move')return '';
     const choices=initial.alternatives.filter(a=>!a.misses.length);
     if(choices.length===1)return '';
-    const option=a=>{
-      const note=driveNote(a,initial);
+    const days=Planner.remaining(initial);
+    const signed=n=>n>0?'+'+n:String(n);
+    let ranged=false;
+    const option=(a,index)=>{
+      const draft=drafts.get(a.id);
+      const d=draft?.date===leaveDay(initial)?draft:null;
+      const invalid=d&&invalidKm(d.value,a);
+      const km=d?.value?Number(d.value):undefined,hour=d?.arrival?.hour;
+      const result=invalid||d?.blocked?null:Planner.driveEstimate(a,days,km,hour);
+      const range=result?((result.low===result.high?'':signed(result.low)+' to ')+signed(result.high)+' h'):'';
+      if(result&&result.low!==result.high)ranged=true;
+      const caution=!result||!km||result.outcome!=='enough';
+      const status=invalid?'Check distance':d?.blocked?'Ruled out':!result?'Unavailable':
+        result.outcome==='distance'?(km-result.limit)+' km over cutoff':
+        result.outcome==='hours'?'Too few hours after setup':
+        result.outcome==='conditional'?'Set up by '+clock(result.latest):
+        !km?'Check road distance':hour?'Meets tests':'Meets tests even at 5 PM';
+      const road=invalid?'':km?' · <span>'+km+' km by road</span>':' · <span>Road unknown</span>';
+      const setup=hour?'Setup by '+clock(hour):'Setup unknown';
       const shared=choices.some(b=>b!==a&&b.cell===a.cell);
-      return '<button type="button" data-drive="'+esc(a.id)+'">'+esc(a.name)+
-        '<small>'+Math.round(a.km)+' km direct · '+esc(fee(a))+' · +'+a.hoursGained+' h</small>'+
-        (note||shared?'<small>'+[esc(note),shared?'Shares a forecast with another drive':''].filter(Boolean).join(' · ')+'</small>':'')+'</button>';
+      const across=[initial.home.coast,a.coast].sort().join('/')==='Gulf/Pacific';
+      const label=[esc(fee(a)),across?'Opposite coast':'',shared?'Shares a forecast with another drive':''].filter(Boolean).join(' · ');
+      const open=index?'<button type="button" class="drive-row" data-drive="'+esc(a.id)+'">':'<div class="drive-row selected">';
+      return open+'<span class="drive-name">'+(index?'':'<small>Selected</small>')+esc(a.name)+'</span>'+
+        '<span class="drive-gain'+(caution?' caution':'')+'">'+(range?'<span>'+range+'</span> ':'')+'<small>'+status+'</small></span>'+
+        '<small class="drive-data"><span>'+Math.round(a.km)+' km direct</span>'+road+' · <span>Cutoff '+Planner.roadLimit(a)+' km</span>'+
+        '<br><span>'+setup+'</span> · '+label+'</small>'+(index?'</button>':'</div>');
     };
+    const rows=choices.map(option).join('');
     return '<details class="drive-list" id="driveList"><summary>Compare another drive ('+(choices.length-1)+')</summary>'+
-      '<p>Choose a camp that passes the wind tests. Extra hours at 80+ are before travel.</p>'+
-      choices.slice(1).map(option).join('')+
-      '<small>Each drive keeps its own details until you leave this comparison. Only saving changes your plan.</small></details>';
+      '<p><strong>Gain over staying after setup</strong> · Staying gives '+initial.home.hours+' h at 80+. A move needs at least +'+days+' h.</p>'+
+      '<small>'+(ranged?'The low end assumes 5 PM setup, the high end 9 AM. ':'')+
+      'Use destination time and one-way road km. Choose a camp to check its drive.</small>'+rows+
+      '<small>Each drive keeps its own estimates. Only saving changes your plan.</small></details>';
   }
   const fingerprint=(p,model)=>JSON.stringify([p.dates,p.target,model.init,p.options,prefs]);
   function pausePreview(){
@@ -697,6 +710,7 @@ const tripPlanner=(()=>{
     previewed=null;
     const keepHoursOpen=!!route&&$('verdict').querySelector('.day-chart')?.open;
     const keepTestOpen=$('verdict').querySelector('.wind-test')?.open;
+    const keepDrivesOpen=!!route&&$('driveList')?.open;
     const shortTrip=Number($('duration').value)<3;
     if(shortTrip&&$('depart').value==='later'){
       $('depart').value='first';
@@ -752,6 +766,7 @@ const tripPlanner=(()=>{
       $('roadNote').innerHTML='<strong>'+limitText(alt,limit)+'</strong><p>'+note+'</p>';
       if(error){
         $('tripChoice').innerHTML=choice(initial,true,otherDrives(initial));
+        if(keepDrivesOpen&&$('driveList'))$('driveList').open=true;
         $('tripDetail').textContent='';
         return;
       }
@@ -761,6 +776,7 @@ const tripPlanner=(()=>{
     if(p.kind==='unavailable'){$('tripChoice').textContent='';$('tripDetail').textContent=p.reason;return}
     previewed=fingerprint(p,outlook);
     $('tripChoice').innerHTML=choice(p,false,otherDrives(initial));
+    if(keepDrivesOpen&&$('driveList'))$('driveList').open=true;
     const chart=result.querySelector('.day-chart');
     if(chart&&same&&keepHoursOpen)chart.open=true;
     if(p.kind==='watch')offerComparisons(p);

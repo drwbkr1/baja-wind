@@ -1089,3 +1089,43 @@ print("Recovered on the next forecast", total("restored"))
 The original forecast favored 17 moves. Eleven passed with the travel estimates alone, 12 with the forecast update alone and nine with both. You cannot add 11 and 12 to count trips because some passed both individual tests. Two failed only in combination. One failed the original travel test and recovered on the updated forecast.
 
 Change `"50"` to `"100"` and run it again. Which pass count should stay fixed when only the detour changes? The estimates are hypothetical. To find out if moving paid off, what would you want to measure at the camp you left?
+
+## 40. How many drives can we compare?
+
+Imagine choosing between two beaches. A map gives you a road distance to one of them. You can test that drive against staying. Can you tell which of the two drives is shorter?
+
+Use the [weekly counts](summary/road_choices.csv) from the project root. The same drives appear under multiple road and setup assumptions. Pick one setting before adding rows.
+
+```python
+import csv
+
+def read_table(name):
+    with open("research/summary/" + name + ".csv", encoding="utf-8") as stream:
+        return list(csv.DictReader(stream))
+
+starts, profile = "mon", "roads"
+weeks = [r for r in read_table("road_choices")
+         if r["starts"] == starts and r["profile"] == profile and r["setup"] == "12"]
+
+def total(field):
+    return sum(int(r[field]) for r in weeks)
+
+assert len(weeks) == 8
+assert total("candidates") == total("unmatched") + total("disconnected") + total("mapped")
+print("Wind choices and mapped choices", total("candidates"), total("mapped"))
+print("Multiple choices and comparable drives", total("multiple"), total("comparable"))
+if total("comparable"):
+    print("Share with a shorter passing alternative retaining the hours",
+          total("shorter_equal_hours") / total("comparable"))
+else:
+    print("No paired distances available")
+
+support = next(r for r in read_table("road_support")
+               if r["starts"] == starts and r["profile"] == profile)
+assert total("mapped") == int(support["mapped_uses"])
+print("Distinct trips and mapped trips", support["distinct"], support["mapped"])
+```
+
+The 22 wind choices included four mapped drives. The four starts with multiple choices had **zero** paired distances. A percentage here would divide by zero. Across the eight weeks, those four mapped drives covered only two distinct trips.
+
+Change `"mon"` to `"tue-thu"`, then try `"include_tracks"` as the profile. Does adding a mapped drive give you a comparison between two destinations? The [study](road_choices.md) explains why an absent road length stays unknown.

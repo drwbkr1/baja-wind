@@ -1,0 +1,7 @@
+starts,profile,candidates,distinct,unmatched,disconnected,ford_sensitive,mapped,mapped_uses,most_used,precise_mapped
+mon,roads,22,11,1,8,7,2,4,3,0
+mon,include_tracks,22,11,1,8,7,2,4,3,0
+tue-thu,roads,62,15,3,10,7,2,9,6,0
+tue-thu,include_tracks,62,15,2,10,7,3,10,6,0
+all,roads,84,15,3,10,7,2,13,9,0
+all,include_tracks,84,15,2,10,7,3,14,9,0

@@ -140,6 +140,19 @@ const Planner = (W => {
     if(alt.gain<15+roadCost(alt,road))misses.push('road');
     return misses;
   }
+  // Preview one wind-qualified alternative. Never borrow another camp's
+  // distance or setup, or count an unknown setup as a full first day.
+  function driveEstimate(alt,days,km,hour){
+    if(!alt||alt.misses?.length||!Number.isFinite(alt.km)||!Number.isFinite(alt.gain)||
+       (km!==undefined&&(!Number.isSafeInteger(km)||km<minimumRoad(alt)))||
+       (hour!==undefined&&!validHour(hour)))return null;
+    const limit=roadLimit(alt);
+    const late=travel(alt,days,hour??17),early=hour===undefined?travel(alt,days,9):late;
+    if(limit===null||!late||!early)return null;
+    const low=late.net,high=early.net;
+    const outcome=km>limit?'distance':high<days?'hours':low<days?'conditional':'enough';
+    return {limit,low,high,outcome,latest:late.latest};
+  }
   function tests(home,away,cost,start){
     const days=home.daily.length-start;
     const gain=away.daytime-home.daytime;
@@ -775,6 +788,6 @@ const Planner = (W => {
     return result;
   }
   return {defaults,radii,eligible,evaluate,widen,issue,assess,checkMove,destination,valid,validEntry,distance,nearby,searchPoints,boundary,travel,timing,
-    departure,remaining,setupCutoff,readableTest,roadLimit,minimumRoad,daylight,windReview,savedTrip,driveClosed,canTryDrive};
+    departure,remaining,setupCutoff,readableTest,roadLimit,minimumRoad,driveEstimate,daylight,windReview,savedTrip,driveClosed,canTryDrive};
 })(typeof module!=='undefined'?require('./wind.js'):Wind);
 if(typeof module!=='undefined')module.exports=Planner;

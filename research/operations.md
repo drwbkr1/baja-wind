@@ -240,7 +240,11 @@ Choose **Rule out this drive for this comparison** to stay even if the distance 
 
 When at least two camps pass the wind tests at their direct distances, open **Compare another drive** below the score cards. If a road estimate, veto or late setup favors staying, **See other drives** beside the decision opens the same list. You can always save the stay.
 
-Each button shows the direct distance, fee status and extra comfortable hours over staying **before travel**. The count includes drives you already ruled out so you can revisit them. Camps sharing a forecast point with another qualifying destination carry a note. They may have different approaches, with the same modeled weather. Every destination must have a forecast point distinct from your current camp.
+The top row shows your selection. Compare the **gain over staying after setup** with the minimum above the list. A range gives the late and early setup outcomes when the time is unknown. If the move depends on timing, the row shows the last qualifying setup hour in destination time. Each drive has its own road estimate, one-way Daytime cutoff, fee status and setup details. An overlong drive can still have positive hours. The distance test applies separately.
+
+For example, with three comfortable hours here and a two-day window, a move needs at least five comfortable hours after setup. One camp might offer eight before travel but only four after a 1 PM setup, a gain of one. A second camp with six hours before travel could retain five with setup by 10 AM, a gain of two. Check which arrival times are realistic. The [road study](road_choices.md) explains why the atlas leaves road estimates to you.
+
+The count includes drives you already ruled out so you can revisit them. An invalid distance or a veto hides that row’s hour gain. Opposite-coast drives and camps sharing a forecast point with another qualifying destination carry notes. Access can differ even with the same modeled weather. Every destination must have a forecast point distinct from your current camp.
 
 Choose a camp to see its access evidence, forecast and travel tests. **Your selection** identifies it on the card. Switching back restores the distance, setup time and veto you entered for that drive. Changing your current camp, changing departure or starting a new comparison clears these drafts. If a filter change excludes your selection, restore the filter or choose **Return to ranked comparison**. No replacement is selected automatically.
 

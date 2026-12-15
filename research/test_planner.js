@@ -28,6 +28,46 @@ function expect(kind,input) {
   if(kind!=='unavailable')assert.equal(result.target,kind==='move'?'b':'a');
 }
 
+test('alternative gains use setup at that camp and retain the cost of backtracking',()=>{
+  const [sites,model,options]=scenario({a:15,b:(d,h)=>h===9?7:10});
+  const p=P.evaluate(sites,model,{...options,direction:'south'});
+  assert.equal(p.kind,'move');
+  const alt=p.alternatives[0],copy=structuredClone(p);
+  assert.ok(alt.backtrack);
+  const {limit,low,high,outcome,latest}=P.driveEstimate(alt,3);
+  assert.deepEqual([low,high,outcome,latest],[2,3,'conditional',9]);
+  assert.equal(P.driveEstimate(alt,3,limit,9).outcome,'enough');
+  assert.equal(P.driveEstimate(alt,3,limit+1,9).outcome,'distance');
+  assert.deepEqual(P.driveEstimate(alt,3,undefined,10),{limit,low:2,high:2,outcome:'hours',latest:9});
+  for(const km of [1,NaN,'100',null,Infinity,50.5])assert.equal(P.driveEstimate(alt,3,km),null);
+  for(const h of [null,'9',9.5,18])assert.equal(P.driveEstimate(alt,3,limit,h),null);
+  assert.equal(P.driveEstimate({...alt,misses:['road']},3),null);
+  assert.deepEqual(p,copy);
+});
+
+test('compare each wind choice with the exact trip after a day at home',()=>{
+  const [sites,model,o]=scenario({a:14,b:8});
+  const other={...sites[1],lat:30.5,id:'c'};
+  sites.push(other);
+  model.bySite.c=model.bySite.b;
+  const opts={...o,wait:true};
+  const p=P.evaluate(sites,model,opts),n=P.remaining(p);
+  assert.equal(p.alternatives.length,2);
+  assert.equal(n,2);
+  for(const a of p.alternatives){
+    const drive={origin:'a',destination:a.id,date:p.dates[1]};
+    const {limit,low,high}=P.driveEstimate(a,n);
+    assert.deepEqual([low,high],[8,16]);
+    for(const km of [P.minimumRoad(a),limit,limit+1])for(let hour=9;hour<=17;hour++){
+      const estimate=P.driveEstimate(a,n,km,hour);
+      const actual=P.evaluate(sites,model,{...opts,drive,road:{...drive,km,blocked:false},arrival:{...drive,hour}});
+      assert.equal(actual.alternatives[0].id,a.id);
+      assert.equal(estimate.outcome==='enough',actual.kind==='move');
+      assert.deepEqual([estimate.low,estimate.high],[25-hour,25-hour]);
+    }
+  }
+});
+
 test('nearby uses the fixed center regardless of result filters and never mutates the catalog',()=>{
   const [[a,b]]=scenario(), hidden={...b,review:'hold'};
   const sites=[b,a,hidden,{...a,lat:null}], copy=structuredClone(sites);
