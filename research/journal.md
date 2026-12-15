@@ -9,6 +9,14 @@
 5. Collect more independent weather episodes and locations before calibrating the atlas wind examples. The autumn replay had just two changes in which station was calmer. Seek cases with larger changes and simultaneous measurements, then compare comfortable hours after travel against staying.
 6. Compare the assumed detours and setup times in the [second drive study](drive_study.md) with actual trip evidence if it becomes available. Look for cases where camps that share a model point offer different shelter. Keep unverified routes out of operational recommendations.
 
+## 2026-12-15 UTC · Stage 25 · Returning to a saved forecast
+
+**Finding.** After a simulated two-day sleep the open atlas still showed three ranked picks until the next timer check. On reload, selecting the historical partial day brought back a reference to today.
+
+**Change.** The [forecast status](operations.md#checking-a-saved-forecast) checks the clock when the tab returns. A reminder at 18 hours follows the full-run eligibility schedule. The existing 24-hour cutoff and immediate pause on a recorded failure still apply. The map dates its station layer separately. The [Python exercise](learning.md#26-how-old-is-a-forecast-downloaded-an-hour-ago) separates model age from download age.
+
+**Checks.** In an offline browser, simulated clock changes covered the update reminder, cutoff, expiry and a clock correction within one hour. A saved move survived each transition. A separate test kept a new leader from replacing a plan and flagged a large deterioration. The map and timing display fit widths from 320 to 1440 pixels. The browser cannot confirm that a newer file exists. Verifying unattended collection remains open.
+
 ## 2026-12-15 UTC · Stage 24 · Checking the coastal station labels
 
 **Finding.** The San Quintín weather chart places SNQL 503.01 km from its download catalog position, about 30 metres from the Santa Rosalía catalog entry. The [metadata review](coastal_identity.md) shows how the two positions connect to different research groups. The existing 13 qualifying windows measure timing overlap between two channels. Ensenada remains a candidate for a future comparison. None of these channels enters scoring or the atlas.

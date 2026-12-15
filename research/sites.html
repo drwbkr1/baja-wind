@@ -33,7 +33,28 @@ article{padding:20px}p{margin:6px 0 11px}a{color:#146458;text-underline-offset:3
 .dot{display:inline-block;border-radius:50%;width:10px;height:10px;margin-right:4px}
 #legend{margin:13px 0;gap:16px;font-size:13px}
 .note{border-top:1px solid #cfdad6;padding-top:12px;font-size:13px;color:#44605d}
-#edition{display:block;text-align:right;color:#17675a;font-size:14px;font-weight:650}
+#fileStatus{text-align:right}
+#edition{color:#17675a;font-size:14px;font-weight:650;padding:6px 10px;border-color:#adc9be}
+#edition:after{content:"";display:inline-block;width:6px;height:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-3px) rotate(45deg);margin-left:10px}
+#edition[aria-expanded=true]:after{transform:rotate(225deg)}
+#edition.warn{border-color:#dab78c}
+#meta{display:block;margin-top:3px}
+#timing{font-size:14px;padding:12px 16px;border:1px solid #c4d1ca;border-radius:12px;background:#fffefa}
+#timing dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin:0 0 10px}
+#timing dl[hidden]{display:none}
+#timing dt{font-size:12px;color:#476662}
+#timing dd{font-weight:650;margin:0;font-variant-numeric:tabular-nums}
+#timing p:last-child{margin-bottom:0}
+#timing code{overflow-wrap:anywhere}
+@media(max-width:630px){
+ #fileStatus{width:100%;text-align:left}
+ #meta{display:none}
+ #edition{width:100%;min-height:40px}
+ #timing dl{display:block}
+ #timing dl div{display:flex;align-items:baseline;justify-content:space-between;gap:4px;flex-wrap:wrap}
+ #timing dd{font-size:13px}
+ #timing code{display:block;font-size:12px;margin-top:5px}
+}
 #edition.warn,.wind-warning{color:#9e411d;background:#fcf0dd;padding:6px;border-radius:7px}
 #list .forecast-line{font-size:13px;color:#075e58;font-weight:650;margin-top:6px}
 #list .forecast-line i{color:#a64c27;font-style:normal}
@@ -286,7 +307,18 @@ button.from-here{padding:4px 8px;color:#116458;background:#edf4ee;margin:6px 0 0
 </style>
 <main>
 <header><div><div class="kicker">BAJA WIND &nbsp; / &nbsp; PRIVATE FIELD GUIDE</div><h1>Campsite atlas</h1></div>
-<div><span id="edition"></span><small id="meta"></small></div></header>
+<div id="fileStatus"><button id="edition" aria-expanded="false" aria-controls="timing"></button><small id="meta"></small></div></header>
+<section id="timing" hidden aria-label="Forecast timing and updates">
+<dl id="runTimes">
+ <div><dt>IFS 9 km run</dt><dd id="runTime"></dd></div>
+ <div><dt>Download complete</dt><dd id="downloadTime"></dd></div>
+ <div><dt>Next run eligible</dt><dd id="newerTime"></dd></div>
+ <div><dt>24-hour cutoff</dt><dd id="pauseTime"></dd></div>
+</dl>
+<strong id="timingNote"></strong>
+<p>This page works offline. Reload the file after the next successful update. If you copied it to another device, open the updated copy there.</p>
+<p>To retry, wait until you’re online and any update has finished. Run this in the project folder on your computer. <code>python research/sites.py --refresh</code></p>
+</section>
 <section id="trip" aria-label="Stay or move">
 <svg viewBox="0 0 36 36" class="trip-icon" aria-hidden="true" stroke="currentColor" stroke-width="1.8" fill="none"><circle cx="18" cy="18" r="15"/><path d="M23.8 9.4L20 20l-10 6.6 5-12Z"/><path d="M23.8 9.4L20 20l-5-5.4Z" fill="currentColor"/></svg>
 <div class="trip-copy" aria-live="polite"><strong id="tripTitle">Stay or move?</strong><small id="tripStatus"></small></div>
@@ -318,7 +350,7 @@ button.from-here{padding:4px 8px;color:#116458;background:#edf4ee;margin:6px 0 0
 <div class="grid">
 <section id="map"><svg viewBox="0 0 540 690" id="geo" aria-label="Baja overview with selectable campsite leads"></svg>
 <div id="tools"><button id="minus" aria-label="Zoom out">−</button><button id="plus" aria-label="Zoom in">+</button><button id="fit">Fit</button></div>
-<label id="layer"><input type="checkbox" id="wx"> Recent wind stations</label></section>
+<label id="layer"><input type="checkbox" id="wx"> Wind stations <span id="stationDate"></span></label></section>
 <section id="panel"><div id="count" aria-live="polite"></div><div id="list"></div></section>
 <article id="detail" aria-live="polite"></article>
 </div>
@@ -371,12 +403,39 @@ try{
  prefs=Wind.settings(JSON.parse(localStorage.getItem(profileKey)));
  canStore=true;
 }catch{} // Offline file viewers may disable browser storage.
-let outlook=Wind.build(forecast,sites,Date.now(),prefs),day=1,tab=forecast?'wind':'about',weekView='comfort';
+let outlook=Wind.build(forecast,sites,Date.now(),prefs),day=1,tab=outlook.init!=null?'wind':'about',weekView='comfort';
+function showForecastTiming(open){
+ $('timing').hidden=!open;
+ $('edition').setAttribute('aria-expanded',String(open));
+}
+$('edition').onclick=()=>showForecastTiming($('timing').hidden);
 function edition(){
- $('edition').textContent=outlook.message;
- $('edition').classList.toggle('warn',outlook.warning);
+ const {status,message,age,init,fetched,next,pause,warning}=outlook;
+ const stamp=t=>new Date(t).toISOString().slice(0,16).replace('T',' ')+' UTC';
+ $('edition').textContent=message+' · '+(warning?'What to do':age+' h old');
+ $('edition').setAttribute('aria-label',$('edition').textContent+' · Forecast timing and updates');
+ $('edition').classList.toggle('warn',warning||status==='due');
+ $('runTimes').hidden=init==null;
+ if(init!=null){
+  $('runTime').textContent=stamp(init);
+  $('downloadTime').textContent=stamp(fetched);
+  $('newerTime').textContent=stamp(next);
+  $('pauseTime').textContent=stamp(pause);
+ }
+ $('timingNote').textContent={
+  current:'Forecast age starts at the model run. Picks and new plans pause after 24 hours or if an update fails.',
+  due:'A newer forecast may be available. Reload to check the file. Picks and new plans pause at the cutoff.',
+  failed:'The update failed. The last complete forecast is available for reference only.',
+  old:'This run is '+age+' hours old. Only the dates saved with this forecast are shown.',
+  expired:'All forecast hours have passed. Use the map and access notes until the next update.',
+  clock:'The download appears to be in the future. Check the device date, time and time zone first.',
+  missing:'This file has no forecast. The map and campsite notes still work.',
+  invalid:'The forecast timing or coverage is incomplete. Rebuild from a complete run.'
+ }[status];
 }
 edition();
+$('layer').hidden=!Object.keys(stations).length;
+$('stationDate').textContent='· '+asof.slice(0,10)+' UTC';
 $('meta').textContent=sites.length+' locations · Sources checked '+sites.map(s=>s.checked_on).sort().at(-1);
 $('legend').innerHTML='<span>①–③ Wind picks</span>'+Object.values(fees).map(([n,c])=>'<span>'+dot(c)+n+'</span>').join('')+'<span>○ Area pin &nbsp; ● Site pin &nbsp; + Station</span>';
 let land='';
@@ -468,9 +527,9 @@ function updatePicks(){
 function compare(){
  updatePicks();
  $('count').textContent=visible.length+' of '+sites.length+' locations';
- if(!forecast)return;
+ if(outlook.init==null)return;
  const label=document.createElement('small');
- label.textContent=day?'Daytime wind & gust · Comfort out of 100':(outlook.stale?'Saved hours':'Remaining hours')+' · peak gust · mph';
+ label.textContent=day?(outlook.warning?'Saved scores only · ':'')+'Daytime wind & gust · Comfort out of 100':(outlook.warning?'Saved hours':'Remaining hours')+' · peak gust · mph';
  $('count').append(label);
  for(const b of $('list').children){
   const d=outlook.bySite[b.dataset.id]?.days[day];
@@ -493,6 +552,7 @@ function showTab(which){
 }
 function displayWind(){
  if(!selected)return;
+ if($('fromHere'))$('fromHere').hidden=outlook.warning;
  Wind.show($('wind'),outlook,selected,day,chosen=>{
   day=chosen;compare();draw();displayWind();
   $('wind').querySelector('[data-day="'+day+'"]')?.focus({preventScroll:true});
@@ -500,9 +560,9 @@ function displayWind(){
   weekView=view;displayWind();
   $('wind').querySelector('[data-view="'+view+'"]').focus({preventScroll:true});
  },openSettings);
- if(outlook.warning){
+ if(outlook.warning&&outlook.bySite[selected.id]){
   const note=document.createElement('div');note.className='wind-warning';
-  note.textContent=outlook.stale?'Saved outlook only. Check the forecast date before using it.':'Update failed. Showing the last saved forecast.';
+  note.textContent=outlook.message+' · Saved outlook only. Check the dates before using it.';
   $('wind').prepend(note);
  }
 }
@@ -516,7 +576,7 @@ function previewScores(){
  $('weightValue').value=p.daytime+'%';
  const d=Wind.build(forecast,[selected],Date.now(),p).bySite[selected.id].days[day||1];
  const c=d.comfort;
- $('preview').innerHTML='<strong>'+esc(selected.name)+' · '+d.month+' '+d.day+'</strong>'+
+ $('preview').innerHTML='<strong>'+esc(selected.name)+' · '+(outlook.warning?'Saved · '+d.date:d.month+' '+d.day)+'</strong>'+
   '<b class="daytime">Daytime '+Wind.num(c.daytime)+'</b><b class="general">General '+Wind.num(c.general)+'</b>'+
   '<small>Other hours score '+Wind.num(c.other)+' and count for '+(100-p.daytime)+'%.</small>';
 }
@@ -560,7 +620,7 @@ function choose(s,move=false){
  (s.precision==='area'?'<p class="area-warning">Confirm the van entrance and overnight parking separately.</p>':'')+
  s.lat.toFixed(5)+', '+s.lon.toFixed(5)+' · '+link('https://www.google.com/maps/search/?api=1&query='+s.lat+','+s.lon,s.precision==='area'?'View area':'View map')+
  '<h3>Overnight evidence</h3><p>'+esc(s.overnight_evidence)+'</p><h3>Fees</h3><p>'+esc(s.fee_detail)+'</p>'+
- (s.nearest_recent?'<h3>Nearest station with recent readings</h3>'+esc(stations[s.nearest_recent].name)+' · '+s.station_km+' km<br><small>As of '+asof.slice(0,10)+' UTC. Exposure may differ.</small>':'')+
+ (s.nearest_recent?'<h3>Nearest station in this snapshot</h3>'+esc(stations[s.nearest_recent].name)+' · '+s.station_km+' km<br><small>Recent readings at the '+asof.slice(0,16).replace('T',' ')+' UTC check. Exposure may differ.</small>':'')+
  '<h3>Source notes</h3><small>Checked '+esc(s.checked_on)+'</small>'+urls.map((u,i)=>'<div>'+link(u,new URL(u).hostname.replace(/^www\./,''))+(i?'':' · '+esc(s.source_date))+'</div>').join('')+'</div>';
  for(const b of $('tabs').children)b.onclick=()=>showTab(b.dataset.tab);
  if($('fromHere'))$('fromHere').onclick=()=>tripPlanner.edit(s.id);
@@ -627,16 +687,18 @@ function loadAtlas(){
 }
 window.addEventListener('hashchange',loadAtlas);
 loadAtlas();
-// A saved page may stay open overnight. Re-evaluate local dates and freshness each hour.
-let lastHour=Math.floor(Date.now()/3600000);
-function refreshScores(){
- outlook=Wind.build(forecast,sites,Date.now(),prefs);edition();compare();draw();displayWind();
+function refreshScores(now=Date.now()){
+ outlook=Wind.build(forecast,sites,now,prefs);edition();compare();draw();displayWind();
+ if($('preferences').open)previewScores();
  tripPlanner.refresh();
 }
-setInterval(()=>{
- const hour=Math.floor(Date.now()/3600000);
- if(hour!==lastHour){
-  lastHour=hour;refreshScores();
- }
-},60000);
+// Suspended tabs can miss timer ticks. A clock correction can change status within an hour.
+function checkClock(){
+ const now=Date.now(),current=Wind.freshness(forecast,now);
+ if(current.hour!==outlook.hour||current.status!==outlook.status)refreshScores(now);
+}
+setInterval(checkClock,60000);
+window.addEventListener('pageshow',checkClock);
+window.addEventListener('focus',checkClock);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkClock()});
 </script></html>

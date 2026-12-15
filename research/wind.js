@@ -72,20 +72,43 @@ const Wind = (() => {
     return {mean:speed.length ? speed.reduce((a,b)=>a+b)/speed.length : null,
       peak:gust.length ? Math.max(...gust) : null};
   }
+  // Match outlook.eligible_run. A newer full run becomes eligible after 12 + 6 hours.
+  // This file cannot tell whether another download actually succeeded.
+  function freshness(fc,clock) {
+    const hour=Math.floor(clock/HOUR);
+    if(!fc)return {hour,status:'missing',message:'No saved forecast',warning:true};
+    function timestamp(s) {
+      if(typeof s!=='string')return NaN;
+      const t=Date.parse(s);
+      // Round-trip UTC to reject impossible dates that a browser might normalize.
+      return Number.isFinite(t)&&new Date(t).toISOString()===s.replace(/(\d\d:\d\d:\d\d)Z$/,'$1.000Z')?t:NaN;
+    }
+    const init=timestamp(fc.init),fetched=timestamp(fc.fetched);
+    const next=init+18*HOUR,pause=init+24*HOUR;
+    if(!Number.isFinite(init)||init%HOUR!==0||!Number.isFinite(fetched)||fetched<init||fetched>=pause||
+       fc.hours!==216||!fc.data||!Object.keys(fc.data).length)
+      return {hour,status:'invalid',message:'Incomplete forecast',warning:true};
+    const badClock=!Number.isFinite(clock)||clock<fetched-300000;
+    const age=badClock?null:Math.floor((clock-init)/HOUR);
+    const status=badClock?'clock':age>=fc.hours?'expired':clock>=pause?'old':
+      fc.failed?'failed':clock>=next?'due':'current';
+    const message={clock:'Check device time',expired:'Expired forecast',old:'Old forecast',
+      failed:'Refresh failed',due:'Check for update',current:'IFS 9 km'}[status];
+    return {hour,status,message,age,init,fetched,next,pause,warning:status!=='current'&&status!=='due',
+      stale:badClock||clock>=pause};
+  }
   function build(fc,sites,clock=Date.now(),profile=defaults) {
-    if(!fc)return {bySite:{},message:'No saved forecast',warning:true};
+    const timing=freshness(fc,clock);
+    const {init,fetched,stale}=timing;
+    if(init==null)return {...timing,bySite:{}};
     const prefs=settings(profile);
-    const init=Date.parse(fc.init), fetched=Date.parse(fc.fetched);
-    const badClock=clock<fetched-300000;
-    const age=(clock-init)/HOUR;
-    const stale=age>=24||badClock;
     const anchor=stale?fetched:Math.max(clock,fetched);
     const first=Math.floor((anchor-init)/HOUR);
     const bySite={}, dates={}, groups=new Map();
     const times=Array.from({length:fc.hours-first},(_,i)=>init+(i+first)*HOUR);
     for(const s of sites) {
       const g=fc.data[s.id];
-      if(!g)continue;
+      if(!g||![g.speed,g.gust,g.direction].every(values=>Array.isArray(values)&&values.length===fc.hours))continue;
       const key=g.lat+','+g.lon;
       if(!groups.has(key))groups.set(key,[]);
       groups.get(key).push(s.name);
@@ -108,18 +131,16 @@ const Wind = (() => {
       }
       bySite[s.id]={days:days.slice(0,8),extraDate:days[8],km:g.km,cell:key,shares:groups.get(key)};
     }
-    const reason=badClock?'Check device time':age>=fc.hours?'Expired forecast':stale?'Old forecast':
-      fc.failed?'Refresh failed':'';
-    const message=(reason?reason+' · ':'')+'IFS 9 km · '+fc.init.slice(0,10)+' · '+fc.init.slice(11,16)+' UTC';
-    return {bySite,message,warning:!!reason,stale,fetched,init,prefs};
+    return {...timing,bySite,prefs};
   }
 
   const camping = s=>s.kind==='campground'||s.kind==='dispersed';
   const free = s=>['free_verified','free_reported'].includes(s.fee_status);
   const freeBeach = s=>s.shore==='beach'&&free(s)&&camping(s)&&s.review==='check_local';
   function shortlist(sites,model,day,metric) {
+    if(model.stale||model.warning)return {picks:[],reason:'Top picks paused. '+(model.status==='clock'?
+      'Check your device date and time.':model.init!=null?'Scores are for saved dates only.':'Browse campsite details until a forecast is available.')};
     if(!day)return {picks:[],reason:'Choose a full day to compare comfort. Today has hourly scores only.'};
-    if(model.stale||model.warning)return {picks:[],reason:'Top picks paused. Refresh the forecast to compare current conditions.'};
     const candidates=sites.filter(s=>camping(s)&&s.review==='check_local'&&
       Number.isFinite(model.bySite[s.id]?.days[day]?.comfort[metric]));
     if(!candidates.length)return {picks:[],reason:'No eligible camping spots in these results. Try changing a filter.'};
@@ -194,7 +215,7 @@ const Wind = (() => {
       return '<button data-day="'+(i+1)+'" aria-pressed="'+(offset===i+1)+'" aria-label="'+d.date+', '+description+'">'+
         '<span>'+d.weekday+'</span><small>'+d.day+'</small><b>'+first+'</b><em>'+second+'</em></button>';
     }).join('');
-    const prior=model.stale?'Saved remainder':'Rest of today';
+    const prior=model.stale?'Saved hours':'Rest of today';
     const peak=summary(hours).peak;
     panel.innerHTML='<div class="forecast-title"><strong>Seven-day outlook</strong><div class="switch" role="group" aria-label="Week display">'+
       '<button data-view="comfort" aria-pressed="'+scores+'">Comfort</button><button data-view="wind" aria-pressed="'+!scores+'">Wind</button></div></div>'+
@@ -203,7 +224,7 @@ const Wind = (() => {
       (scores?'<div class="forecast-key scores"><span>Daytime</span><span>General</span><small>0–100 · higher is calmer</small></div>':
         '<div class="forecast-key"><span>Daytime mean</span><span>Peak gust</span><small>9 AM – 5 PM · mph</small></div>')+
       '<div class="week '+(scores?'scores':'')+'">'+cards+'</div>'+
-      '<div class="day-label"><strong>'+day.weekday+', '+day.month+' '+day.day+'</strong><small>'+(offset?'Full day':'Remaining hours')+' · peak gust '+num(peak)+' mph</small></div>'+
+      '<div class="day-label"><strong>'+day.weekday+', '+(model.stale?day.date:day.month+' '+day.day)+'</strong><small>'+(offset?'Full day':model.stale?'Saved hours':'Remaining hours')+' · peak gust '+num(peak)+' mph</small></div>'+
       breakdown(day,offset===0)+
       '<div class="forecast-key"><span>Wind</span><span>Gust</span><small>mph · '+offsets+' · '+hours.length+(hours.length===1?' hour':' hours')+'</small></div>'+
       (axes?chart(hours,axes)+'<div class="readout" aria-live="polite"></div>'+
@@ -214,7 +235,7 @@ const Wind = (() => {
       (fc.shares.length>1?' · Shared by '+fc.shares.length+' locations':'')+'</div>'+
       '<details class="method"><summary>Forecast source and limits</summary>'+
       '<p>10 m wind from <a href="https://open-meteo.com/en/docs/ecmwf-api" target="_blank" rel="noopener">ECMWF IFS via Open-Meteo</a>. Saved '+new Date(model.fetched).toISOString().slice(0,16).replace('T',' ')+' UTC.</p>'+
-      '<p>Daytime uses eight hourly samples from 9 AM through 4 PM. General also includes the other hours of the same date. The first button covers the remaining local hours, including the current hour. Gust values cover the preceding three hours. Direction is where the wind comes from.</p>'+
+      '<p>Daytime uses eight hourly samples from 9 AM through 4 PM. General also includes the other hours of the same date. The first button starts at the '+(model.stale?'hour the forecast was saved':'current local hour')+'. Gust values cover the preceding three hours. Direction is where the wind comes from.</p>'+
       '<p>Times beyond model hour 90 include interpolation. The model uses 3-hour steps, then 6-hour steps beyond hour 144. Regional guidance may miss local shelter.</p>'+
       '<p>Modified ECMWF data · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></p></details>';
     for(const b of panel.querySelectorAll('[data-day]'))b.onclick=()=>onDay(Number(b.dataset.day));
@@ -239,7 +260,7 @@ const Wind = (() => {
     };
     pick(offset===0?0:Math.max(0,hours.findIndex(h=>h.hour===12)));
   }
-  return {build,show,num,direction,local,defaults,settings,scoreHour,comfort,comfortCutoff,stretches,hourLabel,
+  return {freshness,build,show,num,direction,local,defaults,settings,scoreHour,comfort,comfortCutoff,stretches,hourLabel,
     camping,freeBeach,shortlist};
 })();
 if(typeof module!=='undefined')module.exports=Wind;

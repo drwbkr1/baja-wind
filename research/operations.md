@@ -236,12 +236,30 @@ Run `python research/sites.py --refresh` to update the forecast, station overlay
 
 Open or reload `data/sites/index.html` in a browser. The map, forecasts and details work offline. External references and map links need internet access. The companion `campsites.geojson` uses longitude then latitude and includes the nearest recent station by great-circle distance at build time. The archive collector never reads the site list.
 
-- **Timing.** The atlas requests the latest 00 or 12 UTC [ECMWF IFS run](https://open-meteo.com/en/docs/single-runs-api) at least six hours old. The shorter cycles cannot cover the whole week. The 216 hourly values start at initialization, allowing time for publication and local calendar boundaries. The heading shows the model run in UTC. The source section shows when it was saved.
+- **Timing.** The atlas requests the latest 00 or 12 UTC [ECMWF IFS run](https://open-meteo.com/en/docs/single-runs-api) at least six hours old. The shorter cycles cannot cover the whole week. The 216 hourly values start at initialization, allowing time for publication and local calendar boundaries. Open the forecast age at the top of the atlas for the run and download times in UTC.
 - **Comparison.** Select any day in the wind panel. The list shows the mean 10 m speed and highest gust value among the eight hourly samples from 9 AM through 4 PM in each site's time zone. The separate button for today includes every hour from the current hour through 11 PM. BC uses America/Tijuana and BCS uses America/Mazatlan. Local dates may differ around midnight. Speeds are in mph. The hourly table gives wind direction as the bearing it comes from. Forecasts leave access flags unchanged.
 - **Resolution.** The [IFS product](https://open-meteo.com/en/docs/ecmwf-api) reports gusts over the preceding three hours. A gust can therefore reflect conditions before the selected period. The provider interpolates the hourly timeline from coarser steps beyond hour 90. The atlas displays the distance to the chosen land grid point and flags shared grid points. A 9 km forecast can miss wind shelter at individual sites. The station overlay is for context only.
 - **Recovery.** The private `data/sites/forecasts` folder holds compressed responses, request URLs, timestamps and SHA-256 checksums. Repeated calls reuse valid snapshots. A failed refresh returns a nonzero exit code and shows a warning with the last valid matching snapshot. Without a matching snapshot the failed refresh leaves the previous atlas in place. At 24 hours after initialization, the page flags the saved outlook and preserves the original dates. Reload after the next successful refresh to see new values.
 
 Private downloads, site coordinates, the map, SQLite files and future trip logs stay outside Git. Only the generic tools, methods and previously published aggregate pilot results are tracked.
+
+### Checking a saved forecast
+
+The age at the top counts whole hours since the IFS run started. Open it to see when the last batch arrived, when the next full run becomes eligible and when comparisons pause. The station layer shows its own UTC check date. Each camp's hourly chart uses local time.
+
+| What you see | What it means |
+| --- | --- |
+| IFS 9 km | The file is within the first 18 hours of this run. |
+| Check for update | The following run starts 12 hours later and becomes eligible after another six hours. A download may still be pending. The existing rankings and plan checks continue until the cutoff. |
+| Refresh failed | The file records an unsuccessful update. Browse the saved forecast for reference. New comparisons and forecast checks pause immediately. |
+| Old forecast | At 24 hours the atlas pauses rankings and new plans. The calendar goes back to the dates saved at download. Check the year and date on the selected day. |
+| Expired forecast | All 216 hours have passed. The forecast is historical. |
+| Check device time | The download appears more than five minutes in the future. Check the device date, time and time zone. |
+| No saved forecast or Incomplete forecast | Use the map and access notes until a complete forecast can be loaded. |
+
+An open tab checks the hour and forecast status once a minute, on focus and when the browser restores or shows the page. These checks read the device clock and the file already open. Reload after a successful update to see a newer forecast. If you carried a copy on a phone, replace it with the updated copy. Browser storage can depend on the file location. Keep the same location and browser when possible.
+
+If a comparison expires while you edit, the atlas removes the save action. Your existing decision and any recorded warning stay available. A scheduled review or access change may still need attention while wind checks are paused.
 
 ### Interrupted forecast downloads
 

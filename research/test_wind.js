@@ -79,6 +79,71 @@ test('fresh window rolls at local midnight and old snapshots retain actual dates
   }
 });
 
+test('a later download never resets the run age or the next full-run check',()=>{
+  for(const utc of [0,12]){
+    const init=Date.UTC(2026,11,31,utc);
+    const fc={...example(),init:new Date(init).toISOString(),fetched:new Date(init+17*HOUR).toISOString()};
+    const next=init+18*HOUR,pause=init+24*HOUR;
+    for(const [clock,status,age,warning] of [[next-1,'current',17,false],[next,'due',18,false],
+        [pause-1,'due',23,false],[pause,'old',24,true],[init+216*HOUR-1,'old',215,true],
+        [init+216*HOUR,'expired',216,true]]){
+      const m=Wind.freshness(fc,clock);
+      assert.deepEqual([m.status,m.age,m.warning,m.next,m.pause],[status,age,warning,next,pause]);
+    }
+    const late=Wind.build({...fc,fetched:new Date(pause-1000).toISOString()},sites,pause);
+    assert.equal(late.status,'old');
+    assert.equal(late.bySite.north.days[0].hours[0].lead,23);
+  }
+});
+
+test('a device time correction can restore the forecast within one clock hour',()=>{
+  const fc=example(),saved=Date.parse(fc.fetched);
+  const early=Wind.freshness(fc,saved-300001),ok=Wind.freshness(fc,saved-300000);
+  assert.equal(early.hour,ok.hour);
+  assert.equal(early.status,'clock');
+  assert.equal(early.age,null);
+  assert.equal(ok.status,'current');
+  assert.equal(ok.warning,false);
+});
+
+test('reject missing, truncated or contradictory run metadata before building a calendar',()=>{
+  const fc=example();
+  assert.equal(Wind.build(null,sites).status,'missing');
+  for(const changed of [{init:'2026-12-14T12:00:00'},{init:'2026-12-14T12:01:00Z'},
+      {fetched:0},{fetched:'2026-12-14T11:59:59Z'},{fetched:'2026-12-15T12:00:00Z'},
+      {init:'2026-02-30T00:00:00Z',fetched:'2026-03-02T10:00:00Z'},{hours:215},{data:null},{data:{}}]){
+    const m=Wind.build({...fc,...changed},sites,Date.parse(fc.fetched));
+    assert.equal(m.status,'invalid');
+    assert.equal(m.warning,true);
+    assert.deepEqual(m.bySite,{});
+  }
+});
+
+test('an incomplete site series cannot break the rest of the offline atlas',()=>{
+  for(const damage of [{speed:null},{gust:[0]},{direction:undefined}]){
+    const fc=example();
+    Object.assign(fc.data.north,damage);
+    const model=atCapture(fc);
+    assert.equal(model.bySite.north,undefined);
+    assert.equal(model.bySite.south.days.length,8);
+    assert.equal(model.warning,false);
+  }
+});
+
+test('the partial date never hides a pause or describes historical hours as today',()=>{
+  const fc=example(),init=Date.parse(fc.init);
+  for(const [status,age] of [['failed',18],['clock',9],['old',24],['expired',216]]){
+    const m=Wind.build({...fc,failed:status==='failed'},sites,init+age*HOUR);
+    assert.equal(m.status,status);
+    for(const day of [0,1,7]){
+      const result=Wind.shortlist(sites,m,day,'daytime');
+      assert.match(result.reason,/paused/);
+      assert.doesNotMatch(result.reason,/today/i);
+      assert.deepEqual(result.picks,[]);
+    }
+  }
+});
+
 function calm(date) {
   const fc=example(date);
   for(const cell of Object.values(fc.data)){

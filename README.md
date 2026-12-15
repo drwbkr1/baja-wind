@@ -2,6 +2,8 @@
 
 Can a seven-day wind forecast help a van camper choose between a few days here and a few days farther down the Baja California peninsula?
 
+**Stage 25 · Is this forecast still useful?** Open the [forecast age](research/operations.md#checking-a-saved-forecast) at the top of the atlas. After 18 hours a newer run may be available. At 24 hours the atlas pauses rankings and new plans. Returning to a sleeping tab checks the clock again. The map and your saved decision remain available offline. [Try a late download in Python](research/learning.md#26-how-old-is-a-forecast-downloaded-an-hour-ago).
+
 **Stage 24 · Which station is this?** The [coastal metadata check](research/coastal_identity.md) found two positions 503 km apart for the San Quintín weather channel. That changes which stations count as nearby. Ensenada's position agrees across the reviewed pages, but measurement details and reuse terms still need confirmation. [Compare the three entries in Python](research/learning.md#25-is-a-missing-location-a-match).
 
 **Stage 23 · How often does a second drive hold up?** In the [autumn replay](research/drive_study.md), 17 Monday comparisons favored moving within 100 km. Four had another wind-qualified camp. With a hypothetical 50 km detour and noon setup, two had a passing second drive. One still qualified in the next forecast. [See the figure](research/summary/drives.svg) or [try the Python exercise](research/learning.md#24-would-another-drive-still-qualify). The camper still chooses whether to compare another drive.

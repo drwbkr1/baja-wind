@@ -723,3 +723,32 @@ for row in rows:
 ENSB has a gap of 0.0 km, SNQL has 503.01 km and STRB has no chart position. What would happen if we replaced missing values with zero? We would turn an unanswered question into apparent agreement.
 
 SNQL's chart falls near a different reference group. If we used that point to extract terrain or decide which stations to hold out together, the same measurements could enter a different geographic test. For now we can count simultaneous timestamps in the two archives and leave the instrument location unresolved. [Read the review](coastal_identity.md).
+
+## 26. How old is a forecast downloaded an hour ago?
+
+Suppose the van was offline most of the day. A midnight forecast finished downloading at 17 UTC. At 18 UTC, should the atlas suggest checking for an update? Try these example times with Python's standard library.
+
+```python
+from datetime import datetime, timedelta, timezone
+
+run = datetime(2026, 12, 31, tzinfo=timezone.utc)
+hour = timedelta(hours=1)
+download = run + 17 * hour
+next_check = run + 12 * hour + 6 * hour
+cutoff = run + 24 * hour
+
+for now in [download, next_check, cutoff]:
+    run_age = (now - run) // hour
+    file_age = (now - download) // hour
+    if now >= cutoff:
+        action = "pause comparisons"
+    elif now >= next_check:
+        action = "check for an update"
+    else:
+        action = "compare camps"
+    print(now.isoformat(), run_age, file_age, action)
+```
+
+At 18 UTC the file is one hour old and the run is 18 hours old. The noon run has reached the six-hour waiting period. Only a successful download can confirm it is available. At midnight the file is seven hours old and the model run is 24 hours old, so comparisons pause.
+
+Change the download to 16 UTC. Which output column changes? Try a noon run as well. The [atlas](operations.md#checking-a-saved-forecast) uses these same time differences across midnight and the new year. A recorded refresh failure pauses comparisons earlier.

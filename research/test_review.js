@@ -26,6 +26,24 @@ function start(wind={},opts={}){
 const run=(entry,cycle,wind={},prefs,now=issued+cycle*12*HOUR)=>
   P.assess(entry,camps,build(cycle,now,wind,prefs),now);
 
+test('an eligible refresh keeps the decision active until cutoff, then pauses without replacing it',()=>{
+  const entry=start(),copy=structuredClone(entry);
+  for(const [hours,status,held] of [[18,'due',true],[23,'due',true],[24,'old',false],[36,'old',false]]){
+    const now=base+hours*HOUR,model=build(0,now);
+    assert.equal(model.status,status);
+    assert.equal(W.shortlist(camps,model,1,'daytime').picks.length>0,held);
+    assert.equal(P.evaluate(camps,model,{origin:'a'}).kind!=='unavailable',held);
+    const review=P.assess(entry,camps,model,now);
+    assert.equal(review.state,held?'held':'paused');
+    assert.deepEqual(review.entry,copy);
+  }
+  const refreshed=run(entry,2,{c:1});
+  assert.equal(refreshed.state,'held');
+  assert.deepEqual(refreshed.entry.plan,copy.plan);
+  assert.equal(run(entry,2,{b:24}).state,'worse');
+  assert.deepEqual(entry,copy);
+});
+
 test('a new leader never replaces the decision, even when preferences and dates change',()=>{
   const entry=start(),copy=structuredClone(entry);
   assert.equal(entry.plan.target,'b');

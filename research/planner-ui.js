@@ -55,6 +55,15 @@ const tripPlanner=(()=>{
     $('trip').classList.toggle('limited',!!last&&noComfort(last.plan));
     const title=$('tripTitle'),status=$('tripStatus'),open=$('tripButton');
     if(!last){
+      if(!invalid&&outlook.warning){
+        $('trip').dataset.state='paused';
+        title.textContent='New plans paused';
+        status.textContent=outlook.status==='clock'?'Check the device clock before comparing camps.':
+          'You can still browse the map and access notes. Reopen an updated atlas to compare camps.';
+        open.textContent='Forecast details';
+        assessment=review=null;
+        return;
+      }
       $('trip').dataset.state=invalid?'paused':'empty';
       title.textContent='Stay or move?';
       status.textContent=invalid?'Saved plans could not be read. Clear them to start a new comparison.':
@@ -517,6 +526,11 @@ const tripPlanner=(()=>{
       '<small>Each drive keeps its own details until you leave this comparison. Only saving changes your plan.</small></details>';
   }
   const fingerprint=(p,model)=>JSON.stringify([p.dates,p.target,model.init,p.options,prefs]);
+  function pausePreview(){
+    const result=$('verdict');
+    result.textContent='New plans paused. '+$('timingNote').textContent;
+    result.dataset.paused='true';
+  }
   function refresh(){
     const state=assessment?.state;
     check();
@@ -526,16 +540,18 @@ const tripPlanner=(()=>{
       else if($('windReview'))$('windReview').innerHTML=warningDetail(history[0],review);
       return;
     }
+    if(outlook.warning){previewed=null;resetDrives();pausePreview();return}
+    if($('verdict').dataset.paused){compareAgain();return}
     if(!previewed&&!route)return;
     // Do not leave yesterday's scores on screen or silently advance the trip.
     const p=Planner.evaluate(sites,outlook,previewed?addTrip(options()):options());
     if(p.kind!=='unavailable'&&(previewed?previewed===fingerprint(p,outlook):route.date===leaveDay(p)))return;
     previewed=null;
     resetDrives();
-    if(outlook.warning){
-      $('verdict').textContent='Refresh the forecast before making a new plan.';
-      return;
-    }
+    compareAgain();
+  }
+  function compareAgain(){
+    delete $('verdict').dataset.paused;
     $('verdict').innerHTML='<p>The comparison changed. Recheck the dates and travel details.</p>'+
       '<button type="button" id="updatePreview">Compare again</button>';
     $('updatePreview').onclick=preview;
@@ -560,6 +576,8 @@ const tripPlanner=(()=>{
     $('depart').disabled=shortTrip;
     $('waitHint').hidden=!shortTrip;
     const o=options(),result=$('verdict');
+    delete result.dataset.paused;
+    if(outlook.warning){pausePreview();return}
     const initial=Planner.evaluate(sites,outlook,o);
     if(initial.kind==='unavailable'){
       arrival=null;route=null;
@@ -696,7 +714,13 @@ const tripPlanner=(()=>{
     if(button)showCamp(button.dataset.currentCamp,'about');
   });
   $('closeTrip').onclick=()=>modal.close();
-  $('tripButton').onclick=view;
+  $('tripButton').onclick=()=>{
+    if(!invalid&&!history.length&&outlook.warning){
+      showForecastTiming(true);
+      $('edition').focus();
+      $('edition').scrollIntoView({block:'start'});
+    }else view();
+  };
   // A plan replaced in another atlas tab takes precedence over an old preview.
   window.addEventListener('storage',event=>{
     if(!persistent||(event.key!==key&&event.key!==null))return;
