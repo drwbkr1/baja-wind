@@ -244,6 +244,14 @@ These are provisional preferences. Scores use unrounded values and give each dat
 
 For example, a camp 80 km away must improve Daytime by at least 19 points, or 24 if it involves backtracking. Backtracking means more than 0.1° of latitude opposite the selected travel direction. **Either way** removes that penalty. Rank passing camps by mean Daytime after subtracting distance and direction penalties. Ties at the nearest whole point favor free, then nearer camps, then stable IDs. Road distances can be much longer, especially between coasts. Check travel time, access, overnight permission and fees independently.
 
+### Roads near a camp
+
+Open **See more → Campsite details** to view the roads near a pin. In the drive comparison, expand **Local roads at both camps** under the access notes. Switch between **Start** and **Destination**. The controls change just this map. Entered road distance, setup time, browsing filters and the saved plan stay in place.
+
+The **4 km** and **1 km** buttons set the width. North is up. The dashed ring marks an approximate area, and the pointed marker identifies a site pin. Neither locates a verified van entrance. The legend distinguishes paved, unpaved and unknown road surfaces from tracks. A track keeps its own symbol regardless of surface. Lines show selected OpenStreetMap features as of the date beneath the map. Confirm access and current conditions separately.
+
+If a view has no roads, try the wider scale. Missing lines can result from incomplete mapping or filtering. If the [optional local layer](roads.md#local-maps) is missing or incompatible with this copy, campsite notes and the distance field remain available. The [pin sensitivity study](approaches.md) explains why the atlas keeps the original point.
+
 ### Check the road distance
 
 When wind favors a move, look for **Detour risk** or **Map checks disagree** beside the home preview. In **Review & save**, expand the caution near **Enter road km**. A detour risk means even the optimistic test is over the cutoff. Disagreement means the stricter test goes over but the optimistic one fits. Each alternative has its own check. A saved move with no estimate can show the comparison against its original cutoff under **Still worth the drive?**

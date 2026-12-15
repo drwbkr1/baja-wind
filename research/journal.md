@@ -14,6 +14,16 @@
 
 10. Check real one-way distances for the repeated [shortcut disagreements](shortcuts.md) and five-day detour cases. Keep track of entrance location, direction of travel and trip date. Test for missed detours on a comparison sample without warnings before changing any decisions.
 
+11. Prioritize the two [area pins](approaches.md) whose alternative road positions would change a rounded forecast request. Establish where the overnight space actually is. Only then compare an independently verified alternative position with the original forecast point.
+
+## 2026-12-15 UTC · Stage 44 · Local roads and campsite pins
+
+The [offline map in the details and planner](operations.md#roads-near-a-camp) shows the roads near each end of a proposed drive. The private review distinguished an operator's advertised location from an informal area and a town-level itinerary. No entrance-to-entrance distance was established. The roster gained a direct operator location source. The geographic positions, access status and request points are unchanged.
+
+The [geometry study](approaches.md) found two area pins where projecting to the nearest qualifying road would change the rounded request. Of the five-day wind choices, 14 such cases came from just three distinct trips. The [Python exercise](learning.md#44-how-many-trips-depend-on-the-same-pins) shows how repeated choices affect the denominator.
+
+Checked every pin at both map widths in phone and desktop layouts. Tested six browser sizes, including switching endpoints, preserving entered estimates and reading saved plans without the local layer. An independent geometry check agreed on all pin matches. All 16,038 comparison cases matched revision 09c33f0 using the same roster.
+
 ## 2026-12-15 UTC · Stage 43 · When the drive can erase the gain
 
 The [home preview and drive comparison](operations.md#check-the-road-distance) flag an optimistic map check over the cutoff or two checks that disagree. A duplicate element ID was sending road-distance feedback to the map menu. The result now appears by the input. Map calculations never supply a road estimate, change the ranking or rewrite a saved decision.

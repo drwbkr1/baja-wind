@@ -598,6 +598,37 @@ body:has(dialog[open]){overflow:hidden}
  .list-bar{padding:7px}
  .week button{font-size:11px}
 }
+.pin-map{margin:12px 0 8px;max-width:630px;line-height:1.4;font-size:14px}
+.pin-controls,.pin-controls>div,.pin-key{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.pin-controls{justify-content:space-between}
+.pin-controls>div{background:#e2ece6;padding:3px;gap:2px;border-radius:9px}
+.pin-controls button,#tripDialog .pin-controls button{padding:6px 9px;color:#28544c;
+ font-size:13px;font-weight:600;min-height:33px;background:transparent;border:0;border-radius:7px}
+.pin-controls button[aria-pressed=true],#tripDialog .pin-controls button[aria-pressed=true]{color:white;background:#126257}
+.pin-caption{font-size:13px;margin:8px 0 5px;overflow-wrap:anywhere}
+.pin-view,.pin-view:active{background:#f6efd9;border-radius:10px;border:1px solid #b5c8b9;
+ width:100%;height:auto;touch-action:auto;cursor:default}
+.pin-key{gap:4px 12px;margin-top:6px;color:#395852;font-size:12px}
+.pin-key span:before{display:inline-block;content:"";width:17px;border-top:3px solid #c06c38;vertical-align:middle;margin-right:5px}
+.pin-key .surface-missing:before{border-color:#939893;border-width:2px}
+.pin-key .unpaved:before{border-top:2px dashed #995827}
+.pin-key .map-track:before{border-top:2px dotted #805c49}
+.pin-art time{white-space:nowrap}
+.site-notes{overflow-wrap:anywhere}
+@media(max-width:809px){
+ #about:has(.pin-map):not([hidden]){display:flex;flex-direction:column}
+ #about .site-notes{display:contents}
+ #about .before-going{order:-1}
+}
+@media(min-width:810px){
+ #about:has(.pin-map):not([hidden]){display:grid;grid-template-columns:1.35fr 1fr;gap:25px;align-items:start}
+ #about .pin-map{margin-top:4px}
+ .site-notes h3:first-child{margin-top:8px}
+}
+.pin-art small{display:block;color:#45655d;font-size:12px;margin-top:4px}
+@media(max-width:430px){
+ #tripDialog .pin-controls button{padding-inline:6px;font-size:12px}
+}
 </style>
 <main>
 <header class="mast">
@@ -1292,6 +1323,15 @@ function choose(s,move=false){
  }
  expand(s);draw();
 }
+function sourceName(url,urls){
+ const domain=new URL(url).hostname.replace(/^www\./,'');
+ const repeated=urls.some(other=>{
+  try{return other!==url&&new URL(other).hostname.replace(/^www\./,'')===domain}catch{return false}
+ });
+ const segment=new URL(url).pathname.split('/').filter(Boolean).at(-1);
+ return repeated&&segment&&/^[a-zA-Z][\w-]{1,32}$/.test(segment)?
+   domain+' · '+segment.replace(/[-_]/g,' '):domain;
+}
 function seeMore(which,offset=day,s=selected,focusUtc){
  if(!s)return;
  detailSite=s;
@@ -1305,12 +1345,13 @@ function seeMore(which,offset=day,s=selected,focusUtc){
  '<div id="tabs"><button data-tab="wind">Wind outlook</button><button data-tab="about">Campsite details</button></div>'+
  (s.review==='hold'?'<div class="access-update"><strong>Excluded from new plans</strong><p>'+esc(s.access_notes)+'</p></div>':'')+
  '<div id="wind"></div><div id="about">'+
- (s.review==='hold'?'':'<h3>Before going</h3><p>'+esc(s.access_notes)+'</p>')+
- '<h3>'+(s.precision==='site'?'Site pin':'Approximate area')+'</h3>'+
+ LocalMap.view(s)+'<div class="site-notes">'+
+ (s.review==='hold'?'':'<div class="before-going"><h3>Before going</h3><p>'+esc(s.access_notes)+'</p></div>')+
+ '<div><h3>'+(s.precision==='site'?'Site pin':'Approximate area')+'</h3>'+
  (s.precision==='area'?'<p class="area-warning">Confirm the van entrance and overnight parking separately.</p>':'')+
  s.lat.toFixed(5)+', '+s.lon.toFixed(5)+' · '+link('https://www.google.com/maps/search/?api=1&query='+s.lat+','+s.lon,s.precision==='area'?'View area':'View map')+
  '<h3>Overnight evidence</h3><p>'+esc(s.overnight_evidence)+'</p><h3>Fees</h3><p>'+esc(s.fee_detail)+'</p>'+
- '<h3>Source notes</h3><small>Checked '+esc(s.checked_on)+'</small>'+urls.map((u,i)=>'<div>'+link(u,new URL(u).hostname.replace(/^www\./,''))+(i?'':' · '+esc(s.source_date))+'</div>').join('')+'</div>';
+ '<h3>Source notes</h3><small>Checked '+esc(s.checked_on)+'</small>'+urls.map((u,i)=>'<div>'+link(u,sourceName(u,urls))+(i?'':' · '+esc(s.source_date))+'</div>').join('')+'</div></div></div>';
  for(const b of $('tabs').children)b.onclick=()=>showTab(b.dataset.tab);
  if($('fromHere'))$('fromHere').onclick=()=>{$('siteDialog').close();tripPlanner.edit(s.id)};
  $('siteDialog').showModal();
@@ -1456,6 +1497,7 @@ svg.onpointerup=e=>{if(drag?.[4]&&Math.hypot(e.clientX-drag[0],e.clientY-drag[1]
   reveal(s);
 }drag=null};
 svg.onpointercancel=()=>drag=null;
+/* LOCAL_MAP */
 /* PLANNER_UI */
 function loadAtlas(){
  if(location.hash==='#free-camping'){$('price').value='free';$('stay').value='camp';$('skip').checked=true}

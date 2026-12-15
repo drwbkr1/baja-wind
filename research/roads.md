@@ -4,6 +4,19 @@
 
 You can [enter your own road distance](operations.md#check-the-road-distance) for the proposed drive. The atlas keeps this offline experiment separate from the decision. A [follow-up with actual wind picks](road_choices.md) tests whether the network covers both choices when several camps qualify. The [shortcut study](shortcuts.md) checks for possible detours.
 
+## Local maps
+
+After building the regional roads layer, use Python 3.12 with Pyosmium 4.4.0 and Shapely 2.1.2 in the same environment. The [builder](approach.py) reads the verified state extracts and the private roster offline. Supply the same directory used for the regional roads.
+
+```text
+python research/approach.py ROAD_SOURCE_DIRECTORY
+python research/sites.py
+```
+
+The first command stores a private geometry report under `data/experiments/approaches-v1` and writes the optional `data/sites/atlas-approaches.json` cache. The second checks its digest, positions, state source hashes, dates and geometry with the standard library. Rebuild the cache after adding or moving pins or changing the road extracts. Missing or incompatible local data leave the regional map, scores and plans usable. The local maps work without an internet connection and are independent of the regional road visibility switch.
+
+The [pin study](approaches.md) explains the geometric checks and limitations. The [viewer](local-map.js) shows mapped road surface tags, with a separate symbol for tracks. It never draws a route between pins. See [roads near a camp](operations.md#roads-near-a-camp) to inspect an approach. Keep the maps and input records private. Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL 1.0, via [OpenStreetMap France](https://download.openstreetmap.fr/).
+
 ## Detour cautions
 
 The optional [builder](detour_layer.py) compares the original directed screen and an optimistic [shortcut graph](detour.py) on the same verified state files as the displayed roads. Use the [private Pyosmium environment](#reproduce-privately) with the current campsite roster after building the roads layer. Replace the directory argument with the folder containing the two PBF files and their receipts.

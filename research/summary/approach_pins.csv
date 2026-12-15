@@ -1,0 +1,7 @@
+group,precision,n,overview_250,road_250,gained,lost,track_only_250,neither_250,road_1000,missing,same,changed,changed_250
+eligible,all,27,11,17,6,0,3,7,23,4,21,2,0
+eligible,area,17,6,8,2,0,3,6,13,4,11,2,0
+eligible,site,10,5,9,4,0,0,1,10,0,10,0,0
+free_beach,all,14,4,6,2,0,3,5,10,4,8,2,0
+free_beach,area,13,4,5,1,0,3,5,9,4,7,2,0
+free_beach,site,1,0,1,1,0,0,0,1,0,1,0,0

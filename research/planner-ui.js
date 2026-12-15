@@ -191,19 +191,21 @@ const tripPlanner=(()=>{
       '<div class="trip-metrics"><span class="daytime"><b>'+Wind.num(s.daytime)+'</b>Daytime</span>'+
       '<span class="general"><b>'+Wind.num(s.general)+'</b>General</span><span><b>'+s.hours+'<small> / '+Planner.remaining(p)*8+'</small></b>Hours at 80+</span></div></div>';
   }
-  function evidence(s){
+  function evidence(s,origin){
     const e=s.evidence;
     if(!e)return '<small>This older plan has no saved access notes. Check the current site record.</small>';
-    const links=[e.source_url,...e.check_url.split('|')].map(url=>{
+    const urls=[e.source_url,...e.check_url.split('|')];
+    const links=urls.map(url=>{
       try{
         const u=new URL(url);
-        if(['https:','http:'].includes(u.protocol))return link(u.href,u.hostname.replace(/^www\./,''));
+        if(['https:','http:'].includes(u.protocol))return link(u.href,sourceName(url,urls));
       }catch{}
       return '';
     }).filter(Boolean);
     return '<div class="camp-notes"><strong>Access · '+esc(s.name)+'</strong>'+
       (s.precision==='area'?'<p class="area-warning">Area pin only. Confirm the van entrance and overnight parking separately.</p>':'')+
-      '<p>'+esc(e.access_notes)+'</p><details><summary>Overnight evidence &amp; fees · '+esc(e.source_date)+'</summary>'+
+      '<p>'+esc(e.access_notes)+'</p>'+LocalMap.view(s,origin)+
+      '<details><summary>Overnight evidence &amp; fees · '+esc(e.source_date)+'</summary>'+
       '<p>'+esc(e.overnight_evidence)+'</p><p>'+esc(e.fee_detail)+'</p>'+
       '<p>Sources checked '+esc(e.checked_on)+' · '+links.join(' · ')+'</p></details></div>';
   }
@@ -408,7 +410,7 @@ const tripPlanner=(()=>{
         (best.coast!==p.home.coast?'Different coasts or regions. ':'')+
         'Drive time unknown. Check the road, fees and overnight permission.</div>':'');
   }
-  const verdict=p=>choice(p,false,'',savedTrip.reference)+(p.kind==='move'||p.options.arrival||p.options.road?evidence(p.alternatives[0]):'')+
+  const verdict=p=>choice(p,false,'',savedTrip.reference)+(p.kind==='move'||p.options.arrival||p.options.road?evidence(p.alternatives[0],p.home):'')+
     savedRoad(p)+tripDetail(p,false);
   function breakdown(p){
     const alt=p.alternatives[0];
@@ -794,7 +796,7 @@ const tripPlanner=(()=>{
     if(!same){
       arrival=null;
       route=initial.kind==='move'?{origin:o.origin,destination:initial.target,date:leaveDay(initial)}:null;
-      result.innerHTML='<div id="tripChoice"></div>'+(route?evidence(initial.alternatives[0])+roadEditor():'')+
+      result.innerHTML='<div id="tripChoice"></div>'+(route?evidence(initial.alternatives[0],initial.home)+roadEditor():'')+
         '<div id="tripDetail"></div>';
       if(route){
         const draft=drafts.get(route.destination);

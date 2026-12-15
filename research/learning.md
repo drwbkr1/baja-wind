@@ -1214,3 +1214,30 @@ for days, field in [("3", "three_only"), ("5", "five_only")]:
 The wind favored a move in 22 openings under both windows. Five more favored moving only over five days. The first result counts decisions, even when the forecast favors a different destination. To count matching destinations instead, sum only the `same` column.
 
 Try replacing `lead_over` with `wide_over` and `move` with `choices` in the weekly sums. Remove the assertion about openings for this variation. Why do eight over-cutoff choices correspond to only five flagged first picks over five days? Check the [study](shortcuts.md) before drawing conclusions about actual road distances.
+
+## 44. How many trips depend on the same pins?
+
+The [pin study](approaches.md) asks what would happen if we replaced an approximate location with a point on a nearby road. The point on the road may have nothing to do with the actual campsite. Our first question is whether it would even change the rounded request to the weather service.
+
+Run this from the repository root. Each row in the [pair table](summary/approach_pairs.csv) already summarizes a group of trips.
+
+```python
+import csv
+
+with open("research/summary/approach_pairs.csv", encoding="utf-8", newline="") as source:
+    rows = list(csv.DictReader(source))
+
+for row in rows:
+    if row["days"] != "5" or row["starts"] != "all":
+        continue
+    total = int(row["n"])
+    matched = int(row["both_1000"])
+    changed = int(row["changed"])
+    assert matched + int(row["missing"]) == total
+    assert changed + int(row["same"]) == matched
+    print(row["unit"], f"{changed} of {matched} matched", f"{total - matched} unknown")
+```
+
+For five days, 14 of 31 complete choices change a request. Group by unique starting camp and destination, keeping the direction, and three of ten complete trips change. The changed requests repeatedly involve the same pins. Only four of the 11 distinct trips even have a mapped road within 250 m of each pin.
+
+Try `"3"` for duration and then `"mon"` for opening days. Which counts can be added across issues? Why would two different rounded requests still return identical wind speeds? See the [forecast point comparison](grid_choice.md).
