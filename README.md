@@ -6,12 +6,14 @@ The offline atlas compares Daytime and General comfort, accounts for driving and
 
 [Plan a stay](research/operations.md#stable-relocation-plans) · [Check a forecast](research/operations.md#checking-a-saved-forecast) · [Explore the evidence](research/feasibility.md) · [Learn with Python](research/learning.md)
 
+**Stage 38 · Is the drive still worth it?** [Test a road distance or setup time](research/operations.md#testing-a-saved-drive) without replacing a saved move. If the forecast has changed, see what changed the verdict. In an [autumn replay](research/trip_trial.md), two of 17 moves passed each change on its own but fell short when the changes were combined. [Try the comparison in Python](research/learning.md#39-what-changed-the-drive).
+
 **Stage 37 · Can the forecast tell these beaches apart?** [Near a camp](research/operations.md#counting-forecast-points) counts distinct forecast points and flags camps on the opposite coast. At 100 km, 20 of 27 searches found multiple free beach leads. Only 17 had more than one forecast point. [Explore the comparison](research/nearby.md) or [check the numbers in Python](research/learning.md#38-how-many-nearby-camps-have-different-forecasts).
 
-**Stage 36 · Which beaches are close enough to consider?** Choose [Near a camp](research/operations.md#searching-near-a-camp) to limit the map and wind picks to a straight-line radius. In an [autumn replay](research/local_picks.md), the early favorite lost first place and came back in 20 of 56 searches. [Count the reversals in Python](research/learning.md#37-how-often-did-the-first-pick-come-back).
-
 <details>
-<summary>Earlier releases · stages 13–35</summary>
+<summary>Earlier releases · stages 13–36</summary>
+
+**Stage 36 · Which beaches are close enough to consider?** Choose [Near a camp](research/operations.md#searching-near-a-camp) to limit the map and wind picks to a straight-line radius. In an [autumn replay](research/local_picks.md), the early favorite lost first place and came back in 20 of 56 searches. [Count the reversals in Python](research/learning.md#37-how-often-did-the-first-pick-come-back).
 
 **Stage 35 · Which beach looks best for the whole stay?** [Top wind picks](research/operations.md#comparing-a-whole-stay) compares one to seven full days. See each camp's average scores, comfortable daytime hours and lowest day. In one forecast, the leading free beach for Sunday offered 12 comfortable hours through Tuesday. The three-day pick offered 20. [Explore the difference in Python](research/learning.md#36-does-the-first-day-pick-still-win).
 

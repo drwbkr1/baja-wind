@@ -230,7 +230,7 @@ For example, a camp 80 km away must improve Daytime by at least 19 points, or 24
 
 The search radius and initial ranking use straight-line distances. When wind favors a move, **Daytime score cutoff** shows the longest whole-kilometre drive that still meets the Daytime gain requirement. For example, a 20-point gain with no backtracking covers 100 km. At 101 km the planner favors staying. The cutoff uses the unrounded scores. It says nothing about whether a road exists or how long the drive will take.
 
-Enter your one-way **Road distance (km)** in whole kilometres or leave it blank to keep the direct distance. The minimum entry is the rounded distance between the pins, at least 1 km. The penalty uses the larger of the entry and the unrounded direct distance. A trip can pass the distance test and still leave too few comfortable hours after setup.
+When a new move has no road estimate, the verdict shows the direct distance, the Daytime cutoff and whether the camps are on opposite coasts. Choose **Enter road km** to jump to **Road distance (km)**. Enter a one-way estimate in whole kilometres or leave it blank to keep the direct distance. The minimum entry is the rounded distance between the pins, at least 1 km. The penalty uses the larger of the entry and the unrounded direct distance. A trip can pass the distance test and still leave too few comfortable hours after setup.
 
 Choose **Rule out this drive for this comparison** to stay even if the distance is unknown. Neither a long drive nor ruling it out triggers a switch to a third camp. The two departure rows use the same road details to compare dates.
 
@@ -275,9 +275,19 @@ We chose 2 mph to illustrate sensitivity. Actual errors can differ by hour, affe
 
 New saved moves keep the original rows locally in an optional `windTest` field, included in private exports. Older plans without that field still open. A missing or malformed example leaves the plan usable. **Check before leaving** can show a separate table for a newer forecast when all travel dates are still complete, the move still qualifies for at least one allowed setup time and there is no wind warning. The new rows use the saved preferences and stay out of decision history.
 
+### Testing a saved drive
+
+Open **View plan → Still worth the drive?** before the travel date begins at either camp. Enter **One-way road km**, choose **Set up by** in destination time, or try both. Each blank keeps the saved value. If the plan had no estimates, the defaults are the direct distance and a range of possible setup times.
+
+Choose **Test estimates**. The **Saved** column preserves the original forecast and travel details. **Trial** uses your estimates with the forecast in the open atlas. Both use the same camps, dates, direction and comfort preferences. A positive **Move minus stay** can still fall short of the Daytime gain required for a long drive.
+
+If the atlas has a newer forecast, read **Travel changes alone**, **Forecast update alone** and **Both changes** together. For example, a 115 km drive can pass an original cutoff of 135 km. A shorter direct trip can also pass an updated cutoff of 100 km. Combining the estimate and update puts the drive 15 km over the cutoff. See the [autumn replay](trip_trial.md) for more examples.
+
+**Clear estimates** or close the plan to discard the trial. It never replaces the saved move, adds a history entry, selects another destination or changes monitoring. Warnings and missing or conflicting information take priority. Once either camp reaches the travel date, only the remaining-hours check with the saved travel details is available.
+
 ### Check before leaving
 
-While you are still at the starting camp, open **View plan → Check before leaving** on a saved move. Use **Review plan** if the atlas shows a wind warning. The check runs locally with the forecast embedded in this file. Reload an updated atlas in the same browser to get a newer issue.
+While you are still at the starting camp, open **View plan** on a saved move. Leave both trial fields blank or clear the estimates and choose **Check before leaving**. Use **Review plan** if the atlas shows a wind warning. The check runs locally with the forecast embedded in this file. Reload an updated atlas in the same browser to get a newer issue.
 
 The table compares **Saved** and **Latest** for the same two camps. **Move minus stay** is the difference in comfortable daytime hours after accounting for travel. A negative number favors staying. The saved setup hour applies to both columns. If it was unknown, each column shows the range from a late to an early setup. For a delayed departure the check excludes the first date spent at the starting camp in both options.
 

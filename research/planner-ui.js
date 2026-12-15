@@ -164,6 +164,12 @@ const tripPlanner=(()=>{
       limit<Planner.minimumRoad(alt)?'No room for a detour.':
       'Daytime score cutoff · '+limit+' km'+(alt.backtrack?' with backtracking':'')+'.';
   }
+  function roadSummary(p){
+    const a=p.alternatives[0],limit=Planner.roadLimit(a);
+    const across=[p.home.coast,a.coast].sort().join('/')==='Gulf/Pacific';
+    return (across?'Opposite coast · ':'')+Math.round(a.km)+' km direct · '+
+      (limit===null||limit<Planner.minimumRoad(a)?'No room for a detour':'Daytime cutoff '+limit+' km by road');
+  }
   function roadEditor(){
     return '<div class="travel road-box" id="roadBox">'+
       '<div class="trip-row"><label for="roadKm">Road distance (km)</label>'+
@@ -214,7 +220,7 @@ const tripPlanner=(()=>{
       '<small>'+(p.options.arrival?'Both trips assume setup by '+clock(p.options.arrival.hour)+'.':
         'Ranges cover setup from 9 AM to 5 PM.')+' Waiting includes the first day here. Each trip must also pass the wind tests.</small></div>';
   }
-  function windTest(p,t,latest=false){
+  function windTest(p,t,latest=false,by=p.options.arrival?.hour){
     if(!Planner.readableTest(p,t))return '';
     const labels={passes:'Meets tests',conditional:'Depends on arrival',travel:'Too few hours after travel',
       'already-comfortable':'Daytime already 80+ here',destination:'Destination below 60',daytime:'Daytime gain too small',
@@ -234,7 +240,7 @@ const tripPlanner=(()=>{
       '<p>Each example shifts wind and gusts at one camp for every hour from the travel date onward.</p>'+
       '<table aria-label="Wind scenarios for this move"><thead><tr><th>Scenario</th><th>Move − stay</th><th>Move test</th></tr></thead><tbody>'+
       row(latest?'Latest forecast':'Forecast',t.forecast)+row('2 mph calmer here',t.calmer)+row('2 mph windier there',t.windier)+'</tbody></table>'+
-      '<p>Positive hours favor moving. Negative hours favor staying. '+(p.options.arrival?'Setup by '+clock(p.options.arrival.hour)+'.':
+      '<p>Positive hours favor moving. Negative hours favor staying. '+(by?'Setup by '+clock(by)+'.':
         'Ranges show late (5 PM) to early (9 AM) setup.')+' All move tests still apply.</p>'+
       '<small>Local shelter can differ from the regional forecast.'+offsets+
       ' These examples don’t estimate the odds or change your plan.</small></details>';
@@ -291,6 +297,8 @@ const tripPlanner=(()=>{
     if(archived&&!best)why='No other camp qualified in this comparison.';
     const label=p.options.drive?'Your selection':move?'Wind pick':p.options.road||p.options.arrival?'Drive checked':'Best alternative';
     return '<div class="trip-row"><h3 tabindex="-1">'+esc(invalidDistance?'Check the distance':headline)+'</h3><small>'+span(p)+'</small></div>'+
+      (move&&!p.version&&!invalidDistance&&!p.options.road?'<div class="road-preview">'+esc(roadSummary(p))+
+        ' <button type="button" id="enterRoad" aria-controls="roadKm">Enter road km</button></div>':'')+
       (archived||invalidDistance?'':setupNotice(p))+
       (p.options.wait?'<p class="wait-note">'+short(p.dates[0])+' at '+esc(p.home.name)+'. Comparison cards cover '+span(p)+' only.</p>':'')+
       '<div class="compare-cards">'+card(p.home,archived?'Starting camp':'Current camp',best&&!move,p)+(best?card(best,label,move&&!invalidDistance,p):'')+'</div>'+
@@ -391,16 +399,29 @@ const tripPlanner=(()=>{
         '<button data-current-camp="'+esc(id)+'">Current campsite details</button></div></section>';
     }).join('');
   }
-  function driveCheck(){
+  function driveCheck(p){
     if(!savedTrip.checkDrive)return '';
-    return '<section class="drive-check"><div class="trip-row">'+
-      '<div><strong>Still worth the drive?</strong><small>Same camps and dates · Saved settings</small></div>'+
-      '<button class="main-action" id="beforeDrive" aria-controls="driveResult">Check before leaving</button></div>'+
+    const trial=assessment.state==='held'&&Planner.canTryDrive(p);
+    const hour=p.options.arrival?.hour,km=p.options.road?.km;
+    const times=Array.from({length:9},(_,i)=>'<option value="'+(9+i)+'">'+clock(9+i)+
+      (i===0?' or earlier':i===8?' or later':'')+'</option>').join('');
+    return '<section class="drive-check"><div class="trip-row"><strong>Still worth the drive?</strong></div>'+
+      '<small>'+esc(p.home.name)+' → '+esc(p.alternatives[0].name)+' · '+span(p)+'</small>'+
+      (trial?'<small>Original · '+esc(roadSummary(p))+'</small>'+
+        '<div class="trial-fields"><label>One-way road km<input id="trialKm" inputmode="numeric" autocomplete="off" '+
+        'placeholder="'+(km?'Saved '+km:'Unknown')+'" aria-describedby="trialHint trialError"></label>'+
+        '<label>Set up by · '+short(leaveDay(p))+'<select id="trialHour"><option value="">'+
+        (hour?'Saved '+clock(hour):'Time unknown')+'</option>'+times+'</select></label></div>'+
+        '<small id="trialHint">Optional estimates · Destination time. Leave blank to use saved details. Your plan stays unchanged.</small>'+
+        '<small id="trialError" role="alert" hidden></small>':'<small>Saved travel details · Saved comfort settings</small>')+
+      '<div class="trip-row drive-actions"><button class="main-action" id="beforeDrive" aria-controls="driveResult">Check before leaving</button>'+
+      (trial?'<button id="resetTrial" hidden>Clear estimates</button>':'')+'</div>'+
       '<div id="driveResult" aria-live="polite" hidden></div></section>';
   }
   function driveResult(p,r){
-    if(r.message)return '<p>'+esc(r.message)+'</p>'+changedCamps(p,r.changes);
-    const partial=r.state==='remaining',by=p.options.arrival?.hour;
+    if(r.message)return '<p>'+esc(r.message)+(r.state==='same'&&$('trialKm')?
+      ' You can still test a road distance or setup time above.':'')+'</p>'+changedCamps(p,r.changes);
+    const partial=r.state==='remaining',trial=r.trial,by=trial?.hour??p.options.arrival?.hour;
     const shortfall=r.outcome==='short',uncertain=r.outcome==='conditional';
     const a=r.original,b=r.current,diff=b.stay-b.high;
     const title=r.review?'Review the wind warning first':
@@ -411,27 +432,41 @@ const tripPlanner=(()=>{
     const gain=c=>amount(c.low-c.stay,c.high-c.stay);
     const row=(label,a,b)=>'<tr><th scope="row">'+label+'</th><td>'+a+'</td><td>'+b+'</td></tr>';
     const why=r.review?'Check the flagged hours before relying on this comparison.':
+      trial&&r.misses[0]==='road'?'Your '+trial.km+' km road distance is '+(trial.km-r.roadLimit)+
+        ' km over the '+r.roadLimit+' km cutoff for this forecast.':
       shortfall?reasons[r.misses[0]]:uncertain?'Set up by '+clock(r.setupBy)+' on '+leaveDay(p).split(',')[0]+
       ' at the destination to gain at least '+r.required+' extra comfortable hours.':
       'The gain meets the '+r.required+'-hour minimum.';
-    const cutoffs=r.originalSetupBy||r.setupBy?row('Set up by',
+    const cutoffs=!by&&(r.originalSetupBy||r.setupBy)?row('Set up by',
       r.originalSetupBy?clock(r.originalSetupBy):a.high-a.stay<r.required?'Falls short':'5 PM or later',
       r.setupBy?clock(r.setupBy):shortfall?'Falls short':'5 PM or later'):'';
     const timing=by?'Setup by '+clock(by)+' at the destination.':r.first[1]===17?'No full daytime hours left at the destination today.':
       'Setup time unknown. Range assumes '+clock(r.first[1])+' to 5 PM at the destination.';
     const score=s=>Wind.num(s.daytime)+' Daytime · '+Wind.num(s.general)+' General';
-    return '<div class="drive-title'+(shortfall||r.review?' caution':'')+'">'+title+'</div>'+
-      '<p>'+esc(why)+'</p><strong>'+esc(p.home.name)+' → '+esc(p.alternatives[0].name)+'</strong>'+
-      (p.options.road?'<small>Saved drive · '+p.options.road.km+' km by road. '+
+    const setup=h=>h?clock(h)+(h===17?' or later':''):'Unknown';
+    const distance=km=>km?km+' km':'Direct only';
+    const scenario=trial?row('Road',distance(p.options.road?.km),distance(trial.km))+
+      row('Setup',setup(p.options.arrival?.hour),setup(by)):'';
+    const source=trial?.same?'Saved':'Latest';
+    const checkLabel={short:'Falls short',conditional:'Needs early setup',enough:'Passes'};
+    const effects=trial&&!trial.same?'<table class="effects" aria-label="What changed for this drive?"><tbody>'+
+      '<tr><th scope="row">Travel changes alone</th><td>'+checkLabel[trial.travelOnly]+'</td></tr>'+
+      '<tr><th scope="row">Forecast update alone</th><td>'+checkLabel[trial.weatherOnly]+'</td></tr>'+
+      '<tr><th scope="row">Both changes</th><td>'+checkLabel[r.outcome]+'</td></tr></tbody></table>':'';
+    return (trial?'<div class="kicker">Trial · '+(trial.same?'Same forecast':'Updated forecast')+'</div>':'')+
+      '<div class="drive-title'+(shortfall||r.review?' caution':'')+'">'+title+'</div>'+
+      '<p>'+esc(why)+'</p>'+effects+'<strong>'+esc(p.home.name)+' → '+esc(p.alternatives[0].name)+'</strong>'+
+      (trial?'<small>'+(trial.same?'Original':'Updated')+' · '+limitText(p.alternatives[0],r.roadLimit)+'</small>':
+       p.options.road?'<small>Saved drive · '+p.options.road.km+' km by road. '+
         (partial?'Distance test unavailable today.':limitText(p.alternatives[0],r.roadLimit))+'</small>':'')+
       '<small>'+span(p)+' · '+esc(timing)+(p.options.wait?' Excludes the first day here.':'')+'</small>'+
       '<table aria-label="Comfortable daytime hours after travel"><thead><tr><th>'+(partial?'Hours left':'Hours at 80+')+
-      '</th><th>Saved</th><th>Latest</th></tr></thead><tbody>'+
-      cutoffs+row('Stay',amount(a.stay),amount(b.stay))+row('Move',amount(a.low,a.high),amount(b.low,b.high))+
+      '</th><th>Saved</th><th>'+(trial?'Trial':'Latest')+'</th></tr></thead><tbody>'+
+      scenario+cutoffs+row('Stay',amount(a.stay),amount(b.stay))+row('Move',amount(a.low,a.high),amount(b.low,b.high))+
       row('Move minus stay',gain(a),gain(b))+'</tbody></table>'+
       (partial?'<p>Only full hours still ahead count in both columns. The travel day has begun, so full-day scores and the other move tests are unavailable.</p>':
-        '<small>Latest if staying · '+score(r.scores[0])+'<br>Latest if moving · '+score(r.scores[1])+'</small>')+
-      windTest(p,r.windTest,true)+
+        '<small>'+source+' if staying · '+score(r.scores[0])+'<br>'+source+' if moving · '+score(r.scores[1])+'</small>')+
+      windTest(p,r.windTest,!trial?.same,by)+
       '<small>IFS '+utc(r.init)+' · Saved plan unchanged. Check drive time and access locally.</small>';
   }
   // Local day boundaries and repeated clock hours both matter for overnight reviews.
@@ -519,7 +554,7 @@ const tripPlanner=(()=>{
       '<div class="kicker">ORIGINAL COMPARISON</div>'+verdict(p);
     display(warning?'Review your plan':'Your saved plan',
       '<div class="'+(warning?'trip-msg':'trip-reason')+'">'+esc(message)+alert+recovery+'</div>'+
-      changedCamps(p,assessment.changes)+(reference?record(p,checked):'')+driveCheck()+original+
+      changedCamps(p,assessment.changes)+(reference?record(p,checked):'')+driveCheck(p)+original+
       '<p>'+(assessment.state==='due'?'Review was due':'Review')+' at 5 PM on '+esc(p.dates.at(-1))+
         ' at the planned camp. A change in the daily rankings won’t replace this decision.</p>'+
       '<div class="trip-actions">'+(byId(p.target)?'<button id="showTarget">View planned camp</button>':'')+
@@ -531,15 +566,47 @@ const tripPlanner=(()=>{
       '<p>On opening a newer atlas, we check remaining hours at each planned camp with the saved settings. For a delayed move we monitor the first date here, then the destination from setup or 9 AM if unknown. A review is flagged for a 20-point daytime drop below 60 with at least three samples left on a date, or two consecutive hours each dropping at least 30 points to below 40.</p>'+
       '<p>Daily picks can change independently. The atlas does not track your movement. Confirm your current location when you compare again.</p></details>'+
       privacy()+maintenance());
+    function trialOptions(){
+      if(!$('trialKm'))return;
+      const value=$('trialKm').value.trim(),hour=$('trialHour').value;
+      if(!value&&!hour)return;
+      return {origin:p.home.id,destination:p.target,date:leaveDay(p),
+        ...(value?{km:Number(value)}:{}),...(hour?{hour:Number(hour)}:{})};
+    }
+    if($('trialKm')){
+      const changed=()=>{
+        const active=!!trialOptions();
+        $('trialError').hidden=true;
+        $('trialKm').removeAttribute('aria-invalid');
+        $('driveResult').hidden=true;
+        $('driveResult').replaceChildren();
+        $('resetTrial').hidden=!active;
+        $('beforeDrive').textContent=active?'Test estimates':'Check before leaving';
+      };
+      $('trialKm').oninput=$('trialHour').onchange=changed;
+      $('resetTrial').onclick=()=>{
+        $('trialKm').value=$('trialHour').value='';
+        changed();
+        $('trialKm').focus();
+      };
+    }
     if($('beforeDrive'))$('beforeDrive').onclick=()=>{
       const now=Date.now(),model=Wind.build(forecast,sites,now,p.prefs);
-      const result=Planner.checkMove(history[0],sites,model,now);
+      const trial=trialOptions();
+      if(trial&&invalidKm($('trialKm').value.trim(),p.alternatives[0])){
+        $('trialKm').setAttribute('aria-invalid','true');
+        $('trialError').hidden=false;
+        $('trialError').textContent='Enter whole km, at least '+Planner.minimumRoad(p.alternatives[0])+' for these pins.';
+        $('trialKm').focus();
+        return;
+      }
+      const result=Planner.checkMove(history[0],sites,model,now,trial);
       $('driveResult').hidden=false;
       $('driveResult').innerHTML=driveResult(p,result);
       if(result.state==='remaining')$('driveResult').dataset.firstHour=firstWholeHour(now);
       else delete $('driveResult').dataset.firstHour;
       $('originalTrip').open=!!result.message&&!result.changes;
-      $('beforeDrive').textContent='Check again';
+      $('beforeDrive').textContent=trial?'Test again':'Check again';
     };
     if($('showTarget'))$('showTarget').onclick=()=>showCamp(target.id);
     if($('replan'))$('replan').onclick=()=>edit();
@@ -596,7 +663,9 @@ const tripPlanner=(()=>{
     check();
     if(!modal.open)return;
     if(!$('verdict')){
-      if(state!==assessment?.state||closed!==savedTrip?.closed||modal.dataset.timing!==outlook.status)view();
+      const trial=!!savedTrip?.checkDrive&&assessment.state==='held'&&Planner.canTryDrive(history[0].plan);
+      if(state!==assessment?.state||closed!==savedTrip?.closed||modal.dataset.timing!==outlook.status||
+         trial!==!!$('trialKm'))view();
       else if($('windReview'))$('windReview').innerHTML=warningDetail(history[0],review);
       return;
     }
@@ -704,6 +773,10 @@ const tripPlanner=(()=>{
       '<button id="savePlan" class="main-action">'+(history.length?'Replace saved plan':p.alternatives.length?'Save plan':'Watch this camp')+'</button></div>'+breakdown(p);
     const test=result.querySelector('.wind-test');
     if(test&&keepTestOpen)test.open=true;
+    if($('enterRoad'))$('enterRoad').onclick=()=>{
+      $('roadKm').focus({preventScroll:true});
+      $('roadKm').scrollIntoView({block:'center'});
+    };
     if($('enterSetup'))$('enterSetup').onclick=()=>{
       $('settledBy').focus({preventScroll:true});
       $('settledBy').scrollIntoView({block:'center'});

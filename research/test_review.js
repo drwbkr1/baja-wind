@@ -575,6 +575,96 @@ test('suppress new examples for a warning, shortfall, incomplete data or a parti
 
 const drive={origin:'a',destination:'b',date:'Jan 1, 2027',km:150,blocked:false};
 
+test('try distance and setup against the saved forecast without changing the saved comparison',()=>{
+  const wind={a:12,b:8},entry=early({},camps,wind),before=structuredClone(entry);
+  const model=build(-1,issued,wind);
+  const test=change=>P.checkMove(entry,camps,model,issued,{...byNoon,...change});
+  assert.equal(P.checkMove(entry,camps,model,issued).state,'same');
+  const at=test({km:100}),over=test({km:101});
+  assert.equal(at.outcome,'enough');
+  assert.equal(at.roadLimit,100);
+  assert.deepEqual(at.trial,{km:100,hour:12,same:true});
+  assert.deepEqual(at.original,{stay:0,low:16,high:24});
+  assert.deepEqual(at.current,{stay:0,low:21,high:21});
+  assert.deepEqual(over.current,at.current);
+  assert.deepEqual(over.misses,['road']);
+  assert.equal(over.outcome,'short');
+  assert.equal(over.windTest,undefined);
+  assert.deepEqual(entry,before);
+});
+
+test('two passing changes can jointly fail on road distance, preserving original inputs',()=>{
+  const saved=early({},camps,{a:13,b:8}),latest=build(0,issued,{a:12,b:8,c:1});
+  const entry=P.assess(saved,camps,latest,issued).entry;
+  const before=structuredClone(entry);
+  const check=params=>P.checkMove(entry,camps,latest,issued,params);
+  assert.equal(check().outcome,'enough');
+  const result=check({...byNoon,km:150});
+  assert.deepEqual(result.trial,{km:150,hour:12,same:false,travelOnly:'enough',weatherOnly:'enough'});
+  assert.equal(result.outcome,'short');
+  assert.deepEqual(result.misses,['road']);
+  assert.equal(result.roadLimit,100);
+  assert.equal(check({...byNoon,km:100}).outcome,'enough');
+  assert.deepEqual(entry,before);
+});
+
+test('a trial retains unspecified road or setup, and a different arrival can reverse the hours test',()=>{
+  const wind={a:13,b:8};
+  const e=early({arrival:byNoon,road:drive},camps,wind);
+  const model=build(0,issued,wind);
+  const road=P.checkMove(e,camps,model,issued,{...drive,km:190});
+  assert.equal(road.trial.hour,12);
+  assert.equal(road.current.high,21);
+  assert.equal(road.original.high,21);
+  const setup=P.checkMove(e,camps,model,issued,{...byNoon,hour:17});
+  assert.equal(setup.trial.km,150);
+  assert.equal(setup.current.high,16);
+  assert.equal(setup.original.high,21);
+  const tight={a:15,b:t=>W.local(t,'BC').hour===9?7:10};
+  const earlyOnly=early({},camps,tight);
+  const after=P.checkMove(earlyOnly,camps,build(0,issued,tight),issued,byNoon);
+  assert.equal(after.trial.weatherOnly,'conditional');
+  assert.equal(after.trial.travelOnly,'short');
+  assert.equal(after.outcome,'short');
+  assert.deepEqual(after.misses,['travel']);
+});
+
+test('road trials bind to the original trip including delayed departure and direction cost',()=>{
+  const wind={a:13,b:8};
+  const entry=early({direction:'north',wait:true},camps,wind);
+  const check=x=>P.checkMove(entry,camps,build(-1,issued,wind),issued,x);
+  assert.equal(check(byNoon).state,'unavailable');
+  const t={...byNoon,date:'Jan 2, 2027',km:100};
+  assert.equal(check(t).required,2);
+  assert.equal(check(t).roadLimit,100);
+  assert.equal(check(t).outcome,'enough');
+  assert.equal(check({...t,km:101}).outcome,'short');
+  for(const bad of [{origin:'b'},{destination:'c'},{km:1},{km:null},{km:30.5},{km:'100'},
+    {hour:8},{hour:18},{hour:null},{km:undefined,hour:undefined}])
+    assert.equal(check({...t,...bad}).state,'unavailable');
+  assert.equal(check(null).state,'unavailable');
+});
+
+test('never try new travel details on a stale, conflicting or partial forecast or a warning',()=>{
+  const entry=early(),model=build(-1,issued);
+  for(const m of [{...model,stale:true},{...model,warning:true},build(-1,issued,{a:11}),
+      build(-1,issued,{b:9}),build(0,issued,{b:25})])
+    assert.equal(P.checkMove(entry,camps,m,issued,byNoon).state,'unavailable');
+  const changed=camps.map(c=>c.id==='a'?{...c,access_notes:'Updated'}:c);
+  assert.equal(P.checkMove(entry,changed,model,issued,byNoon).state,'unavailable');
+  const warning=P.assess(entry,camps,build(0,issued,{b:25}),issued).entry;
+  const now=issued+12*HOUR,newer=build(1,now);
+  assert.equal(P.checkMove(warning,camps,newer,now,byNoon).state,'unavailable');
+  const mixed=camps.map(c=>c.id==='a'?{...c,state:'BCS'}:c);
+  const trip=early({},mixed);
+  const midnight=Date.parse('2027-01-01T07:00Z');
+  assert.equal(P.canTryDrive(trip.plan,midnight-1),true);
+  assert.equal(P.canTryDrive(trip.plan,midnight),false);
+  const current=build(1,midnight,{},W.defaults,mixed);
+  assert.equal(P.checkMove(trip,mixed,current,midnight,byNoon).state,'unavailable');
+  assert.equal(P.checkMove(trip,mixed,current,midnight).state,'remaining');
+});
+
 test('a saved detour can fail only the distance test on a new issue',()=>{
   const e=early({road:drive,arrival:byNoon});
   const copy=structuredClone(e);

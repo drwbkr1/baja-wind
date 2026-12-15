@@ -7,10 +7,17 @@
 3. Preserve Ensenada for a new location test. Confirm dated instrument height, exposure, averaging, timestamp meaning, independence and permitted uses before comparing winds within the shared grid cell. Resolve the conflicting positions for CICESE channel SNQL before any geographic analysis of its readings. Confirm exposure and timing for the possible Loreto airport and Santa Rosalía comparison. Keep these studies separate from the winter benchmark.
 4. Seek independent overnight van evidence for the five remaining starting camps without a free beach comparison within 100 km. Prioritize the northern Gulf, where no free beach lead yet qualifies. Check entrances and whether nearby camps with different model points experience the forecast wind contrast.
 5. Collect more independent weather episodes and locations before calibrating the atlas wind examples. The autumn replay had just two changes in which station was calmer. Seek cases with larger changes and simultaneous measurements, then compare comfortable hours after travel against staying.
-6. Compare the assumed detours and setup times in the [second drive study](drive_study.md) with actual trip evidence if it becomes available. Test [setup cutoffs](stability.md#when-does-a-move-depend-on-early-setup) on more weather events. Keep unverified routes out of operational recommendations.
+6. Compare the [paired travel and forecast tests](trip_trial.md) with independently verified road distances and actual setup times when available. Check the predicted gain against simultaneous wind observations at both camps. Test [setup cutoffs](stability.md#when-does-a-move-depend-on-early-setup) on more weather events. Keep unverified routes out of operational recommendations.
 7. Verify what each station's wind and gust reports represent before extending the [sampling study](sampling.md) to comfort. Keep individual reports and score both the ranking and the size of the advantage. Evaluate the effect of shared weather and of losing southern observations.
-
 8. The [current roster](nearby.md) supports two northern searches with multiple free beach forecast points at 100 km. They overlap. Prioritize new observations spanning distinct points and credible options on the northern Gulf. Recheck [weekend rankings](local_picks.md) with the same access evidence and comparable dates before attributing a difference to forecast skill.
+
+## 2026-12-15 UTC · Stage 38 · Testing a saved drive
+
+**Change.** A new move shows the direct distance and Daytime cutoff beside the verdict. Before the travel date, [test a road estimate or setup time](operations.md#testing-a-saved-drive) without replacing the saved plan. The atlas separates a forecast update from changes to travel. In a December 15 example, a hypothetical 115 km drive passed the original 135 km cutoff. An updated cutoff of 100 km left the same drive 15 km over. The direct trip still passed.
+
+**Evidence.** In the [paired replay](trip_trial.md), nine of 17 Monday moves qualified after adding 50 km, setting up at noon and updating the forecast. Two failed only when travel and forecast changes were combined. One recovered after initially failing the travel test. The [Python exercise](learning.md#39-what-changed-the-drive) checks these counts. This experiment uses forecast revisions and assumed travel. Recommendation thresholds and warning rules remain unchanged.
+
+**Checks.** An independent calculation matched all 1,472 openings, 620 original travel tests and 580 combined tests available without a warning. All 128 weekly rows reproduced and agreed with the earlier study on shared counts. Offline browsers from 320 to 1,366 pixels covered original and updated forecasts, expired and conflicting data, warnings, invalid estimates, clearing, reloads and unchanged plan history. All 16,038 planner scenarios matched Stage 37.
 
 ## 2026-12-15 UTC · Stage 37 · Distinct wind forecasts near a camp
 

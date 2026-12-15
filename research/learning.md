@@ -1058,3 +1058,34 @@ assert total("multi_pin") - total("multi_point") == total("shared_only")
 The counts are **27, 20, 17 and 22**. Three searches showed multiple pins sharing one forecast point. A single qualifying beach can add a comparison when the starting camp is outside the free beach filter.
 
 Change `"both"` to `"same"`. How many searches lose the choice between two forecasts? Try adding `print(total("new_gain_3"), total("new_across_3"))` under both settings. The first count asks how many centers newly gained at least three comfortable hours in the latest forecast after widening the radius. The second counts how many of those gains were on the opposite coast. The [weekend results](nearby.md) leave travel time out. What else would you need before recommending a drive?
+
+## 39. What changed the drive?
+
+Suppose yesterday's forecast justified up to 135 km of driving. Today it justifies 100 km. The direct distance is under 100 km and your road estimate is 115 km. Check the estimate against yesterday's forecast, then the direct distance against today's. Both pass. What happens when you use today's forecast and the road estimate together?
+
+Try the same comparison across [eight autumn weeks](trip_trial.md). Run this from the project root. The [weekly CSV](summary/trip_trial.csv) repeats the same starting camps under several assumptions. Filter to one scenario first. The CSV reader returns strings, even for numbers.
+
+```python
+import csv
+
+with open("research/summary/trip_trial.csv", encoding="utf-8") as stream:
+    weeks = [row for row in csv.DictReader(stream)
+             if row["starts"] == "mon" and row["radius_km"] == "100"
+             and row["extra_km"] == "50" and row["setup"] == "12"]
+
+def total(field):
+    return sum(int(row[field]) for row in weeks)
+
+assert len(weeks) == 8
+for field in ("move", "travel_pass", "weather_pass", "both_pass"):
+    print(field, total(field))
+
+failures = ("travel_only", "weather_only", "either", "joint_only")
+assert total("move") == total("both_pass") + sum(total(k) for k in failures)
+print("Failed only when combined", total("joint_only"))
+print("Recovered on the next forecast", total("restored"))
+```
+
+The original forecast favored 17 moves. Eleven passed with the travel estimates alone, 12 with the forecast update alone and nine with both. You cannot add 11 and 12 to count trips because some passed both individual tests. Two failed only in combination. One failed the original travel test and recovered on the updated forecast.
+
+Change `"50"` to `"100"` and run it again. Which pass count should stay fixed when only the detour changes? The estimates are hypothetical. To find out if moving paid off, what would you want to measure at the camp you left?
