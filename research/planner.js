@@ -30,6 +30,33 @@ const Planner = (W => {
     if(!eligible(center)||!point(center)||!radii.includes(radius))return [];
     return sites.filter(s=>point(s)&&distance(center,s)<=radius);
   }
+  // Sites already match every filter except distance. Count returned grid points
+  // before the three-card limit. Never offer a radius that breaks the date comparison.
+  function searchPoints(sites,center,radius,model,day,metric,length=1){
+    if(!eligible(center)||!point(center)||!radii.includes(radius))return null;
+    const cell=s=>model.bySite[s.id].cell;
+    function at(km){
+      const rows=nearby(sites,center,km);
+      const {periods}=W.scoredCamps(rows,model,day,metric,length);
+      if(!periods)return null;
+      const camps=[...periods.keys()];
+      return {camps,points:new Set(camps.map(cell))};
+    }
+    const current=at(radius);
+    if(!current)return null;
+    const summary={camps:current.camps.length,points:current.points.size};
+    if(summary.points>1)return summary;
+    for(const km of radii){
+      if(km<=radius)continue;
+      const wider=at(km);
+      if(!wider||wider.points.size<=summary.points)continue;
+      const added=wider.camps.filter(s=>!current.points.has(cell(s)));
+      const nearest=added.reduce((a,b)=>distance(center,a)<=distance(center,b)?a:b);
+      summary.next={radius:km,points:wider.points.size,km:distance(center,nearest),coast:nearest.coast};
+      break;
+    }
+    return summary;
+  }
   // Sample the straight-line limit on the same sphere as distance(), then
   // project those positions in the map. Membership never uses screen pixels.
   function boundary(center,radius){
@@ -706,7 +733,7 @@ const Planner = (W => {
       result.windTest=windTest(periods,grids,p.prefs,best.cost,by);
     return result;
   }
-  return {defaults,radii,eligible,evaluate,widen,issue,assess,checkMove,destination,valid,validEntry,distance,nearby,boundary,travel,timing,
+  return {defaults,radii,eligible,evaluate,widen,issue,assess,checkMove,destination,valid,validEntry,distance,nearby,searchPoints,boundary,travel,timing,
     departure,remaining,setupCutoff,readableTest,roadLimit,minimumRoad,daylight,windReview,savedTrip,driveClosed};
 })(typeof module!=='undefined'?require('./wind.js'):Wind);
 if(typeof module!=='undefined')module.exports=Planner;

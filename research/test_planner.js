@@ -41,6 +41,48 @@ test('nearby uses the fixed center regardless of result filters and never mutate
   assert.deepEqual(sites,copy);
 });
 
+test('nearby points count usable forecasts before the top three limit and skip shared points',()=>{
+  const [[a,b],model]=scenario();
+  const other={...b,lat:a.lat+1.125,coast:'Gulf'};
+  const shared={...a,lat:30.4,id:'c'};
+  const held={...b,id:'hold',review:'hold'};
+  const group=[a,other,shared,held];
+  model.bySite.c=model.bySite.a;
+  model.bySite.hold=model.bySite.b;
+  const inspect=(rows,r)=>P.searchPoints(rows,a,r,model,1,'daytime',3);
+  const larger={radius:150,points:2,km:P.distance(a,other),coast:'Gulf'};
+  assert.deepEqual(inspect(group,25),{camps:1,points:1,next:larger});
+  assert.deepEqual(inspect(group,100),{camps:2,points:1,next:larger});
+  assert.deepEqual(inspect(group,150),{camps:3,points:2});
+  assert.deepEqual(inspect([other],100),{camps:0,points:0,next:{...larger,points:1}});
+  assert.deepEqual(inspect([shared],100),{camps:1,points:1});
+  for(const id of ['d','e']){
+    model.bySite[id]={...model.bySite.a,cell:id};
+    group.push({...a,id});
+  }
+  assert.deepEqual(inspect(group,150),{camps:5,points:4});
+  assert.equal(W.shortlist(group,model,1,'daytime',3).picks.length,3);
+});
+
+test('expansion never offers an incomplete, paused or different-date comparison',()=>{
+  const [[a,b],m]=scenario();
+  const scope=(model,day=1,length=3)=>P.searchPoints([a,b],a,25,model,day,'general',length);
+  assert.equal(scope(m,0),null);
+  assert.equal(scope(m,7),null);
+  assert.equal(scope({...m,warning:true}),null);
+  assert.equal(scope({...m,stale:true}),null);
+  assert.equal(scope(m).next.radius,50);
+  const changed=structuredClone(m);
+  changed.bySite.b.days[1].date='Different date';
+  assert.deepEqual(scope(changed),{camps:1,points:1});
+  m.bySite.b.days[3].hours[23].score=null;
+  assert.deepEqual(scope(m),{camps:1,points:1});
+  assert.equal(scope(m,1,2).next.radius,50);
+  m.bySite.a.days[1].comfort.general=null;
+  assert.equal(scope(m,1,1),null);
+  assert.equal(P.searchPoints([a,b],a,25,m,1,'daytime',1).next.radius,50);
+});
+
 test('radius outline and search distance use the same scale in every direction',()=>{
   const [[a]]=scenario();
   for(const radius of P.radii){

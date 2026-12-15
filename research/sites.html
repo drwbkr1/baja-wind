@@ -155,6 +155,13 @@ svg.plot{cursor:crosshair;height:auto;fill:#4c6664;font-size:12px;margin-top:4px
 #nearBar small{flex:1 0 190px;color:#315952;font-size:13px}
 #nearBar .camp-choice{max-width:100%}
 #nearBar button{border:0;background:transparent;text-decoration:underline;font-size:13px;padding:5px}
+#pointInfo:not(:empty){display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap;flex-basis:100%;order:3;
+ border-top:1px solid #c7dcd2;padding-top:8px;color:#315952;font-size:14px;line-height:1.4}
+#pointInfo strong{color:#104d48}
+#nearBar #expandNear{background:#fff;border:1px solid #96bcb4;padding:7px 11px;font-weight:600;
+ color:#075e58;text-decoration:none}
+#nearBar #expandNear:hover{border-color:#075e58}
+.other-coast{font-weight:650;color:#854415}
 .proximity{font-weight:650;color:#854415}
 @media(max-width:760px){
  #nearBar .camp-choice{order:-1;width:100%}
@@ -396,6 +403,7 @@ button.from-here{padding:4px 8px;color:#116458;background:#edf4ee;margin:6px 0 0
 <small id="nearStatus" role="status"></small>
 <button id="clearQuery" hidden>Clear search text</button>
 <button id="clearNear">All distances</button>
+<div id="pointInfo" role="status"></div>
 </div>
 <div id="method" hidden>Choose a start date and one to seven full days. We average the daily scores before rounding, giving each day equal weight. The lowest day shows where that average can hide a windy spell. Select a day in the outlook to inspect it without changing a multi-day stay.<br>We show up to three camps, one per forecast point. A tie favors free beach camps, then other free camps and more precise pins. Daytime covers 9 AM–5 PM. General includes all hours, with extra weight on daytime. A score of 100 is calmest. Small gaps can be forecast noise. Parking stops, host arrangements and holds stay out of the picks. Confirm overnight access and current fees before you go.</div>
 <div id="stayCaption" role="status"></div>
@@ -466,15 +474,19 @@ const pt=([lon,lat])=>[(lon+118.25)*54,(33.6-lat)*61];
 const xy=s=>pt([s.lon,s.lat]);
 const dot=c=>'<i class="dot" style="background:'+c+'"></i>';
 let visible=[],selected,cx=270,cy=345,zoom=1,picks=[],metric='daytime';
-let center=null,ring=[];
+let center=null,ring=[],filtered=[];
 $('nearCenter').innerHTML='<option value="">Choose a camp</option>'+sites.filter(Planner.eligible)
  .sort((a,b)=>b.lat-a.lat).map(s=>'<option value="'+esc(s.id)+'">'+esc(s.name)+' · '+esc(s.region)+'</option>').join('');
 $('nearKm').innerHTML=Planner.radii.map(n=>'<option value="'+n+'">'+n+' km</option>').join('');
 $('nearKm').value=Planner.defaults.radius;
+function opposite(coast){
+ return center&&((center.coast==='Gulf'&&coast==='Pacific')||(center.coast==='Pacific'&&coast==='Gulf'));
+}
 function proximity(s){
  if(!center)return '';
  const km=Planner.distance(center,s);
- return '<b class="proximity">'+(center===s?'Search center':(km<1?'&lt;1':Math.round(km))+' km direct')+'</b> · ';
+ return '<b class="proximity">'+(center===s?'Search center':(km<1?'&lt;1':Math.round(km))+' km direct')+'</b> · '+
+   (opposite(s.coast)?'<b class="other-coast">Opposite coast</b> · ':'');
 }
 const profileKey='baja.wind.preferences.v1';
 let prefs=Wind.defaults,canStore=false;
@@ -619,9 +631,43 @@ function stayLine(p){
  return '<span class="stay-line"><span>'+p.comfort.comfortable+'/'+(8*p.days.length)+' h at 80+</span> · '+
    '<span>'+label+'</span></span>';
 }
+function showPoints(){
+ const info=$('pointInfo');
+ info.replaceChildren();
+ if(!center)return;
+ const scope=Planner.searchPoints(filtered,center,Number($('nearKm').value),outlook,day,metric,pickLength);
+ if(!scope)return;
+ const {camps,points,next}=scope;
+ const label=n=>n+' forecast point'+(n===1?'':'s');
+ const count=document.createElement('strong');
+ if(camps){
+  count.textContent=points===1&&camps>1?camps+' camps share 1 forecast point':
+   camps+' camp'+(camps===1?'':'s')+' scored · '+label(points);
+  info.append(count);
+ }
+ if(!next)return;
+ const text=document.createElement('span');
+ const coast=next.coast==='Inland'?'inland':next.coast+' coast';
+ const km=Math.round(next.km),radius=Number($('nearKm').value);
+ const direct=km<=radius?'over '+radius:km;
+ text.textContent=(points?'Nearest camp on a different forecast point':'Nearest matching camp')+
+  ' · '+direct+' km direct · '+coast+(opposite(next.coast)?' (opposite coast)':'');
+ const button=document.createElement('button');
+ button.id='expandNear';
+ button.textContent='See '+label(next.points)+' within '+next.radius+' km';
+ button.onclick=()=>{
+  checkClock();
+  if(!button.isConnected)return;
+  $('nearKm').value=next.radius;
+  render();
+  $('nearKm').focus();
+ };
+ info.append(text,button);
+}
 function updatePicks(){
  const {picks:leaders,reason,tie}=Wind.shortlist(visible,outlook,day,metric,pickLength);
  picks=leaders;
+ showPoints();
  showTie(tie);
  const reference=picks[0]||visible.find(s=>outlook.bySite[s.id]);
  const days=(outlook.bySite[reference?.id]||Object.values(outlook.bySite)[0])?.days||[];
@@ -840,16 +886,17 @@ function render(){
  $('clearQuery').hidden=!$('q').value.trim();
  const radius=Number($('nearKm').value);
  ring=center?Planner.boundary(center,radius).map(xy):[];
- const within=center?Planner.nearby(sites,center,radius):sites;
- const matches=within.filter(s=>norm([s.name,s.region,s.id].join(' ')).includes(norm($('q').value.trim())) &&
+ const within=rows=>center?Planner.nearby(rows,center,radius):rows;
+ const matches=sites.filter(s=>norm([s.name,s.region,s.id].join(' ')).includes(norm($('q').value.trim())) &&
  (!stay||s.kind===stay||(stay==='camp'&&Wind.camping(s)))&&
  (!$('coast').value||s.coast===$('coast').value)&&(!$('state').value||s.state===$('state').value)&&
  (!$('skip').checked||s.review!=='hold'));
- const beach=Wind.beachSummary(matches,$('exact').checked,p==='beach_all');
- showBeachInfo(beach,p);
- visible=beachFilter()?beach.rows:matches.filter(s=>
+ const beaches=rows=>Wind.beachSummary(rows,$('exact').checked,p==='beach_all');
+ showBeachInfo(beaches(within(matches)),p);
+ filtered=beachFilter()?beaches(matches).rows:matches.filter(s=>
  (!$('exact').checked||s.precision==='site')&&
  (!p||s.fee_status===p||(p==='free'&&s.fee_status.startsWith('free'))||(p==='unclear'&&['variable','unknown'].includes(s.fee_status))));
+ visible=within(filtered);
  const rank=s=>s.review==='hold'?6:Object.keys(fees).indexOf(s.fee_status), order=$('order').value;
  visible.sort((a,b)=>(order==='free'||order==='picks'?rank(a)-rank(b):0)||(order==='north'?a.lat-b.lat:b.lat-a.lat));
  $('nearStatus').textContent=center?

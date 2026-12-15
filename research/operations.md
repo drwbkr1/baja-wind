@@ -136,6 +136,16 @@ Try **Free beach camps** and three days from Friday. The map, list, beach count 
 
 The search works offline with the saved catalog, even when wind picks are paused. The atlas does not save the search center or request device location. The [relocation planner](#stable-relocation-plans) has its own starting camp, radius and travel checks. A new first card leaves a saved plan unchanged. The [weekend replay](local_picks.md) shows how often the first card changed and changed back.
 
+### Counting forecast points
+
+Check the line below the radius. **2 camps share 1 forecast point** means the weather model gives both camps the same wind series. A headland or local shelter could still make them feel different. Separate points can also have the same rounded score.
+
+The count includes every camp that can be scored for the selected dates and measure, even beyond the three cards. The free beach count above it counts leads regardless of forecast availability. A hidden center contributes to neither the scored camps nor the forecast points.
+
+With fewer than two points, the atlas checks each larger radius up to 300 km. If one adds a point for the same dates and filters, you can see the distance and coast of the nearest camp using a new point. Select the button to widen just the radius. The search can still end with a single point if it started empty. A paused forecast, conflicting local dates or insufficient coverage can prevent a comparison.
+
+**Opposite coast** marks a Gulf camp when the center is on the Pacific, or a Pacific camp when starting on the Gulf. Use the coast filter to stay on one side. The [coverage study](nearby.md) found that switching coasts could make a distant camp appear attractive before accounting for the drive. Check the actual route and compare the trip separately. Browsing a wider radius leaves the planner settings and saved decision alone.
+
 ### Comparing a whole stay
 
 For example, pick Friday and **3 days** to compare Friday through Sunday. Each full local day gets equal weight, including on a clock change. The atlas averages each score before rounding. A multi-day comparison requires complete wind and gust forecasts at each camp for the whole window, including nights. If the dates run past the seventh full day, choose an earlier start or fewer days. The atlas never shortens the requested stay.

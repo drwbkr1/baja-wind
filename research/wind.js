@@ -171,24 +171,32 @@ const Wind = (() => {
     return {days,mean:days.reduce((n,d)=>n+d.mean,0)/length,peak:Math.max(...days.map(d=>d.peak)),
       comfort:{daytime:sum('daytime')/length,general:sum('general')/length,comfortable:sum('comfortable')}};
   }
-  function shortlist(sites,model,day,metric,length=1) {
-    if(model.stale||model.warning)return {picks:[],reason:'Top picks paused. '+(model.status==='clock'?
+  // The map's forecast counts and the ranked cards need the same dates and scores.
+  function scoredCamps(sites,model,day,metric,length=1) {
+    if(model.stale||model.warning)return {reason:'Top picks paused. '+(model.status==='clock'?
       'Check your device date and time.':model.init!=null?'Scores are for saved dates only.':'Browse campsite details until a forecast is available.')};
-    if(!day)return {picks:[],reason:'Choose a full day to compare comfort. Today has hourly scores only.'};
-    if(day+length>8)return {picks:[],reason:'This stay goes past the seven-day outlook. Choose an earlier start or a shorter stay.'};
+    if(!day)return {reason:'Choose a full day to compare comfort. Today has hourly scores only.'};
+    if(day+length>8)return {reason:'This stay goes past the seven-day outlook. Choose an earlier start or a shorter stay.'};
     const eligible=sites.filter(s=>camping(s)&&s.review==='check_local');
     const periods=new Map();
     for(const s of eligible){
       const grid=model.bySite[s.id],p=period(grid,day,length);
       if(grid?.cell&&Number.isFinite(p?.comfort?.[metric]))periods.set(s,p);
     }
-    const candidates=[...periods.keys()];
-    if(!candidates.length&&eligible.length&&length>1)
-      return {picks:[],reason:'No camp in this search has a complete forecast for the full stay. Try different dates or a shorter stay.'};
-    if(!candidates.length)return {picks:[],reason:'No eligible camping spots in these results. Try changing a filter.'};
+    if(!periods.size&&eligible.length&&length>1)
+      return {reason:'No camp in this search has a complete forecast for the full stay. Try different dates or a shorter stay.'};
+    if(!periods.size&&eligible.length)
+      return {reason:'No camp in this search has a wind score for this day. Try a different date.'};
     const dates=p=>length===1?p.date:p.days.map(d=>d.date).join('|');
     if(new Set([...periods.values()].map(dates)).size>1)
-      return {picks:[],reason:'Local dates differ across states. Choose a single state to compare the same date.'};
+      return {reason:'Local dates differ across states. Choose a single state to compare the same date.'};
+    return {periods};
+  }
+  function shortlist(sites,model,day,metric,length=1) {
+    const {periods,reason}=scoredCamps(sites,model,day,metric,length);
+    if(reason)return {picks:[],reason};
+    if(!periods.size)return {picks:[],reason:'No eligible camping spots in these results. Try changing a filter.'};
+    const candidates=[...periods.keys()];
     const score=s=>Math.round(periods.get(s).comfort[metric]);
     // The user can change the comparison without automatically choosing a different site.
     candidates.sort((a,b)=>score(b)-score(a)||Number(freeBeach(b))-Number(freeBeach(a))||
@@ -315,6 +323,6 @@ const Wind = (() => {
     pick(offset===0?0:Math.max(0,hours.findIndex(h=>h.hour===12)));
   }
   return {freshness,build,show,num,direction,local,defaults,settings,scoreHour,comfort,comfortCutoff,stretches,hourLabel,
-    camping,freeBeach,beachSummary,complete,period,shortlist};
+    camping,freeBeach,beachSummary,complete,period,scoredCamps,shortlist};
 })();
 if(typeof module!=='undefined')module.exports=Wind;

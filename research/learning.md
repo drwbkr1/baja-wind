@@ -1031,3 +1031,30 @@ print("New leader offers 3+ extra daytime hours", total("last_gain_three"))
 You should see **23, 20, 13 and 7**. The first three counts divide the 56 searches into separate groups. The fourth counts a benefit under Thursday’s forecast. Which group could those seven belong to? If two cards use the same forecast point, they have the same hours.
 
 Change `"100"` to `"200"`. Why does the number of searches fall when the circle gets bigger? Look at `multiple` and `sets` in the first week. The same 15 centers have a choice, but more centers now see identical alternatives. These searches share weather. We still have only eight weekends.
+
+## 38. How many nearby camps have different forecasts?
+
+Imagine two free beach pins six kilometres apart. The forecast model gives both pins the same wind series. Would moving between them improve your forecast? Now imagine starting at a paid campground with a different forecast. Even one free beach could give you a comparison.
+
+Use the [nearby counts](summary/nearby.csv) from the project root. Each row summarizes many searches. Keep one radius and one coast setting so you count each center once.
+
+```python
+import csv
+
+with open("research/summary/nearby.csv", encoding="utf-8") as stream:
+    groups = [row for row in csv.DictReader(stream)
+              if row["radius_km"] == "100" and row["coasts"] == "both"]
+
+def total(field):
+    return sum(int(row[field]) for row in groups)
+
+print("Starting camps", total("centers"))
+print("Two or more beach pins", total("multi_pin"))
+print("Two or more forecast points", total("multi_point"))
+print("Different from the starting camp", total("different_from_center"))
+assert total("multi_pin") - total("multi_point") == total("shared_only")
+```
+
+The counts are **27, 20, 17 and 22**. Three searches showed multiple pins sharing one forecast point. A single qualifying beach can add a comparison when the starting camp is outside the free beach filter.
+
+Change `"both"` to `"same"`. How many searches lose the choice between two forecasts? Try adding `print(total("new_gain_3"), total("new_across_3"))` under both settings. The first count asks how many centers newly gained at least three comfortable hours in the latest forecast after widening the radius. The second counts how many of those gains were on the opposite coast. The [weekend results](nearby.md) leave travel time out. What else would you need before recommending a drive?

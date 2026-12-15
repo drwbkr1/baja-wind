@@ -1,0 +1,13 @@
+# Does a wider search add a useful wind comparison?
+
+**Exploratory atlas check, December 15, 2026 UTC.** We already know the latest 100 km counts, some individual rankings from development and the [autumn replay](local_picks.md). This note fixes the common dates, contrasts and hours comparison before tabulating gains. No registration, holdout or forecast validation claim.
+
+Use all 27 planner centers and 14 eligible free beach leads in the reviewed December 15 roster. Use the three complete archived land forecast issues covering this 57-pin roster, December 14 12 UTC through December 15 12 UTC. Require identical requested locations and model assignments, verified original receipts and complete three-day scores at each camp. Apply the December 15 tags to every issue. This is a retrospective comparison. Keep the actual receipt time of each batch.
+
+For each issue, fix December 18–20 in the local calendar, using default Daytime preferences and the production tie rules. Compare all six atlas radii, with both coasts allowed and with only the center's coast. Include the center in the results when it matches. For every search, distinguish two or more pins, two or more forecast points, and any qualifying point different from the center. Report the number of centers in each state. Count the centers that have multiple points only when both coasts are allowed.
+
+Use **100 km** as the primary radius. When it covers zero or one point, check the first larger preset adding a point. Count how often the closest camp on a new point is on the opposite coast and how often the new search still offers only one forecast. A button for the next radius changes no other filter.
+
+For every search with at least one point, compare its first Daytime card against the original center, even if the center itself is paid. Compare the number of 9 AM to 5 PM local hours scoring at least 80 over the three dates. Count a gain when the first card offers at least three more such hours. Count centers meeting this threshold at all three issues, allowing different first cards. For the primary search with an expansion available, count gains in the expanded results and gains appearing only after expansion. Keep all centers in the denominator, including searches with no lead. Also count losses of at least three such hours relative to the center. No drive, setup, route or saving behavior enters this test. A search can change its first card even when the planner would stay.
+
+Preserve the roster and issue hashes locally. Publish code and grouped counts only. The three issues share dates and the searches share points. They do not supply independent weather outcomes.

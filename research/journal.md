@@ -10,7 +10,15 @@
 6. Compare the assumed detours and setup times in the [second drive study](drive_study.md) with actual trip evidence if it becomes available. Test [setup cutoffs](stability.md#when-does-a-move-depend-on-early-setup) on more weather events. Keep unverified routes out of operational recommendations.
 7. Verify what each station's wind and gust reports represent before extending the [sampling study](sampling.md) to comfort. Keep individual reports and score both the ranking and the size of the advantage. Evaluate the effect of shared weather and of losing southern observations.
 
-8. Recheck [local weekend choices](local_picks.md) with a broader set of northern beach leads once access and overnight evidence support them. Separate changes at the original camp from changes in the relative ranking. Look for independent observations covering both alternatives before judging the value of switching.
+8. The [current roster](nearby.md) supports two northern searches with multiple free beach forecast points at 100 km. They overlap. Prioritize new observations spanning distinct points and credible options on the northern Gulf. Recheck [weekend rankings](local_picks.md) with the same access evidence and comparable dates before attributing a difference to forecast skill.
+
+## 2026-12-15 UTC · Stage 37 · Distinct wind forecasts near a camp
+
+**Change.** [Near a camp](operations.md#counting-forecast-points) counts scored camps and distinct model points. When fewer than two points qualify, the first larger radius adding a point is available on request. Opposite-coast labels remain visible after expanding. A new review found insufficient evidence to add a free northern Gulf beach for overnight van camping. The roster and access holds remain unchanged.
+
+**Evidence.** At 100 km, 20 centers had multiple free beach pins, 17 had multiple forecast points and 22 could compare with a different point from their own. Across [three issues for one weekend](nearby.md), only two of the ten sparse searches newly gained three or more forecast hours at 80+ when widened. A follow-up check found that both required crossing the peninsula. Those gains precede travel and setup. The work changes no relocation thresholds.
+
+**Checks.** Verified both batches in each of three private snapshots. An independent Python calculation matched 81 three-day forecasts and 972 searches. Offline tests from 320 to 1,366 pixels covered shared points, coast and fee filters, empty searches, changing dates, expired forecasts and saved decisions. All 16,038 planner scenarios matched Stage 36.
 
 ## 2026-12-15 UTC · Stage 36 · Searching near a camp
 
