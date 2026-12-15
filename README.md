@@ -6,6 +6,8 @@ The offline atlas compares Daytime and General comfort, accounts for driving and
 
 [Plan a stay](research/operations.md#stable-relocation-plans) · [Check a forecast](research/operations.md#checking-a-saved-forecast) · [Explore the evidence](research/feasibility.md) · [Learn with Python](research/learning.md)
 
+**Stage 46 · Can the forecast tell two camps apart?** Expand a location to [see other camps with the same forecast](research/operations.md#other-camps-with-the-same-forecast). In [La Paz](research/shared_cell.md), two stations sharing a forecast reported winds at least 2 mph apart in 79 of 151 matches. Terrain features missed those gaps. [Check how reporting precision affects the comparison](research/learning.md#46-when-does-a-reporting-increment-matter).
+
 **Stage 45 · Two beaches, one forecast**. [Compare both drives](research/operations.md#compare-another-drive) when two candidates share the same wind outlook. In a [study of four reported overnight positions](research/overnights.md), three changed the coordinates requested and none changed the returned model point. [Check the denominators in Python](research/learning.md#45-does-a-new-request-mean-a-new-forecast).
 
 **Stage 44.1 · Why drive somewhere else?** With a current camp set, open **Menu → How picks work** to see [how the first wind pick fits the trip](research/operations.md#why-can-the-first-wind-pick-differ-from-the-suggested-drive). The preview shows its dates and opens camps hidden by map filters.

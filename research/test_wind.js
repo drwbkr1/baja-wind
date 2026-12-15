@@ -35,6 +35,45 @@ function example(date='2026-12-14') {
 }
 const atCapture = fc => Wind.build(fc,sites,Date.parse(fc.fetched));
 
+test('forecast links need another eligible camp in the current results, not just an equal score',()=>{
+  const camps=sites.map(s=>({...s,kind:'dispersed',review:'check_local',precision:'site'}));
+  const [other,selected,peer,missing]=camps;
+  const fc=example(),model=Wind.build(fc,camps,Date.parse(fc.fetched));
+  const links=(s=selected,rows=camps,m=model)=>Wind.sharedCamps(s,rows,m,1,'daytime',5);
+  assert.deepEqual(links(),[peer]);
+  assert.deepEqual(links(peer),[selected]);
+  assert.deepEqual(links(missing),[]);
+  assert.deepEqual(links(other),[]);
+  assert.deepEqual(links(selected,[selected]),[]);
+  assert.deepEqual(links(selected,camps,{...model,warning:true}),[]);
+  assert.deepEqual(links(selected,camps,{...model,stale:true}),[]);
+  peer.review='hold';
+  assert.deepEqual(links(),[]);
+  peer.review='check_local';
+  peer.kind='parking';
+  assert.deepEqual(links(),[]);
+});
+
+test('compare only complete and identical hours of the selected stay at the same point',()=>{
+  const camps=sites.slice(1,3).map(s=>({...s,kind:'dispersed',review:'check_local'}));
+  const fc=example(),model=Wind.build(fc,camps,Date.parse(fc.fetched));
+  const links=(n=1)=>Wind.sharedCamps(camps[0],camps,model,1,'general',n);
+  const grid=model.bySite.nearby,hour=grid.days[2].hours[5];
+  assert.deepEqual(links(7),[camps[1]]);
+  for(const key of ['speed','gust','direction','utc']){
+    const original=hour[key];
+    hour[key]++;
+    assert.deepEqual(links(2),[]);
+    assert.deepEqual(links(),[camps[1]]);
+    hour[key]=original;
+  }
+  grid.cell='a different point';
+  assert.deepEqual(links(),[]);
+  grid.cell=model.bySite.south.cell;
+  grid.days[1].hours[0].score=null;
+  assert.deepEqual(links(),[]);
+});
+
 function campSeries() {
   const fc=example();
   const g=fc.data.north;

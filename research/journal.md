@@ -16,6 +16,14 @@
 
 11. Seek a second dated overnight position at the remaining [priority beach](approaches.md) and confirm current entrances at both. Check the two same-forecast drives in the [overnight study](overnights.md) against actual road distances and arrival windows. Keep any future paired wind measurements separate from this retrospective sample.
 
+12. Confirm instrument height, averaging, timestamp convention and calm reporting for both [La Paz sources](shared_cell.md). Look for an independent pair with comparable instruments. Measure how often the usual order actually reverses before testing a more complex local model. Preserve Ensenada and the winter evaluation.
+
+## 2026-12-15 UTC · Stage 46 · When a shared forecast hides a difference
+
+The expanded outlook now links to [other matching camps](operations.md#other-camps-with-the-same-forecast) in the displayed search. The link checks every selected hour and uses the same eligibility and date checks as the picks. Swapping sites kept the radius, preferences, current camp and saved drive. Tested six offline sizes, including keyboard focus, hiding a camp with search, changing dates and opening the other beach again. Verified the forecast receipts, map layers and station references. No change to rankings, trip decisions or the collection schedule.
+
+In [La Paz](shared_cell.md), two sites shared wind forecasts for seven full issues. One local baseline had lower hourly gap error than the geographic model, but neither predicted a single 2 mph gap. Only two of the six multi-day windows were complete. Reread the original downloads independently and reproduced 356 paired readings and all 168 test predictions for each method. The separate check found three repeated station minutes outside the target clock. Corrected a draft figure's swapped directions and tested the labels against the underlying table. [Exercise 46](learning.md#46-when-does-a-reporting-increment-matter) explores why threshold counts can change with reporting precision.
+
 ## 2026-12-15 UTC · Stage 45 · Two beaches, one forecast
 
 The [new comparison](operations.md#compare-another-drive) explains when two drives share a forecast. A revised area reference and beach tag increased the free beach list from 14 to 15 eligible leads within the existing 57 records. The correction preserved all rounded forecast requests. We rebuilt the local road views and detour checks and clarified three approach notes. There is no new permission or drive estimate.

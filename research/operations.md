@@ -160,6 +160,12 @@ In **See more**, select **Lowest Daytime score** or **Lowest General score** to 
 
 The [worked example](learning.md#36-does-the-first-day-pick-still-win) compares the leading camp for the first day with the leading camp for a three-day stay. Both are forecast comparisons before driving. Check stay limits, access, fees and travel time before making plans.
 
+### Other camps with the same forecast
+
+Expand a location and look below the seven-day outlook. **Same forecast as pick 1** means the first card represents this forecast point. From that pick, open **Another camp with this forecast** to see the other name, fee and pin type. Select it to switch the expanded row and highlight its pin. This keeps your current camp, filters, dates and any saved plan.
+
+The link appears only for other eligible camps in your results with a matching model point, timestamps, speed, gusts and wind directions throughout the selected stay. A missing hour, a different time zone offset or a paused comparison can hide it. A tie on the displayed score alone does not create a link. Compare road distances and access, and check local shelter. The [La Paz station comparison](shared_cell.md) illustrates why two locations with one forecast can report different winds.
+
 ### When camps tie
 
 If two or more camps share the highest displayed score for the selected dates and measure, open **Menu** and expand the tie under **Wind picks**. It includes every eligible leader in this search, even if the three cards are full. Select a name to open its forecast and locate its pin. The numbers on the map stay with the original cards.

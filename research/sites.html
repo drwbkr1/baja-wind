@@ -467,6 +467,10 @@ nav select{min-width:0}
 .mini-week .mean,.mini-week .peak{font-weight:500}
 .mini-week .peak{color:#984522}
 #quick .wind-warning{padding:4px}
+#peerCamps{margin-top:7px;font-size:13px;color:#345751}
+#peerCamps summary{padding:5px 0;color:#075b50;font-weight:600;cursor:pointer}
+#peerCamps button{display:block;width:100%;padding:7px 9px;margin-top:6px;text-align:left;font-size:13px;overflow-wrap:anywhere}
+#peerCamps small{display:block}
 #legend{gap:8px 16px}
 /* Camp details and the scrollable forecast */
 #siteDialog{width:min(1110px,96vw);max-width:96vw;max-height:93dvh;border:1px solid #c4d1ca;border-radius:15px;padding:0;background:#fffefa;color:inherit;overscroll-behavior:contain}
@@ -1122,6 +1126,29 @@ function expand(s){
    '<div class="quick-actions">'+(Planner.eligible(s)?'<button id="setCurrent">'+(s===home?'Clear current camp':'Set current camp')+'</button>'+
      (s===center?'':'<button id="findNearby">Search nearby</button>'):'')+
      '<button class="main-action" id="seeMore">See more</button></div>';
+ const peers=Wind.sharedCamps(s,visible,outlook,day,metric,pickLength);
+ if(peers.length){
+  const rank=picks.findIndex(p=>peers.includes(p))+1;
+  const panel=document.createElement('details');
+  panel.id='peerCamps';
+  const title=rank?'Same forecast as pick '+rank:
+    peers.length===1?'Another camp with this forecast':'Other camps with this forecast';
+  panel.innerHTML='<summary>'+title+'</summary>One top pick per forecast point. Local shelter can differ.';
+  for(const other of peers){
+   const link=document.createElement('button');
+   link.dataset.peer=other.id;
+   link.innerHTML='<strong>'+esc(other.name)+'</strong><small>'+fees[other.fee_status][0]+' · '+pinLabel(other)+'</small>';
+   link.onclick=()=>{
+    checkClock();
+    if(!link.isConnected)return;
+    choose(other,true);
+    rowFor(other).focus({preventScroll:true});
+    reveal(other);
+   };
+   panel.append(link);
+  }
+  quick.querySelector('.quick-actions').before(panel);
+ }
  row.after(quick);
  quick.querySelectorAll('[data-date]').forEach(b=>b.onclick=()=>seeMore('wind',Number(b.dataset.date)));
  $('seeMore').onclick=()=>seeMore(grid?'wind':'about');

@@ -16,6 +16,8 @@ Use ECMWF IFS as regional guidance and test whether local adjustments improve de
 
 **December 15 follow-up.** The [sampling study](sampling.md) checked whether the station with more time at or below 9 mph led by at least three hours. Using six reports an hour kept the same location ahead on 14 complete comparisons, but two leads fell short and one newly qualified. Preserve the ten-minute reports. A future test of camping comfort will also need comparable gust intervals and observations that represent the camps.
 
+The [La Paz comparison](shared_cell.md) examined two stations sharing a forecast point in all seven study runs. Reported speeds differed by 2 mph or more in 79 of 151 matched hours. Terrain and ocean exposure increased mean absolute gap error from 2.21 to 2.25 mph. Past readings at both sites helped, though which simple average led depended on retaining zeros. Instrument and reporting differences prevent attributing the gaps to shelter.
+
 ## Observations we could actually retrieve
 
 The [SMN SIVEA portal](https://smn.conagua.gob.mx/tools/GUI/sivea_v3/sivea.php) returned 29 catalog entries from the two states, including a duplicate Los Cabos entry. We retrieved 28 distinct rolling station reports containing UTC timestamps and fields for wind speed, gusts and direction. [Coverage by station](summary/coverage.csv) counts available values at the selected times. Of 28 reports, 23 had at least 400 of 448 speed readings. Two of those showed zero in at least 446 hours. Mexican station coverage merits further investigation, particularly along the central peninsula.

@@ -1,0 +1,23 @@
+# Can one forecast distinguish two La Paz reports?
+
+**December 15, 2026 UTC · Retrospective design.** The [airport screen](airport_screen.md) excluded same-group comparisons on purpose. For this different question we chose the one pair that shared a December point and passed both individual 10 km coastal screens at 100 m elevation and 20 minutes. We have seen coverage, La Paz station results in other comparisons and the shared point and identical hourly fields in seven pilot issues. Fix these rules before calculating the paired speed differences. This is exploratory reuse, with no new region, blind evaluation or change to [winter enrollment](protocol.md).
+
+## Match without using the answer
+
+- Compare the routine MMLP airport speed minus the LA_PAZ SMN speed, in mph. Positive means the airport reports stronger wind. These are two **reports**. We have no proof of the precise sensor sites, independence, exposure, averaging intervals or effective measurement clocks. No calibration of beach wind, gusts or camping comfort.
+- Use the [frozen archive](airport_design.md) before December 15 at 01 UTC and the original [scheduled minute rule](airport_matching.md). Match the nearest routine airport report within 20 minutes of each 16–23 UTC target, then the nearest scheduled ten-minute station mark, earlier on halfway ties. Never fall back for a bad value. Use existing ranges, units and conflict rules. Keep zeros. Reject reused observations. Count missing pairs and the gaps between clocks.
+- Use all seven Monday 00 UTC land issues from the [autumn experiment](exposure.md) and verify identical model points and hourly winds for both requests throughout each run. Require original digests, active identities and unchanged geographic inputs. Separate model run, nominal hourly target, report time and retrospective download. Use the same nominal hour as predictor even for early reports. No interpolation or assumption about operational availability.
+- Use the four issues starting October 5 through 26 for local baselines. Skip November 2 entirely. Predict every nominal target on November 9–29 before inspecting test coverage. Include Sundays for hourly comparisons only. Repeat evaluation using only matched reports in the same UTC minute. Hold the forecasts and training fixed. This tests clock sensitivity on a different subset.
+
+## Predict the signed gap
+
+1. Shared IFS gives zero. The [frozen northern fits](exposure.md#fixed-comparisons) with wind direction but no site inputs must also predict zero.
+2. Apply the existing combined terrain and ocean ridge model trained on October reports at three northern stations. Recompute both La Paz profiles at the catalog positions. Subtract the two predicted speeds after the zero floor. Repeat with the existing opposite-bearing fit as a check on direction. Count nominal targets where either site's hill or ocean term falls outside that fit's marginal training range. Do not filter on this.
+3. For a known pair, use the October mean of the paired report gaps and the mean gap by nominal UTC hour. Require at least 20 paired observations per hour. Neither baseline transfers directly to two new locations.
+
+## Score all methods on the same pairs
+
+- Primary measure is mean absolute error of the hourly gap. Report mean signed error (predicted minus reported), mean absolute reported gap, the two signs, ties within 1e−9 mph and counts reaching 2 mph in either direction. Also count reports on opposite sides of the 9 mph sustained speed screen. Distinguish relative ranking from crossing a threshold.
+- Compare the three November weeks separately and pooled, weighting each qualifying target equally. Count a forecast tie separately from a correct ordering. Show counts of 2 mph calls and confirmations in the same direction at that threshold. As a sensitivity only, perturb the airport speed by up to half a knot either way with a zero floor. Count 2 mph reported gaps that keep the same qualifying direction throughout. This is a numerical stress test, not a bound on instrument error.
+- Compare Monday–Wednesday and Thursday–Saturday in each week. Use all 24 predictions. Require at least six paired targets each day, average the available paired gaps within the day and weight the three days equally. Count complete windows. For the same-minute check apply the same requirements and retain zero denominators.
+- One pair and three weather weeks cannot establish statistical significance or a transferable site effect. Report all methods even if worse than a tie. Keep per-report details private. Leave the operational scoring, archive, station holds and saved decisions unchanged.

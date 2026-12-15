@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="524" viewBox="0 0 760 524" font-family="Arial,sans-serif" role="img" aria-labelledby="title desc">
+<title id="title">One La Paz forecast point, two wind reports</title>
+<desc id="desc">Within 5 min, 151 pairs. SMN higher by 2 mph or more in 19, airport in 60. Same minute, 95 pairs. SMN higher by 2 mph or more in 12, airport in 37. Shared forecast had errors of 2.213 and 2.175 mph. Terrain and ocean had errors of 2.246 and 2.181 mph. Opposite bearing had errors of 2.189 and 2.164 mph. Local average had errors of 1.976 and 1.980 mph. Local average by hour had errors of 1.921 and 1.879 mph.</desc>
+<rect x="0" y="0" width="760" height="524" fill="#faf9f4"/>
+<text x="24" y="31" fill="#056758" font-size="13" font-weight="700" text-anchor="start">LA PAZ    /    NOVEMBER 9–29, 2026    /    ONE FORECAST POINT</text>
+<text x="24" y="68" fill="#173937" font-size="27" font-weight="700" text-anchor="start">How far apart were the wind reports?</text>
+<rect x="24" y="90" width="14" height="14" fill="#9e472d"/>
+<text x="45" y="103" fill="#173937" font-size="15" font-weight="500" text-anchor="start">SMN higher by 2+ mph</text>
+<rect x="258" y="90" width="14" height="14" fill="#d4dfdb"/>
+<text x="279" y="103" fill="#173937" font-size="15" font-weight="500" text-anchor="start">Less than 2 mph apart</text>
+<rect x="484" y="90" width="14" height="14" fill="#056758"/>
+<text x="505" y="103" fill="#173937" font-size="15" font-weight="500" text-anchor="start">Airport higher by 2+ mph</text>
+<text x="24" y="143" fill="#173937" font-size="16" font-weight="600" text-anchor="start">Within 5 min  ·  151</text>
+<rect x="193" y="122" width="67.95" height="30" fill="#9e472d"/>
+<text x="226.975" y="143" fill="white" font-size="16" font-weight="700" text-anchor="middle">19</text>
+<rect x="260.95" y="122" width="257.48" height="30" fill="#d4dfdb"/>
+<text x="389.69" y="143" fill="#173937" font-size="16" font-weight="700" text-anchor="middle">72</text>
+<rect x="518.4300000000001" y="122" width="214.57" height="30" fill="#056758"/>
+<text x="625.715" y="143" fill="white" font-size="16" font-weight="700" text-anchor="middle">60</text>
+<text x="24" y="186" fill="#173937" font-size="16" font-weight="600" text-anchor="start">Same minute  ·  95</text>
+<rect x="193" y="165" width="68.21" height="30" fill="#9e472d"/>
+<text x="227.105" y="186" fill="white" font-size="16" font-weight="700" text-anchor="middle">12</text>
+<rect x="261.21" y="165" width="261.47" height="30" fill="#d4dfdb"/>
+<text x="391.945" y="186" fill="#173937" font-size="16" font-weight="700" text-anchor="middle">46</text>
+<rect x="522.6800000000001" y="165" width="210.32" height="30" fill="#056758"/>
+<text x="627.84" y="186" fill="white" font-size="16" font-weight="700" text-anchor="middle">37</text>
+<text x="24" y="239" fill="#173937" font-size="23" font-weight="700" text-anchor="start">How well could we predict the difference?</text>
+<text x="24" y="265" fill="#465d60" font-size="16" font-weight="400" text-anchor="start">Mean absolute error in mph. Lower is better.</text>
+<text x="247" y="298" fill="#056758" font-size="16" font-weight="700" text-anchor="start">Within 5 min</text>
+<text x="503" y="298" fill="#056758" font-size="16" font-weight="700" text-anchor="start">Same minute</text>
+<text x="24" y="326" fill="#173937" font-size="16" font-weight="400" text-anchor="start">Shared forecast</text>
+<rect x="247" y="313" width="172" height="14" fill="#e4e9e4"/>
+<rect x="247" y="313" width="152.28" height="14" fill="#537681"/>
+<text x="429" y="326" fill="#173937" font-size="16" font-weight="700" text-anchor="start">2.213</text>
+<rect x="503" y="313" width="172" height="14" fill="#e4e9e4"/>
+<rect x="503" y="313" width="149.64" height="14" fill="#537681"/>
+<text x="685" y="326" fill="#173937" font-size="16" font-weight="700" text-anchor="start">2.175</text>
+<text x="24" y="357" fill="#173937" font-size="16" font-weight="400" text-anchor="start">Terrain and ocean</text>
+<rect x="247" y="344" width="172" height="14" fill="#e4e9e4"/>
+<rect x="247" y="344" width="154.51" height="14" fill="#537681"/>
+<text x="429" y="357" fill="#173937" font-size="16" font-weight="700" text-anchor="start">2.246</text>
+<rect x="503" y="344" width="172" height="14" fill="#e4e9e4"/>
+<rect x="503" y="344" width="150.05" height="14" fill="#537681"/>
+<text x="685" y="357" fill="#173937" font-size="16" font-weight="700" text-anchor="start">2.181</text>
+<text x="24" y="388" fill="#173937" font-size="16" font-weight="400" text-anchor="start">Opposite bearing</text>
+<rect x="247" y="375" width="172" height="14" fill="#e4e9e4"/>
+<rect x="247" y="375" width="150.64" height="14" fill="#537681"/>
+<text x="429" y="388" fill="#173937" font-size="16" font-weight="700" text-anchor="start">2.189</text>
+<rect x="503" y="375" width="172" height="14" fill="#e4e9e4"/>
+<rect x="503" y="375" width="148.88" height="14" fill="#537681"/>
+<text x="685" y="388" fill="#173937" font-size="16" font-weight="700" text-anchor="start">2.164</text>
+<text x="24" y="419" fill="#173937" font-size="16" font-weight="400" text-anchor="start">Local average</text>
+<rect x="247" y="406" width="172" height="14" fill="#e4e9e4"/>
+<rect x="247" y="406" width="135.96" height="14" fill="#056758"/>
+<text x="429" y="419" fill="#173937" font-size="16" font-weight="700" text-anchor="start">1.976</text>
+<rect x="503" y="406" width="172" height="14" fill="#e4e9e4"/>
+<rect x="503" y="406" width="136.26" height="14" fill="#056758"/>
+<text x="685" y="419" fill="#173937" font-size="16" font-weight="700" text-anchor="start">1.980</text>
+<text x="24" y="450" fill="#173937" font-size="16" font-weight="400" text-anchor="start">Local average by hour</text>
+<rect x="247" y="437" width="172" height="14" fill="#e4e9e4"/>
+<rect x="247" y="437" width="132.19" height="14" fill="#056758"/>
+<text x="429" y="450" fill="#173937" font-size="16" font-weight="700" text-anchor="start">1.921</text>
+<rect x="503" y="437" width="172" height="14" fill="#e4e9e4"/>
+<rect x="503" y="437" width="129.31" height="14" fill="#056758"/>
+<text x="685" y="450" fill="#173937" font-size="16" font-weight="700" text-anchor="start">1.879</text>
+<rect x="24" y="473" width="710" height="1" fill="#b7cec5"/>
+<text x="24" y="500" fill="#465d60" font-size="15" font-weight="400" text-anchor="start">The two local averages require past readings at both sites. All rows use the same pair.</text>
+</svg>

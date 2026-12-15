@@ -228,6 +228,22 @@ const Wind = (() => {
       return {reason:'Local dates differ across states. Choose a single state to compare the same date.'};
     return {periods};
   }
+  // Only link visible camps when the actual winds align over the chosen stay.
+  // A matching rounded grade alone says nothing about a shared model point.
+  function sharedCamps(site,sites,model,day,metric,length=1) {
+    const {periods}=scoredCamps(sites,model,day,metric,length);
+    if(!periods?.has(site))return [];
+    const key=model.bySite[site.id].cell;
+    const dates=s=>length===1?[periods.get(s)]:periods.get(s).days;
+    const selected=dates(site);
+    if(!selected.every(complete))return [];
+    const fields=['utc','speed','gust','direction'];
+    return [...periods.keys()].filter(s=>{
+      if(s.id===site.id||model.bySite[s.id].cell!==key)return false;
+      return dates(s).every((d,i)=>complete(d)&&d.hours.length===selected[i].hours.length&&
+        d.hours.every((h,j)=>fields.every(k=>Number.isFinite(h[k])&&h[k]===selected[i].hours[j][k])));
+    });
+  }
   function shortlist(sites,model,day,metric,length=1) {
     const {periods,reason}=scoredCamps(sites,model,day,metric,length);
     if(reason)return {picks:[],reason};
@@ -400,6 +416,6 @@ const Wind = (() => {
     pick(target>=0?target:offset===0?0:Math.max(0,hours.findIndex(h=>h.hour===12)));
   }
   return {freshness,build,show,num,direction,local,defaults,settings,scoreHour,comfort,comfortCutoff,stretches,hourLabel,
-    heat,hourly,campWindow,camping,freeBeach,beachSummary,complete,period,scoredCamps,shortlist};
+    heat,hourly,campWindow,camping,freeBeach,beachSummary,complete,period,scoredCamps,sharedCamps,shortlist};
 })();
 if(typeof module!=='undefined')module.exports=Wind;

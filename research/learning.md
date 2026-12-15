@@ -1267,3 +1267,30 @@ for s in scores:
 ```
 
 An opening combines one starting camp with one forecast issue. With land selection there were 756 comparisons, but the altered camp could enter the decision in only 105. Some compared two reports for the same beach or tested multiple beaches from one starting camp. Counting each opening once leaves 77. Try replacing `"both"` with `"position"` or `"weather"`. Which comparison could still change if the provider returned identical winds at every pair of positions?
+
+## 46. When does a reporting increment matter?
+
+Two [La Paz stations](shared_cell.md) got the same forecast. The airport reported speed in whole knots. At the atlas defaults, a sustained speed above 9 mph costs more than 20 points even before gusts. Is 8 knots close enough to that boundary for half a knot to matter?
+
+```python
+import csv
+
+for knots in (7.5, 8, 8.5):
+    mph = knots * 1.852 / 1.609344
+    print(knots, "knots =", round(mph, 2), "mph", "above cutoff" if mph > 9 else "within cutoff")
+
+with open("research/summary/shared_diagnostics.csv", encoding="utf-8", newline="") as source:
+    rows = list(csv.DictReader(source))
+for row in rows:
+    if row["subset"] != "all":
+        continue
+    pairs = int(row["paired"])
+    split = int(row["straddles_9"])
+    kept = int(row["robust_split_9"])
+    print(row["clock"], f"{split}/{pairs} split at 9 mph", f"{kept}/{split} stayed split")
+    print("Mean absolute gap error in mph", row["constant_mae"], "constant,", row["hour_mae"], "by hour")
+```
+
+Eight knots converts to about 9.21 mph. Dropping to 7.5 knots crosses the boundary. Of 151 scheduled matches, 48 had exactly one report above 9 mph. Only 30 of those 48 stayed split across the half-knot range. The second fraction uses the original splits as its denominator. The same-minute subset overlaps the first sample.
+
+Try changing `"all"` to `"positive"` to exclude pairs with a zero at either station. Which local baseline has lower error on the scheduled pairs now? Both predictions were fixed before the exclusions. A change in which method leads can come from changing the sample alone.
