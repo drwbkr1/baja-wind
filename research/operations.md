@@ -118,17 +118,27 @@ Use the optional [shoreline check](roads.md#checking-beach-pins) when reviewing 
 
 ## Top wind picks
 
-Select a full date and **Daytime** or **General** to compare up to three camping leads in the filtered results. The matching numbers on the map identify the picks. Click a card to view that camp. **Picks first** places them above the rest of the list, which retains free-first ordering. Selecting another scoring metric changes the comparison while keeping the open camp in view.
+Choose a start date, a length of stay and **Daytime** or **General** to compare up to three camping leads in the filtered results. The default is one day. The matching numbers on the map identify the picks. Select a card to view that camp. **Picks first** places them above the rest of the list, which retains free-first ordering. Changing the score or dates leaves the open camp in view.
 
 Only campgrounds and dispersed camps marked `check_local` with a usable forecast qualify. A hold, short parking stop or host arrangement stays out of the picks. **Free beach camps** additionally requires a beach tag and `free_verified` or `free_reported`. Each card shows the fee category and pin type. An **Area pin** can cover several approaches or parking areas. A **Site pin** may come from a visitor. Check the vehicle entrance, permitted overnight parking and any fees separately. Held locations remain searchable with their forecasts and the reason for review.
 
 Rank by the displayed whole-number score. Ties favor free beach camps, then other free camps, site pins, and finally stable IDs. Show one representative per returned forecast grid point. Pause ranking when the forecast is stale, missing or failed, for the partial date, and when sites span different local dates at midnight. The atlas still displays available saved forecasts.
 
-A high rank means relatively favorable forecast wind within this search. Small score gaps can be forecast noise. Daily picks never change a saved plan.
+A high rank means relatively favorable forecast wind within this search. Small score gaps can be forecast noise. Browsing picks never changes a saved plan.
+
+### Comparing a whole stay
+
+For example, pick Friday and **3 days** to compare Friday through Sunday. Each full local day gets equal weight, including on a clock change. The atlas averages each score before rounding. A multi-day comparison requires complete wind and gust forecasts at each camp for the whole window, including nights. If the dates run past the seventh full day, choose an earlier start or fewer days. The atlas never shortens the requested stay.
+
+Each card shows the average Daytime and General scores, the number of daytime hours at 80 or above and the lowest daily score for the selected measure. **20/24 h at 80+** means 20 of the 24 daytime hours on a three-day stay. This count always uses 9 AM–5 PM, even when ranking by General. A strong average can hide a windy finish. The list shows average daytime wind and the highest daytime gust over the same dates.
+
+Open a pick and select **Lowest Daytime score** or **Lowest General score** to see that day's hourly forecast. The first minimum wins an exact tie. An underline marks each compared date in the seven-day forecast. You can explore another date without shifting a multi-day comparison. Use the controls above the picks to change its start or length. In one-day mode, selecting a daily forecast also changes the ranking date. **Reset** returns to one day. The picks follow the rolling local calendar and reset on reload.
+
+The [worked example](learning.md#36-does-the-first-day-pick-still-win) compares the leading camp for the first day with the leading camp for a three-day stay. Both are forecast comparisons before driving. Check stay limits, access, fees and travel time before making plans.
 
 ### When camps tie
 
-If two or more camps share the highest displayed score for the selected date and measure, expand the line below the picks. It includes every eligible leader in this search, even if the three cards are full. Select a name to open its forecast and locate its pin. The numbers on the map stay with the original cards.
+If two or more camps share the highest displayed score for the selected dates and measure, expand the line below the picks. It includes every eligible leader in this search, even if the three cards are full. Select a name to open its forecast and locate its pin. The numbers on the map stay with the original cards.
 
 **Shared forecast point** groups camps using the same model wind series. Two camps can share a point even if their actual exposure differs. The planner skips drives between them. Different points can also have equal scores because we round to whole numbers and give full credit to a range of calm conditions. Check hourly gusts, access and drive time before choosing between tied camps. Browsing this list leaves a saved plan intact.
 
@@ -142,9 +152,11 @@ The count works offline, even while new wind picks are paused. Two nearby camps 
 
 ## Stable relocation plans
 
-Choose **Compare camps** above the daily picks, then select your current camp. **Plan from here** in the site panel preselects that camp. No location tracking is involved. Use **Daily comparison** to inspect the dates, scores, comfortable hours and alternatives. Browsing leaves the current decision in place. Only **Save plan** or **Replace saved plan** adopts a comparison.
+Choose **Compare camps** above the wind picks, then select your current camp. **Plan from here** in the site panel preselects that camp. No location tracking is involved. Use **Daily comparison** to inspect the dates, scores, comfortable hours and alternatives. Browsing leaves the current decision in place. Only **Save plan** or **Replace saved plan** adopts a comparison.
 
-The default window starts tomorrow at your current camp and covers three full local dates. You can choose two through seven days, a straight-line radius from 25 to 300 km (default 100), travel direction, and whether to stay on the same coast or inland region. The first comparison starts with free camps, or free beach camps if that filter is active. **All camps** also permits paid or uncertain fees. New comparisons retain the previous search filters, duration and direction. Confirm your current camp each time. Departure resets to tomorrow.
+**Planning starts tomorrow** at your current camp, even if the picks start later. The default is three full local dates. The first comparison and **Plan from here** use the length selected above the picks if it is two through seven days. Starting a new comparison from a saved plan retains its previous duration. Check the dates in the preview. Departure resets to tomorrow.
+
+You can choose two through seven days, a straight-line radius from 25 to 300 km (default 100), travel direction, and whether to stay on the same coast or inland region. The first comparison starts with free camps, or free beach camps if that filter is active. **All camps** also permits paid or uncertain fees. New comparisons retain the previous planner filters and direction. Confirm your current camp each time.
 
 Only campgrounds and dispersed camps marked `check_local` qualify. Alternatives must have complete forecasts for the same local dates at a different model point from the current camp. Incomplete current-camp data or an old or failed forecast prevents a new plan. With no comparable alternative, **Watch this camp** saves the forecast for review without issuing a stay or move recommendation.
 

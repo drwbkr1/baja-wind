@@ -979,3 +979,26 @@ for cutoff in [10, 11, 12, 14, 15]:
 At 10 the first file misses the strict cutoff. At 11 we have a report with missing speed. At noon the answer is zero. The noon repeat adds no version. Even at 14 the answer is still zero because the correction arrived exactly at the cutoff. At 15 we can use 12 km/h.
 
 Try replacing `<` with `<=`. Which three answers change? Now change the noon report to 5 km/h. The archive needs another version even though the final answer stays at 12. The [observation audit](operations.md#checking-observation-history) checks this history for all three wind fields, including changes to gust or direction alone.
+
+## 36. Does the first-day pick still win?
+
+You want to spend three days at a free beach camp. Is the top pick for your arrival day still the best forecast for the whole stay? Use the [stay comparison](summary/stay_picks.csv) from the December 15, 2026 12 UTC forecast, with the atlas's default comfort settings.
+
+```python
+import csv
+
+with open("research/summary/stay_picks.csv", encoding="utf-8") as f:
+    for row in csv.DictReader(f):
+        if row["scope"] != "free_beach" or row["metric"] != "daytime":
+            continue
+        first = int(row["first_pick_stay_score"])
+        stay = int(row["stay_pick_score"])
+        hours = int(row["stay_pick_hours"]) - int(row["first_pick_hours"])
+        print(row["start_date"], first, "vs", stay, "extra daytime hours at 80+", hours)
+```
+
+On December 20, the arrival day's top pick scores 100. Over three days it averages **74**, with 12 of 24 daytime hours at 80 or above. The top three-day pick averages **91** and offers 20 such hours. Even that camp's lowest day scores 78. Use the [lowest score link](operations.md#comparing-a-whole-stay) to see which hours pulled the average down.
+
+Change the scope to `"all"` and check the last row. The three-day score rises to 95 and the gain reaches 11 hours. Would a longer drive or a camping fee change your choice?
+
+Both columns compare the same dates. Each averages unrounded daily scores and rounds once for display. The two `low` columns give the lowest daily score at each pick. A `same_point` value of 1 means both picks used the same model point. When ranking by General, the hour counts still describe daytime. The five overlapping windows share a single forecast. These are potential hours before travel and setup. We have no measured comfort outcome for these camps.

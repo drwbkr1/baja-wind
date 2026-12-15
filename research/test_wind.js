@@ -327,6 +327,89 @@ test('never present a tie during a pause or across mismatched dates',()=>{
   assert.equal(tied(),undefined);
 });
 
+function stayRanking(date){
+  const model=atCapture(example(date));
+  const camps=sites.slice(0,3).map(s=>({...s,kind:'dispersed',review:'check_local',precision:'site',
+    fee_status:'free_reported',shore:s.id==='nearby'?'other':'beach'}));
+  // The two southern leads use a common point. North leads on day one only.
+  for(const s of camps){
+    for(const [i,d] of model.bySite[s.id].days.slice(1).entries()){
+      const north=s.id==='north';
+      d.comfort={daytime:north?(i===0?100:60):85,general:north?89:83,comfortable:north?(i?3:8):6};
+      d.mean=i+4;d.peak=i===1?30:15;
+    }
+  }
+  const top=(start=1,n=3,metric='daytime')=>Wind.shortlist(camps,model,start,metric,n);
+  return {camps,model,top};
+}
+
+test('stay averages, total hours and maximum daytime gust agree across full local days',()=>{
+  for(const date of ['2026-03-07','2026-10-31','2026-12-29']){
+    const {model,top}=stayRanking(date);
+    assert.equal(top(1,1).picks[0].id,'north');
+    assert.deepEqual(top().picks.map(s=>s.id),['south','north']);
+    assert.equal(top(1,3,'general').picks[0].id,'north');
+    const p=Wind.period(model.bySite.north,1,3);
+    assert.deepEqual(p.comfort,{daytime:220/3,general:89,comfortable:14});
+    assert.equal(p.mean,5);
+    assert.equal(p.peak,30);
+    assert.equal(p.days[2],model.bySite.north.days[3]);
+    assert.equal(Wind.period(model.bySite.north,1),model.bySite.north.days[1]);
+    assert.equal(top(1,7).picks.length,2);
+    assert.equal(top(6,2).picks.length,2);
+    assert.match(top(6,3).reason,/earlier start/);
+    assert.deepEqual(top(0,3).picks,[]);
+  }
+});
+
+test('average unrounded scores first, then group displayed ties by point',()=>{
+  const {model,top}=stayRanking();
+  const {north,south,nearby}=model.bySite;
+  // Averaging the integer displays would round to 86 instead of 85.
+  [85.51,85.51,84.51].forEach((v,i)=>north.days[i+1].comfort.daytime=v);
+  assert.equal(top().tie.count,3);
+  assert.equal(top().tie.score,85);
+  assert.deepEqual(top().tie.points.map(group=>group.map(s=>s.id)),[['north'],['south','nearby']]);
+  south.days[2].hours[12].score=nearby.days[2].hours[12].score=null;
+  assert.deepEqual(top().picks.map(s=>s.id),['north']);
+  assert.equal(top().tie,null);
+  north.days[3].comfort.general=null;
+  assert.deepEqual(top().picks,[]);
+  assert.match(top().reason,/complete forecast for the full stay/);
+  assert.match(Wind.shortlist([],model,1,'daytime',3).reason,/filter/);
+});
+
+test('a stay never borrows hours or padded dates and cannot bridge a gap',()=>{
+  const {model,top}=stayRanking();
+  const grid=model.bySite.north;
+  grid.extraDate={...grid.days[7],date:'Dec 22, 2026'};
+  for(const [start,n] of [[7,2],[1,8],[1,0],[1,1.5],[0,2],[-1,2],[2.5,2]]){
+    assert.equal(Wind.period(grid,start,n),null);
+  }
+  grid.days[2].hours.forEach(h=>h.utc+=HOUR);
+  assert.equal(Wind.period(grid,1,3),null);
+  assert.deepEqual(top().picks.map(s=>s.id),['south']);
+  delete model.bySite.south;
+  model.bySite.nearby.days[2].hours.pop();
+  assert.deepEqual(top().picks,[]);
+});
+
+test('different local calendars, a partial day and stale forecasts pause stay rankings',()=>{
+  const {model,top}=stayRanking();
+  const day=model.bySite.north.days[2],date=day.date;
+  day.date='another date';
+  assert.match(top().reason,/Local dates differ/);
+  day.date=date;
+  assert.match(top(0).reason,/full day/);
+  for(const flag of ['stale','warning']){
+    model[flag]=true;
+    assert.deepEqual(top().picks,[]);
+    assert.equal(top().tie,undefined);
+    model[flag]=false;
+  }
+  assert.equal(top().picks.length,2);
+});
+
 test('beach counts follow the selected region and pin type independently of wind coverage and fees',()=>{
   const {camps}=ranking([
     ['reported',null,null],['listed',90,85,{fee_status:'free_verified',kind:'campground'}],

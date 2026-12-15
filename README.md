@@ -6,12 +6,14 @@ The offline atlas compares Daytime and General comfort, accounts for driving and
 
 [Plan a stay](research/operations.md#stable-relocation-plans) · [Check a forecast](research/operations.md#checking-a-saved-forecast) · [Explore the evidence](research/feasibility.md) · [Learn with Python](research/learning.md)
 
+**Stage 35 · Which beach looks best for the whole stay?** [Top wind picks](research/operations.md#comparing-a-whole-stay) now compares one to seven full days. See each camp's average scores, comfortable daytime hours and lowest day. In one forecast, the leading free beach for Sunday offered 12 comfortable hours through Tuesday. The three-day pick offered 20. [Explore the difference in Python](research/learning.md#36-does-the-first-day-pick-still-win).
+
 **Stage 34 · Which wind reading was available?** The [offline audit](research/operations.md#checking-observation-history) checks each stored observation and correction against the original downloads. It also checks that stations with unresolved locations stay out of geographic analysis. [Try a late correction in Python](research/learning.md#35-which-reading-was-available).
 
-**Stage 33 · Would the wind advantage last?** In a [station study](research/sampling.md), checking six readings per hour kept the same location ahead in all 14 complete comparisons. Three leads crossed the three-hour threshold. [Compare the forecasts](research/summary/sampling.svg) or [explore the counts in Python](research/learning.md#34-did-the-three-hour-lead-hold).
-
 <details>
-<summary>Earlier releases · stages 13–32</summary>
+<summary>Earlier releases · stages 13–33</summary>
+
+**Stage 33 · Would the wind advantage last?** In a [station study](research/sampling.md), checking six readings per hour kept the same location ahead in all 14 complete comparisons. Three leads crossed the three-hour threshold. [Compare the forecasts](research/summary/sampling.svg) or [explore the counts in Python](research/learning.md#34-did-the-three-hour-lead-hold).
 
 **Stage 32 · How early would we need to arrive?** When a move depends on early setup, the [planner](research/operations.md#what-is-left-after-the-drive) shows the latest qualifying hour beside the decision. **Check before leaving** compares the saved and updated times for the same trip. [Try a two-day drive in Python](research/learning.md#33-how-late-can-we-set-up).
 
@@ -61,11 +63,11 @@ The private atlas has 57 locations, including 27 planning candidates and 14 free
 
 **Can the van get there?** Each wind pick distinguishes a site pin from an approximate area. Check the approach and overnight evidence before entering a road distance. If details change after you save a plan, [Review plan](research/operations.md#when-to-review) shows what changed at each affected camp. Wind warnings remain visible during an access review.
 
-To start a plan, choose **Compare camps** or **Plan from here**. The [relocation planner](research/operations.md#stable-relocation-plans) compares your current camp with free camps within 100 km over the next three full days by default. The comfortable hours table compares staying with both departure dates for the same destination. Choose **Wait one day** to keep the first day here and compare the remaining dates.
+To browse, select a start date and stay length under **Top wind picks**. For a decision about leaving your current camp, choose **Compare camps** or **Plan from here**. The [relocation planner](research/operations.md#stable-relocation-plans) always starts tomorrow. It defaults to three days and free camps within 100 km. A first comparison uses your selected length if you chose two or more days. Choose **Wait one day** to keep the first day here and compare the remaining dates.
 
 The [road check](research/operations.md#check-the-road-distance) shows how far the Daytime gain would justify driving. Enter a one-way distance in km or rule out this drive. Set the hour you expect to be ready at camp to subtract comfortable hours you would miss. If the remaining gain is too small, the planner recommends staying. The [wind comparison](research/operations.md#what-if-the-wind-is-off-by-2-mph) also shows what would happen if it were 2 mph calmer here or windier there.
 
-Leave the time unknown to compare early and late arrival. There is no automatic routing. **Save plan** keeps the decision through changes in daily rankings. Reload the updated atlas to check for a major forecast decline or changes to the site's access information.
+Leave the time unknown to compare early and late arrival. There is no automatic routing. **Save plan** keeps the decision through changes in wind rankings. Reload the updated atlas to check for a major forecast decline or changes to the site's access information.
 
 After saving a move, choose **View plan → Check before leaving** to see whether staying has become more appealing in a newer forecast. The [trip check](research/operations.md#check-before-leaving) keeps your original camps, dates and settings.
 

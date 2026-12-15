@@ -69,7 +69,7 @@ const tripPlanner=(()=>{
       $('trip').dataset.state=invalid?'paused':'empty';
       title.textContent='Stay or move?';
       status.textContent=invalid?'Saved plans could not be read. Clear them to start a new comparison.':
-        'Choose your current camp to compare the next three days. Daily rankings won’t change a saved plan.';
+        'Compare camps starting tomorrow. Browsing wind picks won’t change a saved plan.';
       open.textContent=invalid?'Review storage':'Compare camps';
       assessment=review=null;
       return;
@@ -739,8 +739,10 @@ const tripPlanner=(()=>{
     resetDrives();
     const saved=history[0]?.plan;
     const o=saved?.options||{...Planner.defaults,scope:$('price').value==='beach'?'beach':'free'};
+    const length=pickLength>1&&(id||!saved)?pickLength:o.days;
     display('Stay or move?',
-      '<p>Compare the next full local days. Staying is the default. Browsing the map and changing filters won’t alter your plan.</p>'+
+      '<p>Planning starts <strong>tomorrow</strong> at your current camp. '+
+      (day>1?'Your wind picks start later. ':'')+'Staying is the default. Browsing the map won’t alter your plan.</p>'+
       '<div class="trip-inputs" id="tripInputs">'+
       '<label>Current camp<select id="origin"><option value="">Choose your current camp</option>'+
       origins.map(s=>'<option value="'+esc(s.id)+'">'+esc(s.name)+' · '+esc(s.region)+'</option>').join('')+'</select></label>'+
@@ -755,7 +757,7 @@ const tripPlanner=(()=>{
       '<p><small>Only campgrounds and dispersed camps without a hold are available. This comparison uses its own filters. Distances are straight lines. Reload the atlas after a forecast refresh to check a saved plan.</small></p>'+
       privacy()+(saved?'<div class="trip-actions"><button id="cancelEdit">Back to saved plan</button></div>':''));
     $('origin').value=id||'';
-    $('duration').value=o.days;$('radius').value=o.radius;$('direction').value=o.direction;
+    $('duration').value=length;$('radius').value=o.radius;$('direction').value=o.direction;
     $('planScope').value=o.scope;$('sameCoast').checked=o.sameCoast;
     $('tripInputs').onchange=event=>{
       if(['origin','depart'].includes(event.target.id))resetDrives();

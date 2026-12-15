@@ -29,13 +29,7 @@ const Planner = (W => {
       ['free','beach','all'].includes(o.scope)&&['north','south','either'].includes(o.direction)&&
       typeof o.sameCoast==='boolean'&&(o.wait===undefined||o.wait===false||o.wait===true&&o.days>=3);
   }
-  function complete(d){
-    const hs=d?.hours,c=d?.comfort;
-    return hs?.length>=23&&hs.length<=25&&hs[0].hour===0&&hs.at(-1).hour===23&&
-      hs.every((h,i)=>Number.isFinite(h.utc)&&(!i||h.utc===hs[i-1].utc+HOUR)&&Number.isFinite(h.score))&&
-      hs.filter(h=>h.hour>=9&&h.hour<17).length===8&&
-      [c?.daytime,c?.general,c?.comfortable,d.mean,d.peak].every(Number.isFinite);
-  }
+  const complete=W.complete;
   function totals(daily){
     return {
       daytime:avg(daily.map(d=>d.daytime)),general:avg(daily.map(d=>d.general)),

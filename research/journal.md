@@ -10,6 +10,14 @@
 6. Compare the assumed detours and setup times in the [second drive study](drive_study.md) with actual trip evidence if it becomes available. Test [setup cutoffs](stability.md#when-does-a-move-depend-on-early-setup) on more weather events. Keep unverified routes out of operational recommendations.
 7. Verify what each station's wind and gust reports represent before extending the [sampling study](sampling.md) to comfort. Keep individual reports and score both the ranking and the size of the advantage. Evaluate the effect of shared weather and of losing southern observations.
 
+## 2026-12-15 UTC · Stage 35 · Ranking camps for the full stay
+
+**Change.** [Top wind picks](operations.md#comparing-a-whole-stay) compares one through seven full dates, defaulting to one. Each day has equal weight. Multi-day cards show average scores, comfortable daytime hours and the lowest daily score. Inspecting that day leaves the comparison in place. Planning still starts tomorrow, even when browsing later dates. The first comparison can use the selected stay length.
+
+**Example.** In the December 15 12 UTC run, the first free beach pick for December 20 scored 100 that day and averaged 74 through December 22. Comparing the three dates together gave a top pick averaging 91, with 20 qualifying hours instead of 12. The [Python comparison](learning.md#36-does-the-first-day-pick-still-win) covers all five starts, both measures and two searches. These overlapping forecasts give no independent evidence of better observed comfort.
+
+**Checks.** Recalculated 4,788 camp windows from hourly forecast fields across 57 sites, 28 windows and three preference profiles. Checked 672 rankings and the [20 public comparisons](summary/stay_picks.csv). All 168 one-day rankings and 16,038 planner scenarios at identical settings matched the preceding release. Offline browser checks covered phones, tablets and desktops, cross-state midnight, map labels, preference changes, incomplete and stale data, and saved decisions. A missing night gust correctly paused the multi-day comparison but initially suggested a filter change. The atlas now identifies incomplete forecasts.
+
 ## 2026-12-15 UTC · Stage 34 · Checking the history behind each observation
 
 **Change.** The [offline archive audit](operations.md#checking-observation-history) now compares every stored station and airport observation with the accepted downloads. It checks for missing, altered and extra versions, distinguishes unchanged repeats from corrections, and checks the exclusion of stations on hold. The [exercise](learning.md#35-which-reading-was-available) traces a missing speed, a zero and a later correction across several decision times.
