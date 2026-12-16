@@ -1,0 +1,7 @@
+sample,setup,searches,empty,no_wider,no_local,opposite,open_fees,wider_only,local_only,both,neither,unpaired,wind_leads,unique_drives,leads_losing_hours,local_only_starts
+first_five,wind,30,7,0,0,4,6,3,0,1,3,0,5,5,0,0
+first_five,noon,30,7,0,0,4,6,3,0,1,3,0,5,5,5,0
+first_five,afternoon,30,7,0,0,4,6,3,0,1,3,0,5,5,5,0
+all_windows,wind,630,147,0,0,84,126,23,8,9,107,0,49,7,0,2
+all_windows,noon,630,147,0,0,84,126,23,8,9,107,0,49,7,44,2
+all_windows,afternoon,630,147,0,0,84,126,23,8,9,107,0,49,7,44,2

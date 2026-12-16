@@ -236,13 +236,15 @@ When local dates roll forward, an open preview can require **Compare again**. A 
 
 **Watch this camp** keeps the current forecast for later review. A watch means the planner lacks a comparison. A **Stay** decision means the displayed alternative fell short or you ruled out that drive.
 
-Before saving, **Compare on the same dates** offers only changes that would find a match. Each button changes one setting.
+On the home screen, **See options** opens the planner when your current camp has no comparable free alternative. Under **Compare on the same dates**, each card changes one setting and shows the camp that would lead the new comparison. It can be farther away than another match. Check the fee, direct distance and coast. **Opposite coast** means a Gulf to Pacific comparison or the reverse. A larger radius can involve a much longer drive.
 
 - **Try a larger radius** shows the smallest available increase with results, up to 300 km straight-line. Your price and beach filters stay in place.
 - **Include other free camps** keeps the radius and drops the beach requirement. This appears first among price options if it works.
 - **Include all camps** appears instead when only paid or uncertain-fee alternatives qualify at this radius. You can still choose All camps manually.
 
-Each count represents eligible destinations with complete forecasts on the selected dates. Each must have a different forecast point from the current camp. Several destinations can share one forecast point. The count says nothing about whether moving would help. Direction, coast restriction and departure stay as selected. You must explicitly save the new comparison to replace a watch or plan.
+Each count represents eligible destinations with complete forecasts on the selected dates. Each must have a different forecast point from the current camp. Several destinations can share one forecast point. **Too little benefit to move** means no matching camp cleared the initial checks. **Wind gain** means the leading camp passed those checks. Review the actual road distance, setup, access and fees before deciding. If you entered drive details while editing, the card reflects those inputs for the same camp and departure. A veto remains visible when you return to that choice. Another drive can still be worth checking.
+
+Direction, coast restriction and departure stay as selected. The optional checkbox under **More options** names the current coast or inland setting. See the [replay and limitations](offers.md). You must explicitly save the new comparison to replace a watch or plan.
 
 ### Compare departure dates
 

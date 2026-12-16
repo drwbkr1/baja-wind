@@ -24,6 +24,8 @@
 !/research/departure_study.js
 !/research/check_departure.js
 !/research/check_order.js
+!/research/offer_study.js
+!/research/check_offers.js
 !/research/warning_study.js
 !/research/delay_study.js
 !/research/lead_study.js

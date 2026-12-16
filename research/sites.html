@@ -239,8 +239,16 @@ button.from-here{padding:4px 8px;color:#116458;background:#edf4ee;margin:6px 0 0
  .drive-gain small:not(:first-child)::before{content:" · "}
 }
 .more-camps{padding:10px 12px;background:#f0f4ee;border-radius:10px;font-size:13px;color:#385a55}
-.more-camps .trip-row{margin-top:8px;justify-content:flex-start;gap:5px 12px}
-.more-camps button{min-height:40px;background:#fffefa}
+.more-camps button{display:block;margin-top:7px;padding:9px 11px;background:#fffefa;width:100%;text-align:left;
+ font-size:13px;line-height:1.45;font-weight:400;color:#385a55;overflow-wrap:anywhere}
+.more-camps button:hover{background:white;border-color:#17675a}
+.more-camps .offer-label{font-size:14px;font-weight:700;color:#075e58;text-decoration:underline;text-underline-offset:3px}
+.more-camps .offer-count{margin-left:9px;font-size:12px}
+.more-camps button b,.more-camps .offer-status{display:block;font-weight:600;color:#153d3a}
+.more-camps button b{margin-top:3px}
+.more-camps .crossing{color:#874113}
+@media(min-width:671px){.more-camps{display:grid;grid-template-columns:repeat(auto-fit,minmax(252px,1fr));column-gap:10px;align-items:start}
+ .more-camps>strong{grid-column:1/-1}}
 .drive-check{border:1px solid #bed7cf;background:#f0f6f1;border-radius:12px;padding:12px;margin:10px 0 14px}
 .drive-check .trip-row strong{font:20px Georgia,serif}
 .drive-check small{display:block;line-height:1.45;margin-top:4px}

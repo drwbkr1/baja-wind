@@ -1604,3 +1604,28 @@ for row in rows:
 Two of the original 27 starts gained free options. Both already had a different forecast point to compare. Subtraction counts first alternatives here because we checked that every old record and forecast stayed in place. If we also removed camps, a gain in one search could hide a loss in another. The last column answers a separate question about all 30 starts.
 
 Change `"100"` to `"25"`. Which fee setting now helps two previously unserved starts? Try `"BC_Gulf"` instead of `"all"` to locate the change.
+
+## 58. How many searches favored a move?
+
+An empty search offers a wider radius and a change to the local filters when both find matches. If both pass the wind tests, we have two possible drives for one search. Use the [public replay](offers.md) to count each way.
+
+```python
+import csv
+from pathlib import Path
+
+with Path("research/summary/offers.csv").open(encoding="utf8") as stream:
+    results = list(csv.DictReader(stream))
+
+for row in results:
+    if row["sample"] == "all_windows" and row["setup"] == "wind":
+        wider = int(row["wider_only"])
+        local = int(row["local_only"])
+        both = int(row["both"])
+        helped = wider + local + both
+        print("Searches with a possible move", helped, "of", row["empty"])
+        print("Qualifying options", helped + both)
+        print("Distinct drives", row["unique_drives"])
+        assert helped + int(row["neither"]) + int(row["unpaired"]) == int(row["empty"])
+```
+
+The answer is 40 searches, 49 options and seven distinct drives. Several stays cover the same weather at the same places. Try replacing `"wind"` with `"afternoon"` and printing `row["leads_losing_hours"]` inside the same block. How can the number of passing options stay the same when some lose time?

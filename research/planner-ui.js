@@ -10,6 +10,7 @@ const tripPlanner=(()=>{
   const clock=h=>(h%12||12)+(h<12?' AM':' PM');
   const risk=(p,a=p.alternatives[0])=>Planner.detourRisk(layers.detours,p.home.id,a);
   const riskLabel={over:'Detour risk',split:'Map checks disagree'};
+  const across=(home,a)=>[home.coast,a.coast].sort().join('/')==='Gulf/Pacific';
   // The search and the drive comparison can pick different representatives of one forecast.
   const sharedDrive=p=>p.kind==='move'&&p.alternatives[0].cell&&p.alternatives.slice(1).find(a=>
     a.cell===p.alternatives[0].cell&&a.misses?.length===0);
@@ -148,7 +149,7 @@ const tripPlanner=(()=>{
     }
     const options={...homeOptions(),...tripDates(selection)},p=Planner.evaluate(sites,outlook,options);
     const title=p.kind==='move'?leadIn(p)+p.alternatives[0].name:
-      p.kind==='watch'?'No comparable camp nearby':p.kind==='stay'?
+      p.kind==='watch'?(options.scope==='beach'?'No comparable free beach nearby':'No comparable free camp nearby'):p.kind==='stay'?
         (p.home.daytime>=80?'Stay here · strong daytime average':'Stay here · too little gain'):'Comparison unavailable';
     const scope=options.scope==='beach'?'free beach camps':'free camps';
     const caution=p.kind==='move'&&risk(p);
@@ -168,6 +169,7 @@ const tripPlanner=(()=>{
     }else{
       $('pickContext').textContent=firstPickContext(p,dates,scope);
       $('tripTitle').textContent=title;
+      if(p.kind==='watch')$('tripButton').textContent='See options';
       if(target){
         const link=document.createElement('button');
         link.textContent=target.name;
@@ -316,8 +318,7 @@ const tripPlanner=(()=>{
   }
   function roadSummary(p){
     const a=p.alternatives[0],limit=Planner.roadLimit(a);
-    const across=[p.home.coast,a.coast].sort().join('/')==='Gulf/Pacific';
-    return (across?'Opposite coast · ':'')+Math.round(a.km)+' km direct · '+
+    return (across(p.home,a)?'Opposite coast · ':'')+Math.round(a.km)+' km direct · '+
       (limit===null||limit<Planner.minimumRoad(a)?'No room for a detour':'Daytime cutoff '+limit+' km by road');
   }
   function detourNote(p,saved=false){
@@ -477,7 +478,7 @@ const tripPlanner=(()=>{
       cutoff?'Possible move · '+best.name:move?moveTitle(p,best.name):best?'Stay at '+p.home.name:'No comparable camp found';
     const why=invalidDistance?'Enter a valid distance or leave the field blank.':
       !best?(archived?'No other camp qualified in this comparison.':
-      'No comparable camp matches your filters on a different forecast point. Watch this camp for worsening wind.'):
+      'No match on a different forecast point. You can watch this camp for worsening wind.'):
       !move?reasons[best.misses[0]]:'';
     const checked=move||p.options.road||p.options.arrival;
     const notice=archived||invalidDistance||!cutoff?'':'<div class="setup-notice"><strong>'+
@@ -504,26 +505,42 @@ const tripPlanner=(()=>{
     const offers=Planner.widen(sites,outlook,p);
     if(!offers.length)return;
     const row=(change,i)=>{
-      const n=change.count,camps=n===1?'camp':'camps';
+      const n=change.count,camps=n===1?'camp':'camps',a=change.lead;
       let label,summary;
       if(change.radius){
         label='Try '+change.radius+' km';
-        summary=n+' '+camps+' with the same filters';
+        summary=n+' '+camps;
       }else if(change.scope==='free'){
         label='Include other free camps';
-        summary=n+' free '+camps+' outside the beach filter';
+        summary=n+' free '+camps;
       }else{
         label='Include all camps';
         const uncertain=n-change.paid;
         summary=[change.paid?change.paid+' paid':'',uncertain?uncertain+' with uncertain fees':''].filter(Boolean).join(', ');
       }
-      return '<div class="trip-row"><button type="button" id="widen'+i+'" aria-describedby="extra'+i+'">'+label+
-        '</button><span id="extra'+i+'">'+summary+'</span></div>';
+      const opposite=across(p.home,a);
+      const coast=a.coast==='Inland'?'Inland':a.coast+' coast';
+      const km=Math.round(a.km);
+      const direct=change.radius&&km<=p.options.radius?'Over '+p.options.radius+' km':km?km+' km':'Under 1 km';
+      const check=a.misses.length?null:driveDraftSummary(p,a);
+      const outcome=check?.result?.outcome;
+      const status=!check?'Too little benefit to move':
+        outcome==='enough'||outcome==='conditional'?'Wind gain · '+check.status:check.status;
+      const id='widen'+i;
+      return '<button type="button" id="'+id+'" aria-labelledby="'+id+'Label" aria-describedby="extra'+i+'">'+
+        '<span class="offer-label" id="'+id+'Label">'+label+'</span>'+
+        '<span id="extra'+i+'"> <span class="offer-count">'+summary+'</span>'+
+        '<b>'+(n>1?'Leading camp · ':'')+esc(a.name)+'</b>'+
+        '<span>'+esc(fee(a))+' · '+direct+' direct · '+esc(coast)+
+        (opposite?' <strong class="crossing">(opposite coast)</strong>':'')+'</span>'+
+        '<span class="offer-status">'+status+'</span></span></button>';
     };
     $('tripChoice').insertAdjacentHTML('beforeend','<div class="more-camps"><strong>Compare on the same dates</strong>'+
       offers.map(row).join('')+'</div>');
     offers.forEach((change,i)=>{
-      $('widen'+i).onclick=()=>{
+      $('widen'+i).onclick=event=>{
+        checkClock();
+        if(!event.currentTarget.isConnected)return;
         if(change.radius)$('radius').value=change.radius;
         else $('planScope').value=change.scope;
         preview();
@@ -911,6 +928,19 @@ const tripPlanner=(()=>{
   }
   const invalidKm=(value,a)=>value!==''&&(!/^\d+$/.test(value)||!Number.isSafeInteger(Number(value))||
     Number(value)<Planner.minimumRoad(a));
+  function driveDraftSummary(initial,a){
+    const draft=drafts.get(a.id);
+    const d=draft?.date===leaveDay(initial)?draft:null;
+    const invalid=d&&invalidKm(d.value,a);
+    const km=d?.value?Number(d.value):undefined,hour=d?.arrival?.hour;
+    const result=invalid||d?.blocked?null:Planner.driveEstimate(a,Planner.remaining(initial),km,hour);
+    const status=invalid?'Check distance':d?.blocked?'Ruled out':!result?'Unavailable':
+      result.outcome==='distance'?(km-result.limit)+' km over cutoff':
+      result.outcome==='hours'?'Too few hours after setup':
+      result.outcome==='conditional'?'Set up by '+clock(result.latest):
+      !km?riskLabel[risk(initial,a)]||'Check road distance':hour?'Meets tests':'Meets tests even at 5 PM';
+    return {km,hour,result,status,invalid};
+  }
   function otherDrives(initial){
     if(initial.kind!=='move')return '';
     const choices=initial.alternatives.filter(a=>!a.misses.length);
@@ -919,26 +949,16 @@ const tripPlanner=(()=>{
     const signed=n=>n>0?'+'+n:String(n);
     let ranged=false;
     const option=(a,index)=>{
-      const draft=drafts.get(a.id);
-      const d=draft?.date===leaveDay(initial)?draft:null;
-      const invalid=d&&invalidKm(d.value,a);
-      const km=d?.value?Number(d.value):undefined,hour=d?.arrival?.hour;
-      const result=invalid||d?.blocked?null:Planner.driveEstimate(a,days,km,hour);
+      const {km,hour,result,status,invalid}=driveDraftSummary(initial,a);
       const range=result?((result.low===result.high?'':signed(result.low)+' to ')+signed(result.high)+' h'):'';
       if(result&&result.low!==result.high)ranged=true;
       const caution=!result||!km||result.outcome!=='enough';
-      const status=invalid?'Check distance':d?.blocked?'Ruled out':!result?'Unavailable':
-        result.outcome==='distance'?(km-result.limit)+' km over cutoff':
-        result.outcome==='hours'?'Too few hours after setup':
-        result.outcome==='conditional'?'Set up by '+clock(result.latest):
-        !km?riskLabel[risk(initial,a)]||'Check road distance':hour?'Meets tests':'Meets tests even at 5 PM';
       const road=invalid?'':km?' · <span>'+km+' km by road</span>':' · <span>Road unknown</span>';
       const setup=hour?'Setup by '+clock(hour):'Setup unknown';
       const shared=choices.some(b=>b!==a&&b.cell===a.cell);
-      const across=[initial.home.coast,a.coast].sort().join('/')==='Gulf/Pacific';
       const note=shared&&choices.length>2?'Shares a forecast with another drive':
         a.precision==='area'?'Area pin':'Site pin';
-      const label=[esc(fee(a)),across?'Opposite coast':'',note].filter(Boolean).join(' · ');
+      const label=[esc(fee(a)),across(initial.home,a)?'Opposite coast':'',note].filter(Boolean).join(' · ');
       const open=index?'<button type="button" class="drive-row" data-drive="'+esc(a.id)+'">':'<div class="drive-row selected">';
       return open+'<span class="drive-name">'+(index?'':'<small>Selected</small>')+esc(a.name)+'</span>'+
         '<span class="drive-gain'+(caution?' caution':'')+'">'+(range?'<span>'+range+'</span> ':'')+'<small>'+status+'</small></span>'+
@@ -1011,8 +1031,11 @@ const tripPlanner=(()=>{
     const keepHoursOpen=!!route&&$('verdict').querySelector('.day-chart')?.open;
     const keepTestOpen=$('verdict').querySelector('.wind-test')?.open;
     const keepDrivesOpen=!!route&&$('driveList')?.open;
+    const coast=byId($('origin').value)?.coast;
+    const filter=coast==='Inland'?'Inland camps only':coast?coast+' coast only':'Same coast only';
+    $('coastLabel').textContent=filter;
     $('tripOptions').querySelector('summary').textContent='More options · '+scopes[$('planScope').value]+
-      ($('sameCoast').checked?' · Region filter':'');
+      ($('sameCoast').checked?' · '+filter:'');
     const o=options(),result=$('verdict');
     delete result.dataset.paused;
     if(outlook.warning){pausePreview();return}
@@ -1135,10 +1158,10 @@ const tripPlanner=(()=>{
       origins.map(s=>'<option value="'+esc(s.id)+'">'+esc(s.name)+' · '+esc(s.region)+'</option>').join('')+'</select></label>'+
       '<label>Compare dates<select id="duration"></select></label>'+
       '<label>Straight-line radius<select id="radius">'+Planner.radii.map(n=>'<option value="'+n+'">'+n+' km</option>').join('')+'</select></label></div>'+
-      '<details id="tripOptions"><summary>More options · '+scopes[o.scope]+(o.sameCoast?' · Region filter':'')+'</summary><div class="trip-inputs">'+
+      '<details id="tripOptions"><summary>More options</summary><div class="trip-inputs">'+
       '<label>Travel direction<select id="direction">'+optionList(directions)+'</select></label>'+
       '<label>Alternatives<select id="planScope">'+optionList(scopes)+'</select></label>'+
-      '<label class="same"><input type="checkbox" id="sameCoast"> Same coast or inland region only</label></div>'+
+      '<label class="same"><input type="checkbox" id="sameCoast"> <span id="coastLabel"></span></label></div>'+
       '</details></div>'+
       '<div id="verdict" aria-live="polite"></div>'+details+
       '<p><small>Only campgrounds and dispersed camps without a hold are available. This comparison uses its own filters. Distances are straight lines. Reload the atlas after a forecast refresh to check a saved plan.</small></p>'+

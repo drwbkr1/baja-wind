@@ -348,18 +348,23 @@ const Planner = (W => {
     if(preview.kind!=='watch')return [];
     const o=preview.options,choices=[];
     const compare=change=>evaluate(sites,model,{...o,...change}).alternatives||[];
+    // Eligibility filters preserve ranking. The leading camp is the one the
+    // changed comparison will actually open, even when no drive qualifies.
+    const offer=(change,rows)=>{
+      if(rows.length)choices.push({...change,count:rows.length,lead:rows[0]});
+    };
     if(o.radius<radii.at(-1)){
       const wider=compare({radius:radii.at(-1)});
       const radius=radii.find(k=>k>o.radius&&wider.some(a=>a.km<=k));
-      if(radius)choices.push({radius,count:wider.filter(a=>a.km<=radius).length});
+      if(radius)offer({radius},wider.filter(a=>a.km<=radius));
     }
     if(o.scope!=='all'){
       const local=compare({scope:'all'});
-      const noFee=local.filter(a=>free({fee_status:a.fee})).length;
+      const noFee=local.filter(a=>free({fee_status:a.fee}));
       const paid=local.filter(a=>a.fee==='paid').length;
       // Prefer retaining the free filter if dropping just the beach tag is enough.
-      if(noFee)choices.push({scope:'free',count:noFee});
-      else if(local.length)choices.push({scope:'all',count:local.length,paid});
+      if(noFee.length)offer({scope:'free'},noFee);
+      else offer({scope:'all',paid},local);
     }
     return choices;
   }

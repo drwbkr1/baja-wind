@@ -36,6 +36,14 @@
 
 21. Focus the next search on the seven northern starts without a different free beach forecast point within 100 km. Look for current overnight fee evidence and vehicle entrances. Recheck [coverage](beach_change.md) at 25 km and 100 km with the same starts.
 
+22. Recheck the [two alternatives](offers.md) on later forecasts with different weather. Record actual one-way distances and setup times for opportunities on opposite coasts. Check how often the nearer choice survives the trip while the wider one falls short.
+
+## 2026-12-16 UTC · Stage 58 · Show the drive before widening a search
+
+On the [home screen](operations.md#when-no-camp-matches), an empty comparison now opens **See options**. In the planner, each offer names its first camp, flags an opposite coast and shows whether the gain clears the current rules. The optional coast restriction names the current coast. Draft distances, vetoes and setup times stay with the appropriate drive. The planner never expands a search or replaces a watch on its own.
+
+In the [single-run replay](offers.md), seven of 30 starts had no comparable free beach within 100 km. Four wider options led across the peninsula. Across all 21 windows per start, 40 of 147 empty searches found a qualifying option after changing one setting. Recalculated both leaders and the wind and travel tests from the hourly responses. Checked 294 cards at each of two widths plus the initial five-day choices at two more. Verified the saved watch after reload, keyboard focus, draft edits and the expiration cutoff. [Lesson 58](learning.md#58-how-many-searches-favored-a-move) explains why the number of qualifying drives differs from the number of searches.
+
 ## 2026-12-16 UTC · Stage 57 · Which searches gained a beach?
 
 Added three Gulf beach leads to the private roster and rebuilt both local road layers and the seven-day atlas. The [coverage audit](beach_change.md) compares the original 27 starting camps first. Both northern Gulf starts gained a paid option on a different forecast point within 25 km. The additional free lead gave two southern searches a third free forecast point within 100 km. No previously unserved search gained its first free alternative at that distance.

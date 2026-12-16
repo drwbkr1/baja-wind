@@ -314,14 +314,16 @@ test('offer one filter change at a time without editing the watch or saved choic
   const watch=P.evaluate(sites,model,opts);
   const before=structuredClone(watch);
   assert.equal(watch.kind,'watch');
-  assert.deepEqual(P.widen(sites,model,watch),[{radius:150,count:2},{scope:'all',count:2,paid:1}]);
+  const counts=offers=>offers.map(({lead,...details})=>details);
+  assert.deepEqual(counts(P.widen(sites,model,watch)),[{radius:150,count:2},{scope:'all',count:2,paid:1}]);
   assert.deepEqual(watch,before);
   add('g',30.4,'free_reported','other');
   const next=P.evaluate(sites,model,opts);
-  assert.deepEqual(P.widen(sites,model,next),[{radius:150,count:2},{scope:'free',count:1}]);
-  for(const {count,radius,scope} of P.widen(sites,model,next)){
+  assert.deepEqual(counts(P.widen(sites,model,next)),[{radius:150,count:2},{scope:'free',count:1}]);
+  for(const {count,radius,scope,lead} of P.widen(sites,model,next)){
     const changed=P.evaluate(sites,model,{...opts,...(radius?{radius}:{scope})});
     assert.equal(changed.alternatives.length,count);
+    assert.deepEqual(lead,changed.alternatives[0]);
     assert.deepEqual(changed.dates,watch.dates);
     assert.equal(changed.options.wait,true);
     assert.equal(changed.options.direction,'north');
@@ -341,9 +343,28 @@ test('never widen beyond the coast, access, distance, cell or forecast screens',
   }
   const args=scenario({opts:{scope:'all',radius:25},dest:{fee_status:'paid'}});
   const watch=P.evaluate(...args);
-  assert.deepEqual(P.widen(args[0],args[1],watch),[{radius:50,count:1}]);
+  const expanded=P.evaluate(args[0],args[1],{...args[2],radius:50});
+  assert.deepEqual(P.widen(args[0],args[1],watch),[{radius:50,count:1,lead:expanded.alternatives[0]}]);
   args[1].stale=true;
   assert.deepEqual(P.widen(args[0],args[1],watch),[]);
+});
+
+test('offer shows the ranked alternative within that change, even if it loses',()=>{
+  const [sites,model,opts]=scenario({a:13,b:16,dest:{lat:31,coast:'Gulf'}});
+  const other=scenario({a:13,b:5,dest:{lat:32}})[1].bySite.b;
+  sites.push({...sites[1],id:'further',lat:32},{...sites[1],id:'paid',fee_status:'paid',lat:30.2});
+  model.bySite.further=other;
+  model.bySite.paid={...other,cell:'paid'};
+  const watch=P.evaluate(sites,model,opts);
+  const [wider,fees]=P.widen(sites,model,watch);
+  assert.equal(wider.radius,150);
+  assert.equal(wider.lead.id,'b');
+  assert.equal(wider.lead.coast,'Gulf');
+  assert(wider.lead.misses.length);
+  assert.equal(P.evaluate(sites,model,{...opts,radius:300}).target,'further');
+  assert.equal(fees.lead.id,'paid');
+  assert.deepEqual(fees.lead.misses,[]);
+  assert.deepEqual(P.widen(sites,model,P.evaluate(sites,model,{...opts,sameCoast:true})),[]);
 });
 
 test('withhold decisions without a complete fresh forecast at the origin',()=>{

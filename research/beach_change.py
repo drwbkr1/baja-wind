@@ -12,6 +12,7 @@ import atlas_map
 from atlas_map import encode
 from collect import require
 from evaluate import distance
+import outlook
 from outlook import decode, digest, weather_point
 from paired_errors import table
 import sites
@@ -28,7 +29,7 @@ MAP_HASH = "8c55bbcd5cf79a84262bdbfc0c618859ce87df5e1031b85d4d5806d0dd67a810"
 RADII = (25,50,100,150,200,300)
 
 
-def read_snapshot(label, folder):
+def verified_run(label, folder):
     roster = REVIEW/(label+".csv")
     csv_hash, forecast_hash = HASHES[label]
     require(digest(roster.read_bytes())==csv_hash, "Roster changed")
@@ -42,7 +43,14 @@ def read_snapshot(label, folder):
     require(digest(raw)==forecast_hash, "Changed forecast receipt")
     snapshot = json.loads(gzip.decompress(raw))
     grids = decode(snapshot, INIT, points)
-    return rows,{key:grids[p] for key,p in locations.items()}
+    data = {key:grids[p] for key,p in locations.items()}
+    return rows,dict(init=snapshot["init"],fetched=snapshot["batches"][-1]["fetched"],
+                     hours=outlook.HOURS,data=data)
+
+
+def read_snapshot(label, folder):
+    rows,run = verified_run(label,folder)
+    return rows,run["data"]
 
 
 def eligible(s):
