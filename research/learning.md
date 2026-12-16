@@ -1416,3 +1416,35 @@ with path.open(encoding="utf-8") as stream:
 ```
 
 For five days, 39 of 63 got a warning before the original start. Nine had the same hours and test. If one shared hour is enough, add `overlap` to `same`. The answer becomes 29. This exercise changes what we count as a match. It cannot tell us how the weather turned out.
+
+## 51. When would moving put us ahead?
+
+Suppose the drive gives us two extra comfortable hours on day one. On day two staying gains those two hours back. We pull ahead again on day three. Which evening starts a lead that lasts?
+
+```python
+from itertools import accumulate
+
+stay = [1, 4, 1]
+move = [3, 2, 5]  # Already excludes time before setup.
+balance = list(accumulate(m - s for s, m in zip(stay, move)))
+print(balance)
+lead = next((i + 1 for i in range(len(balance)) if min(balance[i:]) > 0), None)
+print("First evening ahead for the rest of the trip", lead)
+```
+
+The running balance is `[2, 0, 4]`. The second evening is a tie. The lasting lead starts on day three. Change the final move value to zero. Now no day starts a lead that lasts.
+
+Use the [autumn replay](lead_study.md) to compare setup times. Each row below starts with the same 27 proposals. The travel test can reject a different number at each setup time.
+
+```python
+from pathlib import Path
+import csv
+
+with Path("research/summary/hour_lead.csv").open(encoding="utf-8") as stream:
+    for r in csv.DictReader(stream):
+        if (r["week"], r["days"], r["road"]) == ("all", "5", "direct"):
+            delayed = int(r["passed"]) - int(r["day_one"])
+            print(r["setup"], "local", delayed, "of", r["passed"], "took more than a day")
+```
+
+Change `"direct"` to `"plus50"` for the assumed detour. A smaller count can mean fewer qualifying drives. Check the denominator before interpreting a difference.

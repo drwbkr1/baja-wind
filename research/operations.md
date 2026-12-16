@@ -240,11 +240,11 @@ Each count represents eligible destinations with complete forecasts on the selec
 
 ### Compare departure dates
 
-With at least three dates and a comparable camp, **Comfortable hours** puts staying, leaving tomorrow and leaving a day later side by side. Each row counts the hours scoring at least 80 across the **same dates**. Waiting credits the first day at your current camp. If the setup time is unknown, each trip shows the range from late to early arrival. Choosing an hour models that local setup time on both travel dates for this comparison. The highlighted row corresponds to the selected departure and its verdict. More hours alone cannot justify a move.
+With at least three dates and a comparable camp, open **Compare departure dates**. The **Comfortable hours** table puts staying, leaving tomorrow and leaving a day later side by side. Each row counts the hours scoring at least 80 across the **same dates**. Waiting credits the first day at your current camp. If the setup time is unknown, each trip shows the range from late to early arrival. Choosing an hour models that local setup time on both travel dates for this comparison. The highlighted row corresponds to the selected departure and its verdict. More hours alone cannot justify a move.
 
 Select **Wait one day** under **Departure** to rank all eligible camps over the remaining dates. This can change the leading destination. The table always compares both travel dates for the displayed alternative. A change of departure clears the setup time. A two-day plan permits departure tomorrow only, so the destination always has at least two dates.
 
-When waiting, the score cards and travel tests use the dates from departure through the fixed final date. The hours table includes the day here as well. The full distance and backtracking costs apply to either departure date. A stay or watch monitors the current site for the entire period. Saving a delayed move records which site is planned for each date. No automatic switch to a different date or destination occurs.
+When waiting, the score cards and travel tests use the dates from departure through the fixed final date. The departure comparison includes the shared day here. The running totals under the gain start on the drive date. The full distance and backtracking costs apply to either departure date. A stay or watch monitors the current site for the entire period. Saving a delayed move records which site is planned for each date. No automatic switch to a different date or destination occurs.
 
 ### What justifies a move
 
@@ -270,7 +270,7 @@ If a view has no roads, try the wider scale. Missing lines can result from incom
 
 ### Check the road distance
 
-When wind favors a move, look for **Detour risk** or **Map checks disagree** beside the home preview. In **Review & save**, expand the caution near **Enter road km**. A detour risk means even the optimistic test is over the cutoff. Disagreement means the stricter test goes over but the optimistic one fits. Each alternative has its own check. A saved move with no estimate can show the comparison against its original cutoff under **Still worth the drive?**
+When wind favors a move, look for **Detour risk** or **Map checks disagree** beside the home preview. In **Review & save**, expand the caution below **One-way road km**. A detour risk means even the optimistic test is over the cutoff. Disagreement means the stricter test goes over but the optimistic one fits. Each alternative has its own check. A saved move with no estimate can show the comparison against its original cutoff under **Still worth the drive?**
 
 Both [map checks](shortcuts.md) are approximate. The optimistic one permits impossible shortcuts. The stricter one can miss roads. No caution can also mean the area has no comparable map data. Neither check supplies a road distance, changes wind order, triggers an alert or revises a saved decision. Enter your own one-way estimate to test the drive. The field shows how far over the cutoff you are when the estimate is too long.
 
@@ -278,15 +278,15 @@ Both [map checks](shortcuts.md) are approximate. The optimistic one permits impo
 
 The search radius and initial ranking use straight-line distances. When wind favors a move, **Daytime score cutoff** shows the longest whole-kilometre drive that still meets the Daytime gain requirement. For example, a 20-point gain with no backtracking covers 100 km. At 101 km the planner favors staying. The cutoff uses the unrounded scores. It says nothing about whether a road exists or how long the drive will take.
 
-When a new move has no road estimate, the verdict shows the direct distance, the Daytime cutoff and whether the camps are on opposite coasts. Choose **Enter road km** to jump to **Road distance (km)**. Enter a one-way estimate in whole kilometres or leave it blank to keep the direct distance. The minimum entry is the rounded distance between the pins, at least 1 km. The penalty uses the larger of the entry and the unrounded direct distance. A trip can pass the distance test and still leave too few comfortable hours after setup.
+When a new move has no road estimate, the verdict shows the direct distance, the Daytime cutoff and whether the camps are on opposite coasts. Use **One-way road km** to enter an estimate in whole kilometres or leave it blank to keep the direct distance. The minimum entry is the rounded distance between the pins, at least 1 km. The penalty uses the larger of the entry and the unrounded direct distance. A trip can pass the distance test and still leave too few comfortable hours after setup.
 
-Choose **Rule out this drive for this comparison** to stay even if the distance is unknown. Neither a long drive nor ruling it out triggers a switch to a third camp. The two departure rows use the same road details to compare dates.
+Choose **Rule out this drive** to stay even if the distance is unknown. Neither a long drive nor ruling it out triggers a switch to a third camp. The two departure rows use the same road details to compare dates.
 
 **Save plan** keeps the road details with the decision and includes them in the private JSON export. Before the travel date, **Check before leaving** compares the saved distance with the latest cutoff for a saved move. The result leaves the original decision and alert rules alone. Plans saved without road details still use direct distance.
 
 ### Compare another drive
 
-When at least two camps pass the wind tests at their direct distances, open **Compare another drive** below the score cards. If a road estimate, veto or late setup favors staying, **See other drives** beside the decision opens the same list. You can always save the stay.
+When at least two camps pass the wind tests at their direct distances, open **Compare another drive** below the travel inputs. If a road estimate, veto or late setup favors staying, **See other drives** beside the decision opens the same list. You can always save the stay.
 
 When the two qualifying camps share a forecast, open **Same forecast · Compare both drives**. The home preview calls the destination a **Drive to check**. A different camp can represent that same forecast among the three wind picks. Open **Menu → How picks work** for an explanation when the first pick is one of the two. Check both approaches. An area pin is approximate, and a shorter straight line can lead to a longer drive. Read the [overnight comparison](overnights.md) for an example.
 
@@ -296,17 +296,21 @@ For example, with three comfortable hours here and a two-day window, a move need
 
 The count includes drives you already ruled out so you can revisit them. An invalid distance or a veto hides that row’s hour gain. Opposite-coast drives and camps sharing a forecast point with another qualifying destination carry notes. Access can differ even with the same modeled weather. Every destination must have a forecast point distinct from your current camp.
 
-Choose a camp to see its access evidence, forecast and travel tests. **Your selection** identifies it on the card. Switching back restores the distance, setup time and veto you entered for that drive. Changing your current camp, changing departure or starting a new comparison clears these drafts. If a filter change excludes your selection, restore the filter or choose **Return to ranked comparison**. No replacement is selected automatically.
+Choose a camp to see its access evidence, forecast and travel tests. Open **Full-day scores** to see the **Your selection** card. Switching back restores the distance, setup time and veto you entered for that drive. Changing your current camp, changing departure or starting a new comparison clears these drafts. If a filter change excludes your selection, restore the filter or choose **Return to ranked comparison**. No replacement is selected automatically.
 
 Saving keeps the displayed comparison, including the alternative scores and only the displayed drive's travel details. Saved moves still check only the planned trip. A competitor improving never redirects you. [Try two hypothetical trips](learning.md#23-which-drive-is-worth-taking).
 
 ### What is left after the drive
 
+When a drive qualifies on wind, the new comparison shows how many extra comfortable hours moving would give you. Select that line to see **Stay**, **Move** and **Gain** through each evening. The totals start on the travel date and include all earlier dates since departure. If you wait a day, both options spend that day at your current camp, so it cancels out here. A lasting lead starts on the first evening when moving is ahead and remains ahead at the end of every later day. A tie resets it.
+
+The recommendation above the hours includes wind, distance and direction tests. You might gain time but still see **Stay** because the road is too long. Ruling out a drive or entering an invalid distance hides its gain. Open **Full-day scores** for the Daytime and General scores and hours before driving. See the [historical comparison](lead_study.md) for how often the advantage started later in a stay.
+
 **Wind favors** identifies a candidate using the full forecast. The atlas has no route times. Check its area or site pin, final approach, dated overnight evidence and fee notes in the comparison. The source check date records a review of published information. Neither the pin nor a report establishes current permission.
 
-Leave **Set up by** at **Time unknown** for the range of comfortable hours gained if ready by 9 AM versus 5 PM. The planner shows the latest whole hour that preserves the minimum gain. If the comparison still passes at 5 PM, the gain comes from the remaining days alone. Saving with the time unknown records the wind choice without asserting that the trip is feasible.
+Leave **Set up by** at **Unknown** for the range of comfortable hours gained if ready by 9 AM versus 5 PM. The planner shows the latest whole hour that preserves the minimum gain. If the comparison still passes at 5 PM, the gain comes from the remaining days alone. Saving with the time unknown records the wind choice without asserting that the trip is feasible.
 
-**Possible move** means you need to be ready by the displayed hour at the destination for the move to qualify. The cutoff appears above the two camps and beside the save button. **Enter setup time** jumps to the time selector. A two-day visit needs at least two extra comfortable hours after travel. If waiting a day, count only the dates you would spend at the destination. The [worked example](learning.md#33-how-late-can-we-set-up) shows why an uncomfortable hour between two comfortable ones can matter for timing.
+**Possible move** means you need to be ready by the displayed hour at the destination for the move to qualify. The cutoff appears above the travel inputs and beside the save button. A two-day visit needs at least two extra comfortable hours after travel. If waiting a day, count only the dates you would spend at the destination. The [worked example](learning.md#33-how-late-can-we-set-up) shows why an uncomfortable hour between two comfortable ones can matter for timing.
 
 The saved banner labels the original cutoff. It stays tied to the original forecast. The atlas does not know whether you have departed. Check the drive, access and expected setup time separately. Earlier plans without hourly setup records get no inferred cutoff.
 

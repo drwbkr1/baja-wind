@@ -21,6 +21,7 @@
 !/research/check_deadline.js
 !/research/warning_study.js
 !/research/delay_study.js
+!/research/lead_study.js
 !/research/trip_trial.js
 !/research/road_choices.js
 !/research/test_stability.js

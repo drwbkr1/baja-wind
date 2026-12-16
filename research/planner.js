@@ -107,6 +107,30 @@ const Planner = (W => {
     const latest=latestSetup(alt.firstComfort,alt.hoursGained,days);
     return {lost,net:alt.hoursGained-lost,latest};
   }
+  // How many usable daytime hours would this drive add by each evening?
+  // Both options spend a waiting day at home, so start on the travel date.
+  // A later tie or deficit cancels an earlier lead. This never changes a plan.
+  function hourBalance(p,hour=p.options.arrival?.hour){
+    const alt=p.alternatives[0],start=departure(p);
+    if(!alt||p.options.road?.blocked||!validSlots(alt.firstComfort)||
+       (hour!==undefined&&!validHour(hour))||remaining(p)<2||remaining(p)>7)return null;
+    const rows=[];
+    const count=n=>Number.isInteger(n)&&n>=0&&n<=8;
+    let stay=0,low=0,high=0,lateLead=null,earlyLead=null;
+    for(let i=start;i<p.dates.length;i++){
+      const here=p.home.daily?.[i],away=alt.daily?.[i],date=p.dates[i];
+      if(!date||here?.date!==date||away?.date!==date||!count(here.hours)||!count(away.hours)||
+         (i===start&&alt.firstComfort.length!==away.hours))return null;
+      const moving=by=>i===start?alt.firstComfort.filter(h=>h>=by).length:away.hours;
+      stay+=here.hours;
+      low+=moving(hour??17);
+      high+=moving(hour??9);
+      lateLead=low>stay?(lateLead??date):null;
+      earlyLead=high>stay?(earlyLead??date):null;
+      rows.push({date,stay,low,high});
+    }
+    return {rows,stay,low,high,lateLead,earlyLead};
+  }
   // Only a time-sensitive wind pick with no supplied setup hour needs a
   // cutoff beside the decision. Never reconstruct a saved one from new wind.
   function setupCutoff(p){
@@ -828,6 +852,6 @@ const Planner = (W => {
     return result;
   }
   return {defaults,radii,eligible,evaluate,widen,issue,assess,checkMove,destination,valid,validEntry,distance,nearby,searchPoints,boundary,travel,timing,
-    departure,remaining,setupCutoff,readableTest,roadLimit,minimumRoad,detourRisk,driveEstimate,daylight,windReview,savedTrip,driveClosed,canTryDrive};
+    departure,remaining,hourBalance,setupCutoff,readableTest,roadLimit,minimumRoad,detourRisk,driveEstimate,daylight,windReview,savedTrip,driveClosed,canTryDrive};
 })(typeof module!=='undefined'?require('./wind.js'):Wind);
 if(typeof module!=='undefined')module.exports=Planner;

@@ -54,6 +54,53 @@ function expect(kind,input) {
   if(kind!=='unavailable')assert.equal(result.target,kind==='move'?'b':'a');
 }
 
+test('a later tie resets the first evening with a lasting lead',()=>{
+  const series=hours=>(d,h)=>h>=9&&h<9+hours[d-1]?6:14;
+  const p=P.evaluate(...scenario({a:series([1,4,1]),b:series([3,2,5])}));
+  const original=structuredClone(p);
+  const result=P.hourBalance(p);
+  assert.deepEqual(result.rows.map(r=>[r.stay,r.low,r.high]),[[1,0,3],[5,2,5],[6,7,10]]);
+  assert.equal(result.earlyLead,p.dates[2]);
+  assert.equal(result.lateLead,p.dates[2]);
+  const fixed=P.hourBalance(p,10);
+  assert.deepEqual(fixed.rows.map(r=>r.low-r.stay),[1,-1,3]);
+  assert.equal(fixed.earlyLead,p.dates[2]);
+  assert.equal(fixed.low,fixed.high);
+  assert.deepEqual(p,original);
+});
+
+test('setup credit includes the selected hour, never the waiting date',()=>{
+  const [sites,model,opts]=scenario({a:14,b:7,opts:{wait:true}});
+  const p=P.issue(sites,model,opts,model.fetched);
+  const bounds=P.hourBalance(p);
+  assert.deepEqual(bounds.rows.map(r=>r.date),p.dates.slice(1));
+  assert.equal(bounds.earlyLead,p.dates[1]);
+  assert.equal(bounds.lateLead,p.dates[2]);
+  for(let hour=9;hour<=17;hour++){
+    const arrival={origin:'a',destination:'b',date:p.dates[1],hour};
+    const trial=P.evaluate(sites,model,{...opts,arrival});
+    const actual=P.hourBalance(trial);
+    assert.equal(actual.rows[0].low,17-hour);
+    assert.equal(actual.high,25-hour);
+    assert.equal(actual.low-actual.stay,P.travel(trial.alternatives[0],2,hour).net);
+    assert.equal(actual.low,P.timing(trial).wait.low);
+  }
+});
+
+test('no lasting lead after a final tie and no invented setup history',()=>{
+  const p=P.evaluate(...scenario({a:(d,h)=>d===2?5:14,b:(d,h)=>d===1?5:14}));
+  assert.equal(P.hourBalance(p,9).earlyLead,null);
+  assert.equal(P.hourBalance(p,17).lateLead,null);
+  for(const h of [8,17.5,18,null,NaN])assert.equal(P.hourBalance(p,h),null);
+  assert.equal(P.hourBalance({...p,alternatives:[]}),null);
+  assert.equal(P.hourBalance({...p,options:{road:{blocked:true}}}),null);
+  p.alternatives[0].daily[1].date=p.dates[0];
+  assert.equal(P.hourBalance(p),null);
+  p.alternatives[0].daily[1].date=p.dates[1];
+  delete p.alternatives[0].firstComfort;
+  assert.equal(P.hourBalance(p),null);
+});
+
 test('alternative gains use setup at that camp and retain the cost of backtracking',()=>{
   const [sites,model,options]=scenario({a:15,b:(d,h)=>h===9?7:10});
   const p=P.evaluate(sites,model,{...options,direction:'south'});

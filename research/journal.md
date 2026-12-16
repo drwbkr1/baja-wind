@@ -24,6 +24,16 @@
 
 15. Recheck [missed warnings](delay_study.md) using actual issue receipt times and interruptions chosen independently of the forecast. Separate files unavailable at the source, failed downloads and missed openings. Keep the prospective winter evaluation untouched.
 
+16. Check the [timing of a sustained lead](lead_study.md) on more distinct trips with verified distances, actual setup times and observations at both camps. Compare an evening lead with usable continuous outdoor stretches. Keep that analysis separate from the held-out winter sample.
+
+## 2026-12-16 UTC · Stage 51 · Comfortable hours after driving
+
+The [drive comparison](operations.md#what-is-left-after-the-drive) now puts one-way road km and setup time together with the extra hours. Expand the estimate to see both totals by evening. Unknown setup gets a range when the extremes differ. Full-day scores and departure options remain available on demand. A veto hides the gain, an overlong road can override a positive gain and saving still requires an explicit choice.
+
+The [replay](lead_study.md) used 64 historical issues, 23 starting camps and two stay lengths. With noon setup at direct distance, 14 of 27 five-day moves had a sustained lead from the first evening, nine from the second and four from the third. Only 16 still passed on the next issue. The proposals came from eight directed camp pairs. These are simulated comparisons. The [exercise](learning.md#51-when-would-moving-put-us-ahead) shows how a later tie can reset a lead.
+
+Checked every whole setup hour, road limits, delayed departures, blocked drives, saved decisions and raw forecast counts in the offline atlas at nine widths. Rechecked spot maps, alternate drives, timeouts, missing data and wind alerts. No scoring, saved-plan format or review threshold changed.
+
 ## 2026-12-16 UTC · Stage 50 · When to refresh a saved plan
 
 The [update window](operations.md#checking-a-saved-forecast) now shows the local comparison cutoff beside a camp or saved decision. **Update help** opens recovery instructions under **Menu**. The comparison dialog keeps entered road distance when the update window opens. Changing camps on a phone keeps the saved decision above the new preview. Scoring, movement tests, the 24-hour limit and the regular trip review are unchanged.

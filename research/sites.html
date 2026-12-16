@@ -219,9 +219,7 @@ button.from-here{padding:4px 8px;color:#116458;background:#edf4ee;margin:6px 0 0
 }
 .trip-reason{font-size:13px;color:#385a55;margin:7px 0}
 .setup-notice{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;margin:8px 0 12px;padding:10px 12px;border:1px solid #e4c699;background:#fff4e1;color:#76400f;border-radius:9px}
-.setup-notice div{flex:1 1 240px}
 .setup-notice small{display:block;color:#71451d;margin-top:3px;line-height:1.4}
-.setup-notice button{border-color:#c99e64;color:#714016}
 .drive-list{margin:7px 0 10px;color:#385a55}
 .drive-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(105px,36%);align-items:start;column-gap:10px;text-align:left;width:100%;
   margin:7px 0;min-height:44px;padding:10px 12px;color:#155d51;font-size:15px;line-height:1.3;overflow-wrap:anywhere}
@@ -247,9 +245,15 @@ button.from-here{padding:4px 8px;color:#116458;background:#edf4ee;margin:6px 0 0
 .drive-check .trip-row strong{font:20px Georgia,serif}
 .drive-check small{display:block;line-height:1.45;margin-top:4px}
 .drive-check small[hidden],#resetTrial[hidden]{display:none}
-.road-preview{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;color:#714016;
-  font-size:14px;font-weight:600;margin:8px 0 10px}
-.road-preview button{font-size:13px;padding:6px 10px;color:#714016;border-color:#c99e64}
+#tripContent .hour-balance{margin:8px 0 0;border:1px solid #adc9be;border-radius:10px;background:#e6f2eb;padding:0 11px}
+#tripContent .hour-balance.missed{background:#f6f6f0;border-color:#d4d8ca}
+#tripContent .hour-balance.missed summary{color:#425652}
+.hour-balance strong{font-size:16px}
+.hour-balance summary span{display:block;margin:2px 0 0 14px;font-weight:450}
+.hour-balance tr>:first-child{white-space:nowrap}
+.hour-balance tbody th{font-weight:500}
+.hour-balance tbody tr:last-child>*{font-weight:700}
+.hour-balance small{display:block;margin:6px 0 10px;line-height:1.45}
 .detour-note{background:#fff1db;color:#75370d;border-left:3px solid #bd641e;border-radius:6px;
   padding:8px 10px;font-size:13px;line-height:1.45;margin:7px 0 10px}
 #tripContent .detour-note summary{color:inherit;padding:2px 0}
@@ -291,7 +295,17 @@ button.from-here{padding:4px 8px;color:#116458;background:#edf4ee;margin:6px 0 0
 .travel select{font-size:14px;padding:6px 8px;min-width:150px}
 .road-box{font-size:13px;border:1px solid #c6d9d1;background:#f7faf6}
 .road-box.veto{border-color:#e2c596}
-#roadKm{font-size:16px;font-weight:500;width:112px;padding:6px 9px}
+#roadBox .trial-fields{margin:0;align-items:end}
+#roadBox .trial-fields label{flex-basis:112px;font-size:12px}
+#roadBox select{min-width:0;font-size:14px;padding:7px 4px}
+@media(max-width:370px){
+ #roadBox .trial-fields label:first-child{flex-basis:96px}
+ #roadBox .trial-fields label:last-child{flex-basis:122px}
+ #roadBox select{font-size:13px}
+ #tripContent .hour-balance :is(th,td){font-size:11px;padding-inline:2px}
+}
+#setupHint{display:block;margin:5px 0}
+#roadNote{font-weight:600}
 #roadKm[aria-invalid="true"]{border-color:#9a411d}
 #roadError{font-weight:650}
 .skip-drive{display:flex;align-items:center;gap:8px;cursor:pointer;min-height:36px;margin-top:4px}
