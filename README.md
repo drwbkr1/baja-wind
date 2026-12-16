@@ -6,6 +6,8 @@ The offline atlas compares Daytime and General comfort, accounts for driving and
 
 [Plan a stay](research/operations.md#stable-relocation-plans) · [Check a forecast](research/operations.md#checking-a-saved-forecast) · [Explore the evidence](research/feasibility.md) · [Learn with Python](research/learning.md)
 
+**Stage 55 · Match the list to the map**. Choose [Highest score](research/operations.md#top-wind-picks) to see numbered picks first within each tied score. Locations marked **Short stop**, **Ask host** or **On hold** remain searchable. [Try the tie in Python](research/learning.md#55-why-did-two-100s-sort-differently).
+
 **Stage 54 · How late can we set up?** On departure day, open [Check before leaving](research/operations.md#check-before-leaving) and try a setup time. In [one weekend forecast](research/departure_study.md), moving gained three comfortable hours at noon and none at 3 PM. Trying a time leaves the saved plan unchanged. [Compare the two times in Python](research/learning.md#54-what-changed-between-noon-and-3-pm).
 
 **Stage 53 · Plan for the dates you picked**. Choose a weekend under **Later stays**. The [drive comparison](research/operations.md#compare-departure-dates) uses those dates, and a saved move checks earlier days at your current camp. In [184 Tuesday comparisons](research/window_study.md), using Wednesday–Friday instead of Friday–Sunday changed 20 stay or move decisions. [Explore the counts in Python](research/learning.md#53-how-many-weekend-decisions-changed).

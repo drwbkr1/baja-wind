@@ -1535,3 +1535,22 @@ assert three == int(row["kept_at_15"])
 ```
 
 Nine moves cleared the three-hour minimum at noon. Two fell short by 3 PM. Switch to `"mon"` for a different pattern. One move lost its advantage on a forecast update and none lost it to the delay. Why does `prior_noon` give a different count? The [previous check](departure_study.md) could still compare full days and distance.
+
+## 55. Why did two 100s sort differently?
+
+Two locations display 100. One is the first wind pick. The other is on hold. Try the [locations list](operations.md#top-wind-picks) with three fictional scores.
+
+```python
+# Name, unrounded score, order within a tie
+rows = [("First pick", 99.54, 0), ("Other camp", 99.63, 1), ("On hold", 100, 2)]
+
+def list_order(row):
+    name, score, priority = row
+    displayed = int(score + 0.5)  # Atlas scores are nonnegative.
+    return -displayed, priority
+
+print("Using decimals", sorted(rows, key=lambda row: -row[1]))
+print("Using the display", sorted(rows, key=list_order))
+```
+
+Python compares the first element of each tuple first. Only equal displayed scores reach the second element. Change both camp scores to 99.4. The location on hold moves above them in **Highest score**. It still cannot become a wind pick.

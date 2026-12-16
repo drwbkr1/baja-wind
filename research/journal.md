@@ -32,6 +32,14 @@
 
 19. Collect more independent departure cases with measured wind at both ends. The [departure replay](departure_study.md) had moves only within Baja California Sur. Seek northern weather episodes and check how often a gain in remaining hours coincides with an earlier failure on distance or wind before considering a change to the decision rules.
 
+## 2026-12-16 UTC · Stage 55 · Match the list to the map
+
+Two locations on hold appeared above the first numbered pick when all three displayed 100. The list sorted by hidden decimals while the cards used whole numbers. [Highest score](operations.md#top-wind-picks) now respects the same displayed ties. Short stops, host arrangements and holds carry labels even with a high score. The default order, eligibility rules, cards and saved trip logic are unchanged.
+
+Checked the 15 December 12 UTC IFS atlas at 17 hours after initialization in a simulated browser clock. The 28 date ranges and two metrics gave 56 lists. On 39 lists an excluded location had led despite tying the first pick on screen. The first pick now leads all 46 lists where it has the highest displayed score. On ten lists an excluded location had a higher displayed score and still leads. All 3,192 rows retained their scores and eligibility. These overlapping views of one issue test interface consistency. They say nothing about forecast accuracy.
+
+The [offline check](check_order.js) compares the old and new order at four widths. It also forces equal and unequal displayed scores, then hides holds. The [exercise](learning.md#55-why-did-two-100s-sort-differently) uses fictional rows.
+
 ## 2026-12-16 UTC · Stage 54 · How late can we set up?
 
 A saved weekend trip could lose its advantage between noon and 3 PM. Once the travel date starts, [Check before leaving](operations.md#check-before-leaving) now lets you try the first hour free at the destination. Both forecast columns count only whole hours still ahead. Trying a time keeps the original plan, warning checks and deadline intact. A partial day cannot support a new full comparison.

@@ -480,6 +480,7 @@ nav select{min-width:0}
 .stop:focus-visible{outline-offset:-3px}
 .stop .name{flex:1;overflow-wrap:anywhere;font-size:14px}
 .stop small{display:block;margin-top:1px}
+.stop .limited{font-weight:700;color:#844315}
 .stop .dot{margin:0 7px}
 .stop .place{width:24px;height:24px;font-size:13px}
 .stop .grade{font-weight:750;font-size:16px;font-variant-numeric:tabular-nums}
@@ -696,7 +697,7 @@ body:has(dialog[open]){overflow:hidden}
 <div id="method" hidden><span id="pickContext"></span>
 <b>Wind picks</b> rank the camps in your search for the dates shown. Each day has equal weight. A score of 100 is calmest. Daytime covers 9 AM–5 PM. General includes all hours, with extra weight on daytime.
 <p><b>Stay or move</b> uses the selected two to seven dates. Before a later start, you stay at your current camp. Choosing free beach camps narrows the search. Browsing the map leaves a saved plan in place.</p>
-We show up to three picks, one per forecast point. A tie favors free beach camps, then other free camps and more precise pins. Small gaps can be forecast noise. Parking stops, host arrangements and holds stay out of the picks. Confirm overnight access and current fees before you go.</div>
+We show up to three picks, one per forecast point. A tie favors free beach camps, then other free camps and more precise pins. Small gaps can be forecast noise. Parking stops, host arrangements and holds stay out of the picks. <b>Highest score</b> includes them, with numbered picks first at the same displayed score. Confirm overnight access and current fees before you go.</div>
 <details id="ties" hidden>
 <summary id="tieTitle"></summary>
 <p>These camps share the highest displayed score. Numbers match the map. Only one camp per forecast point can appear in the top three.</p>
@@ -1154,20 +1155,27 @@ function compare(){
  sort.querySelector('[value=distance]').disabled=!anchor;
  if(!anchor&&sort.value==='distance')sort.value='picks';
  const distance=s=>Planner.distance(anchor,s);
- const grade=s=>stayFor(s.id)?.comfort[metric]??-1;
+ const grade=s=>Math.round(stayFor(s.id)?.comfort[metric]??-1);
  const fee=s=>s.review==='hold'?6:Object.keys(fees).indexOf(s.fee_status);
  const priority=s=>picks.includes(s)?picks.indexOf(s):3;
+ // Match the whole scores on the cards. Keep higher scores ahead of every
+ // lower score, even for a location excluded from camping recommendations.
+ const group=s=>Planner.eligible(s)?0:s.review==='hold'?2:1;
+ const byScore=(a,b)=>grade(b)-grade(a)||priority(a)-priority(b)||group(a)-group(b)||fee(a)-fee(b);
  const order=sort.value;
  const rows=[...visible].sort((a,b)=>(order==='distance'?distance(a)-distance(b):
-  order==='score'?grade(b)-grade(a):order==='picks'?priority(a)-priority(b):0)||
+  order==='score'?byScore(a,b):order==='picks'?priority(a)-priority(b):0)||
   (order==='free'||order==='picks'?fee(a)-fee(b):0)||(order==='north'?a.lat-b.lat:b.lat-a.lat));
  $('count').textContent=rows.length+' location'+(rows.length===1?'':'s')+(outlook.warning&&outlook.init!=null?' · Saved':'');
  $('list').innerHTML=rows.map(s=>{
   const rank=picks.indexOf(s)+1;
   const location=center||order==='distance'?s===anchor?(center?'Search center':'Current camp'):
     (distance(s)<1?'&lt;1':Math.round(distance(s)))+' km direct'+(opposite(s.coast)?' · Opposite coast':''):s===home?'Current camp':'';
-  const note=[location,fees[s.fee_status][0],s.review==='hold'?'On hold':s.precision==='area'?'Area pin':''].filter(Boolean).join(' · ');
-  const value=grade(s),score=value<0?'—':Wind.num(value);
+  const limit=s.review==='hold'?'On hold':s.kind==='host'?'Ask host':s.kind==='overnight'?'Short stop':'';
+  const status=limit?'<span class="limited">'+limit+'</span>':'';
+  const area=s.review!=='hold'&&s.precision==='area'?'Area pin':'';
+  const note=[location,fees[s.fee_status][0],status,area].filter(Boolean).join(' · ');
+  const value=grade(s),score=value<0?'—':value;
   return '<button class="stop" data-id="'+s.id+'" aria-expanded="'+(s===selected)+'">'+
     (rank?'<span class="place">'+rank+'</span>':dot(fees[s.fee_status][1]))+
     '<span class="name"><strong>'+esc(s.name)+'</strong><small>'+note+'</small></span>'+
