@@ -396,8 +396,16 @@ button.from-here{padding:4px 8px;color:#116458;background:#edf4ee;margin:6px 0 0
 #trip .trip-copy{min-width:160px}
 #home{max-width:min(34%,430px);font-size:14px;font-weight:600;color:#164f49}
 #homeAdvice,#homeNote{width:100%;font-size:13px}
-#homeAdvice{border-top:1px solid #bdcbbf;padding-top:8px}
+#homeAdvice{order:3;border-top:1px solid #bdcbbf;padding-top:8px}
 #homeAdvice button{margin-left:5px}
+.update-due{font-size:13px;font-weight:500;color:#774210}
+#checkUpdate{order:3;text-align:left;padding:5px 8px;border:1px solid #e0c79f;background:#fff5df}
+#checkUpdate:not([hidden]){display:flex;align-items:baseline;flex-wrap:wrap;gap:3px 10px}
+#checkUpdate strong{font-size:13px;text-decoration:underline;text-underline-offset:2px}
+#checkUpdate span,#planDeadline,#localTimes{text-wrap:balance}
+#planDeadline{width:100%;line-height:1.35}
+#localTimes{margin:0 0 10px}
+main:has(#checkUpdate[hidden]) #guide:has(#edition.warn)>summary::after{content:"";width:7px;height:7px;background:#aa4c16;border-radius:50%}
 .home-label{font-size:13px;color:#315952;font-weight:650}
 .pick-tools{margin-bottom:8px;flex-wrap:wrap;gap:12px}
 .pick-tools h2{font-size:24px;margin:0}
@@ -658,6 +666,7 @@ body:has(dialog[open]){overflow:hidden}
  <div><dt>Next run eligible</dt><dd id="newerTime"></dd></div>
  <div><dt>24-hour cutoff</dt><dd id="pauseTime"></dd></div>
 </dl>
+<p id="localTimes" hidden></p>
 <strong id="timingNote"></strong>
 <p>This page works offline. Reload the file after the next successful update. If you copied it to another device, open the updated copy there.</p>
 <p>To retry, wait until you’re online and any update has finished. Run this in the project folder on your computer. <code>python research/sites.py --refresh</code></p>
@@ -683,8 +692,9 @@ We show up to three picks, one per forecast point. A tie favors free beach camps
 <select id="home" aria-label="Select your current camp"></select>
 <div class="trip-copy" aria-live="polite"><strong id="tripTitle">Stay or move?</strong><small id="tripStatus"></small></div>
 <button class="main-action" id="tripButton">Compare camps</button>
-<div id="homeAdvice" hidden><span></span><button id="compareHome">Compare from here</button></div>
+<div id="homeAdvice" hidden><b>Preview</b> <span></span><button id="compareHome">Compare from here</button></div>
 <small id="homeNote" hidden>Current camp is saved in this tab only.</small>
+<button class="update-due" id="checkUpdate" aria-controls="timing" hidden><span></span><strong>Update help</strong></button>
 <details id="campWind" hidden>
  <summary>Camp forecast <span id="campWhen"></span></summary>
  <div id="campHours"></div>
@@ -743,7 +753,8 @@ We show up to three picks, one per forecast point. A tie favors free beach camps
 <article id="detail"></article>
 </dialog>
 <dialog id="tripDialog" aria-labelledby="tripHeading">
-<div class="trip-bar"><h2 id="tripHeading">Stay or move?</h2><button id="closeTrip">Close</button></div>
+<div class="trip-bar"><h2 id="tripHeading">Stay or move?</h2><button id="closeTrip">Close</button>
+<div id="planDeadline" class="update-due" role="status" hidden></div></div>
 <div id="tripContent"></div>
 </dialog>
 <dialog id="preferences" aria-labelledby="pref-title">
@@ -850,6 +861,8 @@ function edition(){
  $('edition').setAttribute('aria-label',$('edition').textContent+' · Forecast timing and updates');
  $('edition').classList.toggle('warn',warning||status==='due');
  $('runTimes').hidden=init==null;
+ $('localTimes').hidden=warning;
+ $('localTimes').textContent=warning?'':'Without an update, picks and comparisons pause '+Wind.localCutoff(pause)+'.';
  if(init!=null){
   $('runTime').textContent=stamp(init);
   $('downloadTime').textContent=stamp(fetched);
@@ -858,7 +871,7 @@ function edition(){
  }
  $('timingNote').textContent={
   current:'Forecast age starts at the model run. Picks and new plans pause after 24 hours or if an update fails.',
-  due:'A newer forecast may be available. Reload to check the file. Picks and new plans pause at the cutoff.',
+  due:'A newer forecast may be available. Reload to check the file.',
   failed:'The update failed. The last complete forecast is available for reference only.',
   old:'This run is '+age+' hours old. Only the dates saved with this forecast are shown.',
   expired:'All forecast hours have passed. Use the map and access notes until the next update.',

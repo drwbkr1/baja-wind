@@ -419,6 +419,12 @@ Private downloads, site coordinates, the map, SQLite files and future trip logs 
 
 The age under **Menu** counts whole hours since the IFS run started. Open it to see when the last batch arrived, when the next full run becomes eligible and when comparisons pause. The station layer shows its own UTC check date. Each camp's hourly chart uses local time.
 
+During the six-hour update window, look beside the current camp or saved decision for **Update help**. The time shown is the forecast cutoff. The separate 5 PM trip review stays tied to your last planned date. The comparison dialog shows the cutoff too. With an active camp in one state and a saved plan in the other, the home screen shows both clocks. BC means Baja California and BCS means Baja California Sur. The two clocks can agree in summer.
+
+With no camp or plan, a dot on **Menu** points to the forecast status. Select the forecast age for both local clocks and the UTC record. Opening these instructions leaves saved decisions alone. The page does not download a new forecast. [One missed check](delay_study.md) can change which hours trigger a review.
+
+For an optional offline test use `node research/check_deadline.js` with a complete local atlas downloaded before the update window, both states represented, and `playwright-core` with Chromium. It runs in new isolated contexts at eight widths.
+
 | What you see | What it means |
 | --- | --- |
 | IFS 9 km | The file is within the first 18 hours of this run. |

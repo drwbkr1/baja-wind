@@ -87,7 +87,24 @@ const tripPlanner=(()=>{
     return prefix+'For '+dates+', '+(miss?'this drive falls short. '+reasons[miss]:
       'this drive qualifies too. The preview ranks qualifying drives by daytime comfort after accounting for distance.');
   }
+  function updateDeadline(){
+    const plan=history[0]?.plan;
+    const due=outlook.status==='due'&&!invalid;
+    const savedState=plan&&byId(plan.target)?.state;
+    const state=home?.state||savedState;
+    const both=plan&&(!savedState||savedState!==state||byId(plan.home.id)?.state!==savedState);
+    const link=$('checkUpdate'),note=$('planDeadline');
+    link.hidden=!due||(!home&&!plan)||assessment?.state==='paused';
+    if(!link.hidden)link.querySelector('span').textContent='Comparisons pause '+Wind.localCutoff(outlook.pause,both?null:state);
+    const editing=$('origin');
+    note.hidden=!due||(!editing&&assessment?.state==='paused');
+    const zone=editing?byId(editing.value)?.state:both?null:state;
+    const message=note.hidden?'':'Without an update, comparisons pause '+Wind.localCutoff(outlook.pause,zone)+'.';
+    if(note.textContent!==message)note.textContent=message;
+  }
+  $('checkUpdate').onclick=forecastDetails;
   function showHome(){
+    updateDeadline();
     const last=history[0],extra=$('homeAdvice');
     extra.hidden=true;
     $('pickContext').textContent='';
@@ -118,7 +135,7 @@ const tripPlanner=(()=>{
        p.kind==='move'?' · Check drive and access':noComfort(p)?' · No calm daytime hours at 80+':''));
     if(last){
       extra.hidden=false;
-      extra.querySelector('span').textContent='From '+home.name+' · '+title+' · '+note;
+      extra.querySelector('span').textContent='from '+home.name+' · '+title+' · '+note;
     }else{
       $('pickContext').textContent=firstPickContext(p,dates,scope);
       $('tripTitle').textContent=title;
@@ -232,6 +249,7 @@ const tripPlanner=(()=>{
   }
   function display(heading,html){
     $('tripHeading').textContent=heading;body.innerHTML=html;
+    updateDeadline();
     modal.dataset.timing=outlook.status;
     if(!modal.open)modal.showModal();
     modal.scrollTop=0;controls();
@@ -646,8 +664,9 @@ const tripPlanner=(()=>{
   function forecastDetails(){
     if(modal.open)modal.close();
     showForecastTiming(true);
-    $('edition').focus();
-    $('edition').scrollIntoView({block:'start'});
+    $('edition').focus({preventScroll:true});
+    $('guide').querySelector('.menu').scrollTop=0;
+    $('guide').scrollIntoView({block:'nearest'});
   }
   function record(p,checked){
     const move=p.kind==='move',o=p.options;
@@ -814,7 +833,9 @@ const tripPlanner=(()=>{
     if(!modal.open)return;
     if(!$('verdict')){
       const trial=!!savedTrip?.checkDrive&&assessment.state==='held'&&Planner.canTryDrive(history[0].plan);
-      if(state!==assessment?.state||closed!==savedTrip?.closed||modal.dataset.timing!==outlook.status||
+      const live=s=>s==='current'||s==='due';
+      const changed=modal.dataset.timing!==outlook.status&&!(live(modal.dataset.timing)&&live(outlook.status));
+      if(state!==assessment?.state||closed!==savedTrip?.closed||changed||
          trial!==!!$('trialKm'))view();
       else if($('windReview'))$('windReview').innerHTML=warningDetail(history[0],review);
       return;
@@ -844,6 +865,7 @@ const tripPlanner=(()=>{
     return o;
   }
   function preview(){
+    updateDeadline();
     previewed=null;
     const keepHoursOpen=!!route&&$('verdict').querySelector('.day-chart')?.open;
     const keepTestOpen=$('verdict').querySelector('.wind-test')?.open;
@@ -953,6 +975,10 @@ const tripPlanner=(()=>{
   }
   function commit(){
     const now=Date.now(),fresh=Wind.build(forecast,sites,now,prefs);
+    if(fresh.status!==outlook.status||fresh.hour!==outlook.hour){
+      refreshScores(now);
+      if(fresh.warning||!$('savePlan'))return;
+    }
     const o=addTrip(options());
     const p=Planner.issue(sites,fresh,o,now);
     if(p.kind==='unavailable'){$('verdict').textContent=p.reason;return}

@@ -22,6 +22,16 @@
 
 14. Test the [remaining-hours check](warning_study.md) on more independent weeks. Track how often wind deterioration survives to the actual hour at comparable instruments. Keep overlap with the first warning separate from a disjoint window. Collect more examples involving moves before considering any change to the review policy.
 
+15. Recheck [missed warnings](delay_study.md) using actual issue receipt times and interruptions chosen independently of the forecast. Separate files unavailable at the source, failed downloads and missed openings. Keep the prospective winter evaluation untouched.
+
+## 2026-12-16 UTC · Stage 50 · When to refresh a saved plan
+
+The [update window](operations.md#checking-a-saved-forecast) now shows the local comparison cutoff beside a camp or saved decision. **Update help** opens recovery instructions under **Menu**. The comparison dialog keeps entered road distance when the update window opens. Changing camps on a phone keeps the saved decision above the new preview. Scoring, movement tests, the 24-hour limit and the regular trip review are unchanged.
+
+We [skipped the first warning](delay_study.md) in each affected plan from the previous replay. Of 63 five-day plans with follow-up, 39 saw another warning before the original onset. Nine of those repeated exactly the same hours and test. This measures a missed opening chosen with hindsight. It provides no estimate of service reliability or actual wind. The [Python exercise](learning.md#50-how-much-notice-survives-a-missed-check) changes how much overlap counts.
+
+Checked the local cutoff, saved order and offline recovery at eight widths. Replayed 368 decisions using the same 96 issues, checked first detections from raw hourly values and reproduced the regular schedule. Verified the 57-site atlas from the complete December 15 12 UTC run. At 00:54 UTC the December 15 18 UTC research run still lacked leads 73–144. The incomplete response stayed separate. A manual retry cannot establish unattended collection.
+
 ## 2026-12-16 UTC · Stage 49 · When the windy hours change
 
 [Review plan](operations.md#reading-a-wind-warning) now checks the remaining stay after the first warning, even after those hours have passed. It shows the first additional interval meeting the existing tests, with an optional table of saved and current scores, wind and gusts. This adds no notifications, redirects or saved decisions. Repeated hours, delayed moves, elapsed warnings, conflicting copies and missing forecasts were checked separately.

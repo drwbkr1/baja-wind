@@ -1391,3 +1391,28 @@ with open("research/summary/warning_plans.csv", encoding="utf-8") as source:
 ```
 
 Replace `"all_additional"` with `"next_additional"`. How much would you miss by checking just once? Compare `"later"` with `"all_opportunity"` too. A warning that keeps repeating will never enter the second count unless the original hours eventually pass or the test stops holding. Neither count tells us how windy it actually got.
+
+## 50. How much notice survives a missed check?
+
+The [missed-check replay](delay_study.md) deliberately skipped the first forecast that would have raised a warning. A later alert about different hours can arrive well before the original windy period. Is that the same as recovering the original warning?
+
+From the project root, use Python to count the plans with a second opportunity. Leave out a first warning on the final scheduled check.
+
+```python
+import csv
+from pathlib import Path
+
+path = Path("research/summary/missed_check.csv")
+with path.open(encoding="utf-8") as stream:
+    for row in csv.DictReader(stream):
+        if row["week"] != "all":
+            continue
+        n = int(row["warned"]) - int(row["censored"])
+        early = int(row["early"])
+        same = int(row["same"])
+        assert n == early + int(row["at_or_after"]) + int(row["none"])
+        assert early == same + int(row["overlap"]) + int(row["different"])
+        print(row["days"], "days", early, "of", n, "early", same, "exact matches")
+```
+
+For five days, 39 of 63 got a warning before the original start. Nine had the same hours and test. If one shared hour is enough, add `overlap` to `same`. The answer becomes 29. This exercise changes what we count as a match. It cannot tell us how the weather turned out.

@@ -66,6 +66,15 @@ const Wind = (() => {
     return {date:p.month+' '+p.day+', '+p.year,weekday:p.weekday,day:p.day,month:p.month,
       hour:Number(p.hour),offset:p.timeZoneName};
   }
+  // The device can be in another time zone. Label both clocks for cross-state trips.
+  function localCutoff(ms,state) {
+    const states=Object.hasOwn(zones,state)?[state]:Object.keys(zones);
+    const times=states.map(s=>local(ms,s));
+    const label=t=>t.month+' '+t.day+' at '+time(t.hour);
+    if(times.length===1)return label(times[0])+' '+state;
+    if(label(times[0])===label(times[1]))return label(times[0])+' BC & BCS';
+    return times.map((t,i)=>(i&&t.date===times[0].date?time(t.hour):label(t))+' '+states[i]).join(' / ');
+  }
   function summary(hours) {
     const speed=hours.map(h=>h.speed).filter(Number.isFinite);
     const gust=hours.map(h=>h.gust).filter(Number.isFinite);
@@ -415,7 +424,7 @@ const Wind = (() => {
     const target=hours.findIndex(h=>h.utc===focusUtc);
     pick(target>=0?target:offset===0?0:Math.max(0,hours.findIndex(h=>h.hour===12)));
   }
-  return {freshness,build,show,num,direction,local,defaults,settings,scoreHour,comfort,comfortCutoff,stretches,hourLabel,
+  return {freshness,build,show,num,direction,local,localCutoff,defaults,settings,scoreHour,comfort,comfortCutoff,stretches,hourLabel,
     heat,hourly,campWindow,camping,freeBeach,beachSummary,complete,period,scoredCamps,sharedCamps,shortlist};
 })();
 if(typeof module!=='undefined')module.exports=Wind;

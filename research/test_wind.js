@@ -2,6 +2,15 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const Wind = require('./wind.js');
+test('the same forecast expires on each Baja clock even if the device is elsewhere',()=>{
+  const cutoff=Date.parse('2026-12-16T12:00:00Z');
+  assert.equal(Wind.localCutoff(cutoff,'BC'),'Dec 16 at 4 AM BC');
+  assert.equal(Wind.localCutoff(cutoff,'BCS'),'Dec 16 at 5 AM BCS');
+  assert.equal(Wind.localCutoff(cutoff),'Dec 16 at 4 AM BC / 5 AM BCS');
+  assert.equal(Wind.localCutoff(Date.parse('2027-01-01T00:00:00Z')),'Dec 31 at 4 PM BC / 5 PM BCS');
+  assert.equal(Wind.localCutoff(Date.parse('2026-07-01T00:00:00Z')),'Jun 30 at 5 PM BC & BCS');
+  assert.equal(Wind.localCutoff(Date.parse('2026-11-01T12:00:00Z'),'BC'),'Nov 1 at 4 AM BC');
+});
 test('fixed mph shading and missing cells',()=>{
   assert.equal(Wind.heat(null),null);
   assert.equal(Wind.heat(NaN),null);
