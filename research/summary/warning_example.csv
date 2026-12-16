@@ -1,0 +1,7 @@
+window,start_local,phase,hours_after_save,mean_score,qualifying_hours
+first,2,saved,0,71.4,0
+first,2,warning,12,34.9,2
+first,2,later,60,44.3,0
+additional,4,saved,0,97.3,0
+additional,4,warning,12,42.6,0
+additional,4,later,60,31.0,2

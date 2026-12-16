@@ -866,3 +866,87 @@ test('unverifiable warning details preserve the saved alert without inventing ti
     assert.equal(P.assess(bad,camps,model,t).state,'worse');
   }
 });
+
+test('a new date can meet a different test after the first warning subsides',()=>{
+  const t=issued+12*HOUR,next=t+12*HOUR;
+  const first=Date.parse('2027-01-02T08:00Z');
+  const day=Date.parse('2027-01-03T17:00Z');
+  const entry=run(start(),1,{b:h=>h===first||h===first+HOUR?25:6}).entry;
+  const copy=structuredClone(entry);
+  const changed={b:h=>h>=day&&h<day+8*HOUR?15:6};
+  const model=build(2,next,changed,{wind:20,gust:30,daytime:90});
+  const r=P.windReview(entry,camps,model,next);
+  assert.equal(r.repeats,false);
+  assert.equal(r.rest.init,model.init);
+  const w=r.rest.window;
+  assert.equal(w.type,'daytime');
+  assert.equal(w.overlap,false);
+  assert.equal(w.camp.id,'b');
+  assert.deepEqual(w.rows.map(row=>row.hour),[9,10,11,12,13,14,15,16]);
+  assert.equal(w.before,95);
+  assert.equal(w.after,50);
+  assert(w.rows.every(h=>h.speed===15&&h.gust===15));
+  assert.equal(P.windReview(entry,camps,build(2,next),next).rest.window,undefined);
+  assert.deepEqual(entry,copy);
+  assert.equal(P.assess(entry,camps,model,next).entry,entry);
+});
+
+test('a continuing pair needs a new hour and a subset of the first daytime warning is excluded',()=>{
+  const t=issued+12*HOUR,next=t+12*HOUR;
+  const first=Date.parse('2027-01-02T17:00Z');
+  const burst=(n,speed)=>({b:h=>h>=first&&h<first+n*HOUR?speed:6});
+  const entry=run(start(),1,burst(2,25)).entry;
+  const inspect=(e,wind)=>P.windReview(e,camps,build(2,next,wind),next);
+  assert.equal(inspect(entry,burst(2,25)).rest.window,undefined);
+  const r=inspect(entry,burst(3,25));
+  assert(r.repeats);
+  assert(r.rest.window.overlap);
+  assert.deepEqual(r.rest.window.rows.map(h=>h.hour),[10,11]);
+  const full=run(start(),1,burst(8,15)).entry;
+  assert.equal(full.flag.type,'daytime');
+  assert.equal(inspect(full,burst(4,25)).rest.window,undefined);
+});
+
+test('elapsed and partial alerts still check the rest, with no all-clear on bad data',()=>{
+  const startAt=Date.parse('2027-01-01T11:00Z'),next=Date.parse('2027-01-02T18:00Z');
+  const entry=run(start(),1,{b:h=>[startAt,startAt+HOUR].includes(h)?25:6}).entry;
+  const saved=structuredClone(entry);
+  const later={b:h=>[next,next+HOUR].includes(h)?25:6};
+  for(const now of [startAt+HOUR,startAt+2*HOUR]){
+    const r=P.windReview(entry,camps,build(1,now,{b:h=>[startAt,startAt+HOUR].includes(h)?25:6}),now);
+    assert.equal(r.state,now===startAt+HOUR?'trigger':'past');
+    assert.equal(r.rest.window,undefined);
+  }
+  const now=issued+24*HOUR,model=build(2,now,later);
+  const r=P.windReview(entry,camps,model,now);
+  assert.equal(r.state,'past');
+  assert.equal(r.latest,undefined);
+  assert.deepEqual(r.rest.window.rows.map(h=>h.utc),[next,next+HOUR]);
+  for(const bad of [null,{...model,warning:true},{...model,stale:true},build(0,now)]){
+    const check=P.windReview(entry,camps,bad,now);
+    assert.equal(check.rest,undefined);
+    assert(check.restPaused);
+  }
+  for(const edit of [g=>g.cell='other',g=>g.days[1].hours.pop(),g=>g.days[1].hours.push(g.days[1].hours[0])]){
+    const bad=structuredClone(model);
+    edit(bad.bySite.b);
+    assert.equal(P.windReview(entry,camps,bad,now).rest,undefined);
+  }
+  assert.equal(P.windReview(entry,camps.map(s=>({...s,lat:s.lat+1})),model,now).rest,undefined);
+  assert.equal(P.windReview(entry,camps,model,entry.plan.reviewAt).rest,undefined);
+  assert.deepEqual(entry,saved);
+});
+
+test('a warning while waiting can extend to another camp without counting pre-setup hours',()=>{
+  const entry=start({a:11},{wait:true});
+  const t=issued+12*HOUR,now=t+12*HOUR;
+  const first=P.assess(entry,camps,build(1,t,{a:26}),t).entry;
+  assert.equal(entry.plan.kind,'move');
+  const startAt=Date.parse('2027-01-02T17:00Z');
+  const later=P.windReview(first,camps,build(2,now,{a:11,b:h=>h<startAt+2*HOUR?25:6}),now);
+  assert.equal(later.camp.id,'a');
+  assert.equal(later.rest.window.camp.id,'b');
+  assert(later.rest.window.rows.every(h=>h.speed===25&&h.gust===25));
+  assert.deepEqual(later.rest.window.rows.map(h=>h.hour),[9,10]);
+  assert.equal(later.rest.window.overlap,false);
+});

@@ -2,6 +2,8 @@
 
 A camper can lose a good afternoon by chasing the best score. A camper can also lose a good afternoon by ignoring a worsening forecast. The [offline replay](stability.py) tests these two problems separately with real forecasts and hypothetical decisions.
 
+**Follow-up.** The [remaining-hours study](warning_study.md) checks whether a later update changes which hours need review. It covers three- and five-day plans with the revised 23-site panel. The original 24-site comparison below remains unchanged.
+
 ## Autumn findings
 
 **A new favorite and a warning about the saved camp are different events.** In 152 scenarios with a choice, the highest Daytime camp changed 28 times after 12 hours. Running the full planner again changed the recommendation nine times. Only two scenarios changed under both rules. Neither count measures trips taken or trips saved.

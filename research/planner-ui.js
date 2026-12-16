@@ -192,7 +192,8 @@ const tripPlanner=(()=>{
         (noComfort(p)?'No daytime hours at 80+ in the saved forecast. ':'')+(p.alternatives.length?'':'No comparable alternative · '))+
       p.dates[0].split(',')[0]+' – '+p.dates.at(-1).split(',')[0]+' · Review at 5 PM on '+p.dates.at(-1).split(',')[0]+' local time.'
       :assessment.state==='worse'&&review?
-        interval(review)+(review.state==='past'?' · Flagged hours have passed.':' · Review the wind change.'):
+        interval(review)+(review.state==='past'?(review.rest?.window?' · First warning passed. Check additional hours.':
+          review.restPaused?' · First warning passed. Forecast check paused.':' · Flagged hours have passed.'):' · Review the wind change.'):
         assessment.message)+(persistent?'':' Browser storage is unavailable. This tab only.');
     open.textContent=assessment.state==='held'?'View plan':'Review plan';
     showHome();
@@ -591,34 +592,56 @@ const tripPlanner=(()=>{
       Wind.num(f.after)+'. The exact hours could not be verified.</p>';
     const {camp,rows,end,state,latest}=review;
     const newer=state==='newer';
-    const offsets=rows[0].offset!==end.offset;
-    const days=rows[0].date!==rows.at(-1).date;
+    const startLabel=(r,w)=>{
+      const offsets=w.rows[0].offset!==w.end.offset;
+      const days=w.rows[0].date!==w.rows.at(-1).date;
+      return (days?short(r.date)+' · ':'')+clock(r.hour)+(offsets?' '+r.offset:'');
+    };
+    const windText=h=>h?h.speed.toFixed(1)+' / '+h.gust.toFixed(1):'—';
     const label=(score,limit)=>score<limit&&Wind.num(score)===limit?'&lt;'+limit:Wind.hourLabel(score);
     const cutoff=f.type==='daytime'?60:40;
     const row=r=>{
       const current=latest?.find(h=>h.utc===r.utc);
-      const time=(days?short(r.date)+' · ':'')+clock(r.hour)+(offsets?' '+r.offset:'');
-      const wind=current?current.speed.toFixed(1)+' / '+current.gust.toFixed(1):'—';
-      return '<tr><th scope="row">'+time+'</th><td>'+Wind.hourLabel(r.before)+'</td>'+
+      return '<tr><th scope="row">'+startLabel(r,review)+'</th><td>'+Wind.hourLabel(r.before)+'</td>'+
         '<td class="trigger">'+label(r.after,cutoff)+'</td>'+
         (newer?'<td>'+label(current?.score,cutoff)+'</td>':'')+
-        (latest?'<td>'+wind+'</td>':'')+'</tr>';
+        (latest?'<td>'+windText(current)+'</td>':'')+'</tr>';
     };
+    const other=review.rest?.window;
+    const beforeSetup=hours=>entry.plan.kind==='move'&&!entry.plan.options.arrival&&
+      hours.some(r=>r.date===leaveDay(entry.plan));
+    const additional=other?'<section id="additionalWind" aria-label="Additional hours for review">'+
+      '<b>'+(other.overlap?'Wind change extends beyond the first warning':'Also worth reviewing')+'</b>'+
+      '<strong>'+esc(interval(other))+'</strong>'+esc(other.camp.name)+
+      '<p>'+(other.type==='daytime'?'Remaining daytime':'Two consecutive hours')+' · Average comfort fell from '+
+      Wind.num(other.before)+' to '+label(other.after,other.type==='daytime'?60:40)+'.</p>'+
+      '<details><summary>Hourly wind and scores</summary>'+
+      '<table aria-label="Additional hours at the planned camp"><thead><tr><th>Start</th><th>Saved</th>'+
+      '<th>Latest</th><th>Wind / gust<br>mph</th></tr></thead><tbody>'+
+      other.rows.map(r=>'<tr><th scope="row">'+startLabel(r,other)+'</th><td>'+Wind.hourLabel(r.before)+
+        '</td><td class="trigger">'+label(r.after,other.type==='daytime'?60:40)+'</td><td>'+windText(r)+'</td></tr>').join('')+
+      '</tbody></table></details>'+
+      '<small>First match beyond the original hours · IFS '+utc(review.rest.init)+
+      (beforeSetup(other.rows)?' · Setup time unknown. Some hours may be before arrival.':'')+
+      '</small></section>':'';
     const update=review.repeats===true?'These hours still meet the warning threshold.':
-      review.repeats===false?'These hours no longer meet the same test. Review the rest of the forecast.':'';
+      review.repeats===false?'These hours no longer meet the same test.':'';
+    const remaining=review.restPaused?'Remaining check paused. '+esc(review.restPaused):
+      !other&&review.rest&&review.rest.init>f.init?'No additional hours meet the review tests'+
+        (state==='past'?' in IFS '+utc(review.rest.init):'')+'.':'';
     const note=latest?(newer?'Latest scores and wind from IFS '+utc(review.init)+'. ':
       'Wind and gusts from this file for the same IFS run. ')+(latest.length<rows.length?'Dashes mark past hours. ':'')+
-      'Only the flagged hours are shown.':esc(review.message);
-    const travel=entry.plan.kind==='move'&&!entry.plan.options.arrival&&
-      rows.some(r=>r.date===leaveDay(entry.plan))?' Setup time unknown. Some hours may be before arrival.':'';
-    return '<strong>'+esc(interval(review))+'</strong><div>'+esc(camp.name)+'</div>'+
+      'Table shows the first warning.':esc(review.message);
+    const travel=beforeSetup(rows)?' Setup time unknown. Some hours may be before arrival.':'';
+    return additional+'<b>First warning</b><strong>'+esc(interval(review))+'</strong><div>'+esc(camp.name)+'</div>'+
       '<p>'+(f.type==='daytime'?'Remaining daytime':'Two consecutive hours')+' · Average comfort fell from '+
       Wind.num(f.before)+' to '+label(f.after,cutoff)+'.</p>'+
       '<table aria-label="Wind alert at the planned camp"><thead><tr><th>Start</th><th>Saved</th><th>Alert</th>'+
       (newer?'<th>Latest</th>':'')+(latest?'<th>Wind / gust<br>mph</th>':'')+'</tr></thead><tbody>'+
       rows.map(row).join('')+'</tbody></table>'+
       (update?'<p>'+update+'</p>':'')+
-      '<small>Alert forecast · IFS '+utc(f.init)+'</small><small>'+note+travel+'</small>';
+      '<small>Alert forecast · IFS '+utc(f.init)+'</small><small>'+note+travel+'</small>'+
+      (remaining?'<p>'+remaining+'</p>':'');
   }
   function forecastDetails(){
     if(modal.open)modal.close();

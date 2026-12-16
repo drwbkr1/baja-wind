@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="397" viewBox="0 0 760 397" role="img" aria-labelledby="title desc">
+<title id="title">A wind warning shifts two hours later</title>
+<desc id="desc">First both hours from 2 to 4 AM met the test. On a later check, only the hours from 4 to 6 AM did. The original plan stayed in place.</desc>
+<rect width="760" height="397" fill="#f9f8f2"/>
+<g font-family="Arial, sans-serif">
+<text x="26" y="36" font-size="26" font-weight="700" text-anchor="start" fill="#153b38">A wind warning shifts two hours later</text>
+<text x="26" y="64" font-size="16" font-weight="400" text-anchor="start" fill="#465c59">One simulated stay   /   Same camp and date   /   Average comfort out of 100</text>
+<text x="260" y="104" font-size="16" font-weight="700" text-anchor="middle" fill="#153b38">When saved</text>
+<text x="260" y="125" font-size="14" font-weight="400" text-anchor="middle" fill="#465c59">Original IFS</text>
+<text x="450" y="104" font-size="16" font-weight="700" text-anchor="middle" fill="#153b38">First warning</text>
+<text x="450" y="125" font-size="14" font-weight="400" text-anchor="middle" fill="#465c59">+12 hours</text>
+<text x="640" y="104" font-size="16" font-weight="700" text-anchor="middle" fill="#153b38">Later check</text>
+<text x="640" y="125" font-size="14" font-weight="400" text-anchor="middle" fill="#465c59">+60 hours</text>
+<text x="26" y="181" font-size="19" font-weight="700" text-anchor="start" fill="#153b38">2–4 AM</text>
+<text x="26" y="203" font-size="14" font-weight="400" text-anchor="start" fill="#465c59">Local time</text>
+<rect x="173" y="144" width="174" height="80" rx="8" fill="#e5eee9"/>
+<text x="260" y="180" font-size="25" font-weight="700" text-anchor="middle" fill="#153b38">71.4</text>
+<text x="260" y="206" font-size="15" font-weight="400" text-anchor="middle" fill="#153b38">Baseline</text>
+<rect x="363" y="144" width="174" height="80" rx="8" fill="#ffe4c5"/>
+<text x="450" y="180" font-size="25" font-weight="700" text-anchor="middle" fill="#933c12">34.9</text>
+<text x="450" y="206" font-size="15" font-weight="700" text-anchor="middle" fill="#933c12">Both hours qualify</text>
+<rect x="553" y="144" width="174" height="80" rx="8" fill="#e5eee9"/>
+<text x="640" y="180" font-size="25" font-weight="700" text-anchor="middle" fill="#153b38">44.3</text>
+<text x="640" y="206" font-size="15" font-weight="400" text-anchor="middle" fill="#153b38">Test unmet</text>
+<text x="26" y="271" font-size="19" font-weight="700" text-anchor="start" fill="#153b38">4–6 AM</text>
+<text x="26" y="293" font-size="14" font-weight="400" text-anchor="start" fill="#465c59">Local time</text>
+<rect x="173" y="234" width="174" height="80" rx="8" fill="#e5eee9"/>
+<text x="260" y="270" font-size="25" font-weight="700" text-anchor="middle" fill="#153b38">97.3</text>
+<text x="260" y="296" font-size="15" font-weight="400" text-anchor="middle" fill="#153b38">Baseline</text>
+<rect x="363" y="234" width="174" height="80" rx="8" fill="#e5eee9"/>
+<text x="450" y="270" font-size="25" font-weight="700" text-anchor="middle" fill="#153b38">42.6</text>
+<text x="450" y="296" font-size="15" font-weight="400" text-anchor="middle" fill="#153b38">Test unmet</text>
+<rect x="553" y="234" width="174" height="80" rx="8" fill="#ffe4c5"/>
+<text x="640" y="270" font-size="25" font-weight="700" text-anchor="middle" fill="#933c12">31.0</text>
+<text x="640" y="296" font-size="15" font-weight="700" text-anchor="middle" fill="#933c12">Both hours qualify</text>
+<text x="26" y="350" font-size="16" font-weight="600" text-anchor="start" fill="#153b38">For this test, each hour must lose at least 30 points and fall below 40.</text>
+<text x="26" y="375" font-size="15" font-weight="400" text-anchor="start" fill="#465c59">The two-hour average summarizes the change. Only the hourly scores decide it.</text>
+</g></svg>

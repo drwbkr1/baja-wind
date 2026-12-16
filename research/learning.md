@@ -1353,3 +1353,41 @@ for station, label in [("triple_esma", "Loreto"), ("triple_ema", "Bahía")]:
 The change in mean absolute error is −0.83 mph against Loreto and +0.72 mph against Bahía. An adjustment that usually puts the airport ahead can help against one station and hurt against the other. Equal counts by themselves cannot tell you whether observations are paired. The [matching rule](loreto.md) is what makes that comparison possible.
 
 Now replace `"scheduled"` with `"exact"`. How many hours survive? Does either conclusion change? Then compare `"constant"` with `"hour"` on those hours. What would you need to know about the instruments before using the better result to choose a beach?
+
+## 49. What can a two-hour average hide?
+
+A saved plan needs review when **both** consecutive hours lose at least 30 comfort points and each new score is below 40. Can you tell whether that happened just by looking at the average?
+
+Start with two saved scores of 80. Compare an updated pair of 30 and 38 with a pair of 20 and 48. Predict which pair meets the test before running the code.
+
+```python
+import csv
+
+saved = [80, 80]
+for latest in ([30, 38], [20, 48]):
+    qualifies = [old - new >= 30 and new < 40
+                 for old, new in zip(saved, latest)]
+    print(latest, "average", sum(latest) / 2, "review", all(qualifies))
+
+with open("research/summary/warning_example.csv", encoding="utf-8") as source:
+    for row in csv.DictReader(source):
+        if int(row["qualifying_hours"]) == 2:
+            print(row["hours_after_save"], "hours after saving, check the pair starting at",
+                  row["start_local"], "AM")
+```
+
+Both averages are 34. The second pair fails because 48 is above the limit. The [autumn example](warning_study.md) reports the number of qualifying hours as well as the average. It shows why you can miss a later problem by checking only the first warning.
+
+Now try counting *plans* instead of checks. The same person can reopen one decision many times. Use only the pooled row for each stay length. The two lengths share camps and weather.
+
+```python
+import csv
+
+with open("research/summary/warning_plans.csv", encoding="utf-8") as source:
+    for row in csv.DictReader(source):
+        if row["week"] == "all":
+            print(row["days"], "days", row["all_additional"], "of", row["later"],
+                  "plans with a warning and follow-up")
+```
+
+Replace `"all_additional"` with `"next_additional"`. How much would you miss by checking just once? Compare `"later"` with `"all_opportunity"` too. A warning that keeps repeating will never enter the second count unless the original hours eventually pass or the test stops holding. Neither count tells us how windy it actually got.

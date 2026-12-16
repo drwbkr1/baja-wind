@@ -466,8 +466,9 @@ const Planner = (W => {
     return plan.kind!=='move'||day.date!==plan.dates[departure(plan)]||
       h.hour>=(plan.options.arrival?.hour??(plan.options.wait?9:0));
   }
-  function deterioration(plan,model,now,prior){
+  function deterioration(plan,model,now,prior,originalWindow){
     const checkedHours=[];
+    const outside=utc=>!originalWindow?.has(utc);
     let streak=0,previous=null,warning=null,site=null,current;
     for(const saved of plan.baseline){
       if(saved.hours.at(-1).utc<Math.floor(now/HOUR)*HOUR)continue;
@@ -475,7 +476,11 @@ const Planner = (W => {
       if(id!==site){
         const grid=model.bySite[id], record=id===plan.home.id?plan.home:destination(plan);
         if(!grid||grid.cell!==record.cell)return {gridMissing:true};
-        current=new Map(calendar(grid).flatMap(d=>d.hours.map(h=>[h.utc,h])));
+        current=new Map();
+        for(const d of calendar(grid))for(const h of d.hours){
+          if(current.has(h.utc))return {conflict:true};
+          current.set(h.utc,h);
+        }
         site=id;previous=null;streak=0;
       }
       const daytime=[];
@@ -488,16 +493,18 @@ const Planner = (W => {
         if(!Number.isFinite(value))return {missing:true};
         if(prior&&(prior==='original'?old.score:prior.get(old.utc))!==value)return {conflict:true};
         checkedHours.push([old.utc,value]);
-        if(old.hour>=9&&old.hour<17)daytime.push([old.score,value]);
+        if(old.hour>=9&&old.hour<17)daytime.push([old.score,value,old.utc]);
         const severe=severeDrop(old.score,value);
         streak=severe?(previous?.utc===old.utc-HOUR?streak+1:1):0;
-        if(streak===2&&!warning)warning={type:'consecutive',date:saved.date,utc:old.utc,
-          before:(previous.score+old.score)/2,after:(previous.value+value)/2};
+        // A continuing drop can extend the first pair by one or more hours.
+        if(streak>=2&&!warning&&(outside(previous.utc)||outside(old.utc)))
+          warning={type:'consecutive',date:saved.date,utc:old.utc,
+            before:(previous.score+old.score)/2,after:(previous.value+value)/2};
         previous={...old,value};
       }
       if(daytime.length>=3){
         const before=avg(daytime.map(pair=>pair[0])),after=avg(daytime.map(pair=>pair[1]));
-        if(daytimeDrop(before,after)&&!warning)
+        if(daytimeDrop(before,after)&&!warning&&daytime.some(pair=>outside(pair[2])))
           warning={type:'daytime',date:saved.date,before,after,hours:daytime.length};
       }
     }
@@ -617,14 +624,38 @@ const Planner = (W => {
     if(!facts)return null;
     const {camp,rows}=facts;
     const pending=rows.filter(r=>r.utc+HOUR>now);
-    const pause=message=>({...facts,state:'paused',message});
-    if(!pending.length)return {...facts,state:'past',message:'These hours have passed. The original warning stays on file.'};
+    const past={...facts,state:'past',message:'These hours have passed. The original warning stays on file.'};
+    const pause=message=>pending.length?{...facts,state:'paused',message}:
+      {...past,restPaused:message};
+    if(now>=entry.plan.reviewAt)return past;
     if(!timestamp(model?.fetched)||model.fetched>now+300000||model.init>model.fetched||
        now<entry.flag.detected-300000)return pause('Check the forecast and device time.');
     const status=assess({...entry,flag:undefined},sites,model,now);
     if(status.state==='access'&&status.windState==='paused')
       return pause('The current location or forecast could not be verified.');
     if(!['access','held','worse'].includes(status.state))return pause(status.message);
+    // A read-only second pass uses the same tests, allowing a window that
+    // extends the first one but never counting a subset as additional.
+    const original=new Set(rows.map(r=>r.utc));
+    const scan=deterioration(entry.plan,model,now,null,original);
+    if(!scan.checkedHours)return pause('Could not verify the remaining forecast.');
+    const rest={init:model.init};
+    if(scan.warning){
+      const flag={...scan.warning,init:model.init,detected:now};
+      const window=warningWindow({plan:entry.plan,checked:model.init,checkedHours:scan.checkedHours,flag});
+      if(!window)return pause('Could not verify the remaining hours.');
+      const current=calendar(model.bySite[window.camp.id]).flatMap(d=>d.hours);
+      for(const row of window.rows){
+        const fresh=current.find(h=>h.utc===row.utc);
+        if(!fresh||W.scoreHour(fresh,entry.plan.prefs)!==row.after)
+          return pause('The forecast conflicts with the additional hours.');
+        row.speed=fresh.speed;
+        row.gust=fresh.gust;
+      }
+      rest.window={...window,type:flag.type,before:flag.before,after:flag.after,
+        overlap:window.rows.some(r=>original.has(r.utc))};
+    }
+    if(!pending.length)return {...past,rest};
     const current=calendar(model.bySite[camp.id]).flatMap(d=>d.hours);
     const latest=[];
     for(const r of pending){
@@ -640,7 +671,7 @@ const Planner = (W => {
     const repeats=!newer||pending.length!==rows.length?null:entry.flag.type==='consecutive'?
       rows.every((r,i)=>severeDrop(r.before,latest[i].score)):
       daytimeDrop(entry.flag.before,avg(latest.map(h=>h.score)));
-    return {...facts,state:newer?'newer':'trigger',init:model.init,latest,repeats};
+    return {...facts,state:newer?'newer':'trigger',init:model.init,latest,repeats,rest};
   }
 
   // The saved destination's local clock determines setup. A travel afternoon

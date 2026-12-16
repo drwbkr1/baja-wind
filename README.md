@@ -6,6 +6,8 @@ The offline atlas compares Daytime and General comfort, accounts for driving and
 
 [Plan a stay](research/operations.md#stable-relocation-plans) · [Check a forecast](research/operations.md#checking-a-saved-forecast) · [Explore the evidence](research/feasibility.md) · [Learn with Python](research/learning.md)
 
+**Stage 49 · Has the wind shifted to different hours?** Open [Review plan](research/operations.md#reading-a-wind-warning) for an additional period of deteriorating wind and the original warning. In one [autumn replay](research/warning_study.md), the hours needing review shifted from 2–4 AM to 4–6 AM. [Explore why an average can hide the difference](research/learning.md#49-what-can-a-two-hour-average-hide).
+
 **Stage 48 · Adjust a nearby search from the list**. On phones, change the [search center or radius](research/operations.md#searching-near-a-camp) above the results. In [Loreto](research/loreto.md) the choice of station reversed whether a wind adjustment helped on the same 104 hours. [Compare the two stations in Python](research/learning.md#48-can-the-station-change-the-answer).
 
 **Stage 47 · Which wind differences persist?** The [La Paz reporting audit](research/reporting.md) traced 366 airport reports to their wind codes. With readings on either side of 149 matches, 34 gaps stayed at least 2 mph in the same direction under both rounding and timing changes. [Explore how rounding can change the winning model](research/learning.md#47-can-rounding-change-the-winning-model).

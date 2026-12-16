@@ -1,0 +1,5 @@
+days,kind,plans,same_point,warned,through_cutoff,after_cutoff,straddles,opportunity,additional,disjoint,elapsed
+5,all,184,175,64,10,54,0,58,24,13,7
+5,stay,136,127,45,8,37,0,40,14,7,3
+5,watch,40,40,17,1,16,0,16,10,6,4
+5,move,8,8,2,1,1,0,2,0,0,0

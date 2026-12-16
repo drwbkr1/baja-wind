@@ -20,6 +20,16 @@
 
 13. Obtain dated station histories and verify units, siting and instrument response for both [Loreto stations](loreto.md). Establish comparable coverage before a new test. Record sensor height and averaging windows separately from catalog elevation. Do not use the November comparison to tune a correction and then count it as an independent test.
 
+14. Test the [remaining-hours check](warning_study.md) on more independent weeks. Track how often wind deterioration survives to the actual hour at comparable instruments. Keep overlap with the first warning separate from a disjoint window. Collect more examples involving moves before considering any change to the review policy.
+
+## 2026-12-16 UTC · Stage 49 · When the windy hours change
+
+[Review plan](operations.md#reading-a-wind-warning) now checks the remaining stay after the first warning, even after those hours have passed. It shows the first additional interval meeting the existing tests, with an optional table of saved and current scores, wind and gusts. This adds no notifications, redirects or saved decisions. Repeated hours, delayed moves, elapsed warnings, conflicting copies and missing forecasts were checked separately.
+
+The [historical study](warning_study.md) combined 64 existing forecasts with 32 weekend issues retrieved separately for the same approved weather points. A Python calculation checked the atlas timing and scores across 368 hypothetical decisions. Of 63 five-day plans with an initial warning and follow-up, 24 showed additional qualifying hours after the original test stopped holding or the original window passed. Thirteen had a disjoint window. These were all stays or watches. The sample does not show a reduction in unnecessary moves.
+
+Verified the actual atlas with archived three- and five-day cases across eight and twelve forecast issues respectively, including the raw values behind the displayed winds. Both retained their first warnings and original decisions. Tested the offline interface at six widths, including storage and forecast failures. The [Python exercise](learning.md#49-what-can-a-two-hour-average-hide) shows why the mean alone cannot trigger the two-hour test.
+
 ## 2026-12-16 UTC · Stage 48 · Nearby results and station choice
 
 On a phone, the center and radius used to scroll out of reach when reading the list. The [nearby controls](operations.md#searching-near-a-camp) now appear above the results while that search is active. Changing the radius keeps the current sort. Changing the center restores nearest first. Tested the rendered atlas offline at eight widths, including 740 and 741 pixels, then checked resizing, clearing, focus, plan retention and the map. Also exercised stale forecasts, unavailable storage and missing layers. Scores and relocation rules are unchanged.
