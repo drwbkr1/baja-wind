@@ -5,7 +5,7 @@
 1. Verify the existing schedule against actual unattended collection receipts and scheduler history. Use the current queue to spot gaps. Manual recovery is verified. Check the [observation history](operations.md#checking-observation-history) again when the first provider revision arrives.
 2. Track forecast eligibility against the frozen [winter protocol](protocol.md) and report attrition at follow-up.
 3. Preserve Ensenada for a new location test. Confirm dated instrument height, exposure, averaging, timestamp meaning, independence and permitted uses before comparing winds within the shared grid cell. Resolve the conflicting positions for CICESE channel SNQL before any geographic analysis of its readings. Confirm exposure and timing for the possible Loreto airport and Santa Rosalía comparison. Keep these studies separate from the winter benchmark.
-4. Seek independent overnight van evidence for the five remaining starting camps without a free beach comparison within 100 km. Prioritize the northern Gulf, where no free beach lead yet qualifies. Check entrances and whether nearby camps with different model points experience the forecast wind contrast.
+4. Seek independent overnight van evidence for the seven current starting camps without a free beach comparison within 100 km. Prioritize the northern Gulf, where no free beach lead yet qualifies. Check entrances and whether nearby camps with different model points experience the forecast wind contrast.
 5. Collect more independent weather episodes and locations before calibrating the atlas wind examples. The autumn replay had just two changes in which station was calmer. Seek cases with larger changes and simultaneous measurements, then compare comfortable hours after travel against staying.
 6. The [road comparison](road_choices.md) found no starting camp with mapped distances to two wind-qualified alternatives in the replay. Prioritize verifying two entrances and both drives from one origin. Compare the [paired tests](trip_trial.md) with actual setup times and simultaneous wind observations at both camps. Test [setup cutoffs](stability.md#when-does-a-move-depend-on-early-setup) on more weather events. Keep unverified routes out of operational recommendations.
 7. Verify what each station's wind and gust reports represent before extending the [sampling study](sampling.md) to comfort. Keep individual reports and score both the ranking and the size of the advantage. Evaluate the effect of shared weather and of losing southern observations.
@@ -37,6 +37,14 @@
 21. Focus the next search on the seven northern starts without a different free beach forecast point within 100 km. Look for current overnight fee evidence and vehicle entrances. Recheck [coverage](beach_change.md) at 25 km and 100 km with the same starts.
 
 22. Recheck the [two alternatives](offers.md) on later forecasts with different weather. Record actual one-way distances and setup times for opportunities on opposite coasts. Check how often the nearer choice survives the trip while the wider one falls short.
+
+23. Prioritize a verified overnight entrance at the destination shared by four [opposite-coast comparisons](rnc.md). Seek measured road distances and surface notes for the three drives sensitive to unpaved roads and for a local comparison. Check recent conditions separately from the annual map. Keep automatic routing and inferred travel times out of the planner.
+
+## 2026-12-16 UTC · Stage 59 · Does a wind pick depend on an unpaved road?
+
+**Check the crossing** now appears on a Gulf–Pacific wind choice when only the existing OSM shortcut test supplies a length and it fits the cutoff. In the 32 qualifying wider comparisons the new notice appeared 31 times. One kept the stronger detour warning. Verified the one-kilometre transition from moving to staying, the draft veto, an unchanged saved plan, map fallback, cutoff and six offline viewport widths.
+
+The separate [national road study](rnc.md) replayed the 49 wind-qualified options on INEGI's 2026 network. At 3 km around each endpoint, restricting unpaved roads to the approaches put five additional options over the cutoff. They involved three of the four wider drives, all heading to one approximate pin. At 1 km none of the 32 wider options had both endpoints. The follow-up at 1.25 km restored the same counts as 3 km. Checked all 63 network outcomes in reverse. No national map length enters the app. [Lesson 59](learning.md#59-how-many-drives-change-when-you-avoid-unpaved-roads) separates missing endpoints from long trips.
 
 ## 2026-12-16 UTC · Stage 58 · Show the drive before widening a search
 

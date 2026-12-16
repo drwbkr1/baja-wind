@@ -284,7 +284,9 @@ If a view has no roads, try the wider scale. Missing lines can result from incom
 
 ### Check the road distance
 
-When wind favors a move, look for **Detour risk** or **Map checks disagree** beside the home preview. In **Review & save**, expand the caution below **One-way road km**. A detour risk means even the optimistic test is over the cutoff. Disagreement means the stricter test goes over but the optimistic one fits. Each alternative has its own check. A saved move with no estimate can show the comparison against its original cutoff under **Still worth the drive?**
+When wind favors a move, look for **Detour risk**, **Map checks disagree** or **Check the crossing** beside the home preview. In **Review & save**, expand the caution below **One-way road km**. A detour risk means even the optimistic test is over the cutoff. Disagreement means the stricter test goes over but the optimistic one fits. Each alternative has its own check. A saved move with no estimate can show the comparison against its original cutoff under **Still worth the drive?**
+
+**Check the crossing** applies to a Gulf–Pacific move when only the optimistic shortcut check found a link and that length fits the cutoff. The stricter check may miss a real road. Enter the actual one-way distance between entrances to test this drive. A detour warning still takes precedence if the optimistic length already exceeds the cutoff. The [national network comparison](rnc.md) is a separate experiment. It supplies no distance to the planner.
 
 Both [map checks](shortcuts.md) are approximate. The optimistic one permits impossible shortcuts. The stricter one can miss roads. No caution can also mean the area has no comparable map data. Neither check supplies a road distance, changes wind order, triggers an alert or revises a saved decision. Enter your own one-way estimate to test the drive. The field shows how far over the cutoff you are when the estimate is too long.
 

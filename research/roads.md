@@ -32,6 +32,8 @@ The first command works offline. It writes a fingerprinted private snapshot unde
 
 Graphs, derived lengths, pair records and the combined file stay private. No directions, route geometry or travel times are inferred. The [operational notes](operations.md#check-the-road-distance) explain when a caution appears. Hiding the road lines on the map only changes the display.
 
+**Check the crossing** identifies an opposite-coast wind pick where the shortcut check fits the cutoff and the stricter map has no distance. This uses the existing OSM pair record. The separate [2026 national network replay](rnc.md) changes no layer or saved decision.
+
 ## Displaying roads in the atlas
 
 **Roads** adds simplified road lines to the offline map. Zoom in to reveal secondary and tertiary roads. Town labels provide context at different scales. A line can omit a turn restriction, ferry, washout or access problem. A missing line can mean that a road falls outside these display classes. The planner still requires a separate road distance and setup estimate when assessing a particular drive.

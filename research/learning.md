@@ -1629,3 +1629,30 @@ for row in results:
 ```
 
 The answer is 40 searches, 49 options and seven distinct drives. Several stays cover the same weather at the same places. Try replacing `"wind"` with `"afternoon"` and printing `row["leads_losing_hours"]` inside the same block. How can the number of passing options stay the same when some lose time?
+
+## 59. How many drives change when you avoid unpaved roads?
+
+Suppose the van can handle an unpaved approach near a beach. The rest of the drive is another question. In the [national road study](rnc.md), some scenarios may lose the connection entirely. Why keep those separate from drives that exceed the distance cutoff?
+
+```python
+import csv
+from pathlib import Path
+
+with Path("research/summary/rnc.csv").open(encoding="utf8") as source:
+    rows = list(csv.DictReader(source))
+
+for row in rows:
+    if row["sample"] != "all_windows" or row["offer"] != "wider":
+        continue
+    within = int(row["motor_within"])
+    longer = int(row["new_over"])
+    missing = int(row["lost"])
+    retained = within - longer - missing
+    print(row["radius_km"], "km around each pin")
+    print("Still within cutoff", retained, "over", longer, "unknown", missing)
+    assert retained == int(row["local_within"])
+```
+
+This subtraction works because removing links can never make the shortest distance shorter when the endpoint set can only shrink. The study checks that property for every trip. A missing link could reflect the endpoint, the graph or the surface rule. Assigning a distance to it would change the answer without evidence.
+
+Change `"wider"` to `"local"` to examine the other button. Then compare `row["calls"]` with `row["pairs"]`. Why is the number of distinct drives smaller?

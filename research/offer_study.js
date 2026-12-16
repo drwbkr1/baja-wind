@@ -37,7 +37,7 @@ function replay({sites,run}){
           return after.kind==='move';
         };
         const lost=hour=>fresh.kind==='move'?P.travel(a,P.remaining(fresh),hour).lost:0;
-        row[key]={change:offer.radius??offer.scope,count:offer.count,id:a.id,km:a.km,
+        row[key]={change:offer.radius??offer.scope,count:offer.count,id:a.id,km:a.km,limit:P.roadLimit(a),
           gain:a.gain,general:a.generalGain,hours:a.hoursGained,wind:fresh.kind==='move',
           lost_noon:lost(12),lost_afternoon:lost(15),
           noon:passing(12),afternoon:passing(15)};

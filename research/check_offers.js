@@ -30,7 +30,7 @@ async function check(browser,width,all){
       node.dispatchEvent(new Event('change',{bubbles:true}));
     };
     const camps=sites.filter(Planner.eligible);
-    const totals={empty:0,offers:0,across:0,widerOnly:0,localOnly:0,both:0,neither:0,unpaired:0};
+    const totals={empty:0,offers:0,across:0,widerOnly:0,localOnly:0,both:0,neither:0,unpaired:0,cautions:0};
     let sample=null,drive=null;
     for(const home of camps){
       const opts={origin:home.id,scope:'beach',radius:100};
@@ -58,6 +58,12 @@ async function check(browser,width,all){
           require(text.includes(a.coast)&&text.includes('direct'),'Missing geography');
           require(!!btn.querySelector('.crossing')===crossing,'Wrong coast warning');
           require(text.includes('Wind gain')===!a.misses.length,'Unexpected advice');
+          const pair=layers.detours?.[home.id+'|'+a.id];
+          const gap=crossing&&Number.isFinite(pair?.[0])&&pair[1]===null&&
+            pair[0]<=Planner.roadLimit(a)&&!a.misses.length;
+          const caution=gap&&Planner.driveEstimate(a,length)?.outcome==='enough';
+          require(text.includes('Check the crossing')===!!caution,'Incorrect road caution');
+          if(caution)totals.cautions++;
           require(!!$(btn.getAttribute('aria-describedby')),'No accessible description');
           require([btn,btn.parentNode,$('tripDialog')].every(n=>n.scrollWidth<=n.clientWidth+2),'Overflow');
           if(offer.radius&&crossing)totals.across++;

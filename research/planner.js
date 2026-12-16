@@ -164,13 +164,16 @@ const Planner = (W => {
     return passes(km+1)?km+1:passes(km)?km:km-1;
   }
   // A one-sided warning only. No map length enters an issued decision or a saved trial.
-  function detourRisk(links,origin,alt){
+  function detourRisk(links,origin,alt,originCoast){
     const pair=links?.[origin+'|'+alt.id];
     if(!Array.isArray(pair)||pair.length!==2)return null;
     const [generous,screened]=pair,limit=roadLimit(alt);
     const valid=n=>Number.isSafeInteger(n)&&n>=0;
     if(limit===null||!valid(generous)||(screened!==null&&(!valid(screened)||screened<generous)))return null;
-    return generous>limit?'over':screened!==null&&screened>limit?'split':null;
+    if(generous>limit)return 'over';
+    if(screened!==null)return screened>limit?'split':null;
+    // A shortcut alone cannot support a cross-peninsula comparison.
+    return [originCoast,alt.coast].sort().join('/')==='Gulf/Pacific'?'crossing':null;
   }
   function roadMisses(alt,road){
     const misses=road.blocked?['blocked']:[];

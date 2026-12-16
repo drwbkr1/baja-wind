@@ -8,8 +8,8 @@ const tripPlanner=(()=>{
   const leaveDay=p=>p.dates[Planner.departure(p)];
   const span=p=>short(leaveDay(p))+' – '+short(p.dates.at(-1));
   const clock=h=>(h%12||12)+(h<12?' AM':' PM');
-  const risk=(p,a=p.alternatives[0])=>Planner.detourRisk(layers.detours,p.home.id,a);
-  const riskLabel={over:'Detour risk',split:'Map checks disagree'};
+  const risk=(p,a=p.alternatives[0])=>Planner.detourRisk(layers.detours,p.home.id,a,p.home.coast);
+  const riskLabel={over:'Detour risk',split:'Map checks disagree',crossing:'Check the crossing'};
   const across=(home,a)=>[home.coast,a.coast].sort().join('/')==='Gulf/Pacific';
   // The search and the drive comparison can pick different representatives of one forecast.
   const sharedDrive=p=>p.kind==='move'&&p.alternatives[0].cell&&p.alternatives.slice(1).find(a=>
@@ -325,6 +325,12 @@ const tripPlanner=(()=>{
     const flag=risk(p);
     if(!flag||p.options.road)return '';
     const cutoff=(saved?'the original ':'the ')+Planner.roadLimit(p.alternatives[0])+' km cutoff';
+    if(flag==='crossing'){
+      return '<details class="detour-note"><summary>'+riskLabel[flag]+' · Only the shortcut test found a link.</summary>'+
+        '<p>That check allows paths and ignores one-way signs. The stricter map found no connection. '+
+        'A missing road or an approximate pin can cause this gap.</p>'+
+        '<p>Check the one-way distance between the two entrances against '+cutoff+' before deciding.</p></details>';
+    }
     const note=flag==='over'?'Even an optimistic check exceeds '+cutoff+'.':'The drive may be too long.';
     const split=flag==='split'?'Only the optimistic check fits '+cutoff+'. ':'';
     return '<details class="detour-note"><summary>'+riskLabel[flag]+' · '+note+'</summary>'+

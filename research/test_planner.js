@@ -16,6 +16,21 @@ test('detour cautions use the unrounded wind gain, backtracking and directed pai
   assert.equal(P.detourRisk({'a|b':[100,null]},'a',a),null);
 });
 
+test('flag a shortcut alone across coasts without treating it as an over-limit drive',()=>{
+  const a={id:'b',km:31,gain:20,backtrack:false,coast:'Gulf'};
+  const check=(pair,from='Pacific',alt=a)=>P.detourRisk({'a|b':pair},'a',alt,from);
+  assert.equal(check([100,null]),'crossing');
+  assert.equal(check([100,null],'Gulf',{...a,coast:'Pacific'}),'crossing');
+  assert.equal(check([100,null],'Gulf'),null);
+  assert.equal(check([100,null],'Inland'),null);
+  assert.equal(check([101,null]),'over');
+  assert.equal(check([99,101]),'split');
+  assert.equal(check([99,100]),null);
+  for(const pair of [undefined,[null,null],[null,1],[-1,null],[99],[99,undefined],[99,90]]){
+    assert.equal(check(pair),null);
+  }
+});
+
 test('missing or incompatible road evidence cannot produce a caution or a drive estimate',()=>{
   const [sites,model,options]=scenario(),now=model.fetched;
   const original=P.issue(sites,model,options,now);
