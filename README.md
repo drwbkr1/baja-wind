@@ -6,6 +6,8 @@ The offline atlas compares Daytime and General comfort, accounts for driving and
 
 [Plan a stay](research/operations.md#stable-relocation-plans) · [Check a forecast](research/operations.md#checking-a-saved-forecast) · [Explore the evidence](research/feasibility.md) · [Learn with Python](research/learning.md)
 
+**Stage 61 · Which beaches are in the comparison?** New trip previews follow the fee filter you choose. The default still checks free camps. Two more paid beach options are available on the northern Gulf. In a [paired replay](research/gulf.md), correcting the filter gave five starts a first comparison. The two additions changed four stays into wind picks across 630 overlapping searches. [Separate the effects in Python](research/learning.md#61-did-the-filter-or-the-camp-list-change-the-decision).
+
 **Stage 60 · Which entrance?** A new [access alert](research/operations.md#access-alerts) stays beside the drive estimate when a camp needs a specific check. In a [comparison of three map references](research/entry.md), the choice of point affected whether a distance was available. Only one wind comparison crossed its cutoff, and rounding changed that result. [Explore it in Python](research/learning.md#60-what-changes-when-the-pin-moves).
 
 **Stage 59 · Check the crossing**. The [atlas](research/operations.md#check-the-road-distance) now flags opposite-coast wind picks when only the shortcut test finds a link. In a [separate national map comparison](research/rnc.md), five wider choices across three drives missed their cutoff after limiting unpaved roads to the approaches. [See the chart](research/summary/rnc.svg) or [try the counts in Python](research/learning.md#59-how-many-drives-change-when-you-avoid-unpaved-roads).
@@ -111,7 +113,7 @@ The offline atlas compares Daytime and General comfort, accounts for driving and
 
 ## Using the atlas
 
-The private atlas has 60 locations, including 30 planning candidates and 16 free beach leads. One operator lists camping as free and 15 leads rely on visitor reports. Only one of the 16 has a site pin. The other pins identify areas where the overnight van space still needs confirmation.
+The private atlas has 62 locations, including 32 planning candidates and 16 free beach leads. One operator lists camping as free and 15 leads rely on visitor reports. Only one of the 16 has a site pin. The other pins identify areas where the overnight van space still needs confirmation.
 
 **Can the van get there?** Open a location to check its pin type and access notes. Check the approach and overnight evidence before entering a road distance. If details change after you save a plan, [Review plan](research/operations.md#when-to-review) shows what changed at each affected camp. Wind warnings remain visible during an access review.
 

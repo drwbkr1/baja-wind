@@ -183,6 +183,14 @@ const Wind = (() => {
   const free = s=>['free_verified','free_reported'].includes(s.fee_status);
   const beachCamp = s=>s.shore==='beach'&&camping(s)&&s.review==='check_local';
   const freeBeach = s=>beachCamp(s)&&free(s);
+  // The location list and trip planner must agree on the selected fee evidence.
+  const feeFilters=Object.freeze({
+    all:()=>true,beach:freeBeach,beach_all:beachCamp,free,
+    free_verified:s=>s.fee_status==='free_verified',
+    free_reported:s=>s.fee_status==='free_reported',
+    paid:s=>s.fee_status==='paid',
+    unclear:s=>['variable','unknown'].includes(s.fee_status)
+  });
   // Start from the same text, region and stay filters as the map. These are
   // camping leads, so no forecast, ranking or shared-cell test belongs here.
   function beachSummary(matches,siteOnly,allFees){
@@ -425,6 +433,6 @@ const Wind = (() => {
     pick(target>=0?target:offset===0?0:Math.max(0,hours.findIndex(h=>h.hour===12)));
   }
   return {freshness,build,show,num,direction,local,localCutoff,defaults,settings,scoreHour,comfort,comfortCutoff,stretches,hourLabel,
-    heat,hourly,campWindow,camping,freeBeach,beachSummary,complete,period,scoredCamps,sharedCamps,shortlist};
+    heat,hourly,campWindow,camping,freeBeach,feeFilters,beachSummary,complete,period,scoredCamps,sharedCamps,shortlist};
 })();
 if(typeof module!=='undefined')module.exports=Wind;

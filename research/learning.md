@@ -1684,3 +1684,32 @@ for row in rows:
 At 1 km there are zero complete comparisons. The two other links still yield lengths. At 3 km all 32 comparisons are complete and one crosses the cutoff with rounding down. That split disappears under the nearest-kilometre rule.
 
 Try changing `"local"` to `"motor"`. Then look for the same rows in [the separate counts for each reference](summary/entry_refs.csv). If two references give the same number within the cutoff, can you tell whether they passed for the same stays? Pairing the results before counting answers that question.
+
+## 61. Did the filter or the camp list change the decision?
+
+Imagine that you ask for beaches at any price. The map shows paid beaches, but the drive preview still looks for free camps anywhere. You fix the filter and add two beaches. How much of the difference came from each change?
+
+Start with the same 30 camps and forecast. The [replay](gulf.md) changes one thing at a time. A watch means no alternative qualified for comparison. A stay means an alternative was available and the gain was too small.
+
+```python
+import csv
+from pathlib import Path
+
+with Path("research/summary/gulf.csv").open(encoding="utf8") as f:
+    rows = list(csv.DictReader(f))
+
+sample = {r["case"]: r for r in rows if r["group"] == "original"
+          and r["direction"] == "either" and r["period"] == "first_five"}
+
+for before, after in [("legacy", "corrected"), ("corrected", "expanded")]:
+    earlier, later = sample[before], sample[after]
+    more = int(later["comparison_added"]) - int(later["comparison_lost"])
+    moves = int(later["move_added"]) - int(later["move_lost"])
+    assert more == int(earlier["watches"]) - int(later["watches"])
+    assert moves == int(later["moves"]) - int(earlier["moves"])
+    print(after, "additional comparisons", more, "additional moves", moves)
+```
+
+For the first five days the filter gives five starts a first comparison and adds one wind pick for moving. The extra beaches add no moves. Change `"first_five"` to `"all_windows"`. Now the two additions yield four more moves. Compare `moves` with `drives` in the CSV. A three-day stay and a four-day stay can favor the very same drive.
+
+Finally, try `"BC_Gulf"` with `"north"` and then `"south"`. The options are the same. Which travel direction makes a new beach worth considering under this forecast?

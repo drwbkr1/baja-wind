@@ -30,8 +30,11 @@ RADII = (25,50,100,150,200,300)
 
 
 def verified_run(label, folder):
-    roster = REVIEW/(label+".csv")
-    csv_hash, forecast_hash = HASHES[label]
+    return verified_pair(REVIEW/(label+".csv"), folder, HASHES[label])
+
+
+def verified_pair(roster, folder, hashes):
+    csv_hash, forecast_hash = hashes
     require(digest(roster.read_bytes())==csv_hash, "Roster changed")
     rows = sites.read_sites(roster)
     locations = {s["id"]:weather_point(s) for s in rows if s["forecast_point"]=="rounded"}

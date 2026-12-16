@@ -193,11 +193,13 @@ The count works offline, even while new wind picks are paused. Two nearby camps 
 
 Select **Current camp** on the home screen or expand a location and choose **Set current camp**. This stores a camp identifier in the current browser where possible. Clear it with the first option in the selector or **Clear current camp** in that row. The app never requests your device location. Browsing pins or changing a nearby search leaves the current camp alone.
 
-The first preview compares staying with other qualifying free camps, initially within 100 km in a straight line. The destination name opens its row. If the map filters hide the destination, the name opens **Campsite details** and keeps your search in place. Use **Review & save** for the trip checks. With no current camp set, **Compare camps** opens the same planner without an origin. **Plan from here** in the details opens a separate comparison. **Daily comparison** shows the dates, scores, comfortable hours and alternatives.
+The first preview looks within 100 km in a straight line from your current camp. With **All fees** on the map it starts with free camps. Choose **Beach camps · all fees** or use the button offering paid beach camps after an empty free beach search to include other beach options. The preview and **Review & save** now use that choice. Paid or uncertain fees appear beside the proposed move. Every specific fee filter applies to the alternatives, so you can look for a free beach while staying at a paid camp.
+
+The destination name opens its row. If other filters hide the destination, the name opens **Campsite details** and keeps your search in place. With no current camp set, **Compare camps** opens the same planner without an origin. **Plan from here** in the details opens a separate comparison. **Daily comparison** shows the dates, scores, comfortable hours and alternatives.
 
 ### Why can the first wind pick differ from the suggested drive?
 
-Wind picks follow the dates and filters above the map. With a current camp selected, the cards also show fee status. The preview shows its own dates and search limits. For example, a paid site can lead the wind picks when the preview only checks free camps. A site outside the map search can still qualify for the drive.
+Wind picks follow the dates and filters above the map. With a current camp selected, the cards also show fee status. The preview shows its own dates and search limits. The map's nearby center, radius, text, stay type and pin filters are separate from the drive comparison. A site outside the map search can still qualify for the drive.
 
 Before saving, open **Menu → How picks work** for the first pick's role in the preview. If it falls short, the explanation gives the first applicable reason, such as a shared forecast point or too little benefit for the distance. A qualifying drive can also finish behind another after accounting for distance. The explanation clears when a saved decision takes priority or a current preview is unavailable.
 
@@ -207,7 +209,7 @@ A saved decision and its alerts take priority over the preview. Choosing a diffe
 
 A named date or later range keeps its calendar dates while available in the open atlas. **Next 5 days** and the other relative lengths advance with the local date. Across the state boundary, a selected stay must fit the current camp's seven-day calendar. If it falls outside, choose matching dates. If the local day changes while you edit a drive, recheck the dates before saving. The atlas clears travel estimates when the departure changes.
 
-You can choose two through seven days, a straight-line radius from 25 to 300 km (default 100), and travel direction. The optional region restriction is under **More options** alongside direction and the fee scope. The first comparison starts with free camps, or free beach camps if that filter is active. **All camps** also permits paid or uncertain fees. A new comparison from a saved plan retains the previous planner filters and direction. Confirm your current camp each time.
+You can choose two through seven days, a straight-line radius from 25 to 300 km (default 100), and travel direction. Open **More options** to change direction, restrict the coast or edit **Alternatives**. Choose **All camps** there to include beaches and other camps at any price. **New comparison** from a saved plan retains the previous planner filters and direction. Confirm your current camp each time.
 
 Only campgrounds and dispersed camps marked `check_local` qualify. Alternatives must have complete forecasts for the same local dates at a different model point from the current camp. Incomplete current-camp data or an old or failed forecast prevents a new plan. With no comparable alternative, **Watch this camp** saves the forecast for review without issuing a stay or move recommendation.
 
@@ -240,8 +242,8 @@ When local dates roll forward, an open preview can require **Compare again**. A 
 On the home screen, **See options** opens the planner when your current camp has no comparable free alternative. Under **Compare on the same dates**, each card changes one setting and shows the camp that would lead the new comparison. It can be farther away than another match. Check the fee, direct distance and coast. **Opposite coast** means a Gulf to Pacific comparison or the reverse. A larger radius can involve a much longer drive.
 
 - **Try a larger radius** shows the smallest available increase with results, up to 300 km straight-line. Your price and beach filters stay in place.
-- **Include other free camps** keeps the radius and drops the beach requirement. This appears first among price options if it works.
-- **Include all camps** appears instead when only paid or uncertain-fee alternatives qualify at this radius. You can still choose All camps manually.
+- **Include other free camps** keeps the radius and drops the beach or fee evidence requirement if another free camp qualifies.
+- **Include all camps** offers a broader search at the same radius. The counts separate free, paid and uncertain fees. Selecting this option can also include non-beach camps.
 
 Each count represents eligible destinations with complete forecasts on the selected dates. Each must have a different forecast point from the current camp. Several destinations can share one forecast point. **Too little benefit to move** means no matching camp cleared the initial checks. **Wind gain** means the leading camp passed those checks. Review the actual road distance, setup, access and fees before deciding. If you entered drive details while editing, the card reflects those inputs for the same camp and departure. A veto remains visible when you return to that choice. Another drive can still be worth checking.
 

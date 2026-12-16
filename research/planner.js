@@ -76,7 +76,7 @@ const Planner = (W => {
   }
   function validOptions(o){
     return Number.isInteger(o.days)&&o.days>=2&&o.days<=7&&Number.isFinite(o.radius)&&o.radius>0&&o.radius<=300&&
-      ['free','beach','all'].includes(o.scope)&&['north','south','either'].includes(o.direction)&&
+      typeof o.scope==='string'&&Object.hasOwn(W.feeFilters,o.scope)&&['north','south','either'].includes(o.direction)&&
       typeof o.sameCoast==='boolean'&&(o.wait===undefined||typeof o.wait==='boolean'||
         Number.isInteger(o.wait)&&o.wait>=2)&&delay(o)<=o.days-2;
   }
@@ -297,7 +297,7 @@ const Planner = (W => {
       const km=point(s)?distance(origin,s):Infinity;
       const skip=reason=>excluded.push({id:s.id,reason});
       if(!eligible(s)){skip('access');continue}
-      if((o.scope==='free'&&!free(s))||(o.scope==='beach'&&!W.freeBeach(s))){skip('scope');continue}
+      if(!W.feeFilters[o.scope](s)){skip('scope');continue}
       if(o.sameCoast&&s.coast!==origin.coast){skip('coast');continue}
       if(km>o.radius){skip('radius');continue}
       if(!grid?.cell){skip('forecast');continue}
@@ -367,9 +367,10 @@ const Planner = (W => {
       const local=compare({scope:'all'});
       const noFee=local.filter(a=>free({fee_status:a.fee}));
       const paid=local.filter(a=>a.fee==='paid').length;
-      // Prefer retaining the free filter if dropping just the beach tag is enough.
-      if(noFee.length)offer({scope:'free'},noFee);
-      else offer({scope:'all',paid},local);
+      // Keep free searches free when relaxing just the beach or evidence requirement works.
+      if(noFee.length&&['beach','free_verified','free_reported'].includes(o.scope))
+        offer({scope:'free'},noFee);
+      else offer({scope:'all',paid,...(noFee.length?{unpaid:noFee.length}:{})},local);
     }
     return choices;
   }
@@ -566,7 +567,7 @@ const Planner = (W => {
       if(s.precision!==saved.precision)fields.push('precision');
       if(s.coast!==saved.coast)fields.push('coast');
       if(s.fee_status!==saved.fee)fields.push('fee');
-      if(id!==plan.home.id&&plan.options.scope==='beach'&&s.shore!=='beach')fields.push('shore');
+      if(id!==plan.home.id&&['beach','beach_all'].includes(plan.options.scope)&&s.shore!=='beach')fields.push('shore');
       if(saved.evidence)for(const k of ['access_alert',...accessFields])
         if(text(saved.evidence[k])!==text(s[k]))fields.push(k);
       if(fields.length)changes.push({id,fields});

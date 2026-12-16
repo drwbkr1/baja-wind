@@ -606,11 +606,13 @@ body:has(dialog[open]){overflow:hidden}
  #winners{grid-template-columns:1fr;gap:4px}
  .pick-card{padding:7px 10px;gap:10px;border-radius:8px}
  .pick-name small{margin-top:1px;font-size:12px}
- nav{display:grid;grid-template-columns:1fr 1fr auto;gap:6px;margin:9px 0}
- nav input[type=search]{grid-column:1/3;width:100%}
+ nav{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;margin:9px 0}
+ nav input[type=search]{width:100%}
  nav select{max-width:100%;width:100%;padding:7px 4px}
  nav #extra{grid-column:1/-1}
- #more{grid-row:1;grid-column:3}
+ #more{grid-row:1;grid-column:2}
+ #stay{grid-row:2;grid-column:2/4}
+ #reset{grid-row:1;grid-column:3}
  #more,#reset{font-size:13px;padding:7px 4px}
  #extra select{width:auto;max-width:100%}
  #extra .switch{margin-left:0}
@@ -640,6 +642,7 @@ body:has(dialog[open]){overflow:hidden}
 }
 @media(max-width:380px){
  main{padding:8px}
+ #more,#reset{padding-inline:1px}
  .mast{gap:0}.mast h1{font-size:22px}
  .mast .compass{width:24px;height:24px}
  #guide>summary{gap:4px}
@@ -713,7 +716,7 @@ body:has(dialog[open]){overflow:hidden}
 <button id="how" aria-controls="method" aria-expanded="false">How picks work</button>
 <div id="method" hidden><span id="pickContext"></span>
 <b>Wind picks</b> rank the camps in your search for the dates shown. Each day has equal weight. A score of 100 is calmest. Daytime covers 9 AM–5 PM. General includes all hours, with extra weight on daytime.
-<p><b>Stay or move</b> uses the selected two to seven dates. Before a later start, you stay at your current camp. Choosing free beach camps narrows the search. Browsing the map leaves a saved plan in place.</p>
+<p><b>Stay or move</b> uses the selected two to seven dates. Before a later start, you stay at your current camp. With <b>All fees</b> on the map, new previews start with free camps. Choose a specific fee filter to use it in the preview too. Browsing leaves a saved plan in place.</p>
 We show up to three picks, one per forecast point. A tie favors free beach camps, then other free camps and more precise pins. Small gaps can be forecast noise. Parking stops, host arrangements and holds stay out of the picks. <b>Highest score</b> includes them, with numbered picks first at the same displayed score. Confirm overnight access and current fees before you go.</div>
 <details id="ties" hidden>
 <summary id="tieTitle"></summary>
@@ -1570,7 +1573,7 @@ function render(){
  showBeachInfo(beaches(within(matches)),p);
  filtered=beachFilter()?beaches(matches).rows:matches.filter(s=>
  (!$('exact').checked||s.precision==='site')&&
- (!p||s.fee_status===p||(p==='free'&&s.fee_status.startsWith('free'))||(p==='unclear'&&['variable','unknown'].includes(s.fee_status))));
+ Wind.feeFilters[p||'all'](s));
  visible=within(filtered);
  $('nearStatus').textContent=center?
    visible.length+' location'+(visible.length===1?'':'s')+' within '+radius+' km direct'+(visible.includes(center)?'':' · Center hidden by filters'):

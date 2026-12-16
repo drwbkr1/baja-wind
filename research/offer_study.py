@@ -37,7 +37,7 @@ def scores(site, run):
     return days
 
 
-def compare(here, away, km):
+def compare(here, away, km, *, backtrack=False):
     n = len(here)
     avg = lambda dates,k: sum(d[k] for d in dates)/n
     day = avg(away,0)
@@ -45,14 +45,15 @@ def compare(here, away, km):
     gain = day-avg(here,0)
     general = avg(away,1)-avg(here,1)
     hours = sum(len(b[2])-len(a[2]) for a,b in zip(here,away,strict=True))
-    passes = (avg(here,0)<80 and day>=60 and gain>=15+.05*km and general>=10 and
+    cost = .05*km+(5 if backtrack else 0)
+    passes = (avg(here,0)<80 and day>=60 and gain>=15+cost and general>=10 and
               hours>=n and sum(x>=10 for x in changes)>n/2 and min(changes)>=-10)
     def lost(hour):
         return sum(h<hour for h in away[0][2]) if passes else 0
     def at(hour):
         return passes and hours-lost(hour)>=n
     return dict(km=km,gain=gain,general=general,hours=hours,wind=passes,noon=at(12),
-                afternoon=at(15),lost_noon=lost(12),lost_afternoon=lost(15),rank=floor(day-.05*km+.5))
+                afternoon=at(15),lost_noon=lost(12),lost_afternoon=lost(15),rank=floor(day-cost+.5))
 
 
 def check(rows, roster, run):

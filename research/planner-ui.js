@@ -22,7 +22,10 @@ const tripPlanner=(()=>{
     short(p.dates[0])+' – '+short(p.dates[Planner.departure(p)-1]);
   const fee=s=>fees[s.fee]?.[0]||'Confirm fee';
   const directions={either:'Either way',south:'Southbound',north:'Northbound'};
-  const scopes={free:'Free camps',beach:'Free beach camps',all:'All camps'};
+  const scopes={free:'Free camps',beach:'Free beach camps',beach_all:'Beach camps · all fees',
+    free_verified:'Host lists free',free_reported:'Reported free',paid:'Paid camps',
+    unclear:'Variable or unknown fee',all:'All camps'};
+  const feeNotice=s=>['paid','variable','unknown'].includes(s.fee)?fee(s)+' · ':'';
   const noComfort=p=>p.kind!=='move'&&p.home.daily.slice(Planner.departure(p)).every(d=>d.hours===0);
   const reasons={
     'already-comfortable':'Your camp already averages at least 80 for daytime comfort.',
@@ -71,7 +74,7 @@ const tripPlanner=(()=>{
   }
   function homeOptions(){
     return {...Planner.defaults,origin:home?.id,
-      scope:$('price').value==='beach'?'beach':'free'};
+      scope:$('price').value||Planner.defaults.scope};
   }
   // Explain the actual preview result. Never re-rank the visible shortlist here.
   function firstPickContext(p,dates,scope){
@@ -82,7 +85,7 @@ const tripPlanner=(()=>{
     const skipped=p.excluded.find(x=>x.id===first.id)?.reason;
     const feeNote={paid:'This camp charges a fee.',variable:'Fees vary here.',unknown:'The fee is unknown.'};
     const why={
-      scope:(feeNote[first.fee_status]||'This camp is outside the beach filter.')+' The preview only checks '+scope+'.',
+      scope:(feeNote[first.fee_status]||'This camp is outside the selected filter.')+' The preview only checks '+scope+'.',
       radius:'Beyond the '+p.options.radius+' km comparison radius from your camp.',
       'shared-grid':'This camp shares your forecast point. There is no separate wind forecast to compare.',
       dates:'The forecast does not cover the same full local dates as your camp.',
@@ -148,17 +151,18 @@ const tripPlanner=(()=>{
       return;
     }
     const options={...homeOptions(),...tripDates(selection)},p=Planner.evaluate(sites,outlook,options);
+    const empty={beach:'No comparable free beach nearby',free:'No comparable free camp nearby'};
     const title=p.kind==='move'?leadIn(p)+p.alternatives[0].name:
-      p.kind==='watch'?(options.scope==='beach'?'No comparable free beach nearby':'No comparable free camp nearby'):p.kind==='stay'?
+      p.kind==='watch'?(empty[options.scope]||'No comparable camp nearby'):p.kind==='stay'?
         (p.home.daytime>=80?'Stay here · strong daytime average':'Stay here · too little gain'):'Comparison unavailable';
-    const scope=options.scope==='beach'?'free beach camps':'free camps';
+    const scope=scopes[options.scope].toLowerCase();
     const caution=p.kind==='move'&&risk(p);
     const target=p.kind==='move'&&byId(p.target);
     const shared=sharedDrive(p);
     const rank=shared?picks.findIndex(s=>s!==target&&outlook.bySite[s.id]?.cell===shared.cell)+1:0;
     const hidden=target&&!visible.includes(target);
     const dates=p.dates?pickDates({days:forecastDays(home.id).slice(Planner.departure(p),options.days)}):'';
-    const note=p.reason||(dates+' · '+scope+' within '+options.radius+' km direct'+
+    const note=p.reason||((target?feeNotice(p.alternatives[0]):'')+dates+' · '+scope+' within '+options.radius+' km direct'+
       (hidden?' · Hidden by filters':'')+
       (caution?' · '+riskLabel[caution]+' · Check road km':
        shared?(rank?' · Shares forecast with pick '+rank:' · Shared forecast')+' · Compare access':
@@ -234,7 +238,7 @@ const tripPlanner=(()=>{
     $('trip').dataset.state=assessment.state;
     status.textContent=(assessment.state==='held'?
       (savedTrip.closed?'Travel window passed · ':p.kind==='move'?
-        (p.options.wait?'At '+p.home.name+' through '+p.dates[Planner.departure(p)-1].split(',')[0]:'From '+p.home.name)+' · '+
+        feeNotice(target)+(p.options.wait?'At '+p.home.name+' through '+p.dates[Planner.departure(p)-1].split(',')[0]:'From '+p.home.name)+' · '+
         (caution?riskLabel[caution]+' · ':'')+
         (cutoff?'Original setup cutoff '+clock(cutoff)+' on '+leaveDay(p).split(',')[0]+' at destination · Check before leaving · ':
         p.options.arrival?'Set up by '+clock(p.options.arrival.hour)+' · ':'Check drive and access · '):
@@ -498,7 +502,8 @@ const tripPlanner=(()=>{
     const notice=archived||invalidDistance||!cutoff?'':'<div class="setup-notice"><strong>'+
       (saved?'Original setup cutoff · ':'Set up by ')+clock(cutoff)+' on '+short(leaveDay(p))+
       '</strong><small>Later setup leaves fewer than '+Planner.remaining(p)+' extra comfortable hours.</small></div>';
-    return '<div class="trip-row"><h3 tabindex="-1">'+esc(invalidDistance?'Check the distance':headline)+'</h3><small>'+span(p)+'</small></div>'+
+    return '<div class="trip-row"><h3 tabindex="-1">'+esc(invalidDistance?'Check the distance':headline)+'</h3><small>'+
+      (move?esc(feeNotice(best)):'')+span(p)+'</small></div>'+
       (checked&&!move?'<small>Drive to '+esc(best.name)+'</small>':'')+
       (p.options.wait?'<p class="wait-note">'+beforeTrip(p)+' · '+esc(p.home.name)+'</p>':'')+
       (why?'<p class="trip-reason">'+esc(why)+'</p>':'')+notice+
@@ -529,8 +534,9 @@ const tripPlanner=(()=>{
         summary=n+' free '+camps;
       }else{
         label='Include all camps';
-        const uncertain=n-change.paid;
-        summary=[change.paid?change.paid+' paid':'',uncertain?uncertain+' with uncertain fees':''].filter(Boolean).join(', ');
+        const uncertain=n-change.paid-(change.unpaid||0);
+        summary=[change.unpaid?change.unpaid+' free':'',change.paid?change.paid+' paid':'',
+          uncertain?uncertain+' with uncertain fees':''].filter(Boolean).join(', ');
       }
       const opposite=across(p.home,a);
       const coast=a.coast==='Inland'?'Inland':a.coast+' coast';

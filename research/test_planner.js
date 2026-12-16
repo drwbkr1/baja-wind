@@ -63,6 +63,51 @@ function scenario({a=13,b=7,dest={},run={},opts={},sameCell=false}={}) {
     data:{a:cell(origin,a),b:cell(sameCell?origin:sites[1],b)},...run};
   return [sites,W.build(fc,sites,Date.parse(fc.fetched)),options];
 }
+test('an explicit fee choice limits destinations, never the current camp',()=>{
+  const cases={
+    free_reported:['free','free_reported','beach'],free_verified:['free','free_verified','beach'],
+    paid:['paid'],variable:['unclear'],unknown:['unclear']
+  };
+  for(const [fee_status,allowed] of Object.entries(cases)){
+    for(const scope of Object.keys(W.feeFilters)){
+      const result=P.evaluate(...scenario({dest:{fee_status},opts:{scope}}));
+      assert.equal(result.kind,[...allowed,'all','beach_all'].includes(scope)?'move':'watch',fee_status+' '+scope);
+    }
+  }
+  for(const scope of ['constructor','__proto__','',null,['paid']]){
+    assert.equal(P.evaluate(...scenario({opts:{scope}})).kind,'unavailable');
+  }
+  for(const dest of [{shore:'other'},{review:'hold'},{kind:'host'}]){
+    assert.equal(P.evaluate(...scenario({dest,opts:{scope:'beach_all'}})).kind,'watch');
+  }
+});
+
+test('widening a fee search distinguishes free from uncertain and requires a separate action',()=>{
+  for(const scope of ['paid','unclear','free_verified','beach_all']){
+    const [sites,model,o]=scenario({dest:{shore:'other'},opts:{scope}});
+    const plan=P.evaluate(sites,model,o);
+    const [offer]=P.widen(sites,model,plan);
+    assert.equal(plan.kind,'watch');
+    assert.equal(plan.options.scope,scope);
+    assert.equal(offer.scope,scope==='free_verified'?'free':'all');
+    if(offer.scope==='all')assert.deepEqual([offer.unpaid,offer.paid,offer.count],[1,0,1]);
+  }
+});
+
+test('a saved all-fees beach drive holds until the beach tag changes',()=>{
+  const [sites,model,o]=scenario({dest:{fee_status:'paid'},opts:{scope:'beach_all'}});
+  const plan=P.issue(sites,model,o,model.fetched);
+  const entry={plan,checked:plan.init};
+  assert.equal(plan.kind,'move');
+  assert(P.validEntry(entry));
+  assert.equal(P.assess(entry,sites,model,model.fetched).state,'held');
+  sites[1]={...sites[1],shore:'other'};
+  const check=P.assess(entry,sites,model,model.fetched);
+  assert.equal(check.state,'access');
+  assert.deepEqual(check.changes,[{id:'b',fields:['shore']}]);
+  assert.equal(plan.target,'b');
+});
+
 function expect(kind,input) {
   const result=P.evaluate(...scenario(input));
   assert.equal(result.kind,kind);
