@@ -1,0 +1,3 @@
+sample,n,bay_higher,bay_lower,ties,mean_mph,median_mph,syn_gusts,bay_above_syn_gust,airport_between,same_second,min_seconds,max_seconds
+triples,104,104,0,0,7.70596,7.02149,104,80,62,0,3.0,4.0
+all_minutes,691,687,4,0,7.78813,7.40674,691,523,,0,3.0,4.0

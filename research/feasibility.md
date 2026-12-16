@@ -20,6 +20,8 @@ The [La Paz comparison](shared_cell.md) examined two stations sharing a forecast
 
 The [airport code audit](reporting.md) found that 34 differences of at least 2 mph persisted among 149 hours with neighboring station readings. These cases survived the tested rounding and ten-minute timing changes. Installation and averaging differences remain unresolved. Use a second pair with comparable instruments before attributing any local advantage to terrain.
 
+The [Loreto comparison](loreto.md) shows why this matters. On the same 104 hours the La Paz hourly adjustment reduced mean absolute error in the airport gap by 0.83 mph against Loreto and increased it by 0.72 mph against Bahía. One station had limited coverage and the other had conflicting elevations. Keep the three sources together in future location splits. Neither comparison supports changing a camp's score.
+
 ## Observations we could actually retrieve
 
 The [SMN SIVEA portal](https://smn.conagua.gob.mx/tools/GUI/sivea_v3/sivea.php) returned 29 catalog entries from the two states, including a duplicate Los Cabos entry. We retrieved 28 distinct rolling station reports containing UTC timestamps and fields for wind speed, gusts and direction. [Coverage by station](summary/coverage.csv) counts available values at the selected times. Of 28 reports, 23 had at least 400 of 448 speed readings. Two of those showed zero in at least 446 hours. Mexican station coverage merits further investigation, particularly along the central peninsula.

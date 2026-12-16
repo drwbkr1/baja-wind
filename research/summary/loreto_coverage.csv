@@ -1,0 +1,8 @@
+clock,issue,targets,airport,calm,delayed,syn_n,syn_distinct,syn_zeros,syn_step_036,syn_gusts,syn_gust_below,bay_n,bay_distinct,bay_zeros,bay_step_036,bay_gusts,bay_gust_below,triples,all_fields,identical
+scheduled,all,168,155,24,4,105,39,6,105,105,0,154,120,0,10,154,0,104,99,0
+scheduled,2026-11-09,56,49,5,2,9,9,0,9,9,0,49,47,0,2,49,0,9,9,0
+scheduled,2026-11-16,56,53,9,2,49,27,3,49,49,0,52,47,0,5,52,0,48,45,0
+scheduled,2026-11-23,56,53,10,0,47,26,3,47,47,0,53,48,0,3,53,0,47,45,0
+exact,all,168,52,5,0,33,20,5,33,33,0,52,47,0,3,52,0,33,28,0
+no_halfway,all,168,133,19,4,87,36,6,87,87,0,132,107,0,7,132,0,86,81,0
+no_delay,all,168,151,24,0,103,38,6,103,103,0,151,119,0,10,151,0,103,98,0

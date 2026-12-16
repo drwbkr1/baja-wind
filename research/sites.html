@@ -432,6 +432,7 @@ nav select{min-width:0}
 #nearBar{border:0;border-radius:0;border-bottom:1px solid #dbbc93;margin:0;background:#fff5df;max-height:45%;overflow:auto;padding:9px 12px}
 #nearBar .camp-choice{flex:1 1 220px}
 #nearCenter{width:0;flex:1}
+#nearCenter,#listCenter{text-overflow:ellipsis}
 #nearStatus{font-weight:650}
 #nearDetails{font-size:13px;cursor:pointer;color:#345751}
 #nearDetails[open]{width:100%}
@@ -442,6 +443,7 @@ nav select{min-width:0}
 .credit{position:absolute;left:0;bottom:0;background:#fffefad6;color:#385854;text-decoration:none;font-size:11px;padding:2px 7px;border-radius:0 6px 0 0}
 .list-bar,.site-head,.hour-title,.heat-key{justify-content:space-between}
 .list-bar strong{font:21px Georgia,serif}
+#listNear{display:none}
 #list{position:relative;overflow:auto;flex:1}
 .empty{padding:15px}
 .stop{display:flex;align-items:center;gap:12px;text-align:left;width:100%;padding:9px 15px 9px 12px;border:0;border-radius:0;border-bottom:1px solid #dce3d9}
@@ -539,6 +541,10 @@ body:has(dialog[open]){overflow:hidden}
  .grid #map{height:clamp(454px,65dvh,620px)}
  .grid #map:has(#nearBar:not([hidden])){height:clamp(520px,82dvh,730px)}
  .grid #panel{height:clamp(435px,70dvh,650px)}
+ #listNear:not([hidden]){display:flex;align-items:center;gap:6px;padding:7px 8px;background:#fff5df;border-bottom:1px solid #dbbc93;font-size:13px}
+ #listNear select,#listNear button{font-size:13px;padding:5px 6px;min-height:34px}
+ #listCenter{flex:1;min-width:0;width:0}
+ #listNear button{border:none;background:transparent;text-decoration:underline}
  .mast{gap:7px}
  .mast h1{font-size:28px;gap:6px}
  .mast .compass{width:29px;height:29px}
@@ -721,6 +727,11 @@ We show up to three picks, one per forecast point. A tie favors free beach camps
 </div></section>
 <section id="panel" aria-label="Locations"><div class="list-bar"><strong id="count" aria-live="polite"></strong>
 <select id="order" aria-label="Sort locations"><option value="picks">Picks first</option><option value="score">Highest score</option><option value="distance">Nearest first</option><option value="free">Free first</option><option value="south">North to south</option><option value="north">South to north</option></select></div>
+<div id="listNear" role="group" aria-label="Nearby search" hidden>
+<label for="listCenter">Near</label><select id="listCenter" aria-label="Nearby search center"></select>
+<select id="listKm" aria-label="Nearby radius in a straight line"></select>
+<button id="listClear" aria-label="Clear radius from locations">Clear</button>
+</div>
 <div id="list"></div></section>
 </div>
 <div id="legend" class="row"></div>
@@ -775,6 +786,9 @@ $('nearCenter').innerHTML='<option value="">Choose a camp</option>'+sites.filter
  .sort((a,b)=>b.lat-a.lat).map(s=>'<option value="'+esc(s.id)+'">'+esc(s.name)+' · '+esc(s.region)+'</option>').join('');
 $('nearKm').innerHTML=Planner.radii.map(n=>'<option value="'+n+'">'+n+' km</option>').join('');
 $('nearKm').value=Planner.defaults.radius;
+$('listCenter').innerHTML=$('nearCenter').innerHTML;
+$('listCenter').options[0].remove();
+$('listKm').innerHTML=$('nearKm').innerHTML;
 function opposite(coast){
  return center&&((center.coast==='Gulf'&&coast==='Pacific')||(center.coast==='Pacific'&&coast==='Gulf'));
 }
@@ -1448,6 +1462,18 @@ $('nearCenter').onchange=()=>{
  render();
 };
 $('nearKm').onchange=render;
+// When the list stacks below the map, edit the same search without leaving the results.
+$('listCenter').onchange=()=>{
+ $('nearCenter').value=$('listCenter').value;
+ $('nearCenter').onchange();
+};
+$('listKm').onchange=()=>{
+ $('nearKm').value=$('listKm').value;
+ render();
+};
+$('listClear').onclick=()=>{
+ closeNear();render();$('order').focus({preventScroll:true});
+};
 function render(){
  const p=$('price').value,stay=$('stay').value;
  center=$('nearBar').hidden?null:sites.find(s=>s.id===$('nearCenter').value);
@@ -1469,6 +1495,9 @@ function render(){
    visible.length+' location'+(visible.length===1?'':'s')+' within '+radius+' km direct'+(visible.includes(center)?'':' · Center hidden by filters'):
    'Choose a camp to search by straight-line distance.';
  $('nearKm').disabled=!center;
+ $('listNear').hidden=!center;
+ $('listCenter').value=center?.id||'';
+ $('listKm').value=radius;
  $('map').classList.toggle('near',!!center);
  $('more').textContent='More options'+(['coast','state'].some(k=>$(k).value)||$('exact').checked||$('skip').checked||metric!=='daytime'?' •':'');
  if(!visible.includes(selected))selected=null;

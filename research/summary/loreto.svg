@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="394" viewBox="0 0 800 394" role="img" aria-labelledby="title description">
+<title id="title">Does the hourly La Paz adjustment help in Loreto?</title>
+<desc id="description">For each of three weeks, predicting the airport minus station gap improves against Loreto and worsens against Bahía de Loreto.</desc>
+<rect width="800" height="394" fill="#fbfaf5"/>
+<g font-family="Arial, sans-serif" fill="#163636">
+<text x="26" y="36" font-size="26" font-weight="700" text-anchor="start" fill="#163636">Changing the station reverses the result</text>
+<text x="26" y="64" font-size="16" font-weight="400" text-anchor="start" fill="#163636">Change in mean absolute error versus predicting a tie, in mph. Each row uses the same hours.</text>
+<text x="26" y="107" font-size="14" font-weight="700" text-anchor="start" fill="#163636">Week of</text>
+<text x="152" y="107" font-size="14" font-weight="700" text-anchor="end" fill="#163636">Hours</text>
+<text x="342" y="107" font-size="16" font-weight="700" text-anchor="middle" fill="#006b65">Lower error · Loreto</text>
+<text x="627" y="107" font-size="16" font-weight="700" text-anchor="middle" fill="#a4451d">Higher error · Bahía de Loreto</text>
+<rect x="14" y="275" width="772" height="58" rx="7" fill="#e8eee9"/>
+<path d="M304 122V333" stroke="#cdd7cf"/>
+<text x="304" y="353" font-size="14" font-weight="400" text-anchor="middle" fill="#163636">-1</text>
+<path d="M399.0 122V333" stroke="#cdd7cf"/>
+<text x="399.0" y="353" font-size="14" font-weight="400" text-anchor="middle" fill="#163636">-0.5</text>
+<path d="M494 122V333" stroke="#546d65"/>
+<text x="494" y="353" font-size="14" font-weight="400" text-anchor="middle" fill="#163636">0</text>
+<path d="M589.0 122V333" stroke="#cdd7cf"/>
+<text x="589.0" y="353" font-size="14" font-weight="400" text-anchor="middle" fill="#163636">+0.5</text>
+<path d="M684 122V333" stroke="#cdd7cf"/>
+<text x="684" y="353" font-size="14" font-weight="400" text-anchor="middle" fill="#163636">+1</text>
+<text x="26" y="154" font-size="16" font-weight="400" text-anchor="start" fill="#163636">Nov 9</text>
+<text x="152" y="154" font-size="16" font-weight="400" text-anchor="end" fill="#163636">9</text>
+<rect x="258.37" y="141" width="235.63" height="16" fill="#006b65"/>
+<text x="249" y="154" font-size="15" font-weight="700" text-anchor="end" fill="#006b65">-1.24</text>
+<rect x="494.00" y="141" width="112.72" height="16" fill="#a4451d"/>
+<text x="616" y="154" font-size="15" font-weight="700" text-anchor="start" fill="#a4451d">+0.59</text>
+<text x="26" y="205" font-size="16" font-weight="400" text-anchor="start" fill="#163636">Nov 16</text>
+<text x="152" y="205" font-size="16" font-weight="400" text-anchor="end" fill="#163636">48</text>
+<rect x="326.47" y="192" width="167.53" height="16" fill="#006b65"/>
+<text x="317" y="205" font-size="15" font-weight="700" text-anchor="end" fill="#006b65">-0.88</text>
+<rect x="494.00" y="192" width="153.81" height="16" fill="#a4451d"/>
+<text x="657" y="205" font-size="15" font-weight="700" text-anchor="start" fill="#a4451d">+0.81</text>
+<text x="26" y="256" font-size="16" font-weight="400" text-anchor="start" fill="#163636">Nov 23</text>
+<text x="152" y="256" font-size="16" font-weight="400" text-anchor="end" fill="#163636">47</text>
+<rect x="359.96" y="243" width="134.04" height="16" fill="#006b65"/>
+<text x="351" y="256" font-size="15" font-weight="700" text-anchor="end" fill="#006b65">-0.71</text>
+<rect x="494.00" y="243" width="125.76" height="16" fill="#a4451d"/>
+<text x="629" y="256" font-size="15" font-weight="700" text-anchor="start" fill="#a4451d">+0.66</text>
+<text x="26" y="307" font-size="16" font-weight="700" text-anchor="start" fill="#163636">All weeks</text>
+<text x="152" y="307" font-size="16" font-weight="700" text-anchor="end" fill="#163636">104</text>
+<rect x="335.71" y="294" width="158.29" height="16" fill="#006b65"/>
+<text x="327" y="307" font-size="15" font-weight="700" text-anchor="end" fill="#006b65">-0.83</text>
+<rect x="494.00" y="294" width="137.58" height="16" fill="#a4451d"/>
+<text x="641" y="307" font-size="15" font-weight="700" text-anchor="start" fill="#a4451d">+0.72</text>
+<text x="26" y="380" font-size="14" font-weight="400" text-anchor="start" fill="#163636">November 2026   /   Airport minus station speed   /   Values pooled by hour</text>
+</g></svg>

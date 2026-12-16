@@ -1324,3 +1324,32 @@ for r in rows:
 For a gap of 0.2 mph, predicting 1 mph costs 0.6 mph more error than predicting zero. At 0.8 mph the same bet saves 0.6 mph. To find the extremes of the difference, try each endpoint and any prediction inside the interval. Subtracting each model's best error separately could give the models different weather.
 
 In the [La Paz table](reporting.md), `both` means terrain and ocean exposure. `both_steps` allows for reporting increments at both stations. The local hourly gap has lower error than predicting a tie across that range for all 151 matches, but the smallest advantage is only about 0.002 mph. Replace `"scheduled"` with `"exact"` to repeat for the 95 same-minute matches. Does that conclusion survive? These limits describe the fixed sample. They cannot tell us how often the model would win in another season.
+
+## 48. Can the station change the answer?
+
+Suppose you have three wind readings for each hour. You predict how much stronger the wind will be at the airport than at one other station. Keep the airport and the prediction fixed. Change only which station you subtract. Could a model go from helping to hurting?
+
+Use the [Loreto error table](summary/loreto_errors.csv). The two rows beginning with `triple_` for each method use exactly the same hours. `shared` predicts no difference. `hour` uses the average difference at that time of day in La Paz. Try predicting the sign of each change before running this.
+
+```python
+import csv
+
+with open("research/summary/loreto_errors.csv", encoding="utf-8", newline="") as source:
+    records = list(csv.DictReader(source))
+
+for station, label in [("triple_esma", "Loreto"), ("triple_ema", "Bahía")]:
+    results = {}
+    for row in records:
+        if row["pair"] != station or row["targets"] != "1":
+            continue
+        if row["clock"] == "scheduled" and row["issue"] == "all":
+            results[row["method"]] = row
+    basic, adjusted = results["shared"], results["hour"]
+    assert basic["n"] == adjusted["n"]
+    change = float(adjusted["mae"]) - float(basic["mae"])
+    print(label, basic["n"], "hours", round(change, 2), "mph")
+```
+
+The change in mean absolute error is −0.83 mph against Loreto and +0.72 mph against Bahía. An adjustment that usually puts the airport ahead can help against one station and hurt against the other. Equal counts by themselves cannot tell you whether observations are paired. The [matching rule](loreto.md) is what makes that comparison possible.
+
+Now replace `"scheduled"` with `"exact"`. How many hours survive? Does either conclusion change? Then compare `"constant"` with `"hour"` on those hours. What would you need to know about the instruments before using the better result to choose a beach?

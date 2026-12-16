@@ -134,11 +134,15 @@ A high rank means relatively favorable forecast wind within this search. Small s
 
 Choose **Near a camp** at the top of the map. The search starts around the open camp if it qualifies for planning. Otherwise it uses the current camp if set. Choose another from the north-to-south list or expand any eligible camp and choose **Search nearby**. The default radius is 100 km. Choose 25, 50, 100, 150, 200 or 300 km.
 
+When the list sits below the map, the active search appears just above the results. Use **Near** to change the center, pick a new distance to widen or narrow the search, or choose **Clear** to remove the radius. The map and top wind picks update together. Changing the center puts the closest matches first. Changing only the distance keeps your sort order. Neither action moves your current camp or replaces a saved plan.
+
 The orange ring marks your center. The dashed outline shows the search boundary. Opening another card, pin or tie leaves the center fixed. Use **Search nearby** on that camp to move the center. Each distance measures a straight line from the center to the pin. The filter uses the full distance before rounding. Area pins can be approximate and a road trip around a bay or across the mountains can take much longer than the map suggests.
 
 Try **Free beach camps** in the fee menu and **Next 3 days**. The nearby bar changes color and shows the center, radius and number of matching locations. Use its controls to change the search without leaving the map. The center can win if it meets the filters. Its orange ring remains even if a filter hides the camp. If you typed its name, choose **Clear search text** to see other nearby camps. **Clear radius** removes the distance filter. **Reset** clears browsing filters and returns to five days while keeping your current camp and saved plan.
 
 The search works offline with the saved catalog, even when wind picks are paused. The atlas does not save the search center or request device location. The [relocation planner](#stable-relocation-plans) has its own starting camp, radius and travel checks. A new first card leaves a saved plan unchanged. The [weekend replay](local_picks.md) shows how often the first card changed and changed back.
+
+For an optional offline browser check, run `node research/check_nearby.js` after building the atlas, in an environment with `playwright-core` and its Chromium browser available. This uses a fresh browser context and checks eight viewport widths.
 
 ### Counting forecast points
 

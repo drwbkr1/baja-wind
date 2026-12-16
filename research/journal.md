@@ -18,6 +18,16 @@
 
 12. The [airport code audit](reporting.md) confirmed how the archive represents calm reports. Check actual instrument height, averaging, timestamp convention and low-speed response for both La Paz sources. Seek a second pair with comparable instruments. Measure how often the usual order actually reverses before testing a more complex local model. Preserve Ensenada and the winter evaluation.
 
+13. Obtain dated station histories and verify units, siting and instrument response for both [Loreto stations](loreto.md). Establish comparable coverage before a new test. Record sensor height and averaging windows separately from catalog elevation. Do not use the November comparison to tune a correction and then count it as an independent test.
+
+## 2026-12-16 UTC · Stage 48 · Nearby results and station choice
+
+On a phone, the center and radius used to scroll out of reach when reading the list. The [nearby controls](operations.md#searching-near-a-camp) now appear above the results while that search is active. Changing the radius keeps the current sort. Changing the center restores nearest first. Tested the rendered atlas offline at eight widths, including 740 and 741 pixels, then checked resizing, clearing, focus, plan retention and the map. Also exercised stale forecasts, unavailable storage and missing layers. Scores and relocation rules are unchanged.
+
+The [Loreto study](loreto.md) reused two fixed La Paz estimates. On the same 104 hours, the choice of SMN station reversed the apparent advantage over a shared forecast. Bahía reported higher wind on 687 of 691 shared minutes in a follow-up. A separate calculation checked all 263 airport reports and reproduced 210 error rows. The [exercise](learning.md#48-can-the-station-change-the-answer) holds the sample fixed before comparing methods. Keep both stations' earlier exclusions.
+
+The manual collection at 00:00 UTC accepted 28 observation downloads and retained the existing CABOS location hold. The archive verified 315,393 first reports. The December 15 18 UTC forecast was unavailable at 00:00 and 00:05 UTC. The atlas retained its complete 12 UTC run. These manual attempts do not establish that the scheduled collection ran unattended.
+
 ## 2026-12-15 UTC · Stage 47 · Reporting precision and local wind
 
 Rechecked every routine MMLP wind code over the three November test weeks against the original archive. All 366 matched. Under the airport convention, 50 of 79 reported gaps of at least 2 mph persisted. After seeing the 0.36 km/h steps in SMN readings we also allowed for rounding there. On 149 matches with both adjacent readings, 34 of 77 gaps survived both steps and all three times. This identifies a subset for follow-up. Neither station establishes the wind at a beach.

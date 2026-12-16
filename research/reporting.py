@@ -52,16 +52,16 @@ def source(fetch):
 WIND = re.compile(r"(?P<bearing>VRB|\d{3})(?P<speed>\d{2})(?:G(?P<gust>\d{2}))?KT", re.ASCII)
 
 
-def decode(text, valid):
+def decode(text, valid, station=study.A):
     fields = text.split()
     if fields[:1] == ["METAR"]:
         fields.pop(0)
     corrected = fields[:1] == ["COR"]
     if corrected:
         fields.pop(0)
-    require(fields[:2] == [study.A, valid.strftime("%d%H%MZ")], "Station or minute")
+    require(fields[:2] == [station, valid.strftime("%d%H%MZ")], "Station or minute")
     fields = fields[2:]
-    if fields[:1] in (["COR"], ["AUTO"]):
+    if fields[:1] in (["COR"], ["AUTO"], ["RTD"]):
         corrected |= fields.pop(0) == "COR"
     token = fields[0] if fields else ""
     match = WIND.fullmatch(token)
@@ -76,14 +76,14 @@ def decode(text, valid):
     return (speed, direction, gust), corrected
 
 
-def audit(body, old):
+def audit(body, old, station=study.A):
     """Check all three weeks against text, decoded fields and the original archive."""
     rows = csv.DictReader(io.StringIO(body.decode("utf-8-sig")))
     require(rows.fieldnames == ["station", "valid", "sknt", "drct", "gust", "metar"], "Changed fields")
     found = defaultdict(set)
     for row in rows:
         t = datetime.strptime(row["valid"], "%Y-%m-%d %H:%M")
-        require(row["station"] == study.A and START <= t < END and None not in row, "Unexpected row")
+        require(row["station"] == station and START <= t < END and None not in row, "Unexpected row")
         found[t].add(tuple(row[k] for k in ("sknt", "drct", "gust", "metar")))
     passed, losses, counts = {}, {}, Counter()
     for t in sorted(set(old) | set(found)):
@@ -95,7 +95,7 @@ def audit(body, old):
             continue
         *numbers, text = next(iter(found[t]))
         try:
-            values, corrected = decode(text, t)
+            values, corrected = decode(text, t, station)
             numeric = tuple(None if v == "M" else float(v) for v in numbers)
         except ValueError:
             losses[t] = "undecodable"

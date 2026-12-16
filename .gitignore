@@ -17,6 +17,7 @@
 !/research/drive_study.js
 !/research/local_picks.js
 !/research/nearby.js
+!/research/check_nearby.js
 !/research/trip_trial.js
 !/research/road_choices.js
 !/research/test_stability.js
