@@ -32,6 +32,14 @@
 
 19. Collect more independent departure cases with measured wind at both ends. The [departure replay](departure_study.md) had moves only within Baja California Sur. Seek northern weather episodes and check how often a gain in remaining hours coincides with an earlier failure on distance or wind before considering a change to the decision rules.
 
+20. Test [recent local errors](sensor.md) on new weather and other starting locations. Preserve the original forecast and record the time, exposure and height of any field measurement. Test whether the adjustment beats a rule that uses the origin's history alone, especially when the usual order reverses. Leave the winter study and its reserved locations separate.
+
+## 2026-12-16 UTC · Stage 56 · What could two days of local readings add?
+
+The [sensor replay](sensor.md) simulated having observations only where the van was parked. We matched nine additional Thursday IFS runs to the original station panel and compared fresh and older forecasts with and without a local adjustment. The primary correction found six of nine three-hour gains at noon setup and prompted eight other moves that fell short. The [chart](summary/sensor.svg) shows that the five newly detected gains all began at Cabo Pulmo. The [Python lesson](learning.md#56-would-a-sensor-help-us-stay-put) examines a different benefit at La Paz.
+
+Verified the original receipts, six forecast points, local dates, and 2,160 station hours. Independently reproduced the two regression slopes and three sets of decisions at 120 starts and setup combinations. The [sensitivity checks](sensor_sensitivity.md) came after seeing the main results. The apparent advantage weakened when a single week was omitted. No forecast, score, hardware dependency or relocation rule changed.
+
 ## 2026-12-16 UTC · Stage 55 · Match the list to the map
 
 Two locations on hold appeared above the first numbered pick when all three displayed 100. The list sorted by hidden decimals while the cards used whole numbers. [Highest score](operations.md#top-wind-picks) now respects the same displayed ties. Short stops, host arrangements and holds carry labels even with a high score. The default order, eligibility rules, cards and saved trip logic are unchanged.

@@ -22,6 +22,8 @@ The [airport code audit](reporting.md) found that 34 differences of at least 2 m
 
 The [Loreto comparison](loreto.md) shows why this matters. On the same 104 hours the La Paz hourly adjustment reduced mean absolute error in the airport gap by 0.83 mph against Loreto and increased it by 0.72 mph against Bahía. One station had limited coverage and the other had conflicting elevations. Keep the three sources together in future location splits. Neither comparison supports changing a camp's score.
 
+**December 16 sensor study.** The [three-day replay](sensor.md) tested two days of recent readings at the starting station. The correction added five successful calls from Cabo Pulmo, but it also called for moving on every start there. At La Paz it prevented three losing moves. At San Felipe it missed a gain. Removing the November 26 issue put the average improvement between −0.11 and +0.10 equivalent hours per start. Missing reports and repeated locations limit the evidence. Record local observations separately before using any adjustment in a recommendation.
+
 **December 16 follow-up.** In the [five-day station experiment](local_hours.md), adding upwind exposure to a model with forecast direction raised pooled hourly probability error in both extra weeks. It helped slightly in the south and hurt in the north. With noon setup, the best hourly model found none of four definite gains. A local speed offset found four, but needed history at both stations. More weather windows and comparable local observations are higher priorities than another round of features.
 
 ## Observations we could actually retrieve

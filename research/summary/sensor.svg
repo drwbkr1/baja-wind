@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="570" viewBox="0 0 1040 570" role="img" aria-labelledby="title desc">
+<title id="title">Two days of readings at the starting station</title>
+<desc id="desc">At noon, the correction found five extra three-hour gains from Cabo Pulmo, with ten calls there. It prevented three losing calls from La Paz but missed one gain from San Felipe. Across all starts, the change versus Thursday forecasts alone was +0.35 to +0.85 hours per start.</desc>
+<rect width="1040" height="570" fill="#fbfaf5"/>
+<text x="34" y="34" fill="#006957" font-size="14" font-family="Arial, sans-serif" font-weight="700" text-anchor="start">BAJA WIND    /    NOVEMBER–DECEMBER 2026    /    5 THURSDAYS</text>
+<text x="32" y="80" fill="#14363e" font-size="32" font-family="Arial, sans-serif" font-weight="700" text-anchor="start">Where did two days of local readings help?</text>
+<text x="34" y="112" fill="#485d61" font-size="17" font-family="Arial, sans-serif" font-weight="400" text-anchor="start">Noon setup   ·   A hit means the move offered at least three extra equivalent hours at or below 9 mph.</text>
+<text x="34" y="161" fill="#14363e" font-size="17" font-family="Arial, sans-serif" font-weight="700" text-anchor="start">Start</text>
+<text x="233" y="161" fill="#14363e" font-size="16" font-family="Arial, sans-serif" font-weight="700" text-anchor="middle">Starts</text>
+<text x="385" y="149" fill="#14363e" font-size="16" font-family="Arial, sans-serif" font-weight="700" text-anchor="middle">Hits among calls</text>
+<text x="330" y="175" fill="#485d61" font-size="15" font-family="Arial, sans-serif" font-weight="400" text-anchor="middle">IFS only</text>
+<text x="445" y="175" fill="#485d61" font-size="15" font-family="Arial, sans-serif" font-weight="400" text-anchor="middle">Adjusted</text>
+<text x="752" y="149" fill="#14363e" font-size="16" font-family="Arial, sans-serif" font-weight="700" text-anchor="middle">Change versus IFS in hours per start</text>
+<rect x="20" y="413" width="1000" height="46" fill="#dfefe6" rx="5"/>
+<text x="506" y="175" fill="#485d61" font-size="14" font-family="Arial, sans-serif" font-weight="400" text-anchor="middle">−2</text>
+<line x1="506" x2="506" y1="185" y2="459" stroke="#d9dfdb" stroke-width="1"/>
+<text x="578" y="175" fill="#485d61" font-size="14" font-family="Arial, sans-serif" font-weight="400" text-anchor="middle">−1</text>
+<line x1="578" x2="578" y1="185" y2="459" stroke="#d9dfdb" stroke-width="1"/>
+<text x="650" y="175" fill="#485d61" font-size="14" font-family="Arial, sans-serif" font-weight="400" text-anchor="middle">0</text>
+<line x1="650" x2="650" y1="185" y2="459" stroke="#485d61" stroke-width="1.5"/>
+<text x="722" y="175" fill="#485d61" font-size="14" font-family="Arial, sans-serif" font-weight="400" text-anchor="middle">1</text>
+<line x1="722" x2="722" y1="185" y2="459" stroke="#d9dfdb" stroke-width="1"/>
+<text x="794" y="175" fill="#485d61" font-size="14" font-family="Arial, sans-serif" font-weight="400" text-anchor="middle">2</text>
+<line x1="794" x2="794" y1="185" y2="459" stroke="#d9dfdb" stroke-width="1"/>
+<text x="866" y="175" fill="#485d61" font-size="14" font-family="Arial, sans-serif" font-weight="400" text-anchor="middle">3</text>
+<line x1="866" x2="866" y1="185" y2="459" stroke="#d9dfdb" stroke-width="1"/>
+<text x="34" y="213" fill="#14363e" font-size="18" font-family="Arial, sans-serif" font-weight="400" text-anchor="start">Cabo Pulmo</text>
+<text x="233" y="213" fill="#485d61" font-size="17" font-family="Arial, sans-serif" font-weight="400" text-anchor="middle">10</text>
+<text x="330" y="213" fill="#14363e" font-size="17" font-family="Arial, sans-serif" font-weight="400" text-anchor="middle">0 of 1</text>
+<text x="445" y="213" fill="#14363e" font-size="17" font-family="Arial, sans-serif" font-weight="400" text-anchor="middle">5 of 10</text>
+<line x1="788.0" x2="825.2" y1="207" y2="207" stroke="#006957" stroke-width="7"/>
+<circle cx="788.0" cy="207" r="5" fill="#006957"/>
+<circle cx="825.2" cy="207" r="5" fill="#006957"/>
+<text x="1008" y="213" fill="#006957" font-size="16" font-family="Arial, sans-serif" font-weight="700" text-anchor="end">+1.92 to +2.43</text>
+<text x="34" y="258" fill="#14363e" font-size="18" font-family="Arial, sans-serif" font-weight="400" text-anchor="start">La Paz</text>
+<text x="233" y="258" fill="#485d61" font-size="17" font-family="Arial, sans-serif" font-weight="400" text-anchor="middle">10</text>
+<text x="330" y="258" fill="#14363e" font-size="17" font-family="Arial, sans-serif" font-weight="400" text-anchor="middle">0 of 4</text>
+<text x="445" y="258" fill="#14363e" font-size="17" font-family="Arial, sans-serif" font-weight="400" text-anchor="middle">0 of 1</text>
+<line x1="746.0" x2="852.8" y1="252" y2="252" stroke="#006957" stroke-width="7"/>
+<circle cx="746.0" cy="252" r="5" fill="#006957"/>
+<circle cx="852.8" cy="252" r="5" fill="#006957"/>
+<text x="1008" y="258" fill="#006957" font-size="16" font-family="Arial, sans-serif" font-weight="700" text-anchor="end">+1.33 to +2.82</text>
+<text x="34" y="303" fill="#14363e" font-size="18" font-family="Arial, sans-serif" font-weight="400" text-anchor="start">Todos Santos</text>
+<text x="233" y="303" fill="#485d61" font-size="17" font-family="Arial, sans-serif" font-weight="400" text-anchor="middle">10</text>
+<text x="330" y="303" fill="#14363e" font-size="17" font-family="Arial, sans-serif" font-weight="400" text-anchor="middle">No calls</text>
+<text x="445" y="303" fill="#14363e" font-size="17" font-family="Arial, sans-serif" font-weight="400" text-anchor="middle">0 of 1</text>
+<line x1="574.4" x2="574.4" y1="297" y2="297" stroke="#a24118" stroke-width="7"/>
+<circle cx="574.4" cy="297" r="5" fill="#a24118"/>
+<text x="1008" y="303" fill="#a24118" font-size="16" font-family="Arial, sans-serif" font-weight="700" text-anchor="end">−1.05</text>
+<text x="34" y="348" fill="#14363e" font-size="18" font-family="Arial, sans-serif" font-weight="400" text-anchor="start">San Felipe</text>
+<text x="233" y="348" fill="#485d61" font-size="17" font-family="Arial, sans-serif" font-weight="400" text-anchor="middle">5</text>
+<text x="330" y="348" fill="#14363e" font-size="17" font-family="Arial, sans-serif" font-weight="400" text-anchor="middle">2 of 2</text>
+<text x="445" y="348" fill="#14363e" font-size="17" font-family="Arial, sans-serif" font-weight="400" text-anchor="middle">1 of 1</text>
+<line x1="537.2" x2="537.2" y1="342" y2="342" stroke="#a24118" stroke-width="7"/>
+<circle cx="537.2" cy="342" r="5" fill="#a24118"/>
+<text x="1008" y="348" fill="#a24118" font-size="16" font-family="Arial, sans-serif" font-weight="700" text-anchor="end">−1.57</text>
+<text x="34" y="393" fill="#14363e" font-size="18" font-family="Arial, sans-serif" font-weight="400" text-anchor="start">San Quintín</text>
+<text x="233" y="393" fill="#485d61" font-size="17" font-family="Arial, sans-serif" font-weight="400" text-anchor="middle">5</text>
+<text x="330" y="393" fill="#14363e" font-size="17" font-family="Arial, sans-serif" font-weight="400" text-anchor="middle">0 of 1</text>
+<text x="445" y="393" fill="#14363e" font-size="17" font-family="Arial, sans-serif" font-weight="400" text-anchor="middle">0 of 1</text>
+<line x1="650.0" x2="650.0" y1="387" y2="387" stroke="#485d61" stroke-width="7"/>
+<circle cx="650.0" cy="387" r="5" fill="#485d61"/>
+<text x="1008" y="393" fill="#485d61" font-size="16" font-family="Arial, sans-serif" font-weight="700" text-anchor="end">0</text>
+<text x="34" y="442" fill="#14363e" font-size="18" font-family="Arial, sans-serif" font-weight="700" text-anchor="start">All starts</text>
+<text x="233" y="442" fill="#485d61" font-size="17" font-family="Arial, sans-serif" font-weight="400" text-anchor="middle">40</text>
+<text x="330" y="442" fill="#14363e" font-size="17" font-family="Arial, sans-serif" font-weight="700" text-anchor="middle">2 of 8</text>
+<text x="445" y="442" fill="#14363e" font-size="17" font-family="Arial, sans-serif" font-weight="700" text-anchor="middle">6 of 14</text>
+<line x1="675.5" x2="711.5" y1="436" y2="436" stroke="#006957" stroke-width="7"/>
+<circle cx="675.5" cy="436" r="5" fill="#006957"/>
+<circle cx="711.5" cy="436" r="5" fill="#006957"/>
+<text x="1008" y="442" fill="#006957" font-size="16" font-family="Arial, sans-serif" font-weight="700" text-anchor="end">+0.35 to +0.85</text>
+<line x1="34" x2="1006" y1="481" y2="481" stroke="#b5c8c1" stroke-width="1"/>
+<text x="34" y="508" fill="#14363e" font-size="16" font-family="Arial, sans-serif" font-weight="400" text-anchor="start">The correction adds the recent local speed error only at the starting station. Staying earns zero extra hours.</text>
+<text x="34" y="535" fill="#485d61" font-size="16" font-family="Arial, sans-serif" font-weight="400" text-anchor="start">Ranges cover missing reports. Five weeks share stations and wind conditions. Gusts and road costs are excluded.</text>
+</svg>

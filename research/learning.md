@@ -1554,3 +1554,28 @@ print("Using the display", sorted(rows, key=list_order))
 ```
 
 Python compares the first element of each tuple first. Only equal displayed scores reach the second element. Change both camp scores to 99.4. The location on hold moves above them in **Highest score**. It still cannot become a wind pick.
+
+## 56. Would a sensor help us stay put?
+
+At La Paz, two methods found the same number of worthwhile moves. Does it matter which method you use? Try the [one-sensor comparison](sensor.md) from the project root. It needs only the public CSV and Python.
+
+```python
+import csv
+from pathlib import Path
+
+with Path("research/summary/sensor_sensitivity.csv").open(encoding="utf8") as stream:
+    origins = {(r["key"], r["method"]): r for r in csv.DictReader(stream)
+               if r["group"] == "origin"}
+
+start = "LA_PAZ"
+for method in ("thursday", "recent"):
+    row = origins[start, method]
+    print(method, "calls", row["calls"], "hits", row["met"], "losses", row["loss"])
+
+change = origins[start, "recent"]
+print("Losing or small moves withdrawn", change["drop_short"])
+print("Extra hours per start", round(float(change["delta_low"]), 2),
+      "to", round(float(change["delta_high"]), 2))
+```
+
+Neither found a three-hour gain. The newer forecast alone suggested leaving four times and every one lost time. The adjustment suggested leaving once. The benefit came from avoiding three losses. Try `"CABOPULMO"` and then `"SAN_FELIPE"`. Look at `drop_met` to find a worthwhile move the adjustment would have missed. A shortfall means less than three extra hours. Some shortfalls still offer a small gain.
