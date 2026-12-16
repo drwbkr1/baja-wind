@@ -462,6 +462,66 @@ test('new forecast checks the same drive with a different cutoff without changin
   assert.equal(P.setupCutoff(entry.plan),11);
 });
 
+test('departure setup choices compare both issues at the same unelapsed hour in destination time',()=>{
+  const sites=camps.map(s=>s.id==='b'?{...s,state:'BCS'}:s);
+  const wind={a:16,b:t=>[28,30,32,33,35].includes((t-base)/HOUR)?7:10};
+  for(const arrival of [undefined,byNoon]){
+    const entry=early({arrival},sites),copy=structuredClone(entry);
+    const t=Date.parse('2027-01-01T18:30Z');
+    const result=P.checkMove(entry,sites,build(2,t,wind,undefined,sites),t);
+    assert.deepEqual(result.first,[11,12]);
+    assert.deepEqual(result.setups,[
+      {hour:12,saved:21,latest:3},{hour:13,saved:20,latest:3},
+      {hour:14,saved:19,latest:2},{hour:15,saved:18,latest:1},
+      {hour:16,saved:17,latest:1},{hour:17,saved:16,latest:0}
+    ]);
+    assert.equal(result.current.stay,0);
+    assert.equal(result.scores,null);
+    assert.equal(result.trial,undefined);
+    assert.equal(result.windTest,undefined);
+    assert.equal(result.roadLimit,undefined);
+    assert.deepEqual(entry,copy);
+    const at=t+HOUR/2;
+    const check=now=>P.checkMove(entry,sites,build(2,now,wind,undefined,sites),now);
+    assert.equal(check(at).setups[0].hour,12);
+    if(arrival)assert.equal(check(at+1).state,'unavailable');
+    else assert.equal(check(at+1).setups[0].hour,13);
+  }
+});
+
+test('departure hours for a later stay exclude all waiting days, past hours and the in-progress hour',()=>{
+  const entry=early({days:5,wait:2});
+  const now=Date.parse('2027-01-03T21:10Z');
+  const model=build(6,now);
+  const check=P.checkMove(entry,camps,model,now);
+  assert.equal(check.state,'remaining');
+  assert.deepEqual(check.first,[14,14]);
+  assert.equal(check.required,3);
+  assert.equal(check.current.stay,0);
+  assert.deepEqual(check.setups.map(s=>[s.hour,s.saved,s.latest]),[[14,19,19],[15,18,18],[16,17,17],[17,16,16]]);
+  const last=Date.parse('2027-01-04T00:01Z');
+  assert.deepEqual(P.checkMove(entry,camps,build(6,last),last).setups,[{hour:17,saved:16,latest:16}]);
+});
+
+test('a bad or conflicting update cannot yield arrival options',()=>{
+  const now=Date.parse('2027-01-01T18:30Z');
+  const model=build(2,now),entry=early();
+  const copy=P.assess(entry,camps,model,now).entry;
+  assert.equal(P.checkMove(copy,camps,model,now).state,'remaining');
+  for(const id of ['a','b']){
+    const changed=build(2,now,{[id]:10});
+    assert.equal(P.checkMove(copy,camps,changed,now).state,'unavailable');
+    const bad=structuredClone(model);
+    bad.bySite[id].days[0].hours[2].gust=null;
+    assert.equal(P.checkMove(copy,camps,bad,now).state,'unavailable');
+  }
+  for(const update of [null,{...model,warning:true},{...model,stale:true},build(2,now,{b:23})])
+    assert.equal(P.checkMove(entry,camps,update,now).setups,undefined);
+  const latched=P.assess(entry,camps,build(1,issued+12*HOUR,{b:24}),issued+12*HOUR).entry;
+  assert(latched.flag);
+  assert.equal(P.checkMove(latched,camps,model,now).setups,undefined);
+});
+
 test('on the travel date only future whole hours count toward the destination cutoff',()=>{
   const sites=camps.map(s=>s.id==='b'?{...s,state:'BCS'}:s);
   const entry=early({},sites);

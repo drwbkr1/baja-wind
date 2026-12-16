@@ -598,7 +598,8 @@ const tripPlanner=(()=>{
     const trial=assessment.state==='held'&&Planner.canTryDrive(p);
     const hour=p.options.arrival?.hour,km=p.options.road?.km;
     const times=setupTimes();
-    return '<section class="drive-check"><div class="trip-row"><strong>Still worth the drive?</strong></div>'+
+    const title=trial?'Still worth the drive?':'Comfortable hours left';
+    return '<section class="drive-check"><div class="trip-row"><strong>'+title+'</strong></div>'+
       '<small>'+esc(p.home.name)+' → '+esc(p.alternatives[0].name)+' · '+span(p)+'</small>'+
       (trial?'<small>Original · '+esc(roadSummary(p))+'</small>'+detourNote(p,true)+
         '<div class="trial-fields"><label>One-way road km<input id="trialKm" inputmode="numeric" autocomplete="off" '+
@@ -606,11 +607,68 @@ const tripPlanner=(()=>{
         '<label>Set up by · '+short(leaveDay(p))+'<select id="trialHour"><option value="">'+
         (hour?'Saved '+clock(hour):'Time unknown')+'</option>'+times+'</select></label></div>'+
         '<small id="trialHint">Optional estimates · Destination time. Leave blank to use saved details. Your plan stays unchanged.</small>'+
-        '<small id="trialError" role="alert" hidden></small>':'<small>Saved travel details · Saved comfort settings</small>')+
+        '<small id="trialError" role="alert" hidden></small>':'<small>Saved comfort settings · '+
+          (km?km+' km by road':'Road distance unknown')+'</small>')+
       '<div class="trip-row drive-actions"><button class="main-action" id="beforeDrive" aria-controls="driveResult">Check before leaving</button>'+
       (trial?'<button id="resetTrial" hidden>Clear estimates</button>':'')+'</div>'+
       '<div id="driveResult" aria-live="polite" hidden></div></section>';
   }
+  // After either local midnight, only compare whole hours. An estimate uses
+  // the same destination clock in both forecasts and never edits the plan.
+  function showRemaining(p,r){
+    const box=$('driveResult'),times=r.setups;
+    const saved=p.options.arrival?.hour;
+    const time=h=>h===12?'Noon':h===17?'5 PM or later':clock(h);
+    const select=times.length>1?'<label class="ready-time">Set up by · Destination time'+
+      '<select id="readyTime" aria-controls="hoursLeft">'+
+      (saved?'':'<option value="">Unknown</option>')+
+      times.map(({hour})=>'<option value="'+hour+'"'+(saved===hour?' selected':'')+'>'+
+        time(hour)+(saved===hour?' · saved':'')+'</option>').join('')+'</select></label>':
+      '<small>No full daytime hours left at the destination on '+short(leaveDay(p))+'.</small>';
+    box.innerHTML='<small class="hours-only">Hours only · No distance or full-day test</small>'+
+      select+'<div id="hoursLeft"></div>'+
+      '<details><summary>Compare forecasts</summary><div id="remainingTable"></div>'+
+      '<small>Only whole hours ahead scoring 80+ count. '+
+      (times.length>1?'Both forecasts use the same setup time. ':'')+
+      'IFS '+utc(r.init)+' · Saved plan unchanged.</small></details>';
+    const input=$('readyTime');
+    const range=(lo,hi)=>lo===hi?lo+' h':lo+' to '+hi+' h';
+    const unit=n=>n===1?'hour':'hours';
+    const gain=(n)=>n>0?'Moving adds '+n+' comfortable '+unit(n):n<0?
+      'Staying adds '+(-n)+' comfortable '+unit(-n):'Same comfortable time either way';
+    const setupBy=key=>times.filter(t=>t[key]-(key==='saved'?r.original:r.current).stay>=r.required).at(-1)?.hour;
+    const label=h=>h?time(h):'Falls short';
+    const row=(name,a,b)=>'<tr><th scope="row">'+name+'</th><td>'+a+'</td><td>'+b+'</td></tr>';
+    function update(){
+      const choice=input?times.find(t=>t.hour===Number(input.value)):times[0];
+      const counts=(key,stay)=>{
+        const low=(choice||times.at(-1))[key],high=(choice||times[0])[key];
+        return {stay,move:range(low,high),gain:range(low-stay,high-stay),lo:low-stay,hi:high-stay};
+      };
+      const a=counts('saved',r.original.stay),b=counts('latest',r.current.stay);
+      const cutoff=setupBy('latest'),enough=b.lo>=r.required,possible=b.hi>=r.required;
+      const title=b.lo===b.hi?gain(b.lo):!possible?'Too few extra hours left':
+        enough?'Enough hours even with late setup':'Setup time matters';
+      const minimum=r.required+' extra '+unit(r.required);
+      const note=cutoff&&cutoff<17?
+        'For at least '+minimum+', set up by '+(cutoff===12?'noon':time(cutoff))+'.':
+        cutoff?'Later dates alone provide at least '+minimum+'.':
+        'No remaining setup time gives you '+minimum+'.';
+      $('hoursLeft').innerHTML='<div class="drive-title'+(enough?'':' caution')+'">'+title+'</div>'+
+        '<p>Stay '+b.stay+' h · Move '+b.move+'</p><p>'+note+'</p>';
+      $('remainingTable').innerHTML='<table aria-label="Comfortable hours still ahead"><thead><tr>'+
+        '<th>Hours left</th><th>Saved</th><th>Latest</th></tr></thead><tbody>'+
+        row('Stay',a.stay+' h',b.stay+' h')+row('Move',a.move,b.move)+
+        row('Move minus stay',a.gain,b.gain)+row('Setup cutoff',label(setupBy('saved')),label(cutoff))+
+        '</tbody></table>';
+    }
+    if(input)input.onchange=()=>{
+      checkClock();
+      if(input.isConnected)update();
+    };
+    update();
+  }
+
   function driveResult(p,r){
     if(r.message)return '<p>'+esc(r.message)+(r.state==='same'&&$('trialKm')?
       ' You can still test a road distance or setup time above.':'')+'</p>'+changedCamps(p,r.changes);
@@ -818,7 +876,8 @@ const tripPlanner=(()=>{
       }
       const result=Planner.checkMove(history[0],sites,model,now,trial);
       $('driveResult').hidden=false;
-      $('driveResult').innerHTML=driveResult(p,result);
+      if(result.setups)showRemaining(p,result);
+      else $('driveResult').innerHTML=driveResult(p,result);
       if(result.state==='remaining')$('driveResult').dataset.firstHour=firstWholeHour(now);
       else delete $('driveResult').dataset.firstHour;
       $('originalTrip').open=!!result.message&&!result.changes;

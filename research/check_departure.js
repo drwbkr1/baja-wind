@@ -1,0 +1,106 @@
+// Offline departure-day interaction with synthetic wind in a fresh browser context.
+'use strict';
+const {chromium}=require('playwright-core');
+const assert=require('node:assert/strict');
+const {resolve}=require('node:path');
+const {pathToFileURL}=require('node:url');
+
+async function check(browser,width){
+  const p=await browser.newPage({offline:true,viewport:{width,height:width===320?640:840}});
+  p.setDefaultTimeout(4000);
+  const errors=[];
+  p.on('request',r=>{if(/^https?:/.test(r.url()))errors.push('Network request')});
+  p.on('pageerror',e=>errors.push(e.message));
+  await p.goto(pathToFileURL(resolve(__dirname,'../data/sites/index.html')).href);
+  const key='baja.wind.plans.v1';
+  const saved=()=>p.evaluate(key=>localStorage.getItem(key),key);
+  const fit=async()=>assert(await p.locator('html,#tripDialog,#tripContent,.drive-check,#driveResult,#remainingTable')
+    .evaluateAll(nodes=>nodes.every(n=>n.scrollWidth<=n.clientWidth+1)));
+  const setup=async mode=>p.evaluate(({key,mode})=>{
+    const H=3600000,init=Date.parse('2026-12-29T00:00Z');
+    const bc=sites.filter(s=>Planner.eligible(s)&&s.state==='BC');
+    const a=bc.find(s=>bc.some(t=>s!==t&&Planner.distance(s,t)<300));
+    const b=bc.find(s=>s!==a&&Planner.distance(a,s)<300);
+    const issue=(offset,worse=false)=>{
+      const time=init+offset*H;
+      const data={};
+      for(const [i,site] of [a,b].entries()){
+        const speed=Array.from({length:216},(_,j)=>{
+          const t=time+j*H;
+          const good=t>=init+92*H&&t<init+95*H; // Friday noon to 3 PM in BC
+          return (i===0?14:worse?25:offset===0||good?7:10)*1.609344;
+        });
+        data[site.id]={lat:30+i,lon:-115,speed,gust:speed.map(x=>Math.max(x,15*1.609344)),
+          direction:speed.map(()=>0)};
+      }
+      return {init:new Date(time).toISOString(),fetched:new Date(time+10*H).toISOString(),
+        hours:216,data,failed:false};
+    };
+    const start=init+10*H,now=init+89.5*H;
+    const opening=Wind.build(issue(0),[a,b],start);
+    const options={origin:a.id,radius:300,scope:'all',days:5,wait:2};
+    if(mode==='timed')options.arrival={origin:a.id,destination:b.id,date:'Jan 1, 2027',hour:12};
+    const plan=Planner.issue([a,b],opening,options,start);
+    if(plan.kind!=='move'||!Planner.valid(plan))throw Error('Need an eligible pair in BC');
+    Date.now=()=>now;
+    Object.assign(forecast,issue(72,mode==='warning'));
+    localStorage.setItem(key,JSON.stringify([{plan,checked:plan.init}]));
+    refreshScores();
+    window.dispatchEvent(new StorageEvent('storage',{key}));
+  },{key,mode});
+  const advance=hour=>p.evaluate(hour=>{
+    Date.now=()=>Date.parse('2027-01-01T00:00Z')+hour*3600000;
+    checkClock();
+  },hour);
+  await setup('unknown');
+  const original=await saved();
+  await p.click('#tripButton');
+  await p.click('#beforeDrive');
+  assert.equal(await p.locator('#trialKm').count(),0);
+  assert.equal(await p.locator('#readyTime option').count(),9);
+  await p.locator('#driveResult summary').click();
+  for(const hour of [10,11,12,13,14,15,16,17]){
+    await p.selectOption('#readyTime',String(hour));
+    const row=await p.locator('#remainingTable tbody tr').nth(1).locator('td').allTextContents();
+    assert.deepEqual(row,[(33-hour)+' h',Math.min(3,Math.max(0,15-hour))+' h']);
+    assert.match(await p.innerText('#hoursLeft'),/set up by noon/);
+    await fit();
+  }
+  await p.focus('#readyTime');
+  await p.selectOption('#readyTime','');
+  assert.equal(await p.locator('#readyTime').evaluate(el=>el===document.activeElement),true);
+  assert(await saved()===original);
+  await advance(18);
+  await p.click('#beforeDrive');
+  assert.equal(await p.locator('#readyTime option').count(),9);
+  await advance(18.01);
+  assert.equal(await p.locator('#readyTime').count(),0);
+  await p.click('#beforeDrive');
+  assert.equal(await p.locator('#readyTime option').count(),8);
+  await advance(24);
+  assert.equal(await p.locator('#readyTime').count(),0);
+  await p.click('#closeTrip');
+  await setup('timed');
+  await p.click('#tripButton');
+  await p.click('#beforeDrive');
+  assert.equal(await p.inputValue('#readyTime'),'12');
+  await p.selectOption('#readyTime','15');
+  await advance(20.01);
+  assert.equal(await p.locator('#beforeDrive').count(),0);
+  await p.click('#closeTrip');
+  await setup('warning');
+  await p.click('#tripButton');
+  await p.click('#beforeDrive');
+  assert.match(await p.innerText('#driveResult'),/Review the wind warning/);
+  assert.equal(await p.locator('#readyTime').count(),0);
+  assert.deepEqual(errors,[]);
+  await p.close();
+}
+
+(async()=>{
+  const browser=await chromium.launch({headless:true});
+  try{
+    for(const width of [320,390,768,1366])await check(browser,width);
+    console.log('Departure timing, persistence, warnings and expiration passed at four widths');
+  }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});

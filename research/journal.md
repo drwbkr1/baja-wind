@@ -30,6 +30,16 @@
 
 18. Check how often a later stay still passes when the departure day arrives. Separate changes in the forecast from changes in actual travel assumptions. Count distinct locations, retain watches and keep the winter evaluation untouched.
 
+19. Collect more independent departure cases with measured wind at both ends. The [departure replay](departure_study.md) had moves only within Baja California Sur. Seek northern weather episodes and check how often a gain in remaining hours coincides with an earlier failure on distance or wind before considering a change to the decision rules.
+
+## 2026-12-16 UTC · Stage 54 · How late can we set up?
+
+A saved weekend trip could lose its advantage between noon and 3 PM. Once the travel date starts, [Check before leaving](operations.md#check-before-leaving) now lets you try the first hour free at the destination. Both forecast columns count only whole hours still ahead. Trying a time keeps the original plan, warning checks and deadline intact. A partial day cannot support a new full comparison.
+
+The [autumn replay](departure_study.md) followed 184 Tuesday starts into Friday. Ten proposed moves, one needed review and nine cleared the hours minimum at noon. Seven still cleared it at 3 PM. Only five of the nine had passed the previous full test at noon. The [Python exercise](learning.md#54-what-changed-between-noon-and-3-pm) separates the effect of a forecast change from a later setup.
+
+Reproduced the original decisions for 552 Monday through Wednesday starts. Checked the wind warnings and remaining hours from raw forecasts. Replayed a Friday departure offline at four widths, including a tie and a loss. Tested expired choices, saved setup times, missing hours, warnings, time zones, keyboard focus and persistence. Rechecked the map, nearby controls, later stays and forecast expiry.
+
 ## 2026-12-16 UTC · Stage 53 · Plan for the dates you picked
 
 Selecting Friday through Sunday used to compare nearby drives for the next three dates. [Later stays](operations.md#compare-departure-dates) now carry the selected dates into the home preview and the comparison. Only the selected dates count toward the benefit of driving. Saved moves keep earlier dates at the starting camp for wind checks. Single dates are for browsing. Changes to browsing leave the saved plan in place.

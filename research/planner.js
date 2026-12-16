@@ -853,6 +853,15 @@ const Planner = (W => {
       if(!savedHour&&original.low-original.stay<required&&original.high-original.stay>=required)
         result.originalSetupBy=cutoff(best,original);
       if(outcome==='conditional')result.setupBy=cutoff(updated[1],current);
+      // On the drive date, compare hours at the same setup time under both
+      // forecasts. No full-day verdict, road trial or new plan is implied.
+      if(partial){
+        result.setups=[];
+        for(let hour=first[1];hour<=17;hour++){
+          const saved=count(best,1,hour),latest=count(updated[1],1,hour);
+          result.setups.push({hour,saved,latest});
+        }
+      }
     }
     if(latest&&(p.options.road||trial))result.roadLimit=roadLimit(best,latest.gain);
     if(!partial&&!review&&!misses.length)

@@ -1511,3 +1511,27 @@ print("Changed destinations", row["different"])
 ```
 
 Thirteen starts lost a move and seven gained one. Subtracting gives a net drop of six, while adding gives 20 decisions that flipped. Try `"thu"` in place of `"tue"`. Both windows have the same number of moves. Twelve decisions switched between stay and move and one switched destinations. The two windows share a forecast. They ask about different days.
+
+## 54. What changed between noon and 3 PM?
+
+Imagine a Friday departure. You can either stay or drive. How much of the advantage disappears if setup takes three extra hours? First hold setup at noon and change only the forecast. Then hold the forecast fixed and change only the setup hour.
+
+```python
+import csv
+from pathlib import Path
+
+with Path("research/summary/departure_hours.csv").open(encoding="utf-8") as stream:
+    row = next(r for r in csv.DictReader(stream)
+               if r["week"] == "all" and r["opening"] == "tue")
+
+checked = int(row["checked"])
+noon = int(row["saved_noon"]) - int(row["lost_update"]) + int(row["gained_update"])
+three = noon - int(row["lost_at_15"])
+print("Moves without a warning", checked)
+print("Enough extra hours at noon", noon)
+print("Enough extra hours at 3 PM", three)
+assert noon == int(row["noon"])
+assert three == int(row["kept_at_15"])
+```
+
+Nine moves cleared the three-hour minimum at noon. Two fell short by 3 PM. Switch to `"mon"` for a different pattern. One move lost its advantage on a forecast update and none lost it to the delay. Why does `prior_noon` give a different count? The [previous check](departure_study.md) could still compare full days and distance.

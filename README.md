@@ -6,6 +6,8 @@ The offline atlas compares Daytime and General comfort, accounts for driving and
 
 [Plan a stay](research/operations.md#stable-relocation-plans) · [Check a forecast](research/operations.md#checking-a-saved-forecast) · [Explore the evidence](research/feasibility.md) · [Learn with Python](research/learning.md)
 
+**Stage 54 · How late can we set up?** On departure day, open [Check before leaving](research/operations.md#check-before-leaving) and try a setup time. In [one weekend forecast](research/departure_study.md), moving gained three comfortable hours at noon and none at 3 PM. Trying a time leaves the saved plan unchanged. [Compare the two times in Python](research/learning.md#54-what-changed-between-noon-and-3-pm).
+
 **Stage 53 · Plan for the dates you picked**. Choose a weekend under **Later stays**. The [drive comparison](research/operations.md#compare-departure-dates) uses those dates, and a saved move checks earlier days at your current camp. In [184 Tuesday comparisons](research/window_study.md), using Wednesday–Friday instead of Friday–Sunday changed 20 stay or move decisions. [Explore the counts in Python](research/learning.md#53-how-many-weekend-decisions-changed).
 
 **Stage 52 · Does lower hourly error help choose a drive?** In [two more weeks of station comparisons](research/local_hours.md), the model with the lowest hourly error missed all four clear five-hour gains after noon setup. Raw IFS found three and flagged three trips that fell short. [Try the Python example](research/learning.md#52-which-model-would-you-drive-on). The atlas keeps its current rules.
