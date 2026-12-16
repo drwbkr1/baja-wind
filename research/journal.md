@@ -26,6 +26,16 @@
 
 16. Check the [timing of a sustained lead](lead_study.md) on more distinct trips with verified distances, actual setup times and observations at both camps. Compare an evening lead with usable continuous outdoor stretches. Keep that analysis separate from the held-out winter sample.
 
+17. Test the [local-hours comparison](local_hours.md) on additional independent weather episodes with matched sensing at both ends. Check whether predicted gains remain too small when the preferred direction reverses. Keep the winter sample and reserved location separate.
+
+## 2026-12-16 UTC · Stage 52 · Does an hourly improvement survive the drive?
+
+Recorded the [design](local_hours_design.md) before adding two historical IFS issues. Fit on October reports from the other region and kept local corrections separate. The [results](local_hours.md) cover six stations and four pairs. The speed and time model had the lowest Brier error across 470 complete hours. With noon setup it missed all four definite five-hour gains. Upwind exposure increased error overall. A local correction found all four, flagged one trip that fell short and left one uncertain. Two weather windows give too little evidence to adjust the atlas.
+
+Independently matched 2,160 forecast hours to the source runs and ten-minute station files, checked the fitted equations against individual readings and recomputed all 120 travel scenarios. Confirmed local hours against the atlas in both states. Checked the map, hourly view, saved plans and nearby search offline on phones and desktop. Added a [Python exercise](learning.md#52-which-model-would-you-drive-on) and a synthetic model anyone with NumPy can run. The live comfort settings and relocation policy are unchanged.
+
+The December 15 18 UTC station forecast arrived on manual retry at 01:31 UTC on December 16 after seven incomplete responses. All 51,408 forecast rows matched the nine accepted runs. The observation archive matched 315,393 first reports. No forecast or observation request was due at that check. Unattended scheduling still needs independent verification. The 57-camp atlas uses the complete December 15 12 UTC outlook.
+
 ## 2026-12-16 UTC · Stage 51 · Comfortable hours after driving
 
 The [drive comparison](operations.md#what-is-left-after-the-drive) now puts one-way road km and setup time together with the extra hours. Expand the estimate to see both totals by evening. Unknown setup gets a range when the extremes differ. Full-day scores and departure options remain available on demand. A veto hides the gain, an overlong road can override a positive gain and saving still requires an explicit choice.

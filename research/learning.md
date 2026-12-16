@@ -1448,3 +1448,43 @@ with Path("research/summary/hour_lead.csv").open(encoding="utf-8") as stream:
 ```
 
 Change `"direct"` to `"plus50"` for the assumed detour. A smaller count can mean fewer qualifying drives. Check the denominator before interpreting a difference.
+
+## 52. Which model would you drive on?
+
+Imagine each daylight hour has a 50% chance of meeting your wind limit here and a 70% chance at the next stop. Over five eight-hour days you expect 20 usable hours here. How much do you gain by moving?
+
+```python
+for setup in (9, 12, 15):
+    lost = setup - 9
+    gain = (40 - lost) * 0.70 - 40 * 0.50
+    print(setup, round(gain, 1), gain >= 5)
+```
+
+At noon you gain 5.9 expected hours. At 3 PM you gain 3.8. The same forecast leads to different decisions. To fit a logistic regression on invented observations and run the same calculation with its probabilities, try this optional example with NumPy installed.
+
+```sh
+python research/local_hours.py --demo
+```
+
+Now try the [real station comparison](local_hours.md) with just Python. The Brier score measures how closely each forecast probability matched individual reports. Smaller is better. Sort by it, then check how many of the clear opportunities each model found.
+
+```python
+import csv
+from pathlib import Path
+
+def read_table(name, field, value):
+    path = Path("research/summary") / f"local_hours_{name}.csv"
+    with path.open(encoding="utf-8") as stream:
+        return {r["method"]: r for r in csv.DictReader(stream)
+                if r["period"] == "extension" and r[field] == value
+                and r["issue"] == r["sector"] == r["donors"] == "all"}
+
+skill = read_table("skill", "window", "day")
+trips = read_table("travel", "setup", "12")
+for model in sorted(skill, key=lambda k: float(skill[k]["brier"])):
+    r = trips[model]
+    print(model, skill[model]["brier"], r["met"], "of", r["opportunities"],
+          "found in", r["calls"], "calls")
+```
+
+The first model, `clock`, made zero calls. The last, `local_offset`, found four opportunities in six calls. Check `short` and `unresolved` before counting the other two as mistakes. Change `"12"` to `"9"`. How many opportunities exist now? Which model needs past measurements at both ends of the drive?

@@ -6,6 +6,8 @@ The offline atlas compares Daytime and General comfort, accounts for driving and
 
 [Plan a stay](research/operations.md#stable-relocation-plans) · [Check a forecast](research/operations.md#checking-a-saved-forecast) · [Explore the evidence](research/feasibility.md) · [Learn with Python](research/learning.md)
 
+**Stage 52 · Does lower hourly error help choose a drive?** In [two more weeks of station comparisons](research/local_hours.md), the model with the lowest hourly error missed all four clear five-hour gains after noon setup. Raw IFS found three and flagged three trips that fell short. [Try the Python example](research/learning.md#52-which-model-would-you-drive-on). The atlas keeps its current rules.
+
 **Stage 51 · How much time would the drive buy?** Enter road distance and setup time beside the [comfortable hours comparison](research/operations.md#what-is-left-after-the-drive). Expand the gain to compare running totals by evening. In an [autumn replay](research/lead_study.md), 13 of 27 five-day proposals with noon setup took more than one day to pull ahead. [Explore the timing in Python](research/learning.md#51-when-would-moving-put-us-ahead).
 
 **Stage 50 · When does the forecast need an update?** [Update help](research/operations.md#checking-a-saved-forecast) shows when comparisons will pause in local time. On phones a new preview stays below the saved decision. In the [missed-check replay](research/delay_study.md), 39 of 63 five-day plans with follow-up got another warning before the original windy period. [Count how many covered the same hours](research/learning.md#50-how-much-notice-survives-a-missed-check).

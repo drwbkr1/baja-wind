@@ -1,0 +1,132 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="640" viewBox="0 0 980 640" role="img" aria-labelledby="title desc">
+<title id="title">Hourly forecast error and five-hour gains after noon setup</title>
+<desc id="desc">Of 4 definite gains, the model with the lowest hourly error found 0. Raw IFS found 3. The last two methods require measurements at the target stations.</desc>
+<rect width="980" height="640" fill="#fbfaf5"/>
+<text x="34" y="34" fill="#00685f" font-size="14" font-family="Arial, sans-serif" font-weight="700" text-anchor="start">BAJA WIND     /     STATION REPLAY     /     30 NOV &amp; 7 DEC 2026</text>
+<text x="32" y="77" fill="#123840" font-size="31" font-family="Arial, sans-serif" font-weight="700" text-anchor="start">Does lower hourly error help us choose a drive?</text>
+<text x="34" y="108" fill="#425e62" font-size="17" font-family="Arial, sans-serif" font-weight="400" text-anchor="start">470 complete station hours   ·   16 possible starts   ·   Five days, with the first morning lost to travel</text>
+<text x="34" y="154" fill="#123840" font-size="17" font-family="Arial, sans-serif" font-weight="700" text-anchor="start">Forecast</text>
+<text x="279" y="154" fill="#123840" font-size="17" font-family="Arial, sans-serif" font-weight="700" text-anchor="start">Brier error</text>
+<text x="279" y="176" fill="#425e62" font-size="14" font-family="Arial, sans-serif" font-weight="400" text-anchor="start">Lower is better</text>
+<text x="592" y="154" fill="#123840" font-size="17" font-family="Arial, sans-serif" font-weight="700" text-anchor="start">Gains found</text>
+<text x="592" y="176" fill="#425e62" font-size="14" font-family="Arial, sans-serif" font-weight="400" text-anchor="start">Of 4 definite gains</text>
+<text x="766" y="154" fill="#123840" font-size="17" font-family="Arial, sans-serif" font-weight="700" text-anchor="middle">Calls</text>
+<text x="766" y="176" fill="#425e62" font-size="14" font-family="Arial, sans-serif" font-weight="400" text-anchor="middle">All</text>
+<text x="841" y="154" fill="#123840" font-size="17" font-family="Arial, sans-serif" font-weight="700" text-anchor="middle">Short</text>
+<text x="841" y="176" fill="#425e62" font-size="14" font-family="Arial, sans-serif" font-weight="400" text-anchor="middle">Below 5 h</text>
+<text x="920" y="154" fill="#123840" font-size="17" font-family="Arial, sans-serif" font-weight="700" text-anchor="middle">Open</text>
+<text x="920" y="176" fill="#425e62" font-size="14" font-family="Arial, sans-serif" font-weight="400" text-anchor="middle">Unclear</text>
+<text x="34" y="213" fill="#123840" font-size="17" font-family="Arial, sans-serif" font-weight="400" text-anchor="start">Raw IFS threshold</text>
+<rect x="279" y="202" width="196" height="10" rx="2" fill="#e1e7e4"/>
+<rect x="279" y="202" width="165.14" height="10" rx="2" fill="#425e62"/>
+<text x="546" y="213" fill="#425e62" font-size="17" font-family="Arial, sans-serif" font-weight="700" text-anchor="end">0.211</text>
+<rect x="592" y="199" width="17" height="17" rx="4" fill="#00685f"/>
+<rect x="614" y="199" width="17" height="17" rx="4" fill="#00685f"/>
+<rect x="636" y="199" width="17" height="17" rx="4" fill="#00685f"/>
+<rect x="658" y="199" width="17" height="17" rx="4" fill="#d9e2e0"/>
+<text x="696" y="213" fill="#00685f" font-size="17" font-family="Arial, sans-serif" font-weight="700" text-anchor="start">3</text>
+<text x="766" y="213" fill="#123840" font-size="17" font-family="Arial, sans-serif" font-weight="400" text-anchor="middle">6</text>
+<text x="841" y="213" fill="#963e11" font-size="17" font-family="Arial, sans-serif" font-weight="400" text-anchor="middle">3</text>
+<text x="920" y="213" fill="#123840" font-size="17" font-family="Arial, sans-serif" font-weight="400" text-anchor="middle">0</text>
+<text x="34" y="252" fill="#123840" font-size="17" font-family="Arial, sans-serif" font-weight="400" text-anchor="start">Other region by hour</text>
+<rect x="279" y="241" width="196" height="10" rx="2" fill="#e1e7e4"/>
+<rect x="279" y="241" width="175.39" height="10" rx="2" fill="#425e62"/>
+<text x="546" y="252" fill="#425e62" font-size="17" font-family="Arial, sans-serif" font-weight="700" text-anchor="end">0.224</text>
+<rect x="592" y="238" width="17" height="17" rx="4" fill="#d9e2e0"/>
+<rect x="614" y="238" width="17" height="17" rx="4" fill="#d9e2e0"/>
+<rect x="636" y="238" width="17" height="17" rx="4" fill="#d9e2e0"/>
+<rect x="658" y="238" width="17" height="17" rx="4" fill="#d9e2e0"/>
+<text x="696" y="252" fill="#00685f" font-size="17" font-family="Arial, sans-serif" font-weight="700" text-anchor="start">0</text>
+<text x="766" y="252" fill="#123840" font-size="17" font-family="Arial, sans-serif" font-weight="400" text-anchor="middle">0</text>
+<text x="841" y="252" fill="#123840" font-size="17" font-family="Arial, sans-serif" font-weight="400" text-anchor="middle">0</text>
+<text x="920" y="252" fill="#123840" font-size="17" font-family="Arial, sans-serif" font-weight="400" text-anchor="middle">0</text>
+<text x="34" y="291" fill="#123840" font-size="17" font-family="Arial, sans-serif" font-weight="400" text-anchor="start">Speed</text>
+<rect x="279" y="280" width="196" height="10" rx="2" fill="#e1e7e4"/>
+<rect x="279" y="280" width="133.18" height="10" rx="2" fill="#425e62"/>
+<text x="546" y="291" fill="#425e62" font-size="17" font-family="Arial, sans-serif" font-weight="700" text-anchor="end">0.170</text>
+<rect x="592" y="277" width="17" height="17" rx="4" fill="#00685f"/>
+<rect x="614" y="277" width="17" height="17" rx="4" fill="#d9e2e0"/>
+<rect x="636" y="277" width="17" height="17" rx="4" fill="#d9e2e0"/>
+<rect x="658" y="277" width="17" height="17" rx="4" fill="#d9e2e0"/>
+<text x="696" y="291" fill="#00685f" font-size="17" font-family="Arial, sans-serif" font-weight="700" text-anchor="start">1</text>
+<text x="766" y="291" fill="#123840" font-size="17" font-family="Arial, sans-serif" font-weight="400" text-anchor="middle">1</text>
+<text x="841" y="291" fill="#123840" font-size="17" font-family="Arial, sans-serif" font-weight="400" text-anchor="middle">0</text>
+<text x="920" y="291" fill="#123840" font-size="17" font-family="Arial, sans-serif" font-weight="400" text-anchor="middle">0</text>
+<rect x="20" y="305" width="940" height="37" rx="6" fill="#ddf1e7"/>
+<text x="34" y="330" fill="#123840" font-size="17" font-family="Arial, sans-serif" font-weight="700" text-anchor="start">Speed + time</text>
+<rect x="279" y="319" width="196" height="10" rx="2" fill="#e1e7e4"/>
+<rect x="279" y="319" width="132.02" height="10" rx="2" fill="#00685f"/>
+<text x="546" y="330" fill="#00685f" font-size="17" font-family="Arial, sans-serif" font-weight="700" text-anchor="end">0.168</text>
+<rect x="592" y="316" width="17" height="17" rx="4" fill="#d9e2e0"/>
+<rect x="614" y="316" width="17" height="17" rx="4" fill="#d9e2e0"/>
+<rect x="636" y="316" width="17" height="17" rx="4" fill="#d9e2e0"/>
+<rect x="658" y="316" width="17" height="17" rx="4" fill="#d9e2e0"/>
+<text x="696" y="330" fill="#00685f" font-size="17" font-family="Arial, sans-serif" font-weight="700" text-anchor="start">0</text>
+<text x="766" y="330" fill="#123840" font-size="17" font-family="Arial, sans-serif" font-weight="400" text-anchor="middle">0</text>
+<text x="841" y="330" fill="#123840" font-size="17" font-family="Arial, sans-serif" font-weight="400" text-anchor="middle">0</text>
+<text x="920" y="330" fill="#123840" font-size="17" font-family="Arial, sans-serif" font-weight="400" text-anchor="middle">0</text>
+<text x="34" y="369" fill="#123840" font-size="17" font-family="Arial, sans-serif" font-weight="400" text-anchor="start">Add wind direction</text>
+<rect x="279" y="358" width="196" height="10" rx="2" fill="#e1e7e4"/>
+<rect x="279" y="358" width="138.91" height="10" rx="2" fill="#425e62"/>
+<text x="546" y="369" fill="#425e62" font-size="17" font-family="Arial, sans-serif" font-weight="700" text-anchor="end">0.177</text>
+<rect x="592" y="355" width="17" height="17" rx="4" fill="#00685f"/>
+<rect x="614" y="355" width="17" height="17" rx="4" fill="#d9e2e0"/>
+<rect x="636" y="355" width="17" height="17" rx="4" fill="#d9e2e0"/>
+<rect x="658" y="355" width="17" height="17" rx="4" fill="#d9e2e0"/>
+<text x="696" y="369" fill="#00685f" font-size="17" font-family="Arial, sans-serif" font-weight="700" text-anchor="start">1</text>
+<text x="766" y="369" fill="#123840" font-size="17" font-family="Arial, sans-serif" font-weight="400" text-anchor="middle">2</text>
+<text x="841" y="369" fill="#963e11" font-size="17" font-family="Arial, sans-serif" font-weight="400" text-anchor="middle">1</text>
+<text x="920" y="369" fill="#123840" font-size="17" font-family="Arial, sans-serif" font-weight="400" text-anchor="middle">0</text>
+<text x="34" y="408" fill="#123840" font-size="17" font-family="Arial, sans-serif" font-weight="400" text-anchor="start">Add upwind exposure</text>
+<rect x="279" y="397" width="196" height="10" rx="2" fill="#e1e7e4"/>
+<rect x="279" y="397" width="156.45" height="10" rx="2" fill="#425e62"/>
+<text x="546" y="408" fill="#425e62" font-size="17" font-family="Arial, sans-serif" font-weight="700" text-anchor="end">0.200</text>
+<rect x="592" y="394" width="17" height="17" rx="4" fill="#d9e2e0"/>
+<rect x="614" y="394" width="17" height="17" rx="4" fill="#d9e2e0"/>
+<rect x="636" y="394" width="17" height="17" rx="4" fill="#d9e2e0"/>
+<rect x="658" y="394" width="17" height="17" rx="4" fill="#d9e2e0"/>
+<text x="696" y="408" fill="#00685f" font-size="17" font-family="Arial, sans-serif" font-weight="700" text-anchor="start">0</text>
+<text x="766" y="408" fill="#123840" font-size="17" font-family="Arial, sans-serif" font-weight="400" text-anchor="middle">2</text>
+<text x="841" y="408" fill="#963e11" font-size="17" font-family="Arial, sans-serif" font-weight="400" text-anchor="middle">2</text>
+<text x="920" y="408" fill="#123840" font-size="17" font-family="Arial, sans-serif" font-weight="400" text-anchor="middle">0</text>
+<text x="34" y="447" fill="#123840" font-size="17" font-family="Arial, sans-serif" font-weight="400" text-anchor="start">Reverse exposure</text>
+<rect x="279" y="436" width="196" height="10" rx="2" fill="#e1e7e4"/>
+<rect x="279" y="436" width="136.22" height="10" rx="2" fill="#425e62"/>
+<text x="546" y="447" fill="#425e62" font-size="17" font-family="Arial, sans-serif" font-weight="700" text-anchor="end">0.174</text>
+<rect x="592" y="433" width="17" height="17" rx="4" fill="#00685f"/>
+<rect x="614" y="433" width="17" height="17" rx="4" fill="#d9e2e0"/>
+<rect x="636" y="433" width="17" height="17" rx="4" fill="#d9e2e0"/>
+<rect x="658" y="433" width="17" height="17" rx="4" fill="#d9e2e0"/>
+<text x="696" y="447" fill="#00685f" font-size="17" font-family="Arial, sans-serif" font-weight="700" text-anchor="start">1</text>
+<text x="766" y="447" fill="#123840" font-size="17" font-family="Arial, sans-serif" font-weight="400" text-anchor="middle">3</text>
+<text x="841" y="447" fill="#963e11" font-size="17" font-family="Arial, sans-serif" font-weight="400" text-anchor="middle">2</text>
+<text x="920" y="447" fill="#123840" font-size="17" font-family="Arial, sans-serif" font-weight="400" text-anchor="middle">0</text>
+<text x="34" y="475" fill="#963e11" font-size="12" font-family="Arial, sans-serif" font-weight="700" text-anchor="start">WITH LOCAL TRAINING DATA</text>
+<text x="34" y="506" fill="#123840" font-size="17" font-family="Arial, sans-serif" font-weight="400" text-anchor="start">Local rate by hour</text>
+<rect x="279" y="495" width="196" height="10" rx="2" fill="#e1e7e4"/>
+<rect x="279" y="495" width="171.23" height="10" rx="2" fill="#425e62"/>
+<text x="546" y="506" fill="#425e62" font-size="17" font-family="Arial, sans-serif" font-weight="700" text-anchor="end">0.218</text>
+<rect x="592" y="492" width="17" height="17" rx="4" fill="#00685f"/>
+<rect x="614" y="492" width="17" height="17" rx="4" fill="#d9e2e0"/>
+<rect x="636" y="492" width="17" height="17" rx="4" fill="#d9e2e0"/>
+<rect x="658" y="492" width="17" height="17" rx="4" fill="#d9e2e0"/>
+<text x="696" y="506" fill="#00685f" font-size="17" font-family="Arial, sans-serif" font-weight="700" text-anchor="start">1</text>
+<text x="766" y="506" fill="#123840" font-size="17" font-family="Arial, sans-serif" font-weight="400" text-anchor="middle">4</text>
+<text x="841" y="506" fill="#963e11" font-size="17" font-family="Arial, sans-serif" font-weight="400" text-anchor="middle">2</text>
+<text x="920" y="506" fill="#123840" font-size="17" font-family="Arial, sans-serif" font-weight="400" text-anchor="middle">1</text>
+<text x="34" y="545" fill="#123840" font-size="17" font-family="Arial, sans-serif" font-weight="400" text-anchor="start">Local speed offset</text>
+<rect x="279" y="534" width="196" height="10" rx="2" fill="#e1e7e4"/>
+<rect x="279" y="534" width="177.93" height="10" rx="2" fill="#425e62"/>
+<text x="546" y="545" fill="#425e62" font-size="17" font-family="Arial, sans-serif" font-weight="700" text-anchor="end">0.227</text>
+<rect x="592" y="531" width="17" height="17" rx="4" fill="#00685f"/>
+<rect x="614" y="531" width="17" height="17" rx="4" fill="#00685f"/>
+<rect x="636" y="531" width="17" height="17" rx="4" fill="#00685f"/>
+<rect x="658" y="531" width="17" height="17" rx="4" fill="#00685f"/>
+<text x="696" y="545" fill="#00685f" font-size="17" font-family="Arial, sans-serif" font-weight="700" text-anchor="start">4</text>
+<text x="766" y="545" fill="#123840" font-size="17" font-family="Arial, sans-serif" font-weight="400" text-anchor="middle">6</text>
+<text x="841" y="545" fill="#963e11" font-size="17" font-family="Arial, sans-serif" font-weight="400" text-anchor="middle">1</text>
+<text x="920" y="545" fill="#123840" font-size="17" font-family="Arial, sans-serif" font-weight="400" text-anchor="middle">1</text>
+<rect x="34" y="568" width="912" height="1" rx="0" fill="#c5d2cd"/>
+<text x="34" y="596" fill="#123840" font-size="16" font-family="Arial, sans-serif" font-weight="400" text-anchor="start">A call predicts at least five extra hours at or below 9 mph after setup. Missing reports can leave a call open.</text>
+<text x="34" y="620" fill="#425e62" font-size="15" font-family="Arial, sans-serif" font-weight="400" text-anchor="start">Two related sets of station comparisons. No gusts, route limits or campsite observations.</text>
+</svg>
