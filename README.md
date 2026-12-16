@@ -6,6 +6,8 @@ The offline atlas compares Daytime and General comfort, accounts for driving and
 
 [Plan a stay](research/operations.md#stable-relocation-plans) · [Check a forecast](research/operations.md#checking-a-saved-forecast) · [Explore the evidence](research/feasibility.md) · [Learn with Python](research/learning.md)
 
+**Stage 57 · Is there another beach nearby?** The atlas now includes one more reported free beach and two paid backups. [Local maps](research/operations.md#roads-near-a-camp) flag pins with only tracks or no mapped roads nearby. [See which searches improved](research/beach_change.md) or [try the counts in Python](research/learning.md#57-which-searches-gained-a-first-alternative).
+
 **Stage 56 · What could a portable weather station add?** In a [five-week replay](research/sensor.md), correcting only the starting camp found six of nine three-hour gains. The forecast alone found two. All five newly detected gains came from one starting station. [Compare calls and misses in Python](research/learning.md#56-would-a-sensor-help-us-stay-put). The atlas keeps its current forecasts.
 
 **Stage 55 · Match the list to the map**. Choose [Highest score](research/operations.md#top-wind-picks) to see numbered picks first within each tied score. Locations marked **Short stop**, **Ask host** or **On hold** remain searchable. [Try the tie in Python](research/learning.md#55-why-did-two-100s-sort-differently).
@@ -103,7 +105,7 @@ The offline atlas compares Daytime and General comfort, accounts for driving and
 
 ## Using the atlas
 
-The private atlas has 57 locations, including 27 planning candidates and 14 free beach leads. One operator lists camping as free and 13 leads rely on visitor reports. Only one of the 14 has a site pin. The other pins identify areas where the overnight van space still needs confirmation.
+The private atlas has 60 locations, including 30 planning candidates and 16 free beach leads. One operator lists camping as free and 15 leads rely on visitor reports. Only one of the 16 has a site pin. The other pins identify areas where the overnight van space still needs confirmation.
 
 **Can the van get there?** Open a location to check its pin type and access notes. Check the approach and overnight evidence before entering a road distance. If details change after you save a plan, [Review plan](research/operations.md#when-to-review) shows what changed at each affected camp. Wind warnings remain visible during an access review.
 

@@ -17,6 +17,8 @@ The first command stores a private geometry report under `data/experiments/appro
 
 The [pin study](approaches.md) explains the geometric checks and limitations. The [viewer](local-map.js) shows mapped road surface tags, with a separate symbol for tracks. It never draws a route between pins. See [roads near a camp](operations.md#roads-near-a-camp) to inspect an approach. Keep the maps and input records private. Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL 1.0, via [OpenStreetMap France](https://download.openstreetmap.fr/).
 
+Local maps now flag pins with only tracks or no road lines within 250 m. See the [distance calculation and coverage counts](beach_change.md). This display check uses the simplified lines at both zoom levels. It leaves the separate detour calculation unchanged.
+
 ## Detour cautions
 
 The optional [builder](detour_layer.py) compares the original directed screen and an optimistic [shortcut graph](detour.py) on the same verified state files as the displayed roads. Use the [private Pyosmium environment](#reproduce-privately) with the current campsite roster after building the roads layer. Replace the directory argument with the folder containing the two PBF files and their receipts.

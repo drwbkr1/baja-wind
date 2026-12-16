@@ -1579,3 +1579,28 @@ print("Extra hours per start", round(float(change["delta_low"]), 2),
 ```
 
 Neither found a three-hour gain. The newer forecast alone suggested leaving four times and every one lost time. The adjustment suggested leaving once. The benefit came from avoiding three losses. Try `"CABOPULMO"` and then `"SAN_FELIPE"`. Look at `drop_met` to find a worthwhile move the adjustment would have missed. A shortfall means less than three extra hours. Some shortfalls still offer a small gain.
+
+## 57. Which searches gained a first alternative?
+
+The [beach audit](beach_change.md) added three camps. How many trips could now start with a choice that was missing before? Run this at the project root. A different forecast point gives us another forecast to compare. It might be windier.
+
+```python
+import csv
+from pathlib import Path
+
+with Path("research/summary/beach_change.csv").open(encoding="utf8") as stream:
+    rows = list(csv.DictReader(stream))
+
+for row in rows:
+    if row["region"] != "all" or row["km"] != "100":
+        continue
+    first = int(row["other_after"]) - int(row["other_before"])
+    extra = int(row["more_points"])
+    missing = int(row["current_starts"]) - int(row["current_other"])
+    print(row["fees"], "gained options", extra, "first alternative", first,
+          "still missing across all current starts", missing)
+```
+
+Two of the original 27 starts gained free options. Both already had a different forecast point to compare. Subtraction counts first alternatives here because we checked that every old record and forecast stayed in place. If we also removed camps, a gain in one search could hide a loss in another. The last column answers a separate question about all 30 starts.
+
+Change `"100"` to `"25"`. Which fee setting now helps two previously unserved starts? Try `"BC_Gulf"` instead of `"all"` to locate the change.

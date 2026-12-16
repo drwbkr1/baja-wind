@@ -6,6 +6,24 @@ const LocalMap=(()=>{
     return now&&layers.approaches?.[s.id]&&(!s.pin||
       (s.pin===[now.state,now.lat,now.lon].join(',')&&s.precision===now.precision));
   }
+  // Use the same 250 m scale as the close-up ruler, independent of zoom.
+  // The closest point can lie between two vertices outside that radius.
+  function coverage(lines){
+    let track=false;
+    for(const [kind,,pts] of lines){
+      if(kind==='shore')continue;
+      for(let i=1;i<pts.length;i++){
+        const [x,y]=pts[i-1],dx=pts[i][0]-x,dy=pts[i][1]-y;
+        const length2=dx*dx+dy*dy;
+        if(!length2)continue;
+        const t=Math.min(1,Math.max(0,-(x*dx+y*dy)/length2));
+        if(Math.hypot(x+t*dx,y+t*dy)>250)continue;
+        if(kind!=='track')return 'road';
+        track=true;
+      }
+    }
+    return track?'track':'none';
+  }
   function artwork(s,km){
     const tile=layers.approaches[s.id],scale=400/(km*1000);
     const groups={paved:[],unpaved:[],unknown:[],track:[],shore:[]},labels=[],occupied=[];
@@ -68,7 +86,10 @@ const LocalMap=(()=>{
       '<rect x="-193" y="102" width="116" height="28" rx="4" fill="#fffef8" fill-opacity=".92"/>'+
       '<path d="M-185 119v5h100v-5M-135 119v5" fill="none" stroke="#174842" stroke-width="2"/>'+
       '<text x="-135" y="116">'+(km===1?'250 m':'1 km')+'</text></g></svg>';
+    const near=coverage(tile.lines);
+    const note=near==='road'?'':near==='track'?'Only tracks shown':'No roads or tracks shown';
     return '<div class="pin-caption"><b>'+esc(s.name)+'</b> · '+name+'</div>'+map+
+      (note?'<div class="pin-gap">'+note+' within 250 m of this pin.</div>':'')+
       '<div class="pin-key">'+(count?
         ((groups.paved.length?'<span>Paved</span>':'')+
          (groups.unpaved.length?'<span class="unpaved">Unpaved</span>':'')+
@@ -88,7 +109,7 @@ const LocalMap=(()=>{
       '<div class="pin-art" aria-live="polite">'+artwork(find(camp.id),4)+'</div></div>';
     return origin?'<details class="map-check"><summary>Local roads at both camps</summary>'+content+'</details>':content;
   }
-  document.addEventListener('click',event=>{
+  if(typeof document!=='undefined')document.addEventListener('click',event=>{
     const btn=event.target.closest('.pin-controls button');
     if(!btn)return;
     const root=btn.closest('.pin-map');
@@ -97,5 +118,6 @@ const LocalMap=(()=>{
     for(const sibling of btn.parentNode.children)sibling.setAttribute('aria-pressed',String(sibling===btn));
     root.querySelector('.pin-art').innerHTML=artwork(find(root.dataset.place),Number(root.dataset.width));
   });
-  return {view};
+  return {view,coverage};
 })();
+if(typeof module!=='undefined'&&module.exports)module.exports=LocalMap;

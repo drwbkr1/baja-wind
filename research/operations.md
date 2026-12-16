@@ -276,6 +276,8 @@ Open **See more → Campsite details** to view the roads near a pin. In the driv
 
 The **4 km** and **1 km** buttons set the width. North is up. The dashed ring marks an approximate area, and the pointed marker identifies a site pin. Neither locates a verified van entrance. The legend distinguishes paved, unpaved and unknown road surfaces from tracks. A track keeps its own symbol regardless of surface. Lines show selected OpenStreetMap features as of the date beneath the map. Confirm access and current conditions separately.
 
+**Only tracks shown** or **No roads or tracks shown** describes what the offline map contains within 250 m of the pin. Zooming out leaves that distance unchanged. For an area pin, the entrance could be elsewhere. A road near the pin still needs an access check. See the [coverage audit](beach_change.md).
+
 If a view has no roads, try the wider scale. Missing lines can result from incomplete mapping or filtering. If the [optional local layer](roads.md#local-maps) is missing or incompatible with this copy, campsite notes and the distance field remain available. The [pin sensitivity study](approaches.md) explains why the atlas keeps the original point.
 
 ### Check the road distance

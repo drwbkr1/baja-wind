@@ -2,6 +2,24 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const Wind = require('./wind.js');
+const LocalMap = require('./local-map.js');
+test('local road information distinguishes a mapped track, a road and a gap at either zoom',()=>{
+  const line=(kind,x,y,u,v)=>[kind,'',[[x,y],[u,v]]];
+  const track=line('track',-380,-100,500,-100);
+  const coast=line('shore',-2000,1,2000,1);
+  const missed=line('paved',1,251,1,500);
+  assert.equal(LocalMap.coverage([]),'none');
+  assert.equal(LocalMap.coverage([coast,missed]),'none');
+  assert.equal(LocalMap.coverage([coast,missed,track]),'track');
+  for(const kind of ['paved','unpaved','unknown']){
+    const tangent=line(kind,-900,250,600,250);
+    assert.equal(LocalMap.coverage([track,tangent]),'road');
+    assert.equal(LocalMap.coverage([tangent,track]),'road');
+    assert.equal(LocalMap.coverage([line(kind,150,200,160,200)]),'road');
+    assert.equal(LocalMap.coverage([line(kind,151,200,160,200)]),'none');
+    assert.equal(LocalMap.coverage([line(kind,0,0,0,0)]),'none');
+  }
+});
 test('the same forecast expires on each Baja clock even if the device is elsewhere',()=>{
   const cutoff=Date.parse('2026-12-16T12:00:00Z');
   assert.equal(Wind.localCutoff(cutoff,'BC'),'Dec 16 at 4 AM BC');

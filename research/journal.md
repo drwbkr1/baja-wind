@@ -9,7 +9,7 @@
 5. Collect more independent weather episodes and locations before calibrating the atlas wind examples. The autumn replay had just two changes in which station was calmer. Seek cases with larger changes and simultaneous measurements, then compare comfortable hours after travel against staying.
 6. The [road comparison](road_choices.md) found no starting camp with mapped distances to two wind-qualified alternatives in the replay. Prioritize verifying two entrances and both drives from one origin. Compare the [paired tests](trip_trial.md) with actual setup times and simultaneous wind observations at both camps. Test [setup cutoffs](stability.md#when-does-a-move-depend-on-early-setup) on more weather events. Keep unverified routes out of operational recommendations.
 7. Verify what each station's wind and gust reports represent before extending the [sampling study](sampling.md) to comfort. Keep individual reports and score both the ranking and the size of the advantage. Evaluate the effect of shared weather and of losing southern observations.
-8. The [current roster](nearby.md) supports two northern searches with multiple free beach forecast points at 100 km. They overlap. Prioritize new observations spanning distinct points and credible options on the northern Gulf. Recheck [weekend rankings](local_picks.md) with the same access evidence and comparable dates before attributing a difference to forecast skill.
+8. The [earlier roster](nearby.md) supported two northern searches with multiple free beach forecast points at 100 km. They overlap. Prioritize new observations spanning distinct points and credible options on the northern Gulf. Recheck [weekend rankings](local_picks.md) with the same access evidence and comparable dates before attributing a difference to forecast skill.
 9. Check whether station-specific improvements in [wind timing](spells.md) survive a longer independent period. Separate prediction of an event from prediction of its start. Keep exact arrival-time claims and automatic warnings out of the comparison until they have support.
 
 10. Check real one-way distances for the repeated [shortcut disagreements](shortcuts.md) and five-day detour cases. Keep track of entrance location, direction of travel and trip date. Test for missed detours on a comparison sample without warnings before changing any decisions.
@@ -33,6 +33,14 @@
 19. Collect more independent departure cases with measured wind at both ends. The [departure replay](departure_study.md) had moves only within Baja California Sur. Seek northern weather episodes and check how often a gain in remaining hours coincides with an earlier failure on distance or wind before considering a change to the decision rules.
 
 20. Test [recent local errors](sensor.md) on new weather and other starting locations. Preserve the original forecast and record the time, exposure and height of any field measurement. Test whether the adjustment beats a rule that uses the origin's history alone, especially when the usual order reverses. Leave the winter study and its reserved locations separate.
+
+21. Focus the next search on the seven northern starts without a different free beach forecast point within 100 km. Look for current overnight fee evidence and vehicle entrances. Recheck [coverage](beach_change.md) at 25 km and 100 km with the same starts.
+
+## 2026-12-16 UTC · Stage 57 · Which searches gained a beach?
+
+Added three Gulf beach leads to the private roster and rebuilt both local road layers and the seven-day atlas. The [coverage audit](beach_change.md) compares the original 27 starting camps first. Both northern Gulf starts gained a paid option on a different forecast point within 25 km. The additional free lead gave two southern searches a third free forecast point within 100 km. No previously unserved search gained its first free alternative at that distance.
+
+The [local map](operations.md#roads-near-a-camp) flags the eleven planning candidates with tracks alone or no mapped roads within 250 m. Checked both zoom levels, both ends of saved drives, offline layouts at six sizes and all hourly values against the source receipts. The 57 earlier records and forecasts matched. Browser searches reproduced all 48 aggregate rows. [Lesson 57](learning.md#57-which-searches-gained-a-first-alternative) separates extra options from first alternatives. Fee preferences, scoring and saved decisions keep their existing rules.
 
 ## 2026-12-16 UTC · Stage 56 · What could two days of local readings add?
 

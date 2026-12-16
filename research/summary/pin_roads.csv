@@ -1,0 +1,5 @@
+group,pins,road,track_only,no_line
+all,60,41,4,15
+eligible,30,19,3,8
+beach,25,14,3,8
+free_beach,16,6,3,7
