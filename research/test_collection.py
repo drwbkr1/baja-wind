@@ -88,7 +88,9 @@ class Sites(unittest.TestCase):
         sites.validate(row)
         sites.validate(row | dict(forecast_point="rounded"))
         sites.validate(row | dict(shore="beach"))
+        sites.validate(row | dict(access_alert="Confirm the gate before driving."))
         for change in [dict(forecast_point="exact"),dict(state="bc"),dict(shore="Gulf"),
+                       dict(access_alert="A"*91),dict(access_alert="A\nB"),dict(access_alert=None),
                        dict(precision="exact"),dict(lon="31",lat="-115"),dict(fee_status="free"),
                        dict(source_url=""),dict(check_url="file:///invalid"),dict(overnight_evidence="")]:
             with self.assertRaises(ValueError):

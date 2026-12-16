@@ -10,7 +10,9 @@ const Planner = (W => {
   const pin = s => [s.state,s.lat,s.lon].join(',');
   const accessFields = ['access_notes','overnight_evidence','fee_detail'];
   const evidenceFields = [...accessFields,'source_date','checked_on','source_url','check_url'];
-  const evidence = s=>Object.fromEntries(evidenceFields.map(k=>[k,String(s[k]??'')]));
+  // Earlier snapshots lack access_alert. Keep it optional without changing the v1 record.
+  const evidence = s=>({...Object.fromEntries(evidenceFields.map(k=>[k,String(s[k]??'')])),
+    ...(s.access_alert?{access_alert:s.access_alert}:{})});
   const text = value=>String(value??'').trim().replace(/\s+/g,' ');
   const issueError = reason => ({kind:'unavailable',reason});
   const calendar = grid=>grid.extraDate?[...grid.days,grid.extraDate]:grid.days;
@@ -434,6 +436,7 @@ const Planner = (W => {
        JSON.stringify(s.firstComfort)===JSON.stringify(s.daily[start].slots)&&
        s.hours===totals(s.daily.slice(start)).hours))return false;
     if(!legacy&&!records.every(s=>s.evidence&&typeof s.evidence==='object'&&!Array.isArray(s.evidence)&&
+        (s.evidence.access_alert===undefined||typeof s.evidence.access_alert==='string'&&s.evidence.access_alert.length<=90)&&
         evidenceFields.every(k=>typeof s.evidence[k]==='string')&&validSlots(s.firstComfort)&&
         s.firstComfort.length===s.daily[start].hours))return false;
     if(drive!==undefined){
@@ -564,7 +567,7 @@ const Planner = (W => {
       if(s.coast!==saved.coast)fields.push('coast');
       if(s.fee_status!==saved.fee)fields.push('fee');
       if(id!==plan.home.id&&plan.options.scope==='beach'&&s.shore!=='beach')fields.push('shore');
-      if(saved.evidence)for(const k of accessFields)
+      if(saved.evidence)for(const k of ['access_alert',...accessFields])
         if(text(saved.evidence[k])!==text(s[k]))fields.push(k);
       if(fields.length)changes.push({id,fields});
     }

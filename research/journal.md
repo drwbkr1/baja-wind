@@ -40,6 +40,14 @@
 
 23. Prioritize a verified overnight entrance at the destination shared by four [opposite-coast comparisons](rnc.md). Seek measured road distances and surface notes for the three drives sensitive to unpaved roads and for a local comparison. Check recent conditions separately from the annual map. Keep automatic routing and inferred travel times out of the planner.
 
+24. Verify the actual overnight entrance and booking procedure with the operator before changing the area pin. The [three references](entry.md) were insufficient. Seek dated on-site evidence for another destination and test whether an approach confirmed for a van also leads to the forecast location. Keep the original references for replay.
+
+## 2026-12-16 UTC · Stage 60 · What if the entrance is unclear?
+
+An [access alert](operations.md#access-alerts) now opens beside the driving fields and from the expanded camp row. The first alert covers conflicting links and unclear overnight arrangements. The operator advertises free camping, but the documents do not identify a van space. Kept the existing area pin, weather requests, fee category and ranking rules. The previous build was reproduced byte for byte. At six widths, a move saved there prompted an access review in the updated atlas without changing the stored decision. A new plan retained its alert through road edits, reload and a trial.
+
+In the [paired road replay](entry.md), all four initial five-day comparisons agreed across the three references wherever all three supplied a length. Across all stay windows, one comparison split under the 3 km assumption with unpaved links limited to the approaches. It disappeared when rounding changed. Reproduced 108 outcomes on the reversed graph. [Lesson 60](learning.md#60-what-changes-when-the-pin-moves) checks the difference between missing distances and disagreement.
+
 ## 2026-12-16 UTC · Stage 59 · Does a wind pick depend on an unpaved road?
 
 **Check the crossing** now appears on a Gulf–Pacific wind choice when only the existing OSM shortcut test supplies a length and it fits the cutoff. In the 32 qualifying wider comparisons the new notice appeared 31 times. One kept the stronger detour warning. Verified the one-kilometre transition from moving to staying, the draft veto, an unchanged saved plan, map fallback, cutoff and six offline viewport widths.

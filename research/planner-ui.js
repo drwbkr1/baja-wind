@@ -293,7 +293,13 @@ const tripPlanner=(()=>{
       '<div class="trip-metrics"><span class="daytime"><b>'+Wind.num(s.daytime)+'</b>Daytime</span>'+
       '<span class="general"><b>'+Wind.num(s.general)+'</b>General</span><span><b>'+s.hours+'<small> / '+Planner.remaining(p)*8+'</small></b>Hours at 80+</span></div></div>';
   }
-  function evidence(s,origin){
+  function accessCheck(s){
+    const e=s.evidence;
+    if(!e?.access_alert)return '';
+    return '<details class="access-check"><summary>'+esc(e.access_alert)+'</summary>'+
+      '<strong>'+esc(s.name)+'</strong><p>'+esc(e.access_notes)+'</p></details>';
+  }
+  function evidence(s,origin,editing=false){
     const e=s.evidence;
     if(!e)return '<small>This older plan has no saved access notes. Check the current site record.</small>';
     const urls=[e.source_url,...e.check_url.split('|')];
@@ -306,7 +312,8 @@ const tripPlanner=(()=>{
     }).filter(Boolean);
     return '<div class="camp-notes"><strong>Access · '+esc(s.name)+'</strong>'+
       (s.precision==='area'?'<p class="area-warning">Area pin only. Confirm the van entrance and overnight parking separately.</p>':'')+
-      '<p>'+esc(e.access_notes)+'</p>'+LocalMap.view(s,origin)+
+      (editing&&e.access_alert?'':(e.access_alert?'<p class="area-warning">'+esc(e.access_alert)+'</p>':'')+
+        '<p>'+esc(e.access_notes)+'</p>')+LocalMap.view(s,origin)+
       '<details><summary>Overnight evidence &amp; fees · '+esc(e.source_date)+'</summary>'+
       '<p>'+esc(e.overnight_evidence)+'</p><p>'+esc(e.fee_detail)+'</p>'+
       '<p>Sources checked '+esc(e.checked_on)+' · '+links.join(' · ')+'</p></details></div>';
@@ -349,6 +356,7 @@ const tripPlanner=(()=>{
       '<select id="settledBy" aria-describedby="setupHint"><option value="">Unknown</option>'+setupTimes()+'</select></label></div>'+
       '<small id="setupHint">Use the first full hour free at the destination, local time.</small>'+
       '<div id="roadNote"></div><p id="roadError" role="alert" hidden></p>'+
+      accessCheck(p.alternatives[0])+
       '<label class="skip-drive"><input type="checkbox" id="skipDrive">Rule out this drive</label></div>';
   }
   function savedRoad(p){
@@ -539,7 +547,9 @@ const tripPlanner=(()=>{
         '<b>'+(n>1?'Leading camp · ':'')+esc(a.name)+'</b>'+
         '<span>'+esc(fee(a))+' · '+direct+' direct · '+esc(coast)+
         (opposite?' <strong class="crossing">(opposite coast)</strong>':'')+'</span>'+
-        '<span class="offer-status">'+status+'</span></span></button>';
+        '<span class="offer-status">'+status+'</span>'+
+        (a.evidence?.access_alert?'<span class="area-warning">'+esc(a.evidence.access_alert)+'</span>':'')+
+        '</span></button>';
     };
     $('tripChoice').insertAdjacentHTML('beforeend','<div class="more-camps"><strong>Compare on the same dates</strong>'+
       offers.map(row).join('')+'</div>');
@@ -592,7 +602,7 @@ const tripPlanner=(()=>{
     choose(s,true);seeMore(panel);
   }
   function changedCamps(p,changes){
-    const labels={access_notes:'Access',fee_detail:'Fee notes',overnight_evidence:'Overnight evidence'};
+    const labels={access_notes:'Access',access_alert:'Access alert',fee_detail:'Fee notes',overnight_evidence:'Overnight evidence'};
     return (changes||[]).map(({id,fields})=>{
       const saved=id===p.home.id?p.home:p.alternatives[0],s=byId(id);
       const heading='<strong>'+esc(saved.name)+'</strong>';
@@ -606,10 +616,12 @@ const tripPlanner=(()=>{
         fee:'Fee changed from “'+fee(saved)+'” to “'+fees[s.fee_status][0]+'”.',
         shore:'Beachside camping is no longer listed.'
       };
-      const items=fields.map(k=>labels[k]?
-        '<div class="access-field"><b>'+labels[k]+'</b><p>'+esc(s[k])+'</p>'+
-        '<details><summary>When saved</summary>'+esc(saved.evidence[k]||'No note recorded.')+'</details></div>':
-        '<p>'+esc(facts[k])+'</p>').join('');
+      const items=fields.map(k=>{
+        if(!labels[k])return '<p>'+esc(facts[k])+'</p>';
+        const old=saved.evidence[k];
+        return '<div class="access-field"><b>'+labels[k]+'</b><p>'+esc(s[k]||'Alert removed. Check current access notes.')+'</p>'+
+          (old?'<details><summary>When saved</summary>'+esc(old)+'</details>':'')+'</div>';
+      }).join('');
       return '<section class="access-update">'+heading+items+
         (fields.includes('eligibility')&&!fields.includes('access_notes')?'<p>'+esc(s.access_notes)+'</p>':'')+
         '<div class="trip-row"><small>Sources checked '+esc(s.checked_on)+'</small>'+
@@ -632,6 +644,7 @@ const tripPlanner=(()=>{
         '<small id="trialHint">Optional estimates · Destination time. Leave blank to use saved details. Your plan stays unchanged.</small>'+
         '<small id="trialError" role="alert" hidden></small>':'<small>Saved comfort settings · '+
           (km?km+' km by road':'Road distance unknown')+'</small>')+
+      accessCheck(p.alternatives[0])+
       '<div class="trip-row drive-actions"><button class="main-action" id="beforeDrive" aria-controls="driveResult">Check before leaving</button>'+
       (trial?'<button id="resetTrial" hidden>Clear estimates</button>':'')+'</div>'+
       '<div id="driveResult" aria-live="polite" hidden></div></section>';
@@ -964,7 +977,8 @@ const tripPlanner=(()=>{
       const shared=choices.some(b=>b!==a&&b.cell===a.cell);
       const note=shared&&choices.length>2?'Shares a forecast with another drive':
         a.precision==='area'?'Area pin':'Site pin';
-      const label=[esc(fee(a)),across(initial.home,a)?'Opposite coast':'',note].filter(Boolean).join(' · ');
+      const label=[esc(fee(a)),across(initial.home,a)?'Opposite coast':'',note,
+        a.evidence?.access_alert?'<span class="area-warning">'+esc(a.evidence.access_alert)+'</span>':''].filter(Boolean).join(' · ');
       const open=index?'<button type="button" class="drive-row" data-drive="'+esc(a.id)+'">':'<div class="drive-row selected">';
       return open+'<span class="drive-name">'+(index?'':'<small>Selected</small>')+esc(a.name)+'</span>'+
         '<span class="drive-gain'+(caution?' caution':'')+'">'+(range?'<span>'+range+'</span> ':'')+'<small>'+status+'</small></span>'+
@@ -1065,7 +1079,7 @@ const tripPlanner=(()=>{
       arrival=null;
       route=initial.kind==='move'?{origin:o.origin,destination:initial.target,date:leaveDay(initial)}:null;
       result.innerHTML='<div id="tripChoice"></div>'+(route?roadEditor(initial):'')+
-        '<div id="tripExtras"></div>'+(route?evidence(initial.alternatives[0],initial.home):'')+
+        '<div id="tripExtras"></div>'+(route?evidence(initial.alternatives[0],initial.home,true):'')+
         '<div id="tripDetail"></div>';
       if(route){
         const draft=drafts.get(route.destination);

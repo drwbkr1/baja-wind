@@ -107,6 +107,7 @@ id,name,state,region,coast,lat,lon,precision,fee_status,fee_detail,overnight_evi
 ```
 
 - Use stable IDs prefixed with `bc-` or `bcs-`, states BC or BCS and Pacific, Gulf or Inland. Store WGS84 decimal degrees. A `site` point identifies a named facility or reported pin. An `area` point is a geographic reference only. Neither guarantees access.
+- Optionally add an `access_alert` column. Leave it blank unless the sources identify a specific issue travelers should check before deciding. Use one line of up to 90 characters and explain the evidence and action in `access_notes`. A warning alone cannot make an ineligible location available.
 - `free_verified` means an operator advertises free camping or RV parking. `free_reported` records traveler evidence. `paid`, `variable` and `unknown` keep other arrangements distinct. Overnight permission, vehicle suitability, required purchases, protected-area charges and stay length need separate confirmation.
 - Use `kind` values campground, host, dispersed or overnight. Set `review` to check_local, confirm_host or hold. Hold indicates a specific unresolved concern. These categories describe leads, not a booking or permission.
 - Cite the primary source in `source_url`, identify its date or mark it undated, put additional URLs in `check_url` separated by vertical bars, and keep the review date in ISO format. Preserve contradictory evidence.
@@ -281,6 +282,14 @@ The **4 km** and **1 km** buttons set the width. North is up. The dashed ring ma
 **Only tracks shown** or **No roads or tracks shown** describes what the offline map contains within 250 m of the pin. Zooming out leaves that distance unchanged. For an area pin, the entrance could be elsewhere. A road near the pin still needs an access check. See the [coverage audit](beach_change.md).
 
 If a view has no roads, try the wider scale. Missing lines can result from incomplete mapping or filtering. If the [optional local layer](roads.md#local-maps) is missing or incompatible with this copy, campsite notes and the distance field remain available. The [pin sensitivity study](approaches.md) explains why the atlas keeps the original point.
+
+### Access alerts
+
+If a camp has an access alert, expand its row and select **Access notes**. When comparing drives, open the alert beside the road estimate to read the details without losing your entries. You can also see the warning on the alternative before widening a search. The alert stays visible after you supply a distance. A drive can pass the wind and distance tests while overnight parking remains uncertain.
+
+The first alert covers [conflicting map references](entry.md). Confirm the vehicle entrance, where a van can stay overnight, and any booking requirement with the operator. If you cannot make the trip, select **Rule out this drive**. Only saving changes your decision.
+
+A saved plan retains the alert and evidence available when issued. A new, changed or removed alert at a monitored camp prompts **Check access**. Review the current details alongside **When saved** where earlier notes exist. The original decision stays in place. Earlier snapshots without an alert field still work. Very early plans with no evidence snapshot cannot compare notes.
 
 ### Check the road distance
 

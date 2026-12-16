@@ -6,6 +6,8 @@ The offline atlas compares Daytime and General comfort, accounts for driving and
 
 [Plan a stay](research/operations.md#stable-relocation-plans) · [Check a forecast](research/operations.md#checking-a-saved-forecast) · [Explore the evidence](research/feasibility.md) · [Learn with Python](research/learning.md)
 
+**Stage 60 · Which entrance?** A new [access alert](research/operations.md#access-alerts) stays beside the drive estimate when a camp needs a specific check. In a [comparison of three map references](research/entry.md), the choice of point affected whether a distance was available. Only one wind comparison crossed its cutoff, and rounding changed that result. [Explore it in Python](research/learning.md#60-what-changes-when-the-pin-moves).
+
 **Stage 59 · Check the crossing**. The [atlas](research/operations.md#check-the-road-distance) now flags opposite-coast wind picks when only the shortcut test finds a link. In a [separate national map comparison](research/rnc.md), five wider choices across three drives missed their cutoff after limiting unpaved roads to the approaches. [See the chart](research/summary/rnc.svg) or [try the counts in Python](research/learning.md#59-how-many-drives-change-when-you-avoid-unpaved-roads).
 
 **Stage 58 · What if no free beach matches?** Select **See options** to [compare a wider radius with nearby alternatives](research/operations.md#when-no-camp-matches). Each choice shows its leading camp, fee, coast, direct distance and whether the wind gain justifies checking the drive. In [one replay](research/offers.md), only the local change helped in eight cases. [Count searches and drives in Python](research/learning.md#58-how-many-searches-favored-a-move).

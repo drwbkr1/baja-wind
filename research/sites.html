@@ -328,6 +328,14 @@ button.from-here{padding:4px 8px;color:#116458;background:#edf4ee;margin:6px 0 0
 .trip-caution{color:#714016;font-size:13px;font-weight:600}
 .camp-notes,.access-update{font-size:13px;line-height:1.45;margin:10px 0;padding:10px 12px;overflow-wrap:anywhere;background:#f3f6ef;border-radius:10px}
 .area-warning{font-weight:600;color:#794416}
+.access-check,.access-alert{margin:8px 0;border-radius:7px;padding:8px 10px;background:#fff3df;
+ color:#75370d;font-size:13px;line-height:1.45;overflow-wrap:anywhere}
+#tripContent .access-check{border:1px solid #eed1a6}
+#tripContent .access-check summary{color:inherit;padding:3px 0}
+#tripContent .access-check[open] summary{margin-bottom:6px}
+.access-alert{display:block;text-align:left;font-weight:650}
+button.access-alert{width:100%;border-color:#eed1a6}
+.access-alert span{text-decoration:underline;margin-left:4px}
 .access-update{background:#fff8eb;border:1px solid #e6c99c}
 .access-update strong{font-size:15px}
 .access-update .trip-row{margin-top:10px}
@@ -1207,6 +1215,7 @@ function expand(s){
      (!outsideWindow&&i+1>=day&&i+1<day+pickLength?'included':'')+'">'+d.weekday+'<br>'+d.day+'</button>').join('')+
      line('Daytime','daytime',d=>d.comfort.daytime)+line('General','general',d=>d.comfort.general)+
      line('Wind mph','mean',d=>d.mean)+line('Gust mph','peak',d=>d.peak)+'</div>':'<p>No outlook saved for this camp.</p>')+
+   (s.access_alert?'<button class="access-alert" id="quickAccess">'+esc(s.access_alert)+' <span>Access notes</span></button>':'')+
    '<div class="quick-actions">'+(Planner.eligible(s)?'<button id="setCurrent">'+(s===home?'Clear current camp':'Set current camp')+'</button>'+
      (s===center?'':'<button id="findNearby">Search nearby</button>'):'')+
      '<button class="main-action" id="seeMore">See more</button></div>';
@@ -1236,6 +1245,7 @@ function expand(s){
  row.after(quick);
  quick.querySelectorAll('[data-date]').forEach(b=>b.onclick=()=>seeMore('wind',Number(b.dataset.date)));
  $('seeMore').onclick=()=>seeMore(grid?'wind':'about');
+ if($('quickAccess'))$('quickAccess').onclick=()=>seeMore('about');
  if($('setCurrent'))$('setCurrent').onclick=()=>{
   setHome(s===home?'':s.id);
   $('home').focus({preventScroll:true});
@@ -1455,14 +1465,15 @@ function seeMore(which,offset=day,s=selected,focusUtc){
  $('siteName').textContent=s.name;
  const [f,c]=fees[s.fee_status];
  const urls=[s.source_url,...(s.check_url?s.check_url.split('|'):[])];
+ const alert=s.access_alert?'<div class="access-alert">'+esc(s.access_alert)+'</div>':'';
  $('detail').innerHTML='<div class="kicker">'+esc(s.state)+' &nbsp; / &nbsp; '+esc(s.coast.toUpperCase())+(s.shore==='beach'?' &nbsp; / &nbsp; '+beachLabel(s).toUpperCase():'')+'</div>'+
  '<div>'+proximity(s)+esc(s.region)+' · '+kind[s.kind]+'</div><span class="badge" style="color:'+c+'">'+f+'</span><span class="badge" style="color:'+(s.review==='hold'?'#a24521':'#5c6555')+'">'+review[s.review]+'</span>'+
  (Planner.eligible(s)?'<button class="from-here" id="fromHere">Plan from here</button>':'')+
  '<div id="tabs"><button data-tab="wind">Wind outlook</button><button data-tab="about">Campsite details</button></div>'+
- (s.review==='hold'?'<div class="access-update"><strong>Excluded from new plans</strong><p>'+esc(s.access_notes)+'</p></div>':'')+
+ (s.review==='hold'?'<div class="access-update"><strong>Excluded from new plans</strong>'+alert+'<p>'+esc(s.access_notes)+'</p></div>':'')+
  '<div id="wind"></div><div id="about">'+
  LocalMap.view(s)+'<div class="site-notes">'+
- (s.review==='hold'?'':'<div class="before-going"><h3>Before going</h3><p>'+esc(s.access_notes)+'</p></div>')+
+ (s.review==='hold'?'':'<div class="before-going"><h3>Before going</h3>'+alert+'<p>'+esc(s.access_notes)+'</p></div>')+
  '<div><h3>'+(s.precision==='site'?'Site pin':'Approximate area')+'</h3>'+
  (s.precision==='area'?'<p class="area-warning">Confirm the van entrance and overnight parking separately.</p>':'')+
  s.lat.toFixed(5)+', '+s.lon.toFixed(5)+' · '+link('https://www.google.com/maps/search/?api=1&query='+s.lat+','+s.lon,s.precision==='area'?'View area':'View map')+

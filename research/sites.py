@@ -25,6 +25,9 @@ FEES = {"free_verified", "free_reported", "variable", "paid", "unknown"}
 
 
 def validate(r):
+    alert = r.get("access_alert","")
+    if not isinstance(alert,str) or len(alert)>90 or not alert.isprintable() or alert!=alert.strip():
+        raise ValueError("Use a single short access alert or leave it blank")
     if r.get("shore") not in (None, "", "beach", "other"):
         raise ValueError("Use beach or other for shore")
     if r.get("forecast_point") not in (None, "", "rounded"):

@@ -55,6 +55,8 @@ async function check(browser,width,all){
           const crossing=across.has('Gulf')&&across.has('Pacific');
           const btn=buttons[i],text=btn.textContent;
           require(text.includes(a.name)&&text.includes(fees[a.fee][0]),'Wrong leading camp or fee');
+          const alert=sites.find(s=>s.id===a.id).access_alert||'';
+          require((btn.querySelector('.area-warning')?.textContent||'')===alert,'Incorrect access alert');
           require(text.includes(a.coast)&&text.includes('direct'),'Missing geography');
           require(!!btn.querySelector('.crossing')===crossing,'Wrong coast warning');
           require(text.includes('Wind gain')===!a.misses.length,'Unexpected advice');

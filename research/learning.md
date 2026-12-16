@@ -1656,3 +1656,31 @@ for row in rows:
 This subtraction works because removing links can never make the shortest distance shorter when the endpoint set can only shrink. The study checks that property for every trip. A missing link could reflect the endpoint, the graph or the surface rule. Assigning a distance to it would change the answer without evidence.
 
 Change `"wider"` to `"local"` to examine the other button. Then compare `row["calls"]` with `row["pairs"]`. Why is the number of distinct drives smaller?
+
+## 60. What changes when the pin moves?
+
+Say you find three different links for the same reserve. One might mark the middle of the property, another a gate. If the map cannot find a road near one point, would you count that as a failed drive?
+
+Open the [paired comparison](entry.md). For each stay the script checked all three references without changing its wind forecast. Each line below counts a stay once. Start with the surface rule that allows short unpaved approaches.
+
+```python
+import csv
+from pathlib import Path
+
+with Path("research/summary/entry_pairs.csv").open(encoding="utf8") as f:
+    rows = list(csv.DictReader(f))
+
+for row in rows:
+    if row["sample"] != "all_windows" or row["mode"] != "local":
+        continue
+    complete = sum(int(row[k]) for k in ("all_within", "all_over", "split"))
+    missing = int(row["partial"]) + int(row["none"])
+    assert complete + missing == int(row["calls"])
+    print(float(row["radius_km"]), "km", complete, "complete comparisons")
+    print("Crossed cutoff with rounding down", row["any_split"])
+    print("Crossed cutoff with nearest km", row["nearest_split"])
+```
+
+At 1 km there are zero complete comparisons. The two other links still yield lengths. At 3 km all 32 comparisons are complete and one crosses the cutoff with rounding down. That split disappears under the nearest-kilometre rule.
+
+Try changing `"local"` to `"motor"`. Then look for the same rows in [the separate counts for each reference](summary/entry_refs.csv). If two references give the same number within the cutoff, can you tell whether they passed for the same stays? Pairing the results before counting answers that question.

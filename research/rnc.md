@@ -1,5 +1,7 @@
 # Does the wind gain survive a longer road trip?
 
+[Follow-up with three references for the same destination](entry.md)
+
 **Five of 32 wider-search options went over their distance cutoff when unpaved roads were limited to the approaches.** They came from three distinct drives, all toward the same approximate destination. All 17 local options fit the cutoff under each tested surface rule. This is one forecast and seven drives. We have no measured routes.
 
 [Try it in Python](learning.md#59-how-many-drives-change-when-you-avoid-unpaved-roads) · [Grouped counts](summary/rnc.csv) · [Check the road in the atlas](operations.md#check-the-road-distance)

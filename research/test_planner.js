@@ -505,6 +505,33 @@ test('issued evidence stays frozen and material destination changes prompt revie
   assert.equal(P.assess({plan:legacy,checked:legacy.init},sites,model,model.fetched).state,'held');
 });
 
+test('a destination access alert survives a road estimate and changes prompt review without moving the camp',()=>{
+  const alert='Two entrances listed. Ask which gate is open.';
+  const [sites,model,opts]=scenario({dest:evidence});
+  const original=P.issue(sites,model,opts,model.fetched);
+  const check=plan=>P.assess({plan,checked:plan.init},sites,model,model.fetched);
+  assert.equal(original.kind,'move');
+  assert.equal(check(original).state,'held');
+  sites[1].access_alert=alert;
+  assert.deepEqual(check(original).changes,[{id:sites[1].id,fields:['access_alert']}]);
+  const input=original.alternatives[0];
+  const road={origin:original.home.id,destination:input.id,date:original.dates[0],km:P.minimumRoad(input),blocked:false};
+  const plan=P.issue(sites,model,{...opts,road},model.fetched);
+  assert.equal(plan.kind,'move');
+  assert.equal(plan.target,original.target);
+  assert.equal(plan.options.road.km,road.km);
+  assert.equal(check(plan).state,'held');
+  sites[1].access_alert='';
+  assert.equal(check(plan).state,'access');
+  assert.equal(check(original).state,'held');
+  assert.equal(P.destination(plan).evidence.access_alert,alert);
+  for(const bad of [9,null,{},'x'.repeat(91)]){
+    const corrupted=structuredClone(plan);
+    P.destination(corrupted).evidence.access_alert=bad;
+    assert.equal(P.valid(corrupted),false);
+  }
+});
+
 test('a missing gust disqualifies the alternative or pauses the origin',()=>{
   const [sites,model,opts]=scenario();
   const data=Object.fromEntries(sites.map(s=>[s.id,{lat:s.lat,lon:s.lon,
