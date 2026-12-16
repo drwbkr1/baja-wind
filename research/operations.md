@@ -198,9 +198,11 @@ Before saving, open **Menu → How picks work** for the first pick's role in the
 
 A saved decision and its alerts take priority over the preview. Choosing a different current camp can show a separate preview underneath. Only an explicit save or replacement changes the decision.
 
-**Planning starts tomorrow** at your current camp, even if the picks start later. The default is five full local dates. The first comparison and **Plan from here** use the length selected above the picks if it is two through seven days. Starting a new comparison from a saved plan retains its previous duration. Check the dates in the preview. Departure resets to tomorrow.
+**Compare dates** follows the two to seven days you chose in the wind picks. **Plan from here** uses that same stay. Selecting a single date lets you browse the wind. Use **Plan a stay** to choose at least two dates before saving a comparison. Starting **New comparison** from a saved plan keeps the length of the original comparison and starts it tomorrow. Choose a later range if you plan to wait again.
 
-You can choose two through seven days, a straight-line radius from 25 to 300 km (default 100), and travel direction. The optional region restriction is under **More options** alongside direction, departure and the fee scope. The first comparison starts with free camps, or free beach camps if that filter is active. **All camps** also permits paid or uncertain fees. A new comparison from a saved plan retains the previous planner filters and direction. Confirm your current camp each time.
+A named date or later range keeps its calendar dates while available in the open atlas. **Next 5 days** and the other relative lengths advance with the local date. Across the state boundary, a selected stay must fit the current camp's seven-day calendar. If it falls outside, choose matching dates. If the local day changes while you edit a drive, recheck the dates before saving. The atlas clears travel estimates when the departure changes.
+
+You can choose two through seven days, a straight-line radius from 25 to 300 km (default 100), and travel direction. The optional region restriction is under **More options** alongside direction and the fee scope. The first comparison starts with free camps, or free beach camps if that filter is active. **All camps** also permits paid or uncertain fees. A new comparison from a saved plan retains the previous planner filters and direction. Confirm your current camp each time.
 
 Only campgrounds and dispersed camps marked `check_local` qualify. Alternatives must have complete forecasts for the same local dates at a different model point from the current camp. Incomplete current-camp data or an old or failed forecast prevents a new plan. With no comparable alternative, **Watch this camp** saves the forecast for review without issuing a stay or move recommendation.
 
@@ -221,7 +223,7 @@ Take exact timing as an estimate. The [station experiment](spells.md) tested sus
 Open **Daytime by hour** to see the plan from 9 AM through 5 PM in each camp's local time. Each column starts on the indicated hour. Bold scores of 80 or higher count toward comfort. A score just below 80 displays as **<80** even if it would round up. The last column shows the longest continuous stretch at 80 or higher, with the earliest stretch winning a tie. A day with available hours but none at 80 opens the chart automatically and shows those hours in amber. These are preference scores based on forecast wind and gusts.
 
 - A stay or watch shows the current camp on every date, including when you rule out a drive.
-- A move shows the destination. With **Wait one day**, the first row shows the current camp. The comparison cards cover only the dates from departure onward.
+- A move shows the current camp for every date before departure and the destination from the drive date onward. The comparison cards cover only the dates from departure onward.
 - With a setup time, dashes mark hours lost on the travel date. A 5 PM setup leaves no daytime hours on that date. With an unknown setup time, the starred row shows the full forecast before allowing for travel. The hours comparison still shows a range.
 
 When local dates roll forward, an open preview can require **Compare again**. A stale forecast blocks a fresh preview. **View plan** shows the original hourly scores under the settings you saved. Follow the review status for changes since then. The length of the longest stretch adds context and has no effect on ranking, review or relocation tests.
@@ -240,11 +242,15 @@ Each count represents eligible destinations with complete forecasts on the selec
 
 ### Compare departure dates
 
-With at least three dates and a comparable camp, open **Compare departure dates**. The **Comfortable hours** table puts staying, leaving tomorrow and leaving a day later side by side. Each row counts the hours scoring at least 80 across the **same dates**. Waiting credits the first day at your current camp. If the setup time is unknown, each trip shows the range from late to early arrival. Choosing an hour models that local setup time on both travel dates for this comparison. The highlighted row corresponds to the selected departure and its verdict. More hours alone cannot justify a move.
+Suppose today is Tuesday and you want to camp somewhere Friday through Sunday. Select that range under **Later stays**. The planner assumes you stay here Wednesday and Thursday. It checks whether the drive on Friday would be worthwhile over the three selected dates. A day you spend here either way cannot make a move qualify. See the [weekend comparison](window_study.md).
 
-Select **Wait one day** under **Departure** to rank all eligible camps over the remaining dates. This can change the leading destination. The table always compares both travel dates for the displayed alternative. A change of departure clears the setup time. A two-day plan permits departure tomorrow only, so the destination always has at least two dates.
+To change the dates in the planner, use **Compare dates**. Changing the departure clears the trip estimates and can change the suggested destination. A stay always includes at least two dates at the destination. With at least three dates from tomorrow through the last day, open **Compare departure dates** to check the same alternative leaving tomorrow, one day later, and on the selected date if it starts later still. Each row covers the same overall period. Earlier dates count at the starting camp. A setup estimate applies to each trial in destination time. With setup unknown, ranges run from late to early arrival.
 
-When waiting, the score cards and travel tests use the dates from departure through the fixed final date. The departure comparison includes the shared day here. The running totals under the gain start on the drive date. The full distance and backtracking costs apply to either departure date. A stay or watch monitors the current site for the entire period. Saving a delayed move records which site is planned for each date. No automatic switch to a different date or destination occurs.
+When waiting, the score cards and travel tests use the dates from departure through the fixed final date. The departure comparison includes all the shared days here. The running totals under the gain start on the drive date. The full distance and backtracking costs apply to each departure date. A stay or watch monitors the current site for the entire period. Saving a delayed move records which site is planned for each date. No automatic switch to a different date or destination occurs.
+
+The current atlas reads earlier plans. For a move delayed by two to five days, the saved `wait` field records that count. Plans with no delay or a one-day delay still use the earlier boolean convention. Use the updated atlas to reopen a longer delay. Older builds can reject a history containing it. Keep the history and open the current build if that happens.
+
+The optional [offline browser check](check_windows.js) needs a complete local atlas received within 17 hours of initialization, Playwright Core and Chromium. Run `node research/check_windows.js` from the project root. It uses fresh browser contexts and leaves your decisions alone.
 
 ### What justifies a move
 
@@ -280,7 +286,7 @@ The search radius and initial ranking use straight-line distances. When wind fav
 
 When a new move has no road estimate, the verdict shows the direct distance, the Daytime cutoff and whether the camps are on opposite coasts. Use **One-way road km** to enter an estimate in whole kilometres or leave it blank to keep the direct distance. The minimum entry is the rounded distance between the pins, at least 1 km. The penalty uses the larger of the entry and the unrounded direct distance. A trip can pass the distance test and still leave too few comfortable hours after setup.
 
-Choose **Rule out this drive** to stay even if the distance is unknown. Neither a long drive nor ruling it out triggers a switch to a third camp. The two departure rows use the same road details to compare dates.
+Choose **Rule out this drive** to stay even if the distance is unknown. Neither a long drive nor ruling it out triggers a switch to a third camp. The departure rows use the same road details to compare dates.
 
 **Save plan** keeps the road details with the decision and includes them in the private JSON export. Before the travel date, **Check before leaving** compares the saved distance with the latest cutoff for a saved move. The result leaves the original decision and alert rules alone. Plans saved without road details still use direct distance.
 
@@ -302,7 +308,7 @@ Saving keeps the displayed comparison, including the alternative scores and only
 
 ### What is left after the drive
 
-When a drive qualifies on wind, the new comparison shows how many extra comfortable hours moving would give you. Select that line to see **Stay**, **Move** and **Gain** through each evening. The totals start on the travel date and include all earlier dates since departure. If you wait a day, both options spend that day at your current camp, so it cancels out here. A lasting lead starts on the first evening when moving is ahead and remains ahead at the end of every later day. A tie resets it.
+When a drive qualifies on wind, the new comparison shows how many extra comfortable hours moving would give you. Select that line to see **Stay**, **Move** and **Gain** through each evening. The totals start on the travel date and include all earlier dates since departure. Both options spend any earlier dates at your current camp, so those dates cancel out here. A lasting lead starts on the first evening when moving is ahead and remains ahead at the end of every later day. A tie resets it.
 
 The recommendation above the hours includes wind, distance and direction tests. You might gain time but still see **Stay** because the road is too long. Ruling out a drive or entering an invalid distance hides its gain. Open **Full-day scores** for the Daytime and General scores and hours before driving. See the [historical comparison](lead_study.md) for how often the advantage started later in a stay.
 
@@ -327,7 +333,7 @@ The first row uses the forecast. The next two ask separate questions about the s
 * **2 mph calmer here** subtracts 2 mph from each hourly wind speed and gust at your current camp, with a minimum of zero. The destination keeps its forecast.
 * **2 mph windier there** adds 2 mph to each hourly wind speed and gust at the destination. Your current camp keeps its forecast.
 
-The atlas converts km/h to mph before making these changes. It recalculates Daytime, General and comfortable hours from the travel date through the last date, including night winds in General. Waiting a day leaves the shared first day out of the difference. The same settings, distance, backtracking penalty and setup assumption apply throughout. A row shows the first failed requirement. Even a gain of several hours can come with too small a Daytime improvement to justify the distance.
+The atlas converts km/h to mph before making these changes. It recalculates Daytime, General and comfortable hours from the travel date through the last date, including night winds in General. A later start leaves all earlier dates out of the difference. The same settings, distance, backtracking penalty and setup assumption apply throughout. A row shows the first failed requirement. Even a gain of several hours can come with too small a Daytime improvement to justify the distance.
 
 We chose 2 mph to illustrate sensitivity. Actual errors can differ by hour, affect both camps together or be much larger. The distances to model points describe the grid geometry. Neither the distances nor the examples give the odds of a forecast error. The examples never change the ranking, issue an alert or replace a decision.
 
@@ -361,7 +367,7 @@ A check never dismisses a wind warning or changes the saved decision. Expand **O
 
 If an update fails, choose **Review plan**. The summary shows the original local dates and the model issue used for the last check. The issue time can precede the download by several hours.
 
-- **Saved move** shows both camps. With **Wait one day**, the starting camp gets the first date. The destination gets the remaining dates. A saved road estimate and setup time describe the proposed trip. The atlas has no record of whether you drove.
+- **Saved move** shows both camps. For a later stay, the starting camp gets every date before departure. The destination gets the remaining dates. A saved road estimate and setup time describe the proposed trip. The atlas has no record of whether you drove.
 - **Saved stay** keeps the whole window at the starting camp, including when you ruled out a drive. **Saved watch** means there was no suitable comparison.
 - **Notes** opens the camp's record in this copy of the atlas. If the record is missing, the stored name remains visible. Open **Original comparison** for the earlier forecast, hourly scores and any access evidence included with that comparison.
 

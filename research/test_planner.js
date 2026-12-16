@@ -54,6 +54,51 @@ function expect(kind,input) {
   if(kind!=='unavailable')assert.equal(result.target,kind==='move'?'b':'a');
 }
 
+test('every multiday range compares only its selected dates and monitors the full plan',()=>{
+  let count=0;
+  for(let days=2;days<=7;days++)for(let skip=0;skip<=days-2;skip++){
+    const wait=skip===1?true:skip||false;
+    const [sites,model,opts]=scenario({
+      a:d=>d<=skip?5:15,b:d=>d<=skip?19:5,opts:{days,wait}
+    });
+    const p=P.issue(sites,model,opts,model.fetched);
+    assert(P.valid(JSON.parse(JSON.stringify(p))));
+    assert.equal(p.kind,'move');
+    assert.equal(P.departure(p),skip);
+    assert.equal(P.remaining(p),days-skip);
+    assert.equal(p.home.hours,0);
+    assert.equal(p.alternatives[0].hours,8*(days-skip));
+    assert.deepEqual(p.baseline.map(d=>d.site),p.dates.map((_,i)=>i<skip?'a':'b'));
+    assert.deepEqual(P.daylight(p).map(d=>d.away),p.dates.map((_,i)=>i>=skip));
+    assert.deepEqual(P.hourBalance(p).rows.map(r=>r.date),p.dates.slice(skip));
+    const route={origin:'a',destination:'b',date:p.dates[skip]};
+    const adjusted=P.issue(sites,model,{...opts,drive:route,road:{...route,km:50,blocked:false},
+      arrival:{...route,hour:12}},model.fetched);
+    assert(P.valid(adjusted));
+    assert.equal(P.hourBalance(adjusted).high,8*(days-skip)-3);
+    if(skip>1){
+      const t=P.timing(adjusted);
+      assert.deepEqual(t.selected,{low:8*days-3,high:8*days-3,status:'passes'});
+      assert.equal(t.stay,8*skip);
+      assert.equal(t.leave.status,'wind');
+      assert.equal(P.evaluate(sites,model,{...opts,drive:{...route,date:p.dates[1]}}).kind,'unavailable');
+      const broken=structuredClone(adjusted);
+      broken.baseline[skip-1].site='b';
+      assert(!P.valid(broken));
+    }
+    count++;
+  }
+  assert.equal(count,21);
+});
+
+test('reject malformed delays and leave at least two dates for the trip',()=>{
+  for(const wait of [null,'2',-1,0,1,2.5,4,NaN,Infinity,{},[]])
+    expect('unavailable',{opts:{days:5,wait}});
+  const [sites,model,opts]=scenario({opts:{days:5,wait:2}});
+  delete model.bySite.a.days[2].comfort;
+  assert.equal(P.evaluate(sites,model,opts).kind,'unavailable');
+});
+
 test('a later tie resets the first evening with a lasting lead',()=>{
   const series=hours=>(d,h)=>h>=9&&h<9+hours[d-1]?6:14;
   const p=P.evaluate(...scenario({a:series([1,4,1]),b:series([3,2,5])}));

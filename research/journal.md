@@ -28,6 +28,16 @@
 
 17. Test the [local-hours comparison](local_hours.md) on additional independent weather episodes with matched sensing at both ends. Check whether predicted gains remain too small when the preferred direction reverses. Keep the winter sample and reserved location separate.
 
+18. Check how often a later stay still passes when the departure day arrives. Separate changes in the forecast from changes in actual travel assumptions. Count distinct locations, retain watches and keep the winter evaluation untouched.
+
+## 2026-12-16 UTC · Stage 53 · Plan for the dates you picked
+
+Selecting Friday through Sunday used to compare nearby drives for the next three dates. [Later stays](operations.md#compare-departure-dates) now carry the selected dates into the home preview and the comparison. Only the selected dates count toward the benefit of driving. Saved moves keep earlier dates at the starting camp for wind checks. Single dates are for browsing. Changes to browsing leave the saved plan in place.
+
+The [replay](window_study.md) compared those two three-day windows on the same forecasts. On Tuesday, 13 of 184 starts qualified only on the earlier dates and seven only on the later dates. Python independently reproduced the ranking over all 736 starts and both sets of dates. The [exercise](learning.md#53-how-many-weekend-decisions-changed) explains why subtracting totals misses some changes.
+
+Checked 21 multi-day stays and seven single dates on four screen widths, all monitored dates of a seven-day plan, state clock differences, date rollover and clearing travel estimates on departure changes. Rechecked the current-camp banner, saved decisions, roads, map, nearby search, hourly views and offline recovery. Existing comfort, travel and warning thresholds remain in place.
+
 ## 2026-12-16 UTC · Stage 52 · Does an hourly improvement survive the drive?
 
 Recorded the [design](local_hours_design.md) before adding two historical IFS issues. Fit on October reports from the other region and kept local corrections separate. The [results](local_hours.md) cover six stations and four pairs. The speed and time model had the lowest Brier error across 470 complete hours. With noon setup it missed all four definite five-hour gains. Upwind exposure increased error overall. A local correction found all four, flagged one trip that fell short and left one uncertain. Two weather windows give too little evidence to adjust the atlas.

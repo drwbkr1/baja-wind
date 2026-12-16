@@ -241,6 +241,38 @@ test('use the extra Jan 8 date for a seven-day BC destination from BCS during mi
   assert.equal(new Date(plan.reviewAt).toISOString(),'2027-01-09T01:00:00.000Z');
 });
 
+test('a later stay monitors every earlier date at home and only then switches camps',()=>{
+  const arrival={origin:'a',destination:'b',date:'Jan 5, 2027',hour:12};
+  const entry=start({a:11,b:5},{days:7,wait:4,arrival});
+  const p=entry.plan,now=issued+12*HOUR;
+  assert.equal(p.kind,'move');
+  const fresh=build(1,now,{a:11,b:5});
+  const trip=P.savedTrip(P.assess(entry,camps,fresh,now),fresh,now);
+  assert.deepEqual(trip.stops.map(s=>[s.camp.id,s.first,s.last]),
+    [['a',p.dates[0],p.dates[3]],['b',p.dates[4],p.dates[6]]]);
+  assert.equal(P.checkMove(entry,camps,fresh,now).required,3);
+  assert.equal(P.checkMove(entry,camps,fresh,now,{...arrival,date:p.dates[1]}).state,'unavailable');
+  assert.equal(P.checkMove(entry,camps,fresh,now,arrival).outcome,'enough');
+  for(let i=0;i<7;i++){
+    const day=p.baseline[i],here=i<4,site=here?'a':'b';
+    const at=day.hours.find(h=>h.hour===12).utc;
+    const wind=k=>t=>t>=at&&t<at+2*HOUR?27:k;
+    const obs=here?{a:wind(11),b:5}:{a:11,b:wind(5)};
+    const updated=build(1,now,obs);
+    const result=P.assess(entry,camps,updated,now);
+    assert.equal(result.state,'worse');
+    assert.equal(result.entry.flag.date,p.dates[i]);
+    assert.equal(P.windReview(result.entry,camps,updated,now).camp.id,site);
+    assert.deepEqual(result.entry.plan,p);
+    assert.equal(run(entry,1,here?{a:11,b:wind(5)}:{a:wind(11),b:5}).state,'held');
+  }
+  const at=p.baseline[4].hours.find(h=>h.hour===12).utc;
+  assert.equal(run(entry,1,{a:11,b:t=>t<at?27:5}).state,'held');
+  assert.equal(P.driveClosed(p,at-1),false);
+  assert.equal(P.driveClosed(p,at+1),true);
+  assert.equal(P.assess(entry,camps,fresh,p.reviewAt).state,'due');
+});
+
 test('a delayed move watches home first, then the new camp, without changing either',()=>{
   const entry=start({a:11,b:5},{wait:true});
   assert.equal(entry.plan.kind,'move');

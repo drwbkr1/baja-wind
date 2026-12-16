@@ -19,6 +19,8 @@
 !/research/nearby.js
 !/research/check_nearby.js
 !/research/check_deadline.js
+!/research/check_windows.js
+!/research/window_study.js
 !/research/warning_study.js
 !/research/delay_study.js
 !/research/lead_study.js

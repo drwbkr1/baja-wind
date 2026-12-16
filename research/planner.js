@@ -15,7 +15,10 @@ const Planner = (W => {
   const issueError = reason => ({kind:'unavailable',reason});
   const calendar = grid=>grid.extraDate?[...grid.days,grid.extraDate]:grid.days;
   const matching = (grid,dates)=>dates.map(date=>calendar(grid).slice(1).find(d=>d.date===date));
-  const departure = p=>p.options.wait?1:0;
+  // Old plans store a one-day delay as true. Longer stays at the origin
+  // use an explicit count, leaving at least two full dates for the move.
+  const delay = o=>o.wait===true?1:o.wait===false||o.wait===undefined?0:o.wait;
+  const departure = p=>delay(p.options);
   const remaining = p=>p.dates.length-departure(p);
   const point = s => s && Number.isFinite(s.lat) && Number.isFinite(s.lon);
   function distance(a,b){
@@ -72,7 +75,8 @@ const Planner = (W => {
   function validOptions(o){
     return Number.isInteger(o.days)&&o.days>=2&&o.days<=7&&Number.isFinite(o.radius)&&o.radius>0&&o.radius<=300&&
       ['free','beach','all'].includes(o.scope)&&['north','south','either'].includes(o.direction)&&
-      typeof o.sameCoast==='boolean'&&(o.wait===undefined||o.wait===false||o.wait===true&&o.days>=3);
+      typeof o.sameCoast==='boolean'&&(o.wait===undefined||typeof o.wait==='boolean'||
+        Number.isInteger(o.wait)&&o.wait>=2)&&delay(o)<=o.days-2;
   }
   const complete=W.complete;
   function totals(daily){
@@ -83,7 +87,7 @@ const Planner = (W => {
   function scoresForDays(days,start){
     const daily=days.map((d,i)=>({date:d.date,daytime:d.comfort.daytime,general:d.comfort.general,
       hours:d.comfort.comfortable,wind:d.mean,gust:d.peak,
-      slots:i<2?d.hours.filter(h=>h.hour>=9&&h.hour<17&&h.score>=W.comfortCutoff).map(h=>h.hour):undefined}));
+      slots:i<Math.max(2,start+1)?d.hours.filter(h=>h.hour>=9&&h.hour<17&&h.score>=W.comfortCutoff).map(h=>h.hour):undefined}));
     return {daily,firstComfort:daily[start].slots,...totals(daily.slice(start))};
   }
   function summarize(s,cell,days,start){
@@ -207,7 +211,7 @@ const Planner = (W => {
     const north=s.lat-origin.lat;
     const backtrack=(options.direction==='south'&&north>.1)||(options.direction==='north'&&north<-.1);
     const cost=costFor(km,backtrack);
-    return {...away,km,backtrack,cost,...tests(home,away,cost,options.wait?1:0)};
+    return {...away,km,backtrack,cost,...tests(home,away,cost,delay(options))};
   }
   // Two separate what-ifs for the same proposed move. Never rank another camp
   // or feed either case into a decision, the hourly baseline or a review.
@@ -265,7 +269,9 @@ const Planner = (W => {
         misses.length?'wind':high<needed?'travel':low<needed?'conditional':'passes';
       return {low:stay+low,high:stay+high,status};
     };
-    return {stay,leave:option(0),wait:option(1)};
+    const result={stay,leave:option(0),wait:option(1)};
+    if(departure(p)>1)result.selected=option(departure(p));
+    return result;
   }
   function evaluate(sites,model,options){
     const o={...defaults,...options};
@@ -277,7 +283,7 @@ const Planner = (W => {
     if(!source?.cell||period.length!==o.days||!period.every(complete)||new Set(period.map(d=>d.date)).size!==o.days)
       return issueError('The current camp needs a complete forecast for every selected day.');
     const dates=period.map(d=>d.date);
-    const start=o.wait?1:0,count=o.days-start;
+    const start=delay(o),count=o.days-start;
     const home=summarize(origin,source.cell,period,start);
     const alternatives=[],excluded=[];
     for(const s of sites){
@@ -360,8 +366,10 @@ const Planner = (W => {
 
   function plannedDays(result,model){
     const dates=matching(model.bySite[result.target],result.dates);
-    if(result.kind==='move'&&result.options.wait)
-      dates[0]=matching(model.bySite[result.home.id],result.dates)[0];
+    if(result.kind==='move'&&departure(result)){
+      const here=matching(model.bySite[result.home.id],result.dates.slice(0,departure(result)));
+      dates.splice(0,here.length,...here);
+    }
     return dates;
   }
   // A saved plan always shows the original scores. Travel affects the display
@@ -414,7 +422,7 @@ const Planner = (W => {
     const legacy=records.every(s=>s.evidence===undefined&&s.firstComfort===undefined);
     const timed=records.some(s=>s.daily.some(d=>d.slots!==undefined));
     if(start&&!timed)return false;
-    if(timed&&!records.every(s=>s.daily.slice(0,2).every(d=>validSlots(d.slots)&&d.slots.length===d.hours)&&
+    if(timed&&!records.every(s=>s.daily.slice(0,Math.max(2,start+1)).every(d=>validSlots(d.slots)&&d.slots.length===d.hours)&&
        JSON.stringify(s.firstComfort)===JSON.stringify(s.daily[start].slots)&&
        s.hours===totals(s.daily.slice(start)).hours))return false;
     if(!legacy&&!records.every(s=>s.evidence&&typeof s.evidence==='object'&&!Array.isArray(s.evidence)&&
@@ -721,7 +729,7 @@ const Planner = (W => {
     const closed=driveClosed(p,now);
     const compare=!!model&&!model.warning&&!model.stale;
     const stops=move?[
-      {camp:p.home,first:start?p.dates[0]:null,last:start?p.dates[0]:null},
+      {camp:p.home,first:start?p.dates[0]:null,last:start?p.dates[start-1]:null},
       {camp:destination(p),first:p.dates[start],last:p.dates.at(-1)}
     ]:[{camp:p.home,first:p.dates[0],last:p.dates.at(-1)}];
     return {stops,closed,compare,reference:state!=='held'||closed||!compare,

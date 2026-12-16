@@ -1488,3 +1488,26 @@ for model in sorted(skill, key=lambda k: float(skill[k]["brier"])):
 ```
 
 The first model, `clock`, made zero calls. The last, `local_offset`, found four opportunities in six calls. Check `short` and `unresolved` before counting the other two as mistakes. Change `"12"` to `"9"`. How many opportunities exist now? Which model needs past measurements at both ends of the drive?
+
+## 53. How many weekend decisions changed?
+
+On Tuesday, suppose 16 comparisons favor moving for Wednesday–Friday and 10 favor moving for Friday–Sunday. Did just six decisions change? The [date comparison](window_study.md) lets us track which starts qualified in each window.
+
+```python
+import csv
+from pathlib import Path
+
+with Path("research/summary/window_starts.csv").open(encoding="utf-8") as stream:
+    row = next(r for r in csv.DictReader(stream)
+               if r["week"] == "all" and r["opening"] == "tue")
+
+earlier = int(row["early_only"])
+later = int(row["later_only"])
+both = int(row["same"]) + int(row["different"])
+print("Earlier moves", earlier + both)
+print("Later moves", later + both)
+print("Switched between stay and move", earlier + later)
+print("Changed destinations", row["different"])
+```
+
+Thirteen starts lost a move and seven gained one. Subtracting gives a net drop of six, while adding gives 20 decisions that flipped. Try `"thu"` in place of `"tue"`. Both windows have the same number of moves. Twelve decisions switched between stay and move and one switched destinations. The two windows share a forecast. They ask about different days.

@@ -16,11 +16,13 @@ const tripPlanner=(()=>{
   const leadIn=p=>sharedDrive(p)?'Drive to check · ':'Wind favors ';
   const moveTitle=(p,name)=>(p.options.arrival&&p.options.road?.km?'Consider moving to ':leadIn(p))+name+
     (p.options.wait?' on '+leaveDay(p).split(',')[0]:'');
-  const affected=(p,flag)=>flag&&p.options.wait&&flag.date===p.dates[0]?p.home:Planner.destination(p);
+  const affected=(p,flag)=>flag&&p.dates.slice(0,Planner.departure(p)).includes(flag.date)?p.home:Planner.destination(p);
+  const beforeTrip=p=>Planner.departure(p)===1?short(p.dates[0]):
+    short(p.dates[0])+' – '+short(p.dates[Planner.departure(p)-1]);
   const fee=s=>fees[s.fee]?.[0]||'Confirm fee';
   const directions={either:'Either way',south:'Southbound',north:'Northbound'};
   const scopes={free:'Free camps',beach:'Free beach camps',all:'All camps'};
-  const noComfort=p=>p.kind!=='move'&&p.home.daily.every(d=>d.hours===0);
+  const noComfort=p=>p.kind!=='move'&&p.home.daily.slice(Planner.departure(p)).every(d=>d.hours===0);
   const reasons={
     'already-comfortable':'Your camp already averages at least 80 for daytime comfort.',
     destination:'The alternative still scores below 60 for daytime comfort.',
@@ -51,8 +53,23 @@ const tripPlanner=(()=>{
       persistent=true;
     }catch{persistent=false}
   }
+  const tripDates=value=>{
+    const {start,length}=stayWindow(value);
+    return {days:start-1+length,wait:start>2?start-1:start===2};
+  };
+  const forecastDays=id=>(outlook.bySite[id]||Object.values(outlook.bySite)[0])?.days.slice(1)||[];
+  function pickedWindow(id){
+    if(pickLength<2||outsideWindow)return '';
+    // On the hour when the two states have different dates, use the actual
+    // selected span or ask for dates. Never shift it to fit the origin.
+    const wanted=pickCalendar.slice(day-1,day-1+pickLength);
+    const here=forecastDays(id);
+    const index=here.findIndex(d=>d.date===wanted[0]?.date);
+    if(index<0||wanted.length!==pickLength||wanted.some((d,i)=>here[index+i]?.date!==d.date))return '';
+    return index?'date'+(index+1)+'-'+pickLength:String(pickLength);
+  }
   function homeOptions(){
-    return {...Planner.defaults,origin:home?.id,days:pickLength>1?pickLength:5,
+    return {...Planner.defaults,origin:home?.id,
       scope:$('price').value==='beach'?'beach':'free'};
   }
   // Explain the actual preview result. Never re-rank the visible shortlist here.
@@ -117,7 +134,19 @@ const tripPlanner=(()=>{
       $('tripButton').textContent=home?'Review & save':'Compare camps';
     }
     if(!home)return;
-    const options=homeOptions(),p=Planner.evaluate(sites,outlook,options);
+    const selection=pickedWindow(home.id);
+    if(!selection){
+      const note=pickLength===1?'Choose 2–7 days to compare a move.':'Choose matching dates at your current camp.';
+      if(last){
+        extra.hidden=false;
+        extra.querySelector('span').textContent='from '+home.name+' · '+note;
+      }else{
+        $('tripTitle').textContent=note;
+        $('tripButton').textContent='Plan a stay';
+      }
+      return;
+    }
+    const options={...homeOptions(),...tripDates(selection)},p=Planner.evaluate(sites,outlook,options);
     const title=p.kind==='move'?leadIn(p)+p.alternatives[0].name:
       p.kind==='watch'?'No comparable camp nearby':p.kind==='stay'?
         (p.home.daytime>=80?'Stay here · strong daytime average':'Stay here · too little gain'):'Comparison unavailable';
@@ -127,7 +156,7 @@ const tripPlanner=(()=>{
     const shared=sharedDrive(p);
     const rank=shared?picks.findIndex(s=>s!==target&&outlook.bySite[s.id]?.cell===shared.cell)+1:0;
     const hidden=target&&!visible.includes(target);
-    const dates=p.dates?pickDates({days:outlook.bySite[home.id].days.slice(1,options.days+1)}):'';
+    const dates=p.dates?pickDates({days:forecastDays(home.id).slice(Planner.departure(p),options.days)}):'';
     const note=p.reason||(dates+' · '+scope+' within '+options.radius+' km direct'+
       (hidden?' · Hidden by filters':'')+
       (caution?' · '+riskLabel[caution]+' · Check road km':
@@ -202,12 +231,14 @@ const tripPlanner=(()=>{
     title.textContent=assessment.state==='held'?headline:labels[assessment.state]+' · '+subject;
     $('trip').dataset.state=assessment.state;
     status.textContent=(assessment.state==='held'?
-      (savedTrip.closed?'Travel window passed · ':p.kind==='move'?'From '+p.home.name+' · '+
+      (savedTrip.closed?'Travel window passed · ':p.kind==='move'?
+        (p.options.wait?'At '+p.home.name+' through '+p.dates[Planner.departure(p)-1].split(',')[0]:'From '+p.home.name)+' · '+
         (caution?riskLabel[caution]+' · ':'')+
         (cutoff?'Original setup cutoff '+clock(cutoff)+' on '+leaveDay(p).split(',')[0]+' at destination · Check before leaving · ':
         p.options.arrival?'Set up by '+clock(p.options.arrival.hour)+' · ':'Check drive and access · '):
-        (noComfort(p)?'No daytime hours at 80+ in the saved forecast. ':'')+(p.alternatives.length?'':'No comparable alternative · '))+
-      p.dates[0].split(',')[0]+' – '+p.dates.at(-1).split(',')[0]+' · Review at 5 PM on '+p.dates.at(-1).split(',')[0]+' local time.'
+        (noComfort(p)?'No daytime hours at 80+ on the compared dates. ':'')+(p.alternatives.length?'':'No comparable alternative · '))+
+      (p.kind==='move'&&p.options.wait&&!savedTrip.closed?'':p.dates[0].split(',')[0]+' – '+p.dates.at(-1).split(',')[0]+' · ')+
+      'Review at 5 PM on '+p.dates.at(-1).split(',')[0]+' local time.'
       :assessment.state==='worse'&&review?
         interval(review)+(review.state==='past'?(review.rest?.window?' · First warning passed. Check additional hours.':
           review.restPaused?' · First warning passed. Forecast check paused.':' · Flagged hours have passed.'):' · Review the wind change.'):
@@ -224,7 +255,7 @@ const tripPlanner=(()=>{
     '<p>We rank qualifying camps by daytime comfort after distance and direction costs. Close ties favor free then nearer sites. These are provisional preferences.</p>'+
     '<p>The radius and initial ranking use straight-line distances. Enter whole road km for the proposed trip to test a detour. We use the longer distance. The cutoff reflects the Daytime score only.</p>'+
     '<p>Compare another drive shows the gain over staying after setup. Each drive keeps its own road and setup details while you compare. Changing your current camp or departure clears them. Only the displayed drive is saved.</p>'+
-    '<p>Waiting keeps the first day at your camp. We test the remaining dates against the same travel cost, with at least two days at the destination. Changing departure can change the leading camp.</p>'+
+    '<p>A later stay keeps you at your camp until the selected start. Only the selected dates count toward the gain. A saved plan checks earlier days at your current camp too.</p>'+
     '<p>Choose the first full hour you can enjoy after driving and setting up. We remove earlier comfortable hours on the travel date. We assume no time outside before leaving that day. Scores still describe full days. A late arrival can rule out the move without picking a different route.</p>'+
     '</details>';
   const privacy=()=>'<small>'+(persistent?'The last 30 saved comparisons stay in this browser.':'Browser storage unavailable. Plans may be lost on reload.')+
@@ -349,9 +380,10 @@ const tripPlanner=(()=>{
       labels[choice.status],p.kind==='move'&&Planner.departure(p)===index);
     return '<div class="timing"><strong>Comfortable hours · '+short(p.dates[0])+' – '+short(p.dates.at(-1))+'</strong>'+
       '<small>Same destination · '+esc(p.alternatives[0].name)+(p.options.road?.km?' · '+p.options.road.km+' km by road':'')+'</small>'+
-      row('Stay throughout',t.stay,t.stay,'No drive',p.kind==='stay'&&!noComfort(p))+option(0,t.leave)+option(1,t.wait)+
-      '<small>'+(p.options.arrival?'Both trips assume setup by '+clock(p.options.arrival.hour)+'.':
-        'Ranges cover setup from 9 AM to 5 PM.')+' Waiting includes the first day here. Each trip must also pass the wind tests.</small></div>';
+      row('Stay throughout',t.stay,t.stay,'No drive',p.kind==='stay')+option(0,t.leave)+option(1,t.wait)+
+      (t.selected?option(Planner.departure(p),t.selected):'')+
+      '<small>'+(p.options.arrival?'Trips assume setup by '+clock(p.options.arrival.hour)+'.':
+        'Ranges cover setup from 9 AM to 5 PM.')+' Earlier days count at your current camp. Each trip must also pass the wind tests.</small></div>';
   }
   function windTest(p,t,latest=false,by=p.options.arrival?.hour){
     if(!Planner.readableTest(p,t))return '';
@@ -386,7 +418,7 @@ const tripPlanner=(()=>{
       empty?empty+' days with no hours at 80+':'';
     const move=p.kind==='move',unknown=rows.find(r=>r.unknown);
     const location=move?esc(Planner.destination(p).name):esc(p.home.name);
-    const where=move&&p.options.wait?'First day at '+esc(p.home.name)+', then '+location:location;
+    const where=move&&p.options.wait?beforeTrip(p)+' at '+esc(p.home.name)+', then '+location:location;
     const travel=unknown?'* Setup unknown on '+short(unknown.date)+'. That row shows all possible hours before travel losses.':
       move&&p.options.arrival?.hour>9?'Dashes exclude time before setup.':'';
     function row(r){
@@ -453,14 +485,14 @@ const tripPlanner=(()=>{
       '</strong><small>Later setup leaves fewer than '+Planner.remaining(p)+' extra comfortable hours.</small></div>';
     return '<div class="trip-row"><h3 tabindex="-1">'+esc(invalidDistance?'Check the distance':headline)+'</h3><small>'+span(p)+'</small></div>'+
       (checked&&!move?'<small>Drive to '+esc(best.name)+'</small>':'')+
+      (p.options.wait?'<p class="wait-note">'+beforeTrip(p)+' · '+esc(p.home.name)+'</p>':'')+
       (why?'<p class="trip-reason">'+esc(why)+'</p>':'')+notice+
       (!saved&&checked&&!invalidDistance?hourComparison(p):'');
   }
   function comparisonDetails(p,invalidDistance=false,archived=false){
     const best=p.alternatives[0],move=p.kind==='move';
     const label=p.options.drive?'Your selection':move?(sharedDrive(p)?'Selected drive':'Wind pick'):p.options.road||p.options.arrival?'Drive checked':'Best alternative';
-    const scores=(p.options.wait?'<p class="wait-note">'+short(p.dates[0])+' at '+esc(p.home.name)+'. Scores cover '+span(p)+' only.</p>':'')+
-      '<div class="compare-cards">'+card(p.home,archived?'Starting camp':'Current camp',best&&!move,p)+(best?card(best,label,move&&!invalidDistance,p):'')+'</div>'+
+    const scores='<div class="compare-cards">'+card(p.home,archived?'Starting camp':'Current camp',best&&!move,p)+(best?card(best,label,move&&!invalidDistance,p):'')+'</div>'+
       (move&&!invalidDistance?'<p class="trip-reason">Before travel, gain '+Wind.num(best.gain)+' Daytime points and '+
         Wind.num(best.generalGain)+' General points over '+Planner.remaining(p)+' days.</p>':'');
     const compact=!p.version&&best;
@@ -517,7 +549,8 @@ const tripPlanner=(()=>{
   function breakdown(p){
     const alt=p.alternatives[0];
     const row=s=>'<td>'+Wind.num(s.daytime)+'</td><td>'+Wind.num(s.general)+'</td><td>'+s.hours+'</td>';
-    const lines=p.home.daily.map((d,i)=>'<tr><td>'+short(d.date)+'</td>'+row(d)+(alt?row(alt.daily[i]):'')+'</tr>').join('');
+    const lines=p.home.daily.map((d,i)=>i<Planner.departure(p)?'':
+      '<tr><td>'+short(d.date)+'</td>'+row(d)+(alt?row(alt.daily[i]):'')+'</tr>').join('');
     const columns='<th>Day</th><th>Gen.</th><th>Hrs</th>';
     const results=p.alternatives.map(a=>'<tr><td>'+esc(a.name)+'</td><td>'+Math.round(a.km)+'</td>'+row(a)+'</tr>').join('');
     const diff=alt?'For '+esc(alt.name)+', the required daytime gain is '+(15+alt.cost).toFixed(1)+
@@ -619,7 +652,7 @@ const tripPlanner=(()=>{
       (trial?'<small>'+(trial.same?'Original':'Updated')+' · '+limitText(p.alternatives[0],r.roadLimit)+'</small>':
        p.options.road?'<small>Saved drive · '+p.options.road.km+' km by road. '+
         (partial?'Distance test unavailable today.':limitText(p.alternatives[0],r.roadLimit))+'</small>':'')+
-      '<small>'+span(p)+' · '+esc(timing)+(p.options.wait?' Excludes the first day here.':'')+'</small>'+
+      '<small>'+span(p)+' · '+esc(timing)+(p.options.wait?' Excludes dates before departure.':'')+'</small>'+
       '<table aria-label="Comfortable daytime hours after travel"><thead><tr><th>'+(partial?'Hours left':'Hours at 80+')+
       '</th><th>Saved</th><th>'+(trial?'Trial':'Latest')+'</th></tr></thead><tbody>'+
       scenario+cutoffs+row('Stay',amount(a.stay),amount(b.stay))+row('Move',amount(a.low,a.high),amount(b.low,b.high))+
@@ -746,7 +779,7 @@ const tripPlanner=(()=>{
       '<br>Wind '+p.prefs.wind+' mph · Gusts '+p.prefs.gust+' mph · Daytime weight '+p.prefs.daytime+'%'+
       '<br>Issued '+utc(p.issued)+' · IFS '+utc(p.init)+(reference?'':'<br>Last checked against IFS '+utc(checked))+'</small></p>'+
       breakdown(p)+details+'<details><summary>When does a plan need review?</summary>'+
-      '<p>On opening a newer atlas, we check remaining hours at each planned camp with the saved settings. For a delayed move we monitor the first date here, then the destination from setup or 9 AM if unknown. A review is flagged for a 20-point daytime drop below 60 with at least three samples left on a date, or two consecutive hours each dropping at least 30 points to below 40.</p>'+
+      '<p>On opening a newer atlas, we check remaining hours at each planned camp with the saved settings. For a delayed move we monitor all earlier dates here, then the destination from setup or 9 AM if unknown. A review is flagged for a 20-point daytime drop below 60 with at least three samples left on a date, or two consecutive hours each dropping at least 30 points to below 40.</p>'+
       '<p>Daily picks can change independently. The atlas does not track your movement. Confirm your current location when you compare again.</p></details>'+
       privacy()+maintenance());
     function trialOptions(){
@@ -796,8 +829,20 @@ const tripPlanner=(()=>{
     if($('recoverForecast'))$('recoverForecast').onclick=forecastDetails;
   }
   const optionList=options=>Object.entries(options).map(([k,label])=>'<option value="'+esc(k)+'">'+esc(label)+'</option>').join('');
-  const options=()=>({origin:$('origin').value,...(drive?{drive}:{}),days:Number($('duration').value),radius:Number($('radius').value),
-    direction:$('direction').value,scope:$('planScope').value,sameCoast:$('sameCoast').checked,wait:$('depart').value==='later'});
+  const options=()=>({origin:$('origin').value,...(drive?{drive}:{}),...tripDates($('duration').value),radius:Number($('radius').value),
+    direction:$('direction').value,scope:$('planScope').value,sameCoast:$('sameCoast').checked});
+  function dateMenu(value,opening=false){
+    const input=$('duration'),next=forecastDays($('origin').value);
+    const changed=input.dataset.first!==next[0]?.date;
+    if(changed){
+      input.innerHTML='<option value="" disabled>Choose dates</option>'+stayChoices(next,true);
+      input.dataset.first=next[0]?.date||'';
+      if(!opening&&value.startsWith('date'))value='';
+    }
+    input.value=value;
+    if(!input.value)input.value='';
+    return changed;
+  }
   let previewed=null,arrival=null,route=null,drive=null;
   // In-memory only. A road estimate or veto must never follow a different trip.
   const drafts=new Map();
@@ -873,6 +918,9 @@ const tripPlanner=(()=>{
       return;
     }
     if(outlook.warning){previewed=null;resetDrives();pausePreview();return}
+    if(dateMenu($('duration').value)){
+      previewed=null;resetDrives();compareAgain();return;
+    }
     if($('verdict').dataset.paused){compareAgain();return}
     if(!previewed&&!route)return;
     // Do not leave yesterday's scores on screen or silently advance the trip.
@@ -904,18 +952,16 @@ const tripPlanner=(()=>{
     const keepHoursOpen=!!route&&$('verdict').querySelector('.day-chart')?.open;
     const keepTestOpen=$('verdict').querySelector('.wind-test')?.open;
     const keepDrivesOpen=!!route&&$('driveList')?.open;
-    const shortTrip=Number($('duration').value)<3;
-    if(shortTrip&&$('depart').value==='later'){
-      $('depart').value='first';
-      resetDrives();
-    }
-    $('depart').disabled=shortTrip;
-    $('waitHint').hidden=!shortTrip;
     $('tripOptions').querySelector('summary').textContent='More options · '+scopes[$('planScope').value]+
-      ($('sameCoast').checked?' · Region filter':'')+($('depart').value==='later'?' · Wait one day':'');
+      ($('sameCoast').checked?' · Region filter':'');
     const o=options(),result=$('verdict');
     delete result.dataset.paused;
     if(outlook.warning){pausePreview();return}
+    if(!$('duration').value){
+      resetDrives();
+      result.textContent='Choose a stay of two to seven days. The planner assumes you stay here until it starts.';
+      return;
+    }
     const initial=Planner.evaluate(sites,outlook,o);
     if(initial.kind==='unavailable'){
       arrival=null;route=null;
@@ -1023,33 +1069,39 @@ const tripPlanner=(()=>{
     resetDrives();
     const saved=history[0]?.plan;
     const o=fromHome?homeOptions():saved?.options||homeOptions();
-    const length=pickLength>1&&(id||!saved)?pickLength:o.days;
+    const selection=id||!saved?pickedWindow(id):String(Planner.remaining(saved));
     display('Stay or move?',
-      (day>1?'<p>Comparisons start tomorrow. Your wind picks start later.</p>':'')+
       '<div id="tripInputs"><div class="trip-inputs">'+
       '<label>Current camp<select id="origin"><option value="">Choose your current camp</option>'+
       origins.map(s=>'<option value="'+esc(s.id)+'">'+esc(s.name)+' · '+esc(s.region)+'</option>').join('')+'</select></label>'+
-      '<label>From tomorrow<select id="duration">'+[2,3,4,5,6,7].map(n=>'<option value="'+n+'">'+n+' full days</option>').join('')+'</select></label>'+
+      '<label>Compare dates<select id="duration"></select></label>'+
       '<label>Straight-line radius<select id="radius">'+Planner.radii.map(n=>'<option value="'+n+'">'+n+' km</option>').join('')+'</select></label></div>'+
       '<details id="tripOptions"><summary>More options · '+scopes[o.scope]+(o.sameCoast?' · Region filter':'')+'</summary><div class="trip-inputs">'+
-      '<label>Departure<select id="depart"><option value="first">Tomorrow</option><option value="later">Wait one day</option></select></label>'+
       '<label>Travel direction<select id="direction">'+optionList(directions)+'</select></label>'+
       '<label>Alternatives<select id="planScope">'+optionList(scopes)+'</select></label>'+
       '<label class="same"><input type="checkbox" id="sameCoast"> Same coast or inland region only</label></div>'+
-      '<p id="waitHint" hidden>Choose three days or more to compare waiting a day.</p></details></div>'+
+      '</details></div>'+
       '<div id="verdict" aria-live="polite"></div>'+details+
       '<p><small>Only campgrounds and dispersed camps without a hold are available. This comparison uses its own filters. Distances are straight lines. Reload the atlas after a forecast refresh to check a saved plan.</small></p>'+
       privacy()+(saved?'<div class="trip-actions"><button id="cancelEdit">Back to saved plan</button></div>':''));
     $('origin').value=id||'';
-    $('duration').value=length;$('radius').value=o.radius;$('direction').value=o.direction;
+    dateMenu(selection,true);$('radius').value=o.radius;$('direction').value=o.direction;
     $('planScope').value=o.scope;$('sameCoast').checked=o.sameCoast;
+    let previousStart=stayWindow($('duration').value).start;
     $('tripInputs').onchange=event=>{
-      if(['origin','depart'].includes(event.target.id))resetDrives();
+      if(event.target.id==='origin'){
+        resetDrives();
+        dateMenu($('duration').value);
+      }
+      const start=stayWindow($('duration').value).start;
+      if(start!==previousStart)resetDrives();
+      previousStart=start;
       preview();
     };
     if(saved)$('cancelEdit').onclick=view;
     preview();
     if(!id)$('origin').focus({preventScroll:true});
+    else if(!selection)$('duration').focus({preventScroll:true});
   }
   body.addEventListener('click',event=>{
     const selection=event.target.closest('button[data-drive]');
