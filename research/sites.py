@@ -15,6 +15,7 @@ from approach import attach as attach_approaches
 from camp_history import refresh_notice
 from collect import now
 from crossing_layer import attach as attach_crossings
+from upwind_layer import attach as attach_upwind
 from detour_layer import attach as attach_detours
 from evaluate import distance
 from outlook import atomic_write, outlook, previous_issue, request_points
@@ -121,6 +122,7 @@ def build(folder=ROOT, refresh=False):
         layers["previousIssue"] = earlier
     attach_detours(layers, folder, rows)
     attach_crossings(layers, folder, rows)
+    attach_upwind(layers, folder, rows, forecast)
     attach_approaches(layers, folder, rows)
     attach_road_notes(layers, folder, rows)
     template = template.replace("__LAYERS__", json.dumps(layers, ensure_ascii=False,

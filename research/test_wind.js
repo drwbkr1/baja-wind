@@ -3,6 +3,39 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const Wind = require('./wind.js');
 const LocalMap = require('./local-map.js');
+test('upwind uses the forecast source sector and only the matching point pair',()=>{
+  const site={id:'a',lat:26,lon:-111};
+  const model={bySite:{a:{cell:'26.1,-111'}}};
+  const make=(lat,n)=>({point:[lat,-111],land:true,rays:Array(16).fill(String(n).repeat(40))});
+  const pair={pin:make(26,0),cell:make(26.1,3)};
+  pair.pin.rays[0]='3330'.repeat(10);
+  pair.cell.rays[0]='1000'.repeat(10);
+  const check=(direction,speed=10)=>Wind.upwind(model,site,pair,{direction,speed});
+  for(const deg of [348.75,0,360,11.249]){
+    assert.equal(check(deg).from,'N');
+    assert.equal(check(deg).more,'pin');
+    assert.deepEqual(check(deg).water,[.75,1/12]);
+  }
+  assert.equal(check(11.25).from,'NNE');
+  assert.equal(check(180).more,'model point');
+  pair.pin.rays[0]='3330'.repeat(9)+'3320';
+  assert.equal(check(0).more,'');
+  for(const d of [-1,361,null,undefined,NaN,Infinity])assert.equal(check(d),null);
+  for(const v of [0,null,NaN,-1])assert.equal(check(0,v),null);
+  for(const issue of ['stale','warning']){
+    model[issue]=true;
+    assert.equal(check(0),null);
+    delete model[issue];
+  }
+  pair.pin.point[1]=-110;
+  assert.equal(check(0),null);
+  pair.pin.point[1]=-111;
+  model.bySite.a.cell='26.101,-111';
+  assert.equal(check(0),null);
+  model.bySite.a.cell='26.1,-111';
+  pair.cell.rays[0]='4'.repeat(40);
+  assert.equal(check(0),null);
+});
 test('local road information distinguishes a mapped track, a road and a gap at either zoom',()=>{
   const line=(kind,x,y,u,v)=>[kind,'',[[x,y],[u,v]]];
   const track=line('track',-380,-100,500,-100);

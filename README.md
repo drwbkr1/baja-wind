@@ -6,6 +6,8 @@ The offline atlas compares Daytime and General comfort, accounts for driving and
 
 [Plan a stay](research/operations.md#stable-relocation-plans) · [Check a forecast](research/operations.md#checking-a-saved-forecast) · [Explore the evidence](research/feasibility.md) · [Learn with Python](research/learning.md)
 
+**Stage 69 · What lies upwind?** In the hourly forecast, [compare the shoreline](research/operations.md#compare-the-upwind-shoreline) at a camp pin and its model point. The difference made [autumn predictions](research/upwind.md) less accurate overall, so it stays out of scores and trip advice. [Compare the moves in Python](research/learning.md#69-do-two-models-recommend-the-same-moves).
+
 **Stage 68 · Explore beyond a selected camp**. [Pan and zoom](research/operations.md#pan-and-zoom) without selecting town text or jumping back to the pin. Pinch or double-click to zoom at the pointer. The zoom buttons keep the view centered where you left it.
 
 **Stage 67 · Would you still cross the peninsula?** Under **Review & save**, [compare the distance cutoff with two road surface assumptions](research/operations.md#compare-road-surfaces). In the [five-day replay](research/crossing.md), limiting unpaved rural roads put two of 20 cross-coast picks over the cutoff. Both concerned the same drive. [Explore the counts in Python](research/learning.md#67-when-does-road-surface-change-the-answer).

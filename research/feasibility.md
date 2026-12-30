@@ -12,6 +12,7 @@ Use ECMWF IFS as regional guidance and test whether local adjustments improve de
 | Can we recommend moving on a small predicted advantage? | Withhold | Only 15 of 32 comparisons favored the right site for gaps below 2 mph within 200 km. |
 | Can we learn a correction for a known station? | Test further | A simple offset helped all six stations on later dates. A time-of-day average was stronger overall. |
 | Can we infer shelter at a new beach? | Unresolved | Too few verified pairs within the same cell. Sensor exposure, site representativeness and seasonal transfer need independent checks. |
+| Does the [upwind shoreline difference](upwind.md) improve predictions at the six stations? | Keep as context | Brier error rose from 0.1849 to 0.2054 in the reused autumn weeks. Both models found two of twelve clear noon gains. |
 | Can we verify a change in camper comfort? | Unresolved | Weather stations measure wind. Comfort requires separate field labels and credible observations of alternatives. |
 
 **December 15 follow-up.** The [sampling study](sampling.md) checked whether the station with more time at or below 9 mph led by at least three hours. Using six reports an hour kept the same location ahead on 14 complete comparisons, but two leads fell short and one newly qualified. Preserve the ten-minute reports. A future test of camping comfort will also need comparable gust intervals and observations that represent the camps.

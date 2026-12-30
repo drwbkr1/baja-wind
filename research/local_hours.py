@@ -298,7 +298,7 @@ def brier(r,p):
     return y*(1-p)**2+(1-y)*p**2
 
 
-def travel_cases(rows,pairs):
+def travel_cases(rows,pairs,methods=METHODS):
     # The two local clocks are compared by date and local hour, never by row index.
     points = defaultdict(dict)
     for r in rows:
@@ -319,7 +319,7 @@ def travel_cases(rows,pairs):
                     estimates = {}
                     for label in ("prob","omit"):
                         estimates[label] = {m:fsum(r[label][m] for r in move)-
-                                            fsum(r[label][m] for r in stay) for m in METHODS}
+                                            fsum(r[label][m] for r in stay) for m in methods}
                     yield dict(init=issue,sector=SECTORS[start],origin=start,target=end,setup=setup,
                                low=low,high=high,**estimates)
 

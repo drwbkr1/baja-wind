@@ -9,7 +9,8 @@ const Wind = (() => {
   const mph = x => x == null ? null : x / 1.609344;
   const num = x => x == null ? '—' : Math.round(x);
   const decimal = x => Number.isFinite(x) ? x.toFixed(1) : '—';
-  const direction = deg => deg == null ? '—' : compass[Math.round(deg/22.5)%16];
+  const sector = deg => Math.round(deg/22.5)%16;
+  const direction = deg => deg == null ? '—' : compass[sector(deg)];
   const time = h => (h%12||12)+(h<12?' AM':' PM');
   const isDay = h => h.hour>=9 && h.hour<17;
   const defaults = Object.freeze({wind:5, gust:15, daytime:75});
@@ -358,7 +359,44 @@ const Wind = (() => {
       '</tbody></table></div><div class="heat-key"><small>Arrows point toward the wind source.</small>'+
       '<span>0 '+heatColors.map(c=>'<i style="background:'+c+'"></i>').join('')+' 30+ mph</span></div>';
   }
-  function show(panel,model,site,offset,onDay,view='comfort',onView,focusUtc) {
+  function upwind(model,site,pair,h) {
+    const fc=model.bySite[site.id];
+    if(!fc||model.stale||model.warning||!pair||pair.pin?.point?.[0]!==site.lat||
+       pair.pin?.point?.[1]!==site.lon||pair.cell?.point?.join(',')!==fc.cell||
+       !Number.isFinite(h.speed)||h.speed<=0||!Number.isFinite(h.direction)||h.direction<0||h.direction>360)return null;
+    const i=sector(h.direction);
+    const rays=[pair.pin.rays?.[i],pair.cell.rays?.[i]];
+    if(!rays.every(ray=>typeof ray==='string'&&/^[0-3]{40}$/.test(ray)))return null;
+    const water=rays.map(ray=>[...ray].reduce((a,n)=>a+Number(n),0)/120);
+    const more=water[0]>=.75&&water[1]<=.25?'pin':water[1]>=.75&&water[0]<=.25?'model point':'';
+    return {from:compass[i],rays,water,more};
+  }
+  function showUpwind(box,model,site,pair,h,label) {
+    if(box.dataset.at===String(h.utc))return;
+    box.dataset.at=h.utc;
+    const sample=upwind(model,site,pair,h);
+    const summary=box.querySelector('summary'),body=box.querySelector('div');
+    if(!sample){
+      summary.textContent='Upwind at '+label+' · '+(h.speed===0?'Calm':'Direction unavailable');
+      body.textContent='Select another hour to compare the shoreline along the forecast wind direction.';
+      return;
+    }
+    const {from,rays,water,more}=sample;
+    const hint=!pair.pin.land?'Check pin location':more?'More water at '+more:'';
+    summary.textContent='Upwind at '+label+' · '+from+(hint?' · '+hint:'');
+    const strip=(name,i)=>'<span>'+name+'</span><span class="shore-strip" aria-hidden="true">'+
+      [...rays[i]].map(n=>'<i class="sea-'+n+'"></i>').join('')+'</span><b>'+Math.round(100*water[i])+'%</b>';
+    const note=!pair.pin.land?'This shoreline puts the pin in water. Check the actual parking spot.':
+      site.precision==='area'?'The pin marks an area. Conditions at the parking spot may differ.':'';
+    body.innerHTML='<div class="shore-profile"><small>Looking '+from+'</small><small class="shore-range"><span>0</span><span>5</span><span>10 km</span></small><small>Water</small>'+
+      strip('Camp pin',0)+strip('Model point',1)+'</div>'+
+      (note?'<p><strong>'+note+'</strong></p>':'')+
+      '<p>Tan is land. Deeper blue means more water. Each strip samples three lines toward '+from+
+      ' every 250 m. Percentages count ocean samples along those lines.</p>'+
+      '<p>The model point is '+model.bySite[site.id].km.toFixed(1)+' km from the pin. These samples cannot tell us how sheltered the camp is. Scores stay the same.</p>'+
+      '<small>GSHHG 2.3.7 · Wessel and Smith · LGPL v3</small>';
+  }
+  function show(panel,model,site,offset,onDay,view='comfort',onView,focusUtc,pair) {
     const fc=model.bySite[site.id];
     if(!fc){panel.textContent='No wind forecast saved for this location.';return}
     const days=fc.days, day=days[offset];
@@ -375,6 +413,8 @@ const Wind = (() => {
     }).join('');
     const prior=model.stale?'Saved hours':'Rest of today';
     const peak=summary(hours).peak;
+    const expanded=panel.querySelector('.upwind')?.open;
+    const shoreline=axes&&pair&&!model.stale&&!model.warning&&hours.some(h=>upwind(model,site,pair,h));
     panel.innerHTML='<div class="forecast-title"><strong>Seven-day outlook</strong><div class="switch" role="group" aria-label="Week display">'+
       '<button data-view="comfort" aria-pressed="'+scores+'">Comfort</button><button data-view="wind" aria-pressed="'+!scores+'">Wind</button></div></div>'+
       '<button class="today" data-day="0" aria-pressed="'+(offset===0)+'">'+prior+' · '+today.month+' '+today.day+
@@ -387,6 +427,7 @@ const Wind = (() => {
       '<div class="forecast-key"><span>Wind</span><span>Gust</span><small>mph · '+offsets+' · '+hours.length+(hours.length===1?' hour':' hours')+'</small></div>'+
       (axes?chart(hours,axes)+'<div class="readout" aria-live="polite"></div>'+
       '<input class="scrub" type="range" min="0" max="'+(hours.length-1)+'" aria-label="Hourly wind time">':'<p>Incomplete hourly forecast. See available hours below.</p>')+
+      (shoreline?'<details class="upwind"'+(expanded?' open':'')+'><summary></summary><div></div></details>':'')+
       hourly(hours)+'<div class="grid-info">Model point '+fc.km.toFixed(1)+' km from pin'+
       (fc.shares.length>1?' · Shared by '+fc.shares.length+' locations':'')+'</div>'+
       '<details class="method"><summary>Forecast source and limits</summary>'+
@@ -401,6 +442,7 @@ const Wind = (() => {
       return;
     }
     const slider=panel.querySelector('.scrub'),plot=panel.querySelector('.plot');
+    const box=panel.querySelector('.upwind');
     const scroller=panel.querySelector('.hour-scroll'),table=scroller.querySelector('table');
     table.onclick=e=>{
       const cell=e.target.closest('th,td');
@@ -420,6 +462,7 @@ const Wind = (() => {
         '<circle cx="'+x+'" cy="'+y(h.speed)+'" r="4" fill="#08736b"/><circle cx="'+x+'" cy="'+y(h.gust)+'" r="3.5" fill="#b4532c"/>';
       const label=time(h.hour)+(offsets===h.offset?'':' '+h.offset);
       panel.querySelector('.readout').innerHTML='<strong>'+label+'</strong> <span>'+decimal(h.speed)+' mph from '+direction(h.direction)+'</span> <span>Gust '+decimal(h.gust)+'</span> <b>Score '+hourLabel(h.score)+'</b>';
+      if(box)showUpwind(box,model,site,pair,h,label);
       slider.value=i;slider.setAttribute('aria-valuetext',time(h.hour)+' '+h.offset);
     }
     slider.disabled=hours.length===1;
@@ -432,7 +475,7 @@ const Wind = (() => {
     const target=hours.findIndex(h=>h.utc===focusUtc);
     pick(target>=0?target:offset===0?0:Math.max(0,hours.findIndex(h=>h.hour===12)));
   }
-  return {freshness,build,show,num,direction,local,localCutoff,defaults,settings,scoreHour,comfort,comfortCutoff,stretches,hourLabel,
+  return {freshness,build,show,upwind,num,direction,local,localCutoff,defaults,settings,scoreHour,comfort,comfortCutoff,stretches,hourLabel,
     heat,hourly,campWindow,camping,freeBeach,feeFilters,beachSummary,complete,period,scoredCamps,sharedCamps,shortlist};
 })();
 if(typeof module!=='undefined')module.exports=Wind;

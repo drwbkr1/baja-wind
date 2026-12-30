@@ -1860,3 +1860,32 @@ counts(300, 3)
 ```
 
 At 100 km, two picks depended on the surface rule. They involved one drive. At 300 km, six picks lacked a distance in the first test. Where did those six go when the pin radius increased? The [comparison](crossing.md#why-the-search-radius-matters) explains why adding the rows would count some trips more than once.
+
+## 69. Do two models recommend the same moves?
+
+The direction model and the model with an extra upwind feature each suggested five moves. How many times would you have driven somewhere different if you switched models? Use the public [travel table](summary/upwind_travel.csv) from the project root. Each start is a choice between one destination and staying put.
+
+```python
+import csv
+
+with open("research/summary/upwind_travel.csv", encoding="utf8", newline="") as f:
+    rows = list(csv.DictReader(f))
+
+def compare(setup):
+    matches = {r["method"]: r for r in rows
+               if r["period"] == "pooled" and r["sector"] == "all"
+               and r["donors"] == "all" and int(r["setup"]) == setup}
+    direction, upwind = matches["direction"], matches["contrast"]
+    shared = int(upwind["also_direction"])
+    dropped = int(direction["calls"]) - shared
+    added = int(upwind["calls"]) - shared
+    print(setup, "shared moves", shared, "dropped", dropped, "added", added)
+    print("Decisions changed", dropped + added, "out of", upwind["starts"])
+    print("Clear gains found", direction["met"], "versus", upwind["met"])
+
+compare(12)
+```
+
+Three moves were shared, two dropped out and two were added. Four of 40 decisions changed. Each model found two definite gains of at least five equivalent hours. Equal totals can hide different advice.
+
+Try `compare(9)` and `compare(15)`. Does an earlier setup change which model finds more gains? Check the shortfalls too. The [study](upwind.md) explains why these results cannot establish the value of a move to an unmeasured beach.

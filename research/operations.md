@@ -493,6 +493,22 @@ Open or reload `data/sites/index.html` in a browser. The map, forecasts and deta
 
 Private downloads, site coordinates, the map, SQLite files and future trip logs stay outside Git. Only the generic tools, methods and previously published aggregate pilot results are tracked.
 
+### Compare the upwind shoreline
+
+Select a camp, open **See more** and choose **Wind outlook**. Under the hourly slider, open **Upwind**. Move the slider or select a column in the table to compare the same hour. Both strips look toward the direction the wind comes from. Start at the left edge of each strip and follow it out to 10 km. Tan means land. Each step gets bluer as more of the three samples fall on ocean.
+
+**More water** appears when at least 75% of samples at one point and at most 25% at the other fall on ocean. **Check pin location** takes priority if the shoreline puts the pin in water. Verify the parking spot independently. A high percentage can include water beyond a headland. These samples do not predict local shelter. The [station experiment](upwind.md) explains why they leave scores and recommendations unchanged.
+
+The strips work offline. They disappear if either point moves, the forecast has a warning or there is no usable direction for the day. Calm hours show no directional comparison. The regular forecast refresh reuses exact coordinate matches across runs.
+
+To rebuild after a point changes, use the saved roster, a complete cached forecast and the existing [geography environment and shoreline archive](exposure.md#reproduce-the-experiment). The optional layer builder reads only local files. The normal atlas build needs no additional packages. Keep `data/sites/atlas-upwind.json` and the measurement records private.
+
+```powershell
+& data/experiments/exposure-v1/env/Scripts/python.exe research/upwind_layer.py
+python research/sites.py
+node research/check_upwind.js
+```
+
 ### Updating wind on the road
 
 Open **Menu → Forecast & updates** and select the forecast age. When a newer full run is eligible, or the file has no wind, choose **Update wind in this browser** while online. Opening the map, changing filters, choosing a camp and reading the timing panel work offline. Only the update button requests weather. Check the device clock first.

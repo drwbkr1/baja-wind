@@ -56,6 +56,16 @@
 
 31. Check the approach roads and actual one-way distances on the drive that produced both [surface-sensitive picks](crossing.md) within 100 km. Compare against a second crossing where both road assumptions fit. Recheck any access or timing evidence before treating either drive as feasible.
 
+32. Check the nine pins that the [shoreline comparison](upwind.md) places in water against independent evidence of overnight parking. Separate broad area pins and map disagreement from coordinate errors. Preserve the earlier roster and recheck forecast point assignments before accepting corrections.
+
+## 2026-12-30 UTC · Stage 69 · Compare what lies upwind
+
+All three five-day wind picks in the December 29 12 UTC preview used forecast points over 6 km from the camp. Added an optional [hourly shoreline comparison](operations.md#compare-the-upwind-shoreline) at 62 pins and 51 returned points. It follows the hour and direction, flags apparent offshore pins and suppresses mismatched or unavailable comparisons. No changes to stored positions, scoring, collection or saved plans.
+
+The [autumn experiment](upwind.md) repeated the existing six-station work with one additional predictor. Error increased overall. The two models called five moves each, with three in common. Added a [Python exercise](learning.md#69-do-two-models-recommend-the-same-moves) and aggregate tables. The prospective sample stays separate.
+
+Checked the shoreline projection independently and reproduced the prior station profiles and baseline tables. Exercised the private atlas offline at four widths, including hourly changes, missing data, map gestures and saved trips. Browser tests used simulated inputs.
+
 ## 2026-12-30 UTC · Stage 68 · Keep the map where you pan
 
 Reproduced browser text selection during a drag across a town label. Disabled text selection on map artwork. Added [double-click and pinch zoom](operations.md#pan-and-zoom), with separate handling for two-finger touch and trackpad input. The zoom buttons preserve the panned view while the camp or station stays selected. Kept the local road maps centered on their pins at the two existing widths.
