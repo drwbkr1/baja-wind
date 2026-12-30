@@ -91,6 +91,11 @@
     const click=tap;
     tap=null;
     if(!click||e.detail>1)return;
+    if(Pins.placing()){
+      const point=anchor(e.clientX,e.clientY);
+      if(point){cx=point.x;cy=point.y;draw()}
+      return;
+    }
     if(click.camp){
       const s=visible.find(s=>s.id===click.camp);
       if(s){choose(s);reveal(s,click.mouse?deferScroll:null)}

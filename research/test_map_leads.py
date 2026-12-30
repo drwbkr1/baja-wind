@@ -1,4 +1,5 @@
 """Only synthetic examples. Neither source needs to be online when building the atlas."""
+import base64
 import contextlib
 import io
 import json
@@ -49,6 +50,26 @@ class MapLeads(unittest.TestCase):
             with self.assertRaises(ValueError):
                 leads.stage(change,self.geo(),self.root)
             self.assertEqual(prior,self.path.read_bytes())
+
+    def test_optional_images_require_same_group_center_span_and_intact_bytes(self):
+        rows = leads.stage(self.table,self.geo(),self.root)
+        group = rows[1]
+        span = leads.view_span(group)
+        self.assertGreater(span, 2000*group["radius_km"])
+        jpeg = b"\xff\xd8\xffsynthetic\xff\xd9"
+        item = dict(group=group, point=group["point"], span=span, missing=1,
+                    jpeg=base64.b64encode(jpeg).decode(), sha256=leads.digest(jpeg))
+        for change in ({}, {"group":dict(group,radius_km=2)}, {"span":span+500},
+                       {"point":[-116,29]}, {"sha256":"bad"}, {"jpeg":"broken"}):
+            (self.root/leads.VIEWS).write_text(json.dumps(dict(version=1,views=[item|change])))
+            layers = {}
+            with contextlib.redirect_stderr(io.StringIO()):
+                leads.attach(layers,self.root)
+            self.assertEqual(layers["leads"],rows)
+            if change:
+                self.assertNotIn("leadViews",layers)
+            else:
+                self.assertEqual(layers["leadViews"],[dict(jpeg=item["jpeg"],gaps=True,span=span)])
 
     def test_reject_unsafe_or_inconsistent_geometry(self):
         pair = ([-114,28],self.water)

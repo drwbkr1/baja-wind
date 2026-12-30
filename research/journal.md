@@ -88,6 +88,14 @@
 
 47. Test the private wind log on the travel device. Sample at consistent local times on both calm and windy days. Record shelter at the occupied spot. Keep subjective comfort separate from any instrument readings, road time or alternative camps that were never visited.
 
+48. Check the saved drive advice after arrival. When the current camp already matches the saved destination, preserve the original decision and stop suggesting the completed drive. Test a further change in weather and a subsequent camp change.
+
+## 2026-12-30 UTC · Stage 86 · Private camp pins and field photos
+
+The [map](operations.md#private-pins-and-verification-photos) hides covered search circles while preserving all source records and original identifiers. A saved pin can request its own seven-day outlook. The traveler must add a photo to verify either a private camp or a water point. A visit report cannot establish legal access, water quality or a weather observation. The starred map filter draws guide picks without changing wind rankings.
+
+Rebuilt the [satellite views](camp_views.py) from cached 2021 imagery. Missing pixels appear gray, including a strip along one image edge. Tested a live download with a separate example point, then used simulated weather and temporary browser profiles for edits, a failed request, retry, persistence, backup and photo checks. The public code contains no field records. The weather archive, eligible camp roster, travel decisions and winter study are unchanged. [Python exercise](learning.md#86-which-circles-still-need-a-pin).
+
 ## 2026-12-30 UTC · Stage 85 · Wind at camp
 
 The atlas now takes an optional [wind check-in](operations.md#wind-check-ins). It asks how it feels outside before showing the matching hourly score. A report stays private and can be exported even when no forecast qualifies. The [Python summary](checkins.py) rechecks timing, preferences and scores, handles overlapping exports and counts one report per camp and UTC hour.

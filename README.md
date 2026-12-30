@@ -6,11 +6,13 @@ The offline atlas compares Daytime and General comfort, accounts for driving and
 
 [Plan a stay](research/operations.md#stable-relocation-plans) · [Check a forecast](research/operations.md#checking-a-saved-forecast) · [Explore the evidence](research/feasibility.md) · [Learn with Python](research/learning.md)
 
+**Stage 86 · Field pins and photos**. Use [Pins](research/operations.md#private-pins-and-verification-photos) to save a private campsite and request wind. A visit photo is required to verify a private camp or water stop. [Camp leads](research/operations.md#area-check) now show satellite views and disappear when a camp falls inside their radius. Select **★ Starred only** on the map for regional camping, diving and birding picks.
+
 **Stage 85 · How does the wind feel?** Use [Wind check-in](research/operations.md#wind-check-ins) to record comfort and shelter at camp. The private log pairs a report with a forecast that arrived before the hour when possible. [Replay December coverage](research/checkin_coverage.md) or [try the timing rule in Python](research/learning.md#85-which-forecast-came-first).
 
 **Stage 84 · Can we stay overnight?** Look for **Access note** in [Area check](research/operations.md#area-check) for reports of paid stays, gates or boundaries. Read the notes offline and open the sources when connected. [Try changing the search radius in Python](research/learning.md#84-what-does-a-nearby-pin-tell-us).
 
-**Stage 83 · Check a camping area**. Open [Area check](research/operations.md#area-check) on a private camp lead to see which listed pins fall inside the circle. A compass shows where wind from the same direction could cross mostly land at one spot and mostly water at another. [Try two shoreline maps in Python](research/learning.md#83-do-both-maps-agree-about-the-same-spots).
+**Stage 83 · Check a camping area**. Open the [area details](research/operations.md#area-check) on a private camp lead. A compass shows where wind from the same direction could cross mostly land at one spot and mostly water at another. [Try two shoreline maps in Python](research/learning.md#83-do-both-maps-agree-about-the-same-spots).
 
 **Stage 82 · One forecast across open tabs**. [Shared wind updates](research/operations.md#using-more-than-one-tab) pause an outdated comparison before you can save it. In a [December replay](research/shared_wind.md), four previews changed destinations, while 73 others prompted a wind review at the same camp. [Compare the decisions in Python](research/learning.md#82-would-the-other-tab-suggest-the-same-camp).
 

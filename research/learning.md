@@ -2268,3 +2268,28 @@ print(max(early, default=None))
 Expect 7:40 AM. The second issue arrived before you checked in, but part of the forecast hour had already passed. Change 11:03 to 11:00 and then to 10:59. Only the last change makes the second issue qualify. What if neither qualifies? The check-in still belongs in the log.
 
 The [December replay](checkin_coverage.md) checks real receipt times. The [summary script](checkins.py) keeps the first report per camp and UTC hour, even when it lacks a forecast. That avoids picking whichever report happens to match.
+
+## 86. Which circles still need a pin?
+
+A camp lead is a search circle. If a camp falls inside two circles, both disappear. How do we get them back when the camp moves?
+
+Use meters on a small fictional map. Each circle has a center and a radius. The keys stay the same even when a circle is hidden.
+
+```python
+from math import dist
+
+areas = {"A": ((0, 0), 600), "B": ((900, 0), 400), "C": ((2400, 0), 300)}
+
+def remaining(camps):
+    return [key for key, (center, radius) in areas.items()
+            if not any(dist(center, point) <= radius for point in camps)]
+
+listed = [(2400, 100)]
+print(remaining(listed))
+print(remaining(listed + [(600, 0)]))
+print(remaining(listed + [(800, 0)]))
+```
+
+Expect A and B, then no circles, then A alone. The first private pin is exactly on the edge of A and inside B. Move it 200 m east and only B still contains it. C stays covered by the listed camp.
+
+Try changing the boundary test to `<`. Which result changes? The [atlas](field_pins.js) uses straight-line distances over the globe for latitude and longitude. It repeats the check against all camps even when a search has hidden some of them. This tells us where a pin exists. [Visit photos](operations.md#private-pins-and-verification-photos) answer a different question.

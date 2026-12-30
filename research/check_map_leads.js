@@ -25,7 +25,8 @@ async function check(browser,width){
   const view=()=>p.evaluate(()=>[zoom,cx,cy]);
   const full=await view();
   const marker=kind=>'#geo [data-'+kind+']';
-  const counts=await p.evaluate(()=>['camp_group','water'].map(key=>layers.leads.filter(r=>r.kind===key).length));
+  const counts=await p.evaluate(()=>['camp_group','water'].map(key=>layers.leads.filter(r=>r.kind===key&&
+    (key==='water'||!sites.some(s=>Planner.distance({lat:r.point[1],lon:r.point[0]},s)<=r.radius_km))).length));
   assert.ok(counts.every(n=>n>0));
   assert.ok(await p.evaluate(expected=>expected.length===layers.leads.length&&expected.every((r,i)=>{
     const actual=layers.leads[i];
@@ -90,15 +91,15 @@ async function check(browser,width){
              row.radius_km*61*zoom/(6371*Math.PI/180))>1e-6))throw Error('Unexpected reference placement');
         const button=node.querySelector('[data-check-lead]');
         if(k==='water'){
-          if(button)throw Error('Water point treated as a camping area');
+          if(button||!node.querySelector('[data-verify-water]'))throw Error('Expected a water verification action');
           continue;
         }
         const expected=sites.filter(s=>Planner.distance({lat:row.point[1],lon:row.point[0]},s)<=row.radius_km);
         const shore=layers.leadShore?.[index];
         const report=layers.leadEvidence?.[index];
-        if(!!button!==!!(expected.length||shore||report)||
+        if(expected.length||!button||!node.querySelector('[data-new-pin]')||
            opt.textContent.includes('Access note')!==!!report)throw Error('Unexpected area action');
-        if(!button)continue;
+
         if(button.getBoundingClientRect().bottom>node.getBoundingClientRect().bottom+1)
           throw Error('Hidden area check');
         button.click();
@@ -118,13 +119,10 @@ async function check(browser,width){
                a.getAttribute('href')!==report.sources[i].url||a.textContent!==report.sources[i].title))
             throw Error('Check access sources');
         }
-        for(const site of expected){
-          const el=listed.find(d=>d.querySelector('b').textContent===site.name);
-          if(!el||!el.textContent.includes(site.access_notes)||!el.textContent.includes(site.fee_detail)||
-             !el.textContent.includes(review[site.review])||!el.textContent.includes(fees[site.fee_status][0]))
-            throw Error('Unmatched access or fee');
-          el.open=true;
-        }
+        const photo=dialog.querySelector('.satellite img'),image=layers.leadViews?.[index];
+        if(!!photo!==!!image||image&&(!photo.src.endsWith(image.jpeg)||
+           Math.abs(parseFloat(dialog.querySelector('mark').style.width)-200000*row.radius_km/image.span)>.001))
+          throw Error('Incorrect satellite context');
         if(shore?.landCount>=2){
           for(const [range,key] of [[1,'near'],[10,'far']]){
             const toggle=dialog.querySelector('[data-range="'+range+'"]');
@@ -148,11 +146,16 @@ async function check(browser,width){
     await tap('#fit');
     assert.deepEqual(await choices(),before);
     const local='#siteDialog .pin-map';
-    await p.evaluate(k=>{
+    const nearby=await p.evaluate(k=>{
       const s=sites.find(site=>LocalMap.view(site)&&Places.local(site,.1).pins.includes('data-'+k));
-      if(!s)throw Error('No close-up available to test');
+      if(!s)return false;
       seeMore('about',1,s);
+      return true;
     },kind);
+    if(!nearby){
+      assert.equal(kind,'explore','Expected a water stop on a local map');
+      continue;
+    }
     assert.ok(await p.isChecked(select(kind,local)));
     await tap(local+' [data-'+kind+']');
     if(await p.isVisible(local+' [data-center]'))await tap(local+' [data-center]');
@@ -178,7 +181,7 @@ async function check(browser,width){
   assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   assert.deepEqual(errors,[]);
   await p.close();
-  console.log(width,'offline groups, exact positions, listings, access notes, compass, toggles and close-ups passed');
+  console.log(width,'offline groups, exact positions, coverage, imagery, access notes, compass, toggles and close-ups passed');
 }
 
 (async()=>{

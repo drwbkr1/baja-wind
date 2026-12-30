@@ -10,6 +10,7 @@ import sys
 from outlook import atomic_write, digest
 
 FILE = "map-leads.json"
+VIEWS = "atlas-lead-views.json"
 ROOT = Path(__file__).resolve().parents[1]/"data"/"sites"
 GROUP = {"camp_positions","radius_km","span_km"}
 BASIC = {"kind","status"}
@@ -86,6 +87,30 @@ def stage(csv_bytes,geo_bytes,folder=ROOT):
     return records
 
 
+def view_span(group):
+    # Leave a margin around the full diameter. Size in meters, rounded up to 500 m.
+    return max(1500, math.ceil(group["radius_km"] * 4.6) * 500)
+
+
+def attach_views(layers, folder):
+    from outings import checked_image, records, INVALID
+    path = folder / VIEWS
+    if not path.exists():
+        return
+    try:
+        views = records(path)["views"]
+        groups = [s for s in layers["leads"] if s["kind"] == "camp_group"]
+        check(len(views) == len(groups))
+        images = []
+        for group, view in zip(groups, views):
+            check(view["group"] == group and view["point"] == group["point"]
+                  and view["span"] == view_span(group))
+            images.append(dict(jpeg=checked_image(view), span=view["span"], gaps=bool(view["missing"])))
+        layers["leadViews"] = images
+    except INVALID + (RecursionError, OverflowError):
+        print("Skipping unmatched camp lead imagery.", file=sys.stderr)
+
+
 def attach(layers,folder):
     path = folder/FILE
     if not path.exists():
@@ -100,6 +125,7 @@ def attach(layers,folder):
             item(r["point"],{k:v for k,v in r.items() if k!="point"})
         indexed(records)
         layers["leads"] = records
+        attach_views(layers, folder)
     except (ValueError,TypeError,KeyError,OSError,RecursionError,OverflowError):
         print("Map leads unavailable. Check the two private exports.",file=sys.stderr)
 

@@ -549,9 +549,9 @@ nav select{min-width:0}
 #layerMenu{max-height:min(64dvh,400px);overflow:auto;overscroll-behavior:contain}
 .guide-button,#showPicks{font-size:13px;color:#704206;background:#fff5dc;border:1px solid #e4c88a;font-weight:650;padding:6px 9px}
 #showPicks{width:100%;margin-top:9px}
-#guidePicks,#leadCheck,#logDialog{width:min(540px,96vw);max-height:90dvh;border:1px solid #c4d1ca;border-radius:15px;padding:0;color:inherit;background:#fffefa;overscroll-behavior:contain}
-#guidePicks::backdrop,#leadCheck::backdrop,#logDialog::backdrop{background:#123c3966}
-:is(#guidePicks,#leadCheck,#logDialog) .site-head h2{font-size:20px}
+#pinDialog,#guidePicks,#leadCheck,#logDialog{width:min(540px,96vw);max-height:90dvh;border:1px solid #c4d1ca;border-radius:15px;padding:0;color:inherit;background:#fffefa;overscroll-behavior:contain}
+#pinDialog::backdrop,#guidePicks::backdrop,#leadCheck::backdrop,#logDialog::backdrop{background:#123c3966}
+:is(#pinDialog,#guidePicks,#leadCheck,#logDialog) .site-head h2{font-size:20px}
 #openLog,#trip #campLog{margin-top:10px;color:#13574f;background:#edf6f2;border-color:#bccfc5}
 #logDialog{width:min(446px,96vw);max-width:96vw;overflow-wrap:anywhere}
 #logDialog .site-head{justify-content:space-between}
@@ -582,9 +582,6 @@ nav select{min-width:0}
 .access-note small{font-size:12px;color:#545950}
 .access-note summary,.access-note a{color:#15584e;font-size:13px;font-weight:600;cursor:pointer;padding:4px 0}
 .access-note a{padding:8px 0;text-underline-offset:3px}
-.listed-pin{border:1px solid #c7dcd3;border-radius:9px;margin:5px 0;padding:9px 11px;background:#f5faf7}
-.listed-pin summary{color:#15584e;cursor:pointer}
-.listed-pin small{display:block;font-size:12px;color:#385b55}
 .lead-exposure{border-top:1px solid #dce5df;margin-top:14px}
 .lead-exposure [role=group]{display:flex;gap:3px;padding:3px;background:#e7efeb;border-radius:10px}
 .lead-exposure button{flex:1;border:0;background:none;padding:7px 3px;font-size:13px}
@@ -922,6 +919,76 @@ body:has(dialog[open]){overflow:hidden}
 @media(max-width:430px){
  #tripDialog .pin-controls button{padding-inline:6px;font-size:12px}
 }
+#myPins{display:flex;align-items:center;gap:4px;color:#713b7c}
+#starsOnly{font-weight:650;color:#754804;background:#fffefa;border-color:#cabe99;white-space:nowrap}
+@media(max-width:1150px){#starsOnly span span{display:none}}
+@media(min-width:741px) and (max-width:1000px){
+ .map-bar{gap:4px;padding:8px 6px}
+ .map-bar :is(#myPins,#mapLayers summary,#nearby) svg{display:none}
+}
+@media(min-width:741px) and (max-width:940px),(max-width:410px){
+ #starsOnly span{display:none}
+ #starsOnly{font-size:19px;padding:4px 7px;line-height:1.1;min-width:32px}
+}
+#starsOnly[aria-pressed=true]{background:#ffdf81;color:#533400;border-color:#7c5412}
+#starHint{display:block;margin:4px 0 8px;color:#87411a}
+#starHint[hidden],#pinDialog [hidden]{display:none}
+#pinDialog{width:min(636px,96vw);max-width:96vw;overflow-wrap:anywhere}
+#pinDialog hr{border:0;border-top:1px solid #dce2d8;margin:14px 0}
+#pinBody form label{display:block;font-weight:600;font-size:13px;min-width:0;margin-top:7px}
+#pinBody form :is(input,textarea,select){display:block;padding:8px;line-height:1.3;font-family:inherit;
+ font-size:16px;font-weight:400;min-height:39px;border:1px solid #b3c8be;border-radius:8px;width:100%;
+ margin:3px 0;color:#153f39;background:white;max-width:100%;resize:vertical}
+#pinBody input[type=file]{font-size:14px}
+#pinBody .pin-help{color:#516763;font-size:12px}
+#pinBody .saved-pin{display:block;width:100%;margin:6px 0;text-align:left;font-weight:650}
+#pinBody .saved-pin small{display:block;margin-top:3px;font-weight:400}
+#pinNotice{position:sticky;bottom:0;background:#fff0d9;padding:10px 16px;color:#763414;font-size:14px;margin:0}
+.pin-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}
+.pin-actions{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.pin-actions button,#leadPin,#pinPlacement button{padding:8px 11px;min-height:38px;font-weight:600;font-size:14px}
+.pin-actions small{flex:1;min-width:125px}
+.pin-text{white-space:pre-wrap}
+.pin-good,.place-info em.pin-good{color:#095d47;background:#e0f2e7;padding:3px 5px;border-radius:4px;font-weight:650}
+#pinUndo,#pinDelete{color:#933714}
+#pinBody summary{cursor:pointer;color:#145a50;font-weight:600;padding:8px 0}
+.pin-proof{display:block;max-width:100%;max-height:45dvh;margin:8px auto;border-radius:10px;object-fit:contain}
+#pinAim{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);height:34px;width:34px;
+ border:3px solid #713b7c;border-radius:50%;box-shadow:0 0 0 2px white,inset 0 0 0 2px white;pointer-events:none}
+#pinAim::before,#pinAim::after{content:"";position:absolute;background:#713b7c;box-shadow:0 0 0 1px white;
+ height:2px;width:44px;left:-8px;top:13px}
+#pinAim::after{transform:rotate(90deg)}
+#pinPlacement{position:absolute;left:50%;transform:translateX(-50%);bottom:22px;text-align:center;
+ background:#fffefa;border-radius:12px;box-shadow:0 3px 12px #142a2840;width:min(370px,95%);padding:10px;font-size:13px}
+#pinPlacement small{display:block;margin:3px 0 7px;font-variant-numeric:tabular-nums}
+#map:has(#pinAim:not([hidden])) :is(#starsOnly,.place-tip,.place-info){display:none}
+.canvas:has(#pinAim:not([hidden])) #geo{cursor:crosshair}
+#leadBody .satellite mark{border:2px dashed white;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+ aspect-ratio:1;border-radius:50%;background:#ffbc350c;box-shadow:0 0 0 1px #0006,inset 0 0 0 1px #0006}
+#leadBody .camp-media{max-width:410px;margin:10px auto}
+#leadBody .satellite span,#leadBody .satellite i{z-index:1}
+.lead-actions :is([data-new-pin],[data-verify-water]){background:#145a50;color:white;border-color:#145a50;font-weight:600}
+.lead-actions [data-new-pin]{white-space:nowrap}
+.personal-key{background:#713b7c}
+[data-personal]{cursor:pointer}
+[data-confirmed][data-water]:is(:hover,:focus,.highlight) .dive-pin{fill:#075e44;stroke:#ffcf72}
+#pinWind .plot,#pinWind .scrub{display:block;max-width:100%;margin:10px auto}
+#pinWind .readout{justify-content:center;flex-wrap:wrap;gap:5px 14px}
+#pinWind details{border-top:1px solid #dce2d8;font-size:13px}
+@media(max-width:520px){
+ .map-bar{gap:4px}
+ .map-bar :is(#myPins,#mapLayers summary,#nearby) svg{display:none}
+ #pinBody{padding:10px}
+ #pinBody .pin-actions button{font-size:13px;padding:7px 8px}
+ #pinBody .pin-grid{gap:0 6px}
+ #pinWind .week{gap:2px}
+ #pinWind .week button{min-width:0}
+}
+@media(max-width:370px){
+ .map-bar{gap:2px;padding:7px 4px}
+ .map-bar button,#mapLayers summary,#tools button{font-size:12px;padding:5px 4px}
+ #tools{gap:2px}
+}
 </style>
 <main>
 <header class="mast">
@@ -1008,12 +1075,15 @@ We show up to three picks, one per forecast point. A tie favors free beach camps
 <details id="mapLayers">
 <summary><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.6" aria-hidden="true"><path d="m1 6 9-4 9 4-9 4zM1 10l9 4 9-4M1 14l9 4 9-4"/></svg>Layers</summary>
 <div id="layerMenu">
+<small id="starHint" hidden>Showing only stars. Choose a layer or a place to return to all pins.</small>
 <label id="roadToggle"><input type="checkbox" id="roads" checked> Roads</label>
 <div id="placeOptions"></div>
 <select id="placeFinder" aria-label="Find a place on the map" hidden></select>
 <button id="showPicks" hidden>★ Regional guide picks</button>
 <p id="placeHint" hidden>Hover or tap a town for its name. Select a blue marker to see dive centers.</p>
 </div></details>
+<button id="myPins" aria-haspopup="dialog" title="Add or manage private campsites"><svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><path d="M10 19C8 16 3 11 3 8A7 7 0 0 1 17 8C17 11 12 16 10 19" fill="#713b7c"/><path d="M10 4v8M6 8h8" stroke="white" stroke-width="2"/></svg> Pins</button>
+<button id="starsOnly" hidden aria-pressed="false" aria-label="Starred only" title="Regional guide picks for camping, diving and birding">★<span> Starred<span> only</span></span></button>
 <div id="tools"><button id="minus" aria-label="Zoom out">−</button><button id="plus" aria-label="Zoom in">+</button><button id="fit">Fit</button></div>
 </div>
 <div id="nearBar" hidden>
@@ -1025,6 +1095,12 @@ We show up to three picks, one per forecast point. A tie favors free beach camps
 <details id="nearDetails"><summary>Forecast coverage</summary><div id="pointInfo" role="status"></div></details>
 </div>
 <div class="canvas place-frame"><svg viewBox="0 0 540 690" id="geo" aria-label="Baja overview with selectable camps and map layers. Drag to pan, pinch or double-click to zoom. Shift and double-click to zoom out."></svg>
+<div id="pinAim" hidden aria-hidden="true"></div>
+<div id="pinPlacement" hidden>
+ <b>Tap a spot or drag the map under the crosshair</b>
+ <small id="pinPosition"></small><div><button id="pinCancel">Cancel</button>
+ <button id="pinUse" class="main-action">Use this spot</button></div>
+</div>
 <div class="place-tip" hidden></div><div class="place-info" hidden role="region" aria-label="Selected map feature" aria-live="polite"></div>
 <a class="credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>
 </div></section>
@@ -1039,6 +1115,11 @@ We show up to three picks, one per forecast point. A tie favors free beach camps
 </div>
 <div id="legend" class="row"></div>
 </main>
+<dialog id="pinDialog" aria-labelledby="pinHeading">
+ <div class="site-head"><h2 id="pinHeading">My pins</h2><button id="pinClose">Close</button></div>
+ <div id="pinBody" class="guide-body"></div>
+ <p id="pinNotice" role="status" hidden></p>
+</dialog>
 <dialog id="leadCheck" aria-labelledby="leadHeading">
 <div class="site-head"><h2 id="leadHeading"></h2><button id="closeLead">Close</button></div>
 <div id="leadBody" class="guide-body"></div>
@@ -1268,6 +1349,7 @@ $('stationDate').textContent='· Checked '+asof.slice(0,10)+' UTC';
 $('meta').textContent=sites.length+' locations · Sources checked '+sites.map(s=>s.checked_on).sort().at(-1);
 $('legend').innerHTML='<span>①–③ Wind picks</span>'+Object.values(fees).map(([n,c])=>'<span>'+dot(c)+n+'</span>').join('')+'<span>○ Area pin &nbsp; ● Site pin &nbsp; + Station</span>';
 const coords=([x,y])=>pt([x/10000,y/10000]);
+/* FIELD_PINS */
 /* PLACE_MAP */
 const pathOf=line=>'M'+line.map(p=>coords(p).map(v=>v.toFixed(3)).join(',')).join('L');
 let land='',roads='';
@@ -1312,11 +1394,12 @@ function drawContext(offsets){
   path.setAttribute('stroke-width',[1.65,1.15,.9,.65][i]*Math.min(1.8,Math.sqrt(zoom)));
  }
  const boxes=[],labels=[];
- if($('wx').checked)for(const station of Object.values(stations)){
+ if(!Places.starred()&&$('wx').checked)for(const station of Object.values(stations)){
   const [x,y]=xy(station);
   boxes.push([(x-cx)*zoom,(y-cy)*zoom,8,8]);
  }
  for(const site of visible){
+  if(Places.starred()&&!FieldGuide.find('camp',site.id))continue;
   const [x,y]=xy(site),[dx,dy]=offsets.get(site)||[0,0],r=picks.includes(site)?19:10;
   const u=(x-cx)*zoom,v=(y-cy)*zoom;
   boxes.push([u+dx,v+dy,r,r]);
@@ -1368,12 +1451,12 @@ function draw(){
  $('degreeGrid').style.display=zoom>4?'none':'';
  $('oceans').style.display=zoom===1 && cx===270 && cy===345?'':'none';
  $('surface').setAttribute('transform','translate(270,345) scale('+zoom+') translate('+(-cx)+','+(-cy)+')');
- $('searchArea').innerHTML=center?
+ $('searchArea').innerHTML=center&&!Places.starred()?
   '<path d="M'+ring.map(p=>p.join(',')).join('L')+'Z" fill="#157b6b" fill-opacity=".07" stroke="#12675f" stroke-width="2" stroke-dasharray="6 5" vector-effect="non-scaling-stroke"/>'+
   '<circle cx="'+xy(center)[0]+'" cy="'+xy(center)[1]+'" r="'+20/zoom+'" stroke="#ad5716" stroke-width="2.5" fill="#fff1d8" vector-effect="non-scaling-stroke"/>':'';
  let pins='';
  const reference=stationFocus||selected;
- if($('wx').checked)for(const [k,s] of Object.entries(stations)){
+ if(!Places.starred()&&$('wx').checked)for(const [k,s] of Object.entries(stations)){
   const [x,y]=xy(s);
   if(k===reference?.nearest_recent){
    const [a,b]=xy(reference);
@@ -1389,6 +1472,7 @@ function draw(){
   const [x,y]=xy(s), c=fees[s.fee_status][1],active=selected===s;
   const rank=picks.indexOf(s)+1;
   const featured=FieldGuide.find('camp',s.id);
+  if(Places.starred()&&!featured)continue;
   pins+='<g data-id="'+s.id+'" transform="translate('+x+' '+y+') scale('+1/zoom+')"><title>'+esc(s.name)+(featured?' · ★ Regional guide pick':'')+'</title>';
   if(home===s)pins+='<circle r="20" stroke="#16625b" stroke-width="2" fill="none" stroke-dasharray="5 3"/>';
   if(rank){
@@ -1406,6 +1490,7 @@ function draw(){
   pins+='</g>';
  }
  $('marker').innerHTML=pins;
+ Pins.position();
 }
 const boundedZoom=z=>Math.max(1,Math.min(480,z));
 const mapScale=()=>zoom*(svg.getScreenCTM()?.a||0);
@@ -2021,6 +2106,7 @@ $('wx').onchange=()=>{stationFocus=null;draw()};$('fit').onclick=fit;
 /* LOCAL_MAP */
 /* PLANNER_UI */
 /* WIND_LOG */
+Pins.bind();
 function loadAtlas(){
  if(location.hash==='#free-camping'){$('price').value='free';$('stay').value='camp';$('skip').checked=true}
  if(location.hash==='#free-beaches'){$('price').value='beach';$('stay').value='';$('order').value='picks'}
@@ -2034,6 +2120,7 @@ function inspectedHour(){
  return slider&&outlook.bySite[detailSite.id]?.days[inspectDay]?.hours[slider.valueAsNumber];
 }
 function refreshScores(now=Date.now()){
+ Pins.refresh();
  const hour=inspectedHour();
  outlook=Wind.build(forecast,sites,now,prefs);edition();compare();draw();
  if($('siteDialog').open){

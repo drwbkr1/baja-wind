@@ -301,9 +301,27 @@ Open **Layers** beside **Near a camp**. Roads, resupply towns, dive centers and 
 
 The layers work offline. **View pin** opens an external map when online. The outlines cover selected localities with grocery leads. Check supplies and contact the dive operator to confirm its current meeting point. See [place sources and offline rebuilds](places.md).
 
+### Private pins and verification photos
+
+Select **Pins** in the map toolbar. Choose **Place on map** to tap a spot or drag the map beneath the crosshair, then select **Use this spot**. Or choose **Enter coordinates**. From a camp lead, **Add pin** starts at the center of the area. Adjust it to your actual location, especially near shore. Enter decimal latitude and negative longitude. The atlas does not request GPS access.
+
+Name the camp. You can add setting, fee, cost, access and notes. **Auto** uses BC at or north of 28° N and BCS farther south for local forecast time. Choose a state explicitly near the boundary. **Save offline** keeps an unverified pin without making a network request. Open it from **Pins**, the purple map marker or **Layers → My pins** and **Find a place**. Use **Edit pin** to correct coordinates. Moving a camp clears its old wind, visit photo and verification. Deleting a pin removes its local record and weather copy.
+
+**Save & get wind** or **Get wind** requests the selected point, rounded to 0.01° in each direction, from [Open-Meteo](https://open-meteo.com/en/docs/single-runs-api). The provider sees the approximate location and connection details. Pin names, notes, photos and identifiers stay out of the request. Each pin has its own saved forecast. Open the pin and use **Update wind** when a new run is eligible. The normal atlas refresh only updates the catalog. The pin uses the same hourly checks, Daytime and General preferences, seven full local dates, gust display and freshness warnings as listed camps. Neighboring sites can share a forecast cell. Private pins stay out of wind rankings, travel recommendations and study data.
+
+Use **Verify camp** on a saved camp or **Verify stop** on a water marker. Choose a photo of the actual spot, confirm the visit date and optionally add notes. New verifications require a decodable photo. The atlas makes a JPEG copy up to 1,280 pixels on the long edge without the original file metadata. A satellite view cannot verify a visit. You are confirming the location yourself. The app does not authenticate what the photo depicts or establish overnight permission, availability or water quality.
+
+A green check marks a verified water stop. The matching point keeps its date, photo and notes when the import order changes. Verified private camps use a purple check. Use **Photo & notes** or **Review photo** to update the record or **Undo verification** to remove its evidence. The camp or water point remains. An imported water stop that moves needs a fresh verification.
+
+**Pins → Export backup** saves exact positions, visit dates, notes and photos in a private JSON file. Keep it out of the public repository. **Restore missing points** adds only missing records, checks photo data and leaves existing records alone. Download wind separately. The browser uses IndexedDB for field records and separate local storage for weather. Storage can change with the browser, profile or file location. If storage is unavailable, export before closing the tab. Nothing syncs to other devices automatically.
+
+With a private build and Playwright Core, run `node research/check_field_pins.js`. The check creates temporary browser profiles, uses simulated weather and restores synthetic photos. [Try the circle rule in Python](learning.md#86-which-circles-still-need-a-pin).
+
 ### Unverified camp leads and water points
 
-Open **Layers** and look under **Unverified**. Switch on **Camp leads** for orange tents or **Water points** for blue drops. Both start off. The same switches appear in local road views. Turning a layer on adds its entries to **Find a place**, grouped by the nearest mapped resupply town and straight-line distance when available. A town name gives you a reference even when the point lies well outside town.
+Open **Layers** and look under **Field stops**. Switch on **Camp leads** for orange tents or **Water points** for blue drops and green verification checks. Both start off. The same switches appear in local road views. Turning a layer on adds its entries to **Find a place**, grouped by the nearest mapped resupply town and straight-line distance when available. A town name gives you a reference even when the point lies well outside town.
+
+The atlas hides a lead if any listed location or private camp lies within or on its reported radius. This includes short overnight stops, holds and pins hidden by filters. The test checks geographic overlap only. A listed site may have a different entrance or different access rules. Original numbers stay attached to their records. Moving or deleting the last private camp in an otherwise empty area brings the lead back.
 
 Tap a numbered marker to choose an entry or **Zoom to group**. The number counts map entries. Each camp entry is itself a group of reported positions. Select one and zoom in to see its approximate radius in dashes. The center may be inaccessible or offshore. The outline shows the spread of reports and gives no indication of permission to camp. A water point gives no evidence of access, current supply or drinkability. Coordinates appear in latitude, longitude order.
 
@@ -311,7 +329,7 @@ These switches leave scored camps, nearby searches, guide stars and travel decis
 
 #### Area check
 
-Choose an orange tent and open **Area check** on the main map or a local road view. Expand any listed pin to read its access, overnight and fee evidence. Pins on hold and those hidden by a search filter still appear here. A pin inside the circle may represent a different place. Its permissions and fees apply only to the listing. Close the check to return to the same map view.
+Choose an orange tent and open **Satellite** on the main map or a local road view. The square image includes the full reported circle, north arrow, 500 m scale and image width. Gray indicates missing data where noted. The image shows the 2021 landscape. Use **Place a camp pin** to record your actual spot. With no image supplement the same button on the map card reads **Area check**.
 
 **Access note** in the finder or on the map card marks a report about a place inside the circle. Read the shaded note for what to check before driving in. The distance runs straight from the center to a park listing, locality marker or point on a mapped boundary. The vehicle entrance may be elsewhere. **Checked** gives the date we reviewed the sources. The stay or visit can be older. The note works offline. Expand **Sources** for links to open when connected. A missing note leaves access unresolved.
 
@@ -332,6 +350,8 @@ The [importer](map_leads.py) checks kind, status, coordinates and group statisti
 
 The private file `data/sites/map-leads.json` holds one copy of the records, source hashes and an integrity check. Later rebuilds use this file automatically. If it is absent or corrupt the atlas still works without the references. Keep the exports, local copy and generated HTML private.
 
+To build the optional images use a Python environment with NumPy, Pillow and tifffile. Run `python research/camp_views.py --leads --fetch` to request missing public raster blocks from the [ESA WorldCover 2021 Sentinel-2 composite](https://registry.opendata.aws/esa-worldcover-vito-composites/). Omit `--fetch` for an offline rebuild from cached blocks. Then run `python research/sites.py`. The image builder reads only the imported areas. It needs a valid center and accepts up to 20% missing pixels on these wider views. The separate catalog image limit remains 4%. Rebuild `atlas-lead-views.json` after changing the area list or order. Unmatched imagery is skipped. The HTML includes the image credits and license.
+
 Optional access notes live in `data/sites/lead-evidence.json`. Use a list of [report records](test_lead_evidence.py) with one per reviewed group. Use [lead_evidence.key](lead_evidence.py) on the complete group record and an independently sourced reference point in longitude, latitude order. Keep the source links, review date and limits of each report. The builder checks the full group identity and the reference distance. Reordering the export preserves the match. An invalid or unmatched record disables the note layer until reviewed. The builder never opens source links or adds these points to the forecast roster.
 
 The listing check uses the current roster on every opening. To add the compass and generate a private field review, use the same offline environments and pinned source files as the [paired shoreline study](shore_pair.md#reproduce). The example uses a cached 00 UTC initialization. Supply an existing complete run matching your roster. Only the review of free beach alternatives needs the forecast grid.
@@ -351,6 +371,8 @@ The private `atlas-lead-area.json` stores the map results. If group order, coord
 Shorelines from GSHHG 2.3.7 by Paul Wessel and Walter H. F. Smith, LGPL v3, and [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL 1.0, via OpenStreetMap France.
 
 ### Birding and regional guide picks
+
+Tap **★ Starred only** beside **Pins** on the main map. On narrow screens the control is a single star. It shows starred camps within the current search plus centers in starred dive areas and starred birding trips. Tap again to restore your layers at the same zoom. The locations list, wind scores and plan stay unchanged.
 
 In **Layers**, turn on **Birding trips** or choose a trip under **Find a place**. A green bird indicates the reference town. Open the marker for a short description, the provider and a link to confirm access, dates and meeting point. A town reference may be far from the actual outing.
 
@@ -621,9 +643,9 @@ node research/check_upwind.js
 
 ### Updating wind on the road
 
-Open **Menu → Forecast & updates** and select the forecast age. When a newer full run is eligible, or the file has no wind, choose **Update wind in this browser** while online. Opening the map, changing filters, choosing a camp and reading the timing panel work offline. Only the update button requests weather. Check the device clock first.
+Open **Menu → Forecast & updates** and select the forecast age. When a newer full run is eligible, or the file has no wind, choose **Update wind in this browser** while online. Opening the map, changing filters, choosing a camp and reading the timing panel work offline. This updates only the catalog. [Private pins](#private-pins-and-verification-photos) have their own request buttons. Check the device clock first.
 
-The browser requests approved forecast points rounded to 0.01° from the [Open-Meteo Single Runs API](https://open-meteo.com/en/docs/single-runs-api). The provider receives approximate locations and normal connection information including the IP address. Requests omit credentials and the referring page. They contain no campsite names, exact pin fields, selected camp, saved trips, unverified map leads or device location. Use the service within its [terms](https://open-meteo.com/en/terms).
+The catalog update requests approved forecast points rounded to 0.01° from the [Open-Meteo Single Runs API](https://open-meteo.com/en/docs/single-runs-api). The provider receives approximate locations and normal connection information including the IP address. Requests omit credentials and the referring page. They contain no campsite names, exact pin fields, selected camp, saved trips, unverified map leads or device location. Use the service within its [terms](https://open-meteo.com/en/terms).
 
 Each group of up to 40 points must pass the run, clock, grid, unit and hourly checks before the next request. **Cancel** leaves the loaded forecast in place. An interruption or two-minute timeout pauses picks and new checks. If the new run has missing wind values, try again later. A response with missing values cannot tell us when complete data will arrive.
 

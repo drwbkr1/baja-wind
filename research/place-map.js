@@ -14,11 +14,11 @@ const FieldGuide=(()=>{
     '<path d="M0 -9 2.6 -3 9 -2 4.2 2.3 5.6 9 0 5.6 -5.6 9 -4.2 2.3 -9 -2 -2.6 -3Z" stroke="white" stroke-width="4" stroke-linejoin="round" fill="#ffc742"/>'+
     '<path d="M0 -9 2.6 -3 9 -2 4.2 2.3 5.6 9 0 5.6 -5.6 9 -4.2 2.3 -9 -2 -2.6 -3Z" stroke="#724000" stroke-width="1.5" stroke-linejoin="round" fill="#ffc742"/></g>';
   function photos(s){
-    const v=layers.campViews?.[s.id];
+    const v=s.lead?{satellite:s.image}:layers.campViews?.[s.id];
     if(!v)return '';
     const {photo,satellite,gallery}=v;
-    const figure=(type,src,description,caption)=>'<figure class="'+type+'"><div><img alt="'+esc(description)+
-      '" src="data:image/jpeg;base64,'+src+'">'+(type==='satellite'?'<span>↑ N</span><b aria-hidden="true"></b><i>500 m</i>':'')+
+    const figure=(type,src,description,caption,overlay)=>'<figure class="'+type+'"><div><img alt="'+esc(description)+
+      '" src="data:image/jpeg;base64,'+src+'">'+(type==='satellite'?'<span>↑ N</span>'+(overlay||'<b aria-hidden="true"></b><i>500 m</i>'):'')+
       '</div><figcaption>'+caption+'</figcaption></figure>';
     let body='';
     if(photo){
@@ -28,13 +28,16 @@ const FieldGuide=(()=>{
         link('https://creativecommons.org/licenses/'+photo.license+'/','CC '+license.toUpperCase()+' '+version));
     }
     if(satellite){
-      const label=s.precision==='area'?'Area pin':'Site pin';
+      const label=s.lead?'Dashed circle · reported search area · '+satellite.span/1000+' km across image':
+        (s.precision==='area'?'Area pin':'Site pin')+' at center · 2.8 km across';
+      const circle=s.lead?'<mark style="width:'+200000*s.radius_km/satellite.span+'%"></mark>'+
+        '<i style="width:'+50000/satellite.span+'%">500 m</i>':'';
       const frame=figure('satellite',satellite.jpeg,'North-up satellite view centered on '+s.name,
-        '<b>Satellite · 2021</b> '+label+' at center · 2.8 km across'+(satellite.gaps?' · Gray marks missing data':'')+
+        '<b>Satellite · 2021</b> '+label+(satellite.gaps?' · Gray marks missing data':'')+
         '<details><summary>Imagery &amp; date</summary>Annual median, about 10 m per pixel. Roads and shorelines can change. '+
         link('https://registry.opendata.aws/esa-worldcover-vito-composites/','ESA WorldCover project 2021')+
         ' · Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium. RGB crop with adjusted contrast · '+
-        link('https://creativecommons.org/licenses/by/4.0/','CC BY 4.0')+'</details>');
+        link('https://creativecommons.org/licenses/by/4.0/','CC BY 4.0')+'</details>',circle);
       body+=photo?'<details class="also-satellite"><summary>Satellite view of the pin · 2021</summary>'+frame+'</details>':frame;
     }
     if(gallery)body+='<div class="gallery-link">'+link(gallery.url,gallery.label+' ↗')+'</div>';
@@ -88,10 +91,10 @@ const FieldGuide=(()=>{
 const Places=(()=>{
   const towns=layers.resupply?.items||[],dives=layers.diving?.items||[],birds=layers.outings?.birding||[];
   const leads=layers.leads||[];
-  const kindOf=i=>centers[i].lead?(centers[i].kind==='camp_group'?'explore':'water'):(i<dives.length?'diving':'birding');
-  const featured=i=>!centers[i].lead&&FieldGuide.find(kindOf(i),centers[i].area);
-  const attributes={diving:'data-dives',birding:'data-birds',explore:'data-explore',water:'data-water',resupply:'data-town'};
-  const idsOf=node=>(node.dataset.dives??node.dataset.birds??node.dataset.explore??node.dataset.water)?.split(',');
+  const kindOf=i=>centers[i].personal?'personal':centers[i].lead?(centers[i].kind==='camp_group'?'explore':'water'):(i<dives.length?'diving':'birding');
+  const featured=i=>!centers[i].personal&&!centers[i].lead&&FieldGuide.find(kindOf(i),centers[i].area);
+  const attributes={personal:'data-personal',diving:'data-dives',birding:'data-birds',explore:'data-explore',water:'data-water',resupply:'data-town'};
+  const idsOf=node=>(node.dataset.personal??node.dataset.dives??node.dataset.birds??node.dataset.explore??node.dataset.water)?.split(',');
   const coordsOf=(item,layer)=>item.point.map(v=>v/layer.scale);
   const townPoints=towns.map(t=>coordsOf(t,layers.resupply));
   // Keep private references separate from the camp roster, guide evidence and weather requests.
@@ -110,15 +113,23 @@ const Places=(()=>{
         extra.shore=layers.leadShore?.[i];
         extra.report=layers.leadEvidence?.[i];
         // Check all pins, even if a fee filter or a hold hides one from the planner.
-        extra.inside=sites.map(site=>({site,km:Planner.distance({lat,lon},site)}))
-          .filter(p=>p.km<=s.radius_km).sort((a,b)=>a.km-b.km);
+        extra.image=layers.leadViews?.[i];
+        extra.covered=FieldPins.covered(s,sites,Planner.distance);
       }
       return {...s,...extra,lead:true,name:label+' '+String(i+1).padStart(2,'0'),area};
     });
   }
-  const camps=references('camp_group','Camp lead'),water=references('water','Water point');
-  const centers=[...dives,...birds,...camps,...water];
-  const points=centers.map((c,i)=>i<dives.length?coordsOf(c,layers.diving):c.point);
+  const source=references('camp_group','Camp lead'),water=references('water','Water point');
+  let camps,personal,centers,points;
+  function rebuild(){
+    personal=Pins.list().map(p=>({...p,point:[p.lon,p.lat],personal:true,area:'My camp',verified:p.verification}));
+    camps=source.filter(s=>!s.covered&&!FieldPins.covered(s,personal,Planner.distance));
+    for(const s of water)s.verified=Pins.verified(s.point);
+    centers=[...dives,...birds,...camps,...water,...personal];
+    points=centers.map((c,i)=>i<dives.length?coordsOf(c,layers.diving):c.point);
+  }
+  rebuild();
+  const stopAt=id=>water.find(s=>FieldPins.key(s.point)===id);
   const outlines=towns.map(t=>{
     const bounds=[Infinity,Infinity,-Infinity,-Infinity];
     const rings=t.polygons.flat().map(ring=>ring.map(([a,b])=>{
@@ -129,8 +140,15 @@ const Places=(()=>{
     }));
     return {bounds,rings};
   });
-  const enabled={resupply:!!towns.length,diving:false,birding:false,explore:false,water:false};
-  const anyPins=()=>enabled.diving||enabled.birding||enabled.explore||enabled.water;
+  const enabled={personal:true,resupply:!!towns.length,diving:false,birding:false,explore:false,water:false};
+  let onlyStars=false;
+  function stars(on){
+    onlyStars=on;
+    $('starsOnly').setAttribute('aria-pressed',String(on));
+    $('starHint').hidden=!on;
+    clear(overview());
+  }
+  const anyPins=()=>enabled.personal&&personal.length||enabled.diving||enabled.birding||enabled.explore||enabled.water;
   const bird='<path d="M-9 -5 Q-4 -5 0 0 Q5 -6 9 -5 Q4 -3 0 5 Q-2 0 -9 -5Z" stroke="white" stroke-linejoin="round" stroke-width="1.6" fill="white"/>';
   const birdSymbol='<span class="dive-key bird-key"><svg viewBox="-10 -9 20 18" aria-hidden="true">'+bird+'</svg></span>';
   const mask='<path d="M-8 -3Q-8 -5 -6 -5H6Q8 -5 8 -3L7 2Q6 5 3 4L1 2Q0 1 -1 2L-3 4Q-6 5 -7 2Z" stroke="white" stroke-width="1.8" fill="none" stroke-linejoin="round"/>';
@@ -138,7 +156,10 @@ const Places=(()=>{
   const tent='<path d="M-9 6 1 -7 M9 6 -1 -7 M-8 5 H8 M-3 5 0 0 3 5" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>';
   const drop='<path d="M0 -8 C-2 -5 -6 0 -6 2 A6 6 0 0 0 6 2 C6 0 2 -5 0 -8Z" fill="white"/><path d="M-3 2 Q-3 5 0 5" fill="none" stroke="#006b88" stroke-linecap="round" stroke-width="1.5"/>';
   const icon=(cls,shape)=>'<span class="dive-key '+cls+'"><svg viewBox="-10 -9 20 18" aria-hidden="true">'+shape+'</svg></span>';
+  const tick='<path d="M-7 0 -2 5 7 -5" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>';
+  const plus='<path d="M-6 0H6 M0 -6V6" stroke="white" stroke-width="3" stroke-linecap="round"/>';
   const styles={
+    personal:{shape:plus,color:'#713b7c',plural:'private camps'},
     diving:{shape:mask,color:'#134d90',plural:'dive centers'},
     birding:{shape:bird,color:'#2c6948',plural:'birding trips'},
     explore:{shape:tent,color:'#9e431e',plural:'camp leads'},
@@ -146,27 +167,29 @@ const Places=(()=>{
   };
   let focus=null;
   const overview=()=>svg.closest('.place-frame');
-  const target=e=>e.target.closest('[data-town],[data-dives],[data-birds],[data-explore],[data-water]');
+  const target=e=>e.target.closest('[data-town],[data-dives],[data-birds],[data-explore],[data-water],[data-personal]');
   function options(main=false){
     const option=(id,label,icon,count)=>count?'<label><input type="checkbox" data-overlay="'+id+'" '+
       (enabled[id]?'checked':'')+'>'+icon+label+(main?'<small>'+count+'</small>':'')+'</label>':'';
     return option('resupply','Resupply towns','<span class="supply-key"></span>',towns.length)+
       option('diving','Dive centers',symbol,dives.length)+
       option('birding','Birding trips',birdSymbol,birds.length)+
-      (leads.length?'<div class="lead-options"><span>Unverified</span>'+
+      option('personal','My pins',icon('personal-key',plus),personal.length)+
+      (leads.length?'<div class="lead-options"><span>Field stops</span>'+
         option('explore','Camp leads',icon('tent-key',tent),camps.length)+
-        option('water','Water points',icon('water-key',drop),water.length)+'</div>':'');
+        option('water','Water points',icon('water-key',drop),water.length)+
+        (water.some(s=>s.verified)?'<small class="pin-good">✓ '+water.filter(s=>s.verified).length+' verified</small>':'')+'</div>':'');
   }
   function updateFinder(){
     const finder=$('placeFinder');
     for(const group of finder.querySelectorAll('[data-leads]'))group.remove();
-    for(const [kind,title,items] of [['explore','Camp leads',camps],['water','Water points',water]]){
+    for(const [kind,title,items] of [['explore','Camp leads',camps],['water','Water points',water],['personal','My pins',personal]]){
       if(!enabled[kind]||!items.length)continue;
       const group=document.createElement('optgroup');
-      group.label=title+' · Unverified';
+      group.label=title+(kind==='explore'?' · Unverified':'');
       group.dataset.leads=kind;
       for(const s of [...items].sort(byArea)){
-        group.append(new Option(s.area+(s.report?' · Access note':'')+' · '+s.name,kind+'-'+centers.indexOf(s)));
+        group.append(new Option((s.verified?'✓ Verified · ':'')+s.area+(s.report?' · Access note':'')+' · '+s.name,kind+'-'+centers.indexOf(s)));
       }
       finder.append(group);
     }
@@ -179,11 +202,37 @@ const Places=(()=>{
     document.querySelectorAll('[data-overlay]').forEach(input=>input.checked=enabled[input.dataset.overlay]);
     document.querySelectorAll('.pin-map').forEach(el=>LocalMap.redraw(el));
   }
+  function refreshPins(reveal=false){
+    clear();rebuild();
+    if(reveal){enabled.personal=true;stars(false)}
+    $('mapLayers').hidden=!layers.roads&&!towns.length&&!centers.length;
+    $('placeOptions').innerHTML=options(true);
+    for(const el of document.querySelectorAll('.pin-map .place-options'))el.innerHTML=options();
+    sync();draw();
+  }
+  function reveal(id){
+    stars(false);
+    enabled[stopAt(id)?'water':'personal']=true;
+    sync();
+  }
+  function showStop(id){
+    const stop=stopAt(id);
+    if(!stop)return;
+    reveal(id);
+    const frame=document.querySelector('dialog[open] .pin-map .place-frame')||overview();
+    const index=centers.indexOf(stop);
+    const visible=[...frame.querySelectorAll('[data-water]')].some(el=>idsOf(el).includes(String(index)));
+    if(frame===overview()&&!visible)locate('water',index);
+    else show(frame,'water',[index]);
+  }
   function reset(){
+    stars(false);enabled.personal=true;
     enabled.resupply=!!towns.length;enabled.diving=enabled.birding=enabled.explore=enabled.water=false;
     sync();
   }
   function setup(){
+    $('starsOnly').hidden=!layers.outings?.stars?.length;
+    $('starsOnly').onclick=()=>{stars(!onlyStars);draw()};
     $('mapLayers').hidden=!layers.roads&&!towns.length&&!centers.length;
     document.addEventListener('click',e=>{
       if(!e.target.closest('#mapLayers'))$('mapLayers').open=false;
@@ -207,7 +256,7 @@ const Places=(()=>{
       }
       $('map').scrollIntoView({block:'center'});
     });
-    if(!towns.length&&!centers.length)return;
+
     $('closeLead').onclick=()=>$('leadCheck').close();
     const finder=$('placeFinder');
     $('placeOptions').innerHTML=options(true);
@@ -231,6 +280,7 @@ const Places=(()=>{
     finder.onchange=()=>{
       if(!finder.value)return;
       const [kind,id]=finder.value.split('-');
+      stars(false);
       finder.value='';$('mapLayers').open=false;
       if(!enabled[kind]){enabled[kind]=true;sync()}
       locate(kind,Number(id)+(kind==='birding'?dives.length:0));
@@ -243,6 +293,7 @@ const Places=(()=>{
     });
     document.addEventListener('change',e=>{
       if(!e.target.matches('[data-overlay]'))return;
+      stars(false);
       enabled[e.target.dataset.overlay]=e.target.checked;
       clear();sync();draw();
     });
@@ -254,6 +305,9 @@ const Places=(()=>{
       const frame=e.target.closest('.place-frame');
       if(!frame)return;
       if(e.target.closest('[data-dismiss]')){clear(frame);return}
+      const add=e.target.closest('[data-new-pin]'),verify=e.target.closest('[data-verify-water]');
+      if(add){Pins.place(centers[add.dataset.newPin]);return}
+      if(verify){Pins.water(centers[verify.dataset.verifyWater]);return}
       const check=e.target.closest('button[data-check-lead]');
       if(check){inspectLead(centers[Number(check.dataset.checkLead)]);return}
       if(e.target.closest('[data-group]')&&frame===overview()&&focus){
@@ -287,19 +341,21 @@ const Places=(()=>{
     }).join('');
   }
   // Group in screen space. Keep the exact anchor and use a leader if a camp occupies it.
-  function markers(points,boxes,halfW,halfH,unit,selectedId){
-    if(!anyPins())return '';
+  function markers(points,boxes,halfW,halfH,unit,selectedId,starredOnly=false){
+    if(!starredOnly&&!anyPins())return '';
     const groups=[],pins=[],lines=[];
     for(const [i,[x,y]] of points.entries()){
-      if(!enabled[kindOf(i)]||Math.abs(x)>halfW||Math.abs(y)>halfH)continue;
+      if((starredOnly?!featured(i):!enabled[kindOf(i)])||Math.abs(x)>halfW||Math.abs(y)>halfH)continue;
       if(i===selectedId){groups.unshift({x,y,ids:[i]});continue}
       const limit=centers[i].lead?46:36;
-      const group=groups.find(g=>kindOf(i)===kindOf(g.ids[0])&&g.ids[0]!==selectedId&&Math.hypot(x-g.x,y-g.y)<limit*unit);
+      const group=groups.find(g=>kindOf(i)===kindOf(g.ids[0])&&!!centers[i].verified===!!centers[g.ids[0]].verified&&g.ids[0]!==selectedId&&Math.hypot(x-g.x,y-g.y)<limit*unit);
       if(group)group.ids.push(i);
       else groups.push({x,y,ids:[i]});
     }
     for(const {x,y,ids} of groups){
-      const kind=kindOf(ids[0]),{color,shape,plural}=styles[kind];
+      const first=centers[ids[0]],kind=kindOf(ids[0]),{plural}=styles[kind];
+      const color=first.verified&&kind==='water'?'#077051':styles[kind].color;
+      const shape=first.verified?tick:styles[kind].shape;
       const count=ids.length,w=count>9?24:count>1?21:13,h=12,starred=ids.some(featured),gap=starred?6:0;
       const fits=([a,b])=>Math.abs(a)+(w+gap)*unit<halfW&&Math.abs(b)+(h+gap)*unit<halfH&&
         boxes.every(([u,v,p,q])=>Math.abs(a-u)>p+(w+gap+3)*unit||Math.abs(b-v)>q+(h+gap+3)*unit);
@@ -312,8 +368,8 @@ const Places=(()=>{
       boxes.push([a,b,(w+gap)*unit,(h+gap)*unit]);
       if(a!==x||b!==y)lines.push('<path d="M'+x+' '+y+'L'+a+' '+b+'" stroke="'+color+'" stroke-width="'+1.4*unit+
         '" pointer-events="none"/><circle cx="'+x+'" cy="'+y+'" r="'+2.6*unit+'" fill="'+color+'" pointer-events="none"/>');
-      const title=(count===1?centers[ids[0]].name:count+' '+plural)+(centers[ids[0]].lead?' · Unverified':'');
-      pins.push('<g '+attributes[kind]+'="'+ids.join(',')+'" aria-label="'+esc(title)+'" transform="translate('+a+' '+b+') scale('+unit+')">'+
+      const title=(count===1?centers[ids[0]].name:count+' '+plural)+(first.verified?' · Verified':first.lead||first.personal?' · Unverified':'');
+      pins.push('<g '+(first.verified?'data-confirmed="true" ':'')+attributes[kind]+'="'+ids.join(',')+'" aria-label="'+esc(title)+'" transform="translate('+a+' '+b+') scale('+unit+')">'+
         '<rect class="dive-pin" x="'+(-w)+'" y="-12" width="'+2*w+'" height="24" rx="8" stroke="#fffefa" stroke-width="1.8" fill="'+color+'"/>'+
         '<g pointer-events="none" transform="translate('+(count===1?0:-9)+' 0)">'+shape+'</g>'+
         (starred?FieldGuide.badge(w-1,-11):'')+
@@ -331,12 +387,12 @@ const Places=(()=>{
       'stroke-dasharray="5 4" vector-effect="non-scaling-stroke"/></g>';
   }
   function drawOverview(boxes,halfW,halfH,scale){
-    $('resupplyAreas').style.display=enabled.resupply?'':'none';
+    $('resupplyAreas').style.display=enabled.resupply&&!onlyStars?'':'none';
     if(enabled.resupply&&scale>0){
       const radius=zoom<10?5/(scale*zoom):0;
       for(const hit of $('resupplyAreas').querySelectorAll('circle'))hit.setAttribute('r',radius);
     }
-    if(!anyPins()||!(scale>0)){$('diveCenters').replaceChildren();return}
+    if((!onlyStars&&!anyPins())||!(scale>0)){$('diveCenters').replaceChildren();return}
     const projected=points.map(p=>{const [a,b]=pt(p);return [(a-cx)*zoom,(b-cy)*zoom]});
     const unit=Math.min(2.15,1/scale);
     $('diveCenters').setAttribute('transform','translate('+cx+' '+cy+') scale('+1/zoom+')');
@@ -344,7 +400,7 @@ const Places=(()=>{
     const km=zoom/(6371*Math.PI/180);
     const outline=focus?.kind==='explore'&&single!==undefined?
       footprint(projected,single,[54*km/Math.cos(points[single][1]*Math.PI/180),61*km]):'';
-    $('diveCenters').innerHTML=outline+markers(projected,boxes,halfW,halfH,unit,single);
+    $('diveCenters').innerHTML=outline+markers(projected,boxes,halfW,halfH,unit,single,onlyStars);
     if(focus&&focus.kind!=='resupply')highlight(overview(),focus.kind,focus.ids);
   }
   function local(s,scale,selectedId){
@@ -410,16 +466,6 @@ const Places=(()=>{
       '<details><summary>Sources · Checked '+esc(r.checked)+'</summary>'+
       r.sources.map(s=>link(s.url,s.title)).join('')+'</details></section>';
   }
-  function listedPin({site,km}){
-    const label=site.precision==='area'?'Area pin':'Site pin';
-    const held=site.review==='hold'?' class="lead-hold"':'';
-    return '<details class="listed-pin"><summary><b>'+esc(site.name)+'</b><small>'+
-      label+' · '+rangeText(km)+' from center</small><small><strong'+held+'>'+esc(review[site.review])+
-      '</strong> · '+esc(fees[site.fee_status][0])+'</small></summary>'+
-      (site.access_alert?'<p class="lead-hold">'+esc(site.access_alert)+'</p>':'')+
-      '<p>'+esc(site.access_notes)+'</p><p><b>Overnight</b> '+esc(site.overnight_evidence)+'</p>'+
-      '<p><b>Fees</b> '+esc(site.fee_detail)+'</p><small>Listing checked '+esc(site.checked_on)+'</small></details>';
-  }
   function compass(dirs,range){
     // The text lists the highlighted source bearings for screen readers.
     const label=i=>Wind.direction(i*22.5);
@@ -441,12 +487,11 @@ const Places=(()=>{
     $('leadHeading').textContent=s.name;
     const side=land=>land==null?'unknown':land?'land':'water';
     const warning=shoreWarning(shore);
-    const pins=s.inside.length?'<h3>Listed inside the circle</h3><p>Fees and access apply only to the named listing.</p>'+
-      s.inside.map(listedPin).join(''):'<p>No camps from the main list in this circle.</p>';
     const usable=shore?.landCount>=2;
     body.innerHTML='<div class="lead-intro">Unverified · ~'+s.radius_km+' km radius</div>'+
       '<p>'+esc(s.area)+' · Check where you can park overnight.</p>'+
-      (warning?'<p class="lead-hold">'+warning+'</p>':'')+accessNote(s.report)+pins+
+      (warning?'<p class="lead-hold">'+warning+'</p>':'')+accessNote(s.report)+
+      FieldGuide.photos(s)+'<button type="button" class="main-action" id="leadPin">Place a camp pin</button>'+
       (shore?'<section class="lead-exposure"><h3>What’s upwind?</h3>'+
         (usable?'<div role="group" aria-label="Distance upwind"><button data-range="1">First 1 km</button>'+
           '<button data-range="10">Full 10 km</button></div><div class="lead-compass" aria-live="polite"></div>':
@@ -460,6 +505,7 @@ const Places=(()=>{
           '<p>The compass highlights directions where both maps show at least 75% water upwind at one spot and at most 25% at another. We sample three lines every 250 m.</p>')+
         '<small>GSHHG 2.3.7 · Wessel &amp; Smith · LGPL v3 · '+
         link('https://www.openstreetmap.org/copyright','© OpenStreetMap contributors')+'</small></details>':'');
+    $('leadPin').onclick=()=>Pins.place(s);
     if(usable){
       const controls=body.querySelectorAll('[data-range]');
       const choose=km=>{
@@ -475,23 +521,30 @@ const Places=(()=>{
   function leadCard(id,main,close){
     const s=centers[id],camp=s.kind==='camp_group',[lon,lat]=s.point;
     const label=camp?'Area center':'Point';
+    const v=s.verified;
     const details=camp?'<strong>Still needs exploring!</strong> Overnight access and fees unknown.':
+      v?'<strong>Visited '+v.date+'</strong> · Check availability and quality.':
       '<strong>Water stop?</strong> Access, availability and drinkability unknown.';
     const spread=camp?'<small>'+s.camp_positions+' reported positions · ~'+s.radius_km+' km radius</small>':'';
     const warning=shoreWarning(s.shore);
-    const count=s.inside?.length;
-    const check=camp&&(count||s.shore||s.report)?'<button type="button" data-check-lead="'+id+'">Area check'+
-      (s.report?' · Access note':count?' · '+count+' listed pin'+(count===1?'':'s'):'')+' ›</button>':'';
-    const zoomIn=main&&zoom<(camp?100:400)?'<button type="button" data-center="'+id+'">'+
-      (check?'Zoom':camp?'Zoom to area':'Zoom to point')+'</button>':'';
-    const actions=check?'<div class="lead-actions">'+check+zoomIn+'</div>':'';
-    return '<div><span><b>'+esc(s.name)+'</b> <em>Unverified</em><small>'+esc(s.area)+'</small></span>'+close+'</div>'+
-      '<section class="lead-note">'+details+(warning?'<small class="lead-hold">'+warning+'</small>':'')+
-      actions+spread+'<small>'+label+' · '+lat+', '+lon+'</small></section>'+(check?'':zoomIn);
+    const check=camp?'<button type="button" data-check-lead="'+id+'">'+
+      (s.image?'Satellite':'Area check')+(s.report?' · Access note':'')+' ›</button>':'';
+    const zoomIn=main&&zoom<(camp?100:400)?'<button type="button" data-center="'+id+'">Zoom</button>':'';
+    const action=camp?'<button type="button" data-new-pin="'+id+'">Add pin</button>':
+      '<button type="button" data-verify-water="'+id+'">'+(v?'Photo &amp; notes':'Verify stop')+'</button>';
+    return '<div><span><b>'+esc(s.name)+'</b> '+(v?'<em class="pin-good">✓ Verified</em>':'<em>Unverified</em>')+
+      '<small>'+esc(s.area)+'</small></span>'+close+'</div>'+
+      '<section class="lead-note"><div class="lead-actions">'+check+action+zoomIn+'</div>'+details+
+      (v?.notes?'<small class="pin-text">'+esc(v.notes)+'</small>':'')+(warning?'<small class="lead-hold">'+warning+'</small>':'')+
+      spread+'<small>'+label+' · '+lat+', '+lon+'</small></section>';
   }
   function show(frame,kind,ids){
     clear(frame);
     const main=frame===overview(),town=kind==='resupply',id=ids[0];
+    if(kind==='personal'&&ids.length===1){
+      if(main)draw();
+      Pins.show(centers[id].id);return;
+    }
     if(main)focus={kind,ids};
     if(!town&&ids.length===1){
       if(main)draw();
@@ -507,9 +560,9 @@ const Places=(()=>{
     const avian=kind==='birding';
     const area=town?'':centers[id].area;
     let content='';
-    if(!town&&centers[id].lead){
+    if(!town&&(centers[id].lead||centers[id].personal)){
       content=ids.length===1?leadCard(id,main,close):
-        '<div><b>'+ids.length+' '+styles[kind].plural+' <em>Unverified</em></b>'+close+'</div>'+
+        '<div><b>'+ids.length+' '+styles[kind].plural+(centers[id].verified?' <em class="pin-good">✓ Verified</em>':' <em>Unverified</em>')+'</b>'+close+'</div>'+
         (main&&zoom<480?'<button type="button" data-group>Zoom to group</button>':'')+
         [...ids].sort((a,b)=>byArea(centers[a],centers[b])).map(i=>'<button type="button" data-center="'+i+'">'+esc(centers[i].name)+
           '<small>'+esc(centers[i].area)+'</small></button>').join('');
@@ -551,5 +604,5 @@ const Places=(()=>{
       show(frame,kindOf(ids[0]),ids);
     }
   }
-  return {setup,options,reset,draw:drawOverview,local,clear,target,select};
+  return {setup,options,reset,refreshPins,reveal,showStop,stopAt,stars,starred:()=>onlyStars,draw:drawOverview,local,clear,target,select};
 })();

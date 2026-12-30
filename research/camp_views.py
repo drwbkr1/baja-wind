@@ -75,10 +75,10 @@ def segments(a, b):
         start += n
 
 
-def prepare(site, fetch):
+def prepare(site, fetch, half_width=1400, half_height=840, size=(350, 210), max_gap=.04):
     lat, lon = site["lat"], site["lon"]
-    w = round(1400 * SAMPLES / (111320 * math.cos(math.radians(lat))))
-    h = round(840 * SAMPLES / 110900)
+    w = round(half_width * SAMPLES / (111320 * math.cos(math.radians(lat))))
+    h = round(half_height * SAMPLES / 110900)
     x, y = round(lon * SAMPLES), round(-lat * SAMPLES)
     frame = np.zeros((h * 2, w * 2, 3), dtype=np.uint16)
     sources = []
@@ -103,25 +103,40 @@ def prepare(site, fetch):
                 sources.append(dict(tile=tile, block=i, offset=p.dataoffsets[i],
                                     size=len(raw), sha256=record["sha256"], header=receipt["sha256"]))
     missing = np.all(frame == 0, axis=2)
-    if missing[h-1:h+1, w-1:w+1].any() or missing.mean() > .04:
+    if missing[h-1:h+1, w-1:w+1].any() or missing.mean() > max_gap:
         raise ValueError("Incomplete coverage")
     # Visible reflectance, common stretch, local equirectangular display at pin latitude.
     rgb = np.round(255 * np.clip(frame / 3650, 0, 1) ** .62).astype("uint8")
     rgb[missing] = (157, 157, 157)
     result = io.BytesIO()
-    Image.fromarray(rgb).resize((350, 210), Image.Resampling.LANCZOS).save(result, "JPEG", quality=90)
+    Image.fromarray(rgb).resize(size, Image.Resampling.LANCZOS).save(result, "JPEG", quality=90)
     content = result.getvalue()
     return dict(id=site["id"], name=site["name"], point=[lon, lat], sources=sources,
                 missing=int(missing.sum()), sha256=digest(content), jpeg=base64.b64encode(content).decode())
 
 
-def build(fetch):
+def build(fetch, leads=False):
     CACHE.mkdir(exist_ok=True, parents=True)
-    sites = read_sites(ROOT / "campsites.csv")
+    if leads:
+        import map_leads
+        layers = {}
+        map_leads.attach(layers, ROOT)
+        sites = [s for s in layers["leads"] if s["kind"] == "camp_group"]
+        if not sites:
+            raise ValueError("No camp leads")
+    else:
+        sites = read_sites(ROOT / "campsites.csv")
 
     def attempt(pair):
         i, site = pair
         try:
+            if leads:
+                lon, lat = site["point"]
+                half = map_leads.view_span(site) // 2
+                point = dict(id=i, name="Area", lat=lat, lon=lon)
+                # A wider search area may cross the edge of the mosaic. Show gaps explicitly.
+                return dict(prepare(point, fetch, half, half, (420, 420), max_gap=.20),
+                            span=half * 2, group=site)
             return prepare(site, fetch)
         except Exception as exc:
             print(i, type(exc).__name__, str(exc)[:120], flush=True)
@@ -132,10 +147,13 @@ def build(fetch):
     print(f"Verified {len(sites)-records.count(None)} of {len(sites)} pin views")
     if None in records:
         raise SystemExit("Incomplete build. Previous file preserved.")
-    atomic_write(ROOT / "atlas-views.json", json.dumps({"version": 1, "views": records}).encode())
+    path = ROOT / (map_leads.VIEWS if leads else "atlas-views.json")
+    atomic_write(path, json.dumps({"version": 1, "views": records}).encode())
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--fetch", action="store_true", help="Allow missing anonymous S3 ranges")
-    build(parser.parse_args().fetch)
+    parser.add_argument("--leads", action="store_true", help="Build square views of private search areas")
+    args = parser.parse_args()
+    build(args.fetch, args.leads)

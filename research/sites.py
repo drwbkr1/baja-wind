@@ -115,6 +115,7 @@ def build(folder=ROOT, refresh=False):
     template = template.replace("/* BROWSER_WEATHER */", Path(__file__).with_name("browser_weather.js").read_text(encoding="utf-8"))
     template = template.replace("/* LOCAL_MAP */", Path(__file__).with_name("local-map.js").read_text(encoding="utf-8"))
     template = template.replace("/* PLACE_MAP */", Path(__file__).with_name("place-map.js").read_text(encoding="utf-8"))
+    template = template.replace("/* FIELD_PINS */", Path(__file__).with_name("field_pins.js").read_text(encoding="utf-8"))
     template = template.replace("/* MAP_INPUT */", Path(__file__).with_name("map-input.js").read_text(encoding="utf-8"))
     template = template.replace("/* PLANNER_UI */", Path(__file__).with_name("planner-ui.js").read_text(encoding="utf-8"))
     template = template.replace("/* WIND_LOG */", Path(__file__).with_name("wind_log.js").read_text(encoding="utf-8"))
