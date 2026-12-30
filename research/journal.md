@@ -96,6 +96,14 @@
 
 51. Seek independent five-day measurements at both ends of another northern pair. Compare the usual local pattern with weather-specific predictions. Check whether the [regional split](week_match.md) persists on new weeks and locations before changing the atlas. Keep this separate from the fixed winter benchmark.
 
+52. Compare the [shared travel limits](agreement.md) with measured road distances and setup times when available. Check how often a drive near either limit still works in a later forecast and at the destination. Keep unavailable and late updates separate.
+
+## 2026-12-30 UTC · Stage 95 · How far and how late?
+
+An unsaved move comparison counted every first-day hour when setup was unknown. The [two-forecast preview](operations.md#did-the-previous-forecast-agree) now shows the late and early gains in each run, the shorter road limit and the earlier setup deadline. It explains which of the travel inputs would have changed the earlier answer. The current forecast still decides the preview. Saved plans stay unchanged.
+
+The [December comparison](agreement.md) checked 4,896 travel edits on 103 overlapping previews. For a free camp starting tomorrow, four of ten agreements had a shorter distance limit in the earlier forecast. Across 6,048 previews on the current forecast, every decision matched the preceding release. [Grouped results](summary/agreement.csv) · [Python exercise](learning.md#95-how-late-can-we-set-up).
+
 ## 2026-12-30 UTC · Stage 94 · Did we need this week's forecast?
 
 The [week comparison](week_match.md) found better hourly predictions with correct timing for all four station pairs. The travel result improved for two pairs. The raw wind screen always picked the same direction between La Paz and Todos Santos. All six calls fell short. [Figure](summary/week_match.svg) · [Pair table](summary/week_match_pairs.csv) · [Python exercise](learning.md#94-would-the-wrong-week-change-the-decision).

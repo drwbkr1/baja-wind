@@ -211,6 +211,13 @@ button.from-here{padding:4px 8px;color:#116458;background:#edf4ee;margin:6px 0 0
 #tripContent .repeat-check table{font-size:13px;table-layout:fixed;font-variant-numeric:tabular-nums}
 #tripContent .repeat-check :is(td,th){text-align:right}
 #tripContent .repeat-check th:first-child{text-align:left}
+#tripContent .drive-limits td{font-weight:600;overflow-wrap:anywhere;padding-right:8px}
+#tripContent .drive-limits thead th:not(:first-child){padding-right:8px}
+#tripContent .drive-limits td:last-child{background:#eaf4ee;color:#104f45}
+#tripContent .drive-limits tbody th{font-weight:500}
+@media(max-width:440px){
+ #tripContent .drive-limits :is(td,th),#tripContent .drive-limits thead th:not(:first-child){padding-inline:3px}
+}
 .trip-inputs{display:grid;grid-template-columns:1fr 1fr;gap:9px 13px;margin-bottom:12px}
 .trip-inputs label{font-size:12px;font-weight:650;display:block;min-width:0}
 .trip-inputs select{display:block;width:100%;min-width:0;padding:7px;margin-top:3px;font-size:14px;font-weight:450}

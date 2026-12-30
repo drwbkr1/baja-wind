@@ -346,7 +346,7 @@ const Planner = (W => {
   }
   // Recheck this drive only. Adjacent runs may start on different local calendar dates.
   // The forward comparison is for archived research, never a source for an atlas preview.
-  function repeatDrive(p,model,other,step=-1){
+  function adjacentScores(p,model,other,step){
     const missing={unavailable:'incomparable'};
     if(p?.kind!=='move'||p.version||!other||!model||![-1,1].includes(step)||
        model.warning||model.stale||other.warning||other.stale||
@@ -365,11 +365,41 @@ const Planner = (W => {
          d.hours.every((h,j)=>h.utc===current[i].hours[j].utc&&h.hour===current[i].hours[j].hour)))return missing;
       periods.push(scoresForDays(days,0));
     }
-    const [home,away]=periods,by=p.options.arrival?.hour;
-    const r=tests(home,away,alt.cost,0);
+    return {home:periods[0],away:periods[1],days:dates.length};
+  }
+  function repeatDrive(p,model,other,step=-1){
+    const prior=adjacentScores(p,model,other,step);
+    if(prior.unavailable)return prior;
+    const {home,away,days}=prior,by=p.options.arrival?.hour;
+    const r=tests(home,away,p.alternatives[0].cost,0);
     const net=r.hoursGained-away.firstComfort.filter(h=>h<(by??9)).length;
-    const miss=r.misses[0]||(net<dates.length?'travel':null);
+    const miss=r.misses[0]||(net<days?'travel':null);
     return {pass:!miss,miss,net,gain:r.gain};
+  }
+  // A direct-distance pass can have independent road and setup limits. Recompute
+  // both for the earlier weather, without changing the preview or a saved record.
+  function driveAgreement(p,model,other){
+    const prior=adjacentScores(p,model,other,-1);
+    if(prior.unavailable)return null;
+    const alt=p.alternatives[0],by=p.options.arrival?.hour,km=p.options.road?.km;
+    if(alt.id!==p.target||p.options.road?.blocked||by!==undefined&&!validHour(by))return null;
+    function limits(home,away,start){
+      const r=tests(home,away,directCost(alt),start);
+      const net=h=>r.hoursGained-away.firstComfort.filter(t=>t<h).length;
+      const possible=!r.misses.length;
+      const limit=possible?roadLimit(alt,r.gain):null;
+      return {gain:r.gain,low:net(by??17),high:net(by??9),miss:r.misses[0]??null,
+        km:limit!==null&&limit>=minimumRoad(alt)?limit:null,
+        setup:possible?latestSetup(away.firstComfort,r.hoursGained,prior.days):null};
+    }
+    const current=limits(p.home,alt,departure(p)),previous=limits(prior.home,prior.away,0);
+    if(current.miss||km!=null&&(current.km===null||km>current.km)||by>current.setup)return null;
+    const shared=previous.miss?null:{
+      km:current.km===null||previous.km===null?null:Math.min(current.km,previous.km),
+      setup:Math.min(current.setup,previous.setup)};
+    const distanceMiss=!!shared&&km!=null&&(shared.km===null||km>shared.km);
+    const setupMiss=!!shared&&by!==undefined&&by>shared.setup;
+    return {previous,current,shared,distanceMiss,setupMiss};
   }
   // Hold the drive fixed. Shift one forecast by 2 mph or each by 1 mph.
   // Never feed these examples into a decision, the hourly baseline or a review.
@@ -1128,6 +1158,6 @@ const Planner = (W => {
     return result;
   }
   return {defaults,radii,eligible,evaluate,widen,paidBackup,issue,assess,checkGap,checkMove,destination,valid,validEntry,pin,distance,nearby,searchPoints,boundary,travel,timing,repeatDrive,
-    departure,remaining,hourBalance,departureChange,outdoorTime,setupCutoff,readableTest,roadLimit,minimumRoad,detourRisk,crossingTest,roadTest,surfaceChoices,roadComparison,roadReversal,driveEstimate,daylight,windReview,savedTrip,driveClosed,canTryDrive};
+    departure,remaining,hourBalance,departureChange,outdoorTime,setupCutoff,readableTest,driveAgreement,roadLimit,minimumRoad,detourRisk,crossingTest,roadTest,surfaceChoices,roadComparison,roadReversal,driveEstimate,daylight,windReview,savedTrip,driveClosed,canTryDrive};
 })(typeof module!=='undefined'?require('./wind.js'):Wind);
 if(typeof module!=='undefined')module.exports=Planner;

@@ -1,0 +1,9 @@
+# Do both forecasts support the same drive after allowing for travel?
+
+Exploratory check, December 30, 2026 UTC. In a new five-day preview, the earlier comparison counted every comfortable hour when the setup time was unknown. The main card allowed for a late setup. We know the [original December counts](repeat.md), an example outside that replay, the [earlier road sensitivity](road_margin.md) and the setup rules. Record this plan before measuring joint limits in the replay.
+
+Use the same frozen roster, issue triplets, local dates, settings, 32 starts and 100 km search as the [original design](repeat_design.md). Repeat the free-camp and all-fee beach searches, departing tomorrow and separately waiting a day, always retaining five days from departure. Keep the original wind selection. Check the exact drive against the previous forecast. Never use the next issue to decide what to show.
+
+For each current move, keep both runs' extra comfortable hours at 9 AM through 5 PM setup in local time. At the direct distance count those that qualify in both runs with the full first day. Among these count the drives that depend on setup in either run, those with a tighter previous setup deadline, and those with a shorter previous whole-kilometre limit. The joint limits take the earlier setup and the shorter distance. Count drives and issues separately because the same places and weather recur.
+
+Test adding 25 km to the rounded direct distance, a 3 PM setup, and both together. Count current passes, passes in both forecasts, and cases that still pass now but lose the earlier agreement. Keep earlier disagreements separate from losses due to travel assumptions. Check each cutoff, each hour and the edited comparisons against independent calculations. A cutoff describes model agreement, without confirming road length, arrival, forecast accuracy or the value of driving. No new forecast requests, winter outcomes, saved travel data or rule changes.

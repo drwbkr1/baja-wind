@@ -2491,3 +2491,30 @@ for row in pairs:
 The La Paz and Todos Santos row shows `6 0 0.0 0.0`. Always making the same move leaves no room for the dates to matter. Look up `met` for this row. Did any of those six calls actually gain five equivalent hours?
 
 Next change `"none"` to `"2026-12-14"` to remove the final week. For San Quintín and San Felipe, why do the two bounds now agree? Inspect `missing_reports` and check the [week comparison](week_match.md) after you try it.
+
+## 95. How late can we set up?
+
+A five-day move needs at least five extra comfortable daytime hours. Imagine that the earlier forecast gives you seven extra hours before travel. The current one gives you twelve. Both say the first comfortable hours at the destination start at 9 AM, 10 AM, 11 AM and noon.
+
+Predict whether noon setup works in both forecasts, then try this.
+
+```python
+def hours_left(gain, comfortable_starts, setup):
+    missed = sum(hour < setup for hour in comfortable_starts)
+    return gain - missed
+
+starts = [9, 10, 11, 12]
+works = []
+for hour in range(9, 18):
+    previous = hours_left(7, starts, hour)
+    current = hours_left(12, starts, hour)
+    if min(previous, current) >= 5:
+        works.append(hour)
+
+print(works)
+print(max(works))
+```
+
+The last shared setup time is 11 AM. Being ready at 11 keeps the hour starting at 11. Noon gives the earlier forecast only four extra hours.
+
+Now remove 10 from `starts`. Imagine one fewer comfortable hour at **both** camps, so the gains of seven and twelve before travel stay the same. Does the shared deadline change? Compare your reasoning with the [December travel check](agreement.md).

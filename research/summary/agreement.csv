@@ -1,0 +1,17 @@
+scope,first_day,moves,moves_drives,moves_issues,agreed,agreed_drives,agreed_issues,setup_matters,setup_matters_drives,setup_matters_issues,earlier_setup,earlier_setup_drives,earlier_setup_issues,shorter_road,shorter_road_drives,shorter_road_issues,scenario,current,current_drives,current_issues,joint,joint_drives,joint_issues,lost_agreement,lost_agreement_drives,lost_agreement_issues
+free,1,16,4,6,10,3,4,0,0,0,0,0,0,4,3,2,direct,16,4,6,10,3,4,0,0,0
+free,1,16,4,6,10,3,4,0,0,0,0,0,0,4,3,2,later,16,4,6,10,3,4,0,0,0
+free,1,16,4,6,10,3,4,0,0,0,0,0,0,4,3,2,detour,16,4,6,10,3,4,0,0,0
+free,1,16,4,6,10,3,4,0,0,0,0,0,0,4,3,2,both,16,4,6,10,3,4,0,0,0
+free,2,24,6,8,17,6,7,3,1,3,1,1,1,7,5,3,direct,24,6,8,17,6,7,0,0,0
+free,2,24,6,8,17,6,7,3,1,3,1,1,1,7,5,3,later,21,6,7,15,6,5,1,1,1
+free,2,24,6,8,17,6,7,3,1,3,1,1,1,7,5,3,detour,23,6,8,17,6,7,0,0,0
+free,2,24,6,8,17,6,7,3,1,3,1,1,1,7,5,3,both,21,6,7,15,6,5,1,1,1
+beach_all,1,24,7,8,15,5,5,2,2,2,0,0,0,5,4,3,direct,24,7,8,15,5,5,0,0,0
+beach_all,1,24,7,8,15,5,5,2,2,2,0,0,0,5,4,3,later,21,6,7,13,4,5,0,0,0
+beach_all,1,24,7,8,15,5,5,2,2,2,0,0,0,5,4,3,detour,22,6,7,14,4,5,0,0,0
+beach_all,1,24,7,8,15,5,5,2,2,2,0,0,0,5,4,3,both,21,6,7,13,4,5,0,0,0
+beach_all,2,39,13,10,26,9,10,5,3,4,2,2,2,11,7,5,direct,39,13,10,26,9,10,0,0,0
+beach_all,2,39,13,10,26,9,10,5,3,4,2,2,2,11,7,5,later,32,12,9,22,9,7,1,1,1
+beach_all,2,39,13,10,26,9,10,5,3,4,2,2,2,11,7,5,detour,37,12,10,26,9,10,0,0,0
+beach_all,2,39,13,10,26,9,10,5,3,4,2,2,2,11,7,5,both,31,11,9,22,9,7,1,1,1

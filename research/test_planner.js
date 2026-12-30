@@ -242,12 +242,75 @@ test('never compare incompatible runs, points, settings, hours or incomplete day
     const other=earlierModel();
     change(other);
     assert(P.repeatDrive(p,model,other).unavailable);
+    assert.equal(P.driveAgreement(p,model,other),null);
   }
   const next=scenario({run:{init:'2027-01-01T00:00:00Z',fetched:'2027-01-01T08:00:00Z'}})[1];
   assert.equal(P.repeatDrive(p,model,next,1).unavailable,'late');
   assert(P.repeatDrive(p,{...model,warning:true},earlierModel()).unavailable);
   assert(P.repeatDrive(p,model,null).unavailable);
   assert(P.repeatDrive(P.evaluate(...scenario({a:5})),model,earlierModel()).unavailable);
+});
+
+test('agreement keeps both limits, handles real travel entries and never edits a preview',()=>{
+  const [sites,model,o]=scenario({opts:{direction:'south'}});
+  const previous=earlierModel({a:12});
+  const initial=P.evaluate(sites,model,o);
+  const road={origin:'a',destination:'b',date:initial.dates[0],blocked:false};
+  for(const [km,miss] of [[100,false],[101,true],[200,true]]){
+    const plan=P.evaluate(sites,model,{...o,road:{...road,km}});
+    const before=JSON.stringify(plan);
+    const result=P.driveAgreement(plan,model,previous);
+    assert.equal(result.current.km,200);
+    assert.deepEqual(result.shared,{km:100,setup:17});
+    assert.equal(result.distanceMiss,miss);
+    assert.equal(result.setupMiss,false);
+    assert.deepEqual([result.current.low,result.current.high],[16,24]);
+    assert.equal(JSON.stringify(plan),before);
+  }
+  const stay=P.evaluate(sites,model,{...o,road:{...road,km:201}});
+  assert.equal(P.driveAgreement(stay,model,previous),null);
+  assert.equal(P.driveAgreement(P.issue(sites,model,o,model.fetched),model,previous),null);
+  const failed=P.driveAgreement(initial,model,earlierModel({a:7}));
+  assert.equal(failed.previous.miss,'already-comfortable');
+  assert.equal(failed.shared,null);
+  assert.equal(failed.previous.km,null);
+  assert.equal(failed.previous.setup,null);
+});
+
+test('a direct pass can lack an acceptable whole road distance',()=>{
+  const dest={lat:30.304};
+  const [sites,model,o]=scenario({dest});
+  const previous=earlierModel({a:10.339,dest});
+  const p=P.evaluate(sites,model,o),alt=p.alternatives[0];
+  assert.equal(P.minimumRoad(alt),34);
+  const result=P.driveAgreement(p,model,previous);
+  assert.deepEqual(result.shared,{km:null,setup:17});
+  assert.equal(result.distanceMiss,false);
+  const road={origin:'a',destination:'b',date:p.dates[0],km:34,blocked:false};
+  assert(P.driveAgreement(P.evaluate(sites,model,{...o,road}),model,previous).distanceMiss);
+});
+
+test('an earlier time limit applies to the destination day after a delay',()=>{
+  const [sites,model,o]=scenario({opts:{wait:true,days:4}});
+  const other=earlierModel({a:(_,h)=>{
+    const local=(h+12)%24;
+    return local>=9&&local<14?5:local>=14&&local<17?23:13;
+  }});
+  const p=P.evaluate(sites,model,o);
+  const result=P.driveAgreement(p,model,other);
+  assert.equal(result.shared.setup,15);
+  assert.equal(result.current.setup,17);
+  assert.deepEqual([result.previous.low,result.previous.high],[1,9]);
+  for(let hour=9;hour<=17;hour++){
+    const arrival={origin:'a',destination:'b',date:p.dates[1],hour};
+    const q=P.evaluate(sites,model,{...o,arrival});
+    const joint=P.driveAgreement(q,model,other);
+    assert.equal(joint.setupMiss,hour>15);
+    assert.equal(joint.previous.low,18-hour);
+    assert.equal(joint.previous.high,joint.previous.low);
+    assert.equal(joint.current.low,P.travel(q.alternatives[0],3,hour).net);
+    assert.equal(!joint.setupMiss,P.repeatDrive(q,model,other).pass);
+  }
 });
 
 test('an explicit fee choice limits destinations, never the current camp',()=>{

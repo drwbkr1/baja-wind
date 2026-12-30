@@ -547,26 +547,43 @@ const tripPlanner=(()=>{
     if(p.kind!=='move'||!earlier||outlook.warning||Date.parse(earlier.init)!==outlook.init-12*3600000)return '';
     const ends=[byId(p.home.id),byId(p.target)];
     const model=Wind.build(earlier,ends,Date.parse(earlier.fetched),outlook.prefs);
-    const prior=Planner.repeatDrive(p,outlook,model);
-    if(prior.unavailable)return '';
+    const check=Planner.driveAgreement(p,outlook,model);
+    if(!check)return '';
+    const {previous,current,shared,distanceMiss,setupMiss}=check;
     const alt=p.alternatives[0],by=p.options.arrival?.hour;
-    const net=Planner.travel(alt,Planner.remaining(p),by??9).net;
-    const hours=n=>(n>0?'+':'')+n+' h';
-    const row=(label,gain,n)=>'<tr><th scope="row">'+label+'</th><td>'+
-      (gain>0?'+':'')+gain.toFixed(1)+'</td><td>'+hours(n)+'</td></tr>';
+    const changed=distanceMiss||setupMiss;
+    const headline=!shared?'This drive fell short in the previous forecast':
+      changed?'Earlier forecast · '+[distanceMiss?(shared.km===null?'Direct distance only':shared.km+' km limit'):'',
+        setupMiss?'Set up by '+clock(shared.setup):''].filter(Boolean).join(' · '):
+      (shared.km===null?'Both pass at direct distance':'Both forecasts allow up to '+shared.km+' km')+
+        (shared.setup<17?' · Set up by '+clock(shared.setup):'');
+    const sign=n=>n>0?'+':n<0?'−':'';
+    const signed=n=>sign(n)+Math.abs(n);
+    const range=r=>signed(r.low)+(r.low===r.high?'':' to '+signed(r.high));
+    const limit=r=>r.miss?'—':r.km===null?'Direct only':r.km+' km';
+    const setup=r=>r.miss?'—':r.setup===17?'Any time':clock(r.setup);
+    const row=(label,value)=>'<tr><th scope="row">'+label+'</th><td>'+
+      value(previous)+'</td><td>'+value(current)+'</td></tr>';
     const stamp=t=>new Date(t).toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'})+
       ' '+new Date(t).toISOString().slice(11,16);
     const run=(label,m)=>'<tr><th scope="row">'+label+'</th><td>'+stamp(m.init)+'</td><td>'+stamp(m.fetched)+'</td></tr>';
-    return '<details class="repeat-check"><summary>'+(prior.pass?'This drive qualified in both forecasts':
-      'This drive fell short in the previous forecast')+'</summary>'+
+    return '<details class="repeat-check"><summary>'+headline+'</summary>'+
       '<p>'+esc(alt.name)+' versus staying · '+span(p)+' · '+
       (p.options.road?.km?p.options.road.km+' km by road':'direct distance')+' · '+
-      (by?'setup by '+clock(by):'before travel time')+'</p>'+
-      '<table aria-label="Gains over staying for the same drive"><thead><tr><th>IFS run</th>'+
-      '<th>Daytime gain</th><th>Extra hours</th></tr></thead><tbody>'+
-      row('Previous',prior.gain,prior.net)+row('Current',alt.gain,net)+'</tbody></table>'+
-      (prior.pass?'':'<p>Earlier result · '+esc(reasons[prior.miss])+'</p>')+
-      '<small>Hours count daytime scores of 80 or more. '+(by?'':'Choose “Set up by” to subtract hours lost to travel. ')+
+      (by?(by===17?'setup at 5 PM or later':'setup by '+clock(by)):'setup time unknown')+'</p>'+
+      '<table class="drive-limits" aria-label="Gains and travel limits for the same drive">'+
+      '<thead><tr><th scope="col">Forecast</th><th scope="col">Previous</th><th scope="col">Current</th></tr></thead><tbody>'+
+      row('Extra hours',range)+row('Daytime gain',r=>Math.abs(r.gain)<.05?'0.0':sign(r.gain)+Math.abs(r.gain).toFixed(1))+
+      row('Road limit',limit)+row('Set up by',setup)+'</tbody></table>'+
+      (previous.miss?'<p>Earlier result · '+esc(reasons[previous.miss])+'</p>':
+        changed?'<p>Your '+(distanceMiss&&setupMiss?'distance and setup time exceed':distanceMiss?'distance exceeds':
+          'setup time exceeds')+' the earlier '+(distanceMiss&&setupMiss?'limits':'limit')+'.</p>':'')+
+      '<small>Extra hours count daytime scores of 80 or more. '+
+      (previous.low!==previous.high||current.low!==current.high?
+        'Ranges show late (5 PM) and early (9 AM) setup. ':'')+
+      'Setup uses destination time on '+short(leaveDay(p))+'.</small>'+
+      '<small>Road limits use the wind gain. Check the actual one-way distance. '+
+      (shared&&shared.km===null?'No whole-kilometre entry fits both runs. ':'')+
       'Both runs use the same model. Only the current run decides this preview.</small>'+
       '<table aria-label="Forecast times in UTC"><thead><tr><th>UTC</th><th>Model start</th><th>Retrieved</th></tr></thead>'+
       '<tbody>'+run('Previous',model)+run('Current',outlook)+'</tbody></table></details>';
