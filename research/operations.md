@@ -287,6 +287,8 @@ Both runs use the same model. Agreement gives context, with no change to ranking
 
 Drag the main map to explore the area while a camp is selected. The **+** and **−** buttons keep the current view centered, even after you pan away from a highlighted camp or station. **Fit** returns to the search extent.
 
+**Clear radius**, **Clear** above the mobile list and closing **Near a camp** remove the distance filter while keeping your map center and scale. The list and wind picks include all camps that match the remaining filters. The map can show more coastline when the search controls close. Choose **Fit** to see the full set of results. Choosing a new search center or radius still zooms to that search.
+
 Double-click to zoom in around the pointer. Hold **Shift** and double-click to zoom out. Pinch on a trackpad or use two fingers on a touchscreen. The main map follows the midpoint between your fingers. Ordinary two-finger scrolling on a trackpad scrolls the page. On the smaller local road maps, double-click and trackpad pinch switch between the two available widths, centered on the pin.
 
 Dragging on the map leaves its labels unselected. Click or tap a camp to see its details. The [offline interaction check](check_map_input.js) uses Playwright Core and Chromium with a locally built atlas.

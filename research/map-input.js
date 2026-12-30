@@ -11,10 +11,9 @@
   for(const event of ['pointerdown','wheel','keydown','gesturestart','blur','scroll']){
     window.addEventListener(event,cancelScroll,{passive:true});
   }
-  const bounded=z=>Math.max(1,Math.min(480,z));
   // The view belongs to the user after panning. Only Fit restores the search extent.
-  $('plus').onclick=()=>{zoom=bounded(zoom*2);draw()};
-  $('minus').onclick=()=>{zoom=bounded(zoom/2);draw()};
+  $('plus').onclick=()=>{zoom=boundedZoom(zoom*2);draw()};
+  $('minus').onclick=()=>{zoom=boundedZoom(zoom/2);draw()};
   const local=e=>e.target.closest?.('.pin-view')?.closest('.pin-map');
   function offset(x,y){
     const m=svg.getScreenCTM();
@@ -29,7 +28,7 @@
   function move(point,x,y,scale){
     const d=offset(x,y);
     if(!point||!d||!Number.isFinite(scale)||scale<=0)return;
-    const z=bounded(point.zoom*scale);
+    const z=boundedZoom(point.zoom*scale);
     cx=point.x-d[0]/z;cy=point.y-d[1]/z;
     zoom=z;
     if(!paint)paint=requestAnimationFrame(()=>{paint=0;draw()});

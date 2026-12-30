@@ -58,6 +58,12 @@
 
 32. Check the nine pins that the [shoreline comparison](upwind.md) places in water against independent evidence of overnight parking. Separate broad area pins and map disagreement from coordinate errors. Preserve the earlier roster and recheck forecast point assignments before accepting corrections.
 
+## 2026-12-30 UTC · Stage 70 · Keep the view when clearing a nearby search
+
+Clearing a 50 km search after a pan returned the map to the whole peninsula. Removing the radius now redraws the results where the user left the map. The map compensates for the change in height when the search controls close, within its existing zoom limits. **Fit** and **Reset** remain explicit ways to return to a wider view.
+
+The [offline check](check_nearby.js) measures the geographic center and visible scale across the map and list controls. It covers a selected camp, a different current camp, clearing search text and choosing a blank center. No forecast, scoring or saved plan changes.
+
 ## 2026-12-30 UTC · Stage 69 · Compare what lies upwind
 
 All three five-day wind picks in the December 29 12 UTC preview used forecast points over 6 km from the camp. Added an optional [hourly shoreline comparison](operations.md#compare-the-upwind-shoreline) at 62 pins and 51 returned points. It follows the hour and direction, flags apparent offshore pins and suppresses mismatched or unavailable comparisons. No changes to stored positions, scoring, collection or saved plans.

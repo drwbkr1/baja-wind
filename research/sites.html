@@ -1207,6 +1207,8 @@ function draw(){
  }
  $('marker').innerHTML=pins;
 }
+const boundedZoom=z=>Math.max(1,Math.min(480,z));
+const mapScale=()=>zoom*(svg.getScreenCTM()?.a||0);
 function fit(){
  Places.clear();
  stationFocus=null;
@@ -1690,11 +1692,12 @@ function showBeachInfo(b,price){
  if(!b.hiddenAreas&&!b.total)message.textContent+=' Try a different area or stay type.';
 }
 function openNear(s){
+ const scale=mapScale();
  $('nearBar').hidden=false;
  $('nearby').setAttribute('aria-expanded','true');
  $('nearCenter').value=Planner.eligible(s)?s.id:'';
  if(Planner.eligible(s))$('order').value='distance';
- render();
+ render($('nearCenter').value?{}:{keepScale:scale});
  $('map').scrollIntoView({block:'nearest'});
  $('nearCenter').focus({preventScroll:true});
 }
@@ -1705,12 +1708,19 @@ function closeNear(){
  $('nearKm').value=Planner.defaults.radius;
  if($('order').value==='distance')$('order').value='picks';
 }
-$('clearNear').onclick=()=>{closeNear();render();$('nearby').focus()};
-$('clearQuery').onclick=()=>{$('q').value='';render();$('nearCenter').focus()};
+function clearRadius(focus){
+ const keepScale=mapScale();
+ closeNear();
+ render({keepScale});
+ $(focus).focus({preventScroll:true});
+}
+$('clearNear').onclick=()=>clearRadius('nearby');
+$('listClear').onclick=()=>clearRadius('order');
+$('clearQuery').onclick=()=>{$('q').value='';$('q').oninput();$('nearCenter').focus()};
 $('nearby').onclick=()=>{if($('nearBar').hidden)openNear(Planner.eligible(selected)?selected:home);else $('clearNear').click()};
 $('nearCenter').onchange=()=>{
  if($('nearCenter').value)$('order').value='distance';
- render();
+ render($('nearCenter').value?{}:{keepScale:mapScale()});
 };
 $('nearKm').onchange=render;
 // When the list stacks below the map, edit the same search without leaving the results.
@@ -1722,10 +1732,7 @@ $('listKm').onchange=()=>{
  $('nearKm').value=$('listKm').value;
  render();
 };
-$('listClear').onclick=()=>{
- closeNear();render();$('order').focus({preventScroll:true});
-};
-function render(){
+function render({keepScale}={}){
  const p=$('price').value,stay=$('stay').value;
  center=$('nearBar').hidden?null:sites.find(s=>s.id===$('nearCenter').value);
  $('clearQuery').hidden=!$('q').value.trim();
@@ -1756,7 +1763,14 @@ function render(){
  $('nearDetails').hidden=!$('pointInfo').childElementCount;
  $('list').scrollTop=0;
  if(selected)$('list').scrollTop=rowFor(selected).offsetTop;
- fit();
+ if(keepScale===undefined)fit();
+ else{
+  // Closing the nearby bar changes the SVG height. Keep the same pixels
+  // per map unit at the panned center, even when the viewBox resizes.
+  const unit=svg.getScreenCTM()?.a;
+  if(keepScale>0&&unit>0)zoom=boundedZoom(keepScale/unit);
+  draw();
+ }
 }
 $('how').onclick=()=>{
  $('method').hidden=!$('method').hidden;
@@ -1779,7 +1793,8 @@ $('winners').onclick=$('tiedList').onclick=e=>{
  choose(visible.find(s=>s.id===b.dataset.id),true);
  reveal(selected);
 };
-for(const id of ['q','coast','price','stay','state','skip','exact'])$(id).oninput=render;
+for(const id of ['coast','price','stay','state','skip','exact'])$(id).oninput=render;
+$('q').oninput=()=>render(!$('nearBar').hidden&&!$('q').value.trim()?{keepScale:mapScale()}:{});
 $('order').onchange=()=>{compare();$('list').scrollTop=0};
 $('reset').onclick=()=>{
  closeNear();
