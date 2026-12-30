@@ -6,6 +6,8 @@ The offline atlas compares Daytime and General comfort, accounts for driving and
 
 [Plan a stay](research/operations.md#stable-relocation-plans) · [Check a forecast](research/operations.md#checking-a-saved-forecast) · [Explore the evidence](research/feasibility.md) · [Learn with Python](research/learning.md)
 
+**Stage 82 · One forecast across open tabs**. [Shared wind updates](research/operations.md#using-more-than-one-tab) pause an outdated comparison before you can save it. In a [December replay](research/shared_wind.md), four previews changed destinations, while 73 others prompted a wind review at the same camp. [Compare the decisions in Python](research/learning.md#82-would-the-other-tab-suggest-the-same-camp).
+
 **Stage 81 · Has our time outside changed?** [Check before leaving](research/operations.md#what-is-left-after-the-drive) to compare saved and updated start times after setup. A [station replay](research/start_update.md) found two better times among five failed first choices with another time available. [Count gains and losses in Python](research/learning.md#81-would-we-keep-the-time).
 
 **Stage 80 · Retry an interrupted wind update**. [Reopen the atlas and retry](research/operations.md#updating-wind-on-the-road) after a connection drop. The browser can reuse checked groups from the same run. In [16 offline replays](research/operations.md#how-much-did-a-retry-request) it recovered every forecast after a simulated interruption. [Measure the retry in Python](research/learning.md#80-how-much-do-we-download-again).

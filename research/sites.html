@@ -1178,12 +1178,7 @@ $('getWeather').onclick=async()=>{
     'Downloading group '+i+' of '+n+'. The forecast changes only after all groups pass their checks.';
   });
   if(!dialog.open)return;
-  forecast=weather.state.forecast;
-  layers.previousIssue=weather.state.previous;
-  refreshScores();
-  $('weatherHeading').textContent=outlook.warning?'Check the forecast':'Wind updated';
-  progress.textContent=outlook.warning?weather.state.note+' '+$('timingNote').textContent:
-   'IFS run from '+$('runTime').textContent+'. '+weather.state.note;
+  showWeather();
  }finally{
   clearTimeout(timeout);
   stop.textContent='Done';
@@ -1971,14 +1966,26 @@ function refreshScores(now=Date.now()){
  if($('preferences').open)previewScores();
  tripPlanner.refresh();
 }
+function showWeather(){
+ forecast=weather.state.forecast;
+ layers.previousIssue=weather.state.previous;
+ refreshScores();
+ if(!$('weatherDialog').open)return;
+ $('weatherHeading').textContent=outlook.warning?'Check the forecast':'Wind updated';
+ $('weatherProgress').textContent=outlook.warning?weather.state.note+' '+$('timingNote').textContent:
+  'IFS run from '+$('runTime').textContent+'. '+weather.state.note;
+}
 window.addEventListener('resize',draw);
 // Suspended tabs can miss timer ticks. A clock correction can change status within an hour.
 function checkClock(){
- const now=Date.now(),current=Wind.freshness(forecast,now);
+ const now=Date.now();
  stationAge(now);
+ if(weather?.sync()){showWeather();return}
+ const current=Wind.freshness(forecast,now);
  if(current.hour!==outlook.hour||current.status!==outlook.status)refreshScores(now);
  else tripPlanner.checkTravelClock(now);
 }
+window.addEventListener('storage',e=>{if(e.key===BrowserWeather.key)checkClock()});
 setInterval(checkClock,60000);
 window.addEventListener('pageshow',checkClock);
 window.addEventListener('focus',checkClock);

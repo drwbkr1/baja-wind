@@ -71,6 +71,128 @@ function snapshot(forecast){
     ';\ndelete layers.previousIssue;'+source.slice(end);
 }
 const url='https://atlas.invalid/index.html';
+// The three pages share a fresh file origin. Suppress notifications to one page
+// so that its Save action is the first opportunity to learn of another tab's update.
+async function tabs(browser,width,scenario='retry'){
+  const savedFirst=scenario==='saved';
+  const context=await browser.newContext({offline:true,viewport:{width,height:820},hasTouch:width<700});
+  context.setDefaultTimeout(5000);
+  const errors=[],sent=[];
+  let missing=scenario!=='direct';
+  const local=require('node:url').pathToFileURL(resolve(__dirname,'../data/sites/index.html')).href;
+  const planKey='baja.wind.plans.v1';
+  const [a,b,late]=await Promise.all([1,2,3].map(()=>context.newPage()));
+  await context.route('https://**/*',async route=>{
+    const i=batches.findIndex(x=>x.url===route.request().url());
+    if(i<0||route.request().frame().page()!==a){errors.push('Unexpected request');return route.abort()}
+    sent.push(i);
+    const cells=JSON.parse(batches[i].body);
+    if(missing)cells[0].hourly.wind_speed_10m.fill(null,73);
+    return route.fulfill({body:JSON.stringify(cells),contentType:'application/json',headers:{'Access-Control-Allow-Origin':'*'}});
+  });
+  for(const p of [a,b,late]){
+    p.on('pageerror',e=>errors.push(e.name));
+    await p.addInitScript(({clock,delayed})=>{
+      Date.now=()=>clock;
+      if(delayed){
+        for(const name of ['storage','focus','visibilitychange'])
+          addEventListener(name,e=>e.stopImmediatePropagation(),true);
+      }
+    },{clock:Date.parse(after.fetched),delayed:p===late});
+    await p.goto(local);
+    await p.evaluate(old=>{
+      weather=BrowserWeather.open(sites,layers.windPoints,old,null);
+      forecast=weather.state.forecast;
+      layers.previousIssue=weather.state.previous;
+      refreshScores();
+    },before);
+    assert.equal(await p.evaluate(()=>outlook.status),'due');
+  }
+  const origin=await a.evaluate(({f,state})=>{
+    const latest=Wind.build(f,sites);
+    return sites.filter(Planner.eligible).find(s=>{
+      const p=Planner.issue(sites,outlook,{origin:s.id,days:5});
+      return p.kind==='stay'&&Planner.assess({plan:p,checked:p.init},sites,latest).state===state;
+    }).id;
+  },{f:after,state:savedFirst?'worse':'held'});
+  const update=async()=>{
+    await a.click('#guide summary');
+    if(!await a.isVisible('#timing'))await a.click('#edition');
+    await a.click('#getWeather');
+    await a.waitForFunction(()=>$('weatherStop').textContent==='Done');
+    await a.click('#weatherStop');
+  };
+  await a.selectOption('#home',origin);
+  for(const p of [b,late]){
+    await p.selectOption('#home',origin);
+    await p.click('#tripButton');
+    await p.waitForSelector('#savePlan');
+  }
+  const viewport=()=>b.evaluate(()=>[zoom,cx,cy]);
+  const originalView=await viewport();
+  if(savedFirst){
+    await late.close();
+    await b.click('#savePlan');
+    await a.waitForFunction(()=>$('trip').dataset.state==='held');
+    const history=()=>b.evaluate(k=>JSON.parse(localStorage.getItem(k)),planKey);
+    const original=await history();
+    assert.equal(original.length,1);
+    assert.equal(original[0].checked,Date.parse(before.init));
+    await update();
+    await b.waitForFunction(()=>outlook.status==='failed'&&$('trip').dataset.state==='paused');
+    assert.deepEqual(await history(),original);
+    missing=false;
+    await update();
+    await b.waitForSelector('#windReview');
+    const current=await history();
+    assert.equal(current.length,1);
+    assert.deepEqual(current[0].plan,original[0].plan);
+    assert.equal(current[0].flag.init,Date.parse(after.init));
+    assert.equal(current[0].checked,current[0].flag.init);
+    for(const p of [a,b])assert.equal(await p.getAttribute('#trip','data-state'),'worse');
+    assert.match(await b.innerText('#windReview'),/First warning/);
+    assert.deepEqual(await viewport(),originalView);
+    assert.deepEqual(sent,[0,0,1]);
+    assert.deepEqual(errors,[]);
+    await context.close();
+    console.log(width,'paused check then shared warning with saved plan intact passed');
+    return;
+  }
+  await update();
+  if(missing){
+    await b.waitForFunction(()=>outlook.status==='failed'&&!$('savePlan'));
+    assert.equal(await b.locator('.pick-card').count(),0);
+    assert.match(await b.innerText('#verdict'),/paused.*missing wind values/);
+  }
+  assert(await late.isVisible('#savePlan'));
+  await late.click('#savePlan');
+  assert.equal(await late.evaluate(()=>outlook.status),missing?'failed':'current');
+  assert(await late.isHidden('#savePlan'));
+  assert.equal(await late.evaluate(k=>localStorage.getItem(k),planKey),null);
+  await late.close();
+  if(missing){
+    missing=false;
+    await update();
+  }
+  await b.waitForSelector('#updatePreview');
+  assert.match(await b.innerText('#verdict'),/Wind updated/);
+  assert.equal(await b.evaluate(()=>forecast.init),after.init);
+  assert.equal(await b.locator('#savePlan').count(),0);
+  assert.equal(await b.locator('.pick-card').count(),3);
+  assert.deepEqual(await viewport(),originalView);
+  assert(await b.evaluate(()=>document.documentElement.scrollWidth<=innerWidth&&
+    $('tripContent').scrollWidth<=$('tripContent').clientWidth+1));
+  await b.click('#updatePreview');
+  await b.click('#savePlan');
+  const saved=await b.evaluate(k=>JSON.parse(localStorage.getItem(k)),planKey);
+  assert.equal(saved.length,1);
+  assert.equal(saved[0].plan.init,Date.parse(after.init));
+  await a.waitForFunction(()=>$('trip').dataset.state==='held');
+  assert.deepEqual(sent,scenario==='direct'?[0,1]:[0,0,1]);
+  assert.deepEqual(errors,[]);
+  await context.close();
+  console.log(width,scenario,'shared file, delayed save and fresh comparison passed');
+}
 async function check(browser,width){
   const touch=width<700,page=await browser.newPage({offline:true,hasTouch:touch,viewport:{width,height:width===320?640:860}});
   const tap=s=>touch?page.tap(s):page.click(s);
@@ -187,6 +309,13 @@ async function check(browser,width){
   assert.equal(audit,readFileSync(resolve(__dirname,'summary/weather_retry.csv'),'utf8').replaceAll('\r\n','\n'));
   console.log('All recorded forecast series and both receipt clocks matched after retry');
   const browser=await chromium.launch({headless:true});
-  try{for(const w of [320,390,768,1366])await check(browser,w)}
+  try{
+    for(const w of [320,390,768,1366]){
+      await check(browser,w);
+      await tabs(browser,w);
+      await tabs(browser,w,'saved');
+      if(w===320||w===1366)await tabs(browser,w,'direct');
+    }
+  }
   finally{await browser.close()}
-})().catch(e=>{console.error(e.message.slice(0,180),e.stack.split('\n').filter(s=>s.includes('at check(')));process.exitCode=1});
+})().catch(e=>{console.error(e.message.slice(0,180),e.stack.split('\n').filter(s=>/at (check|tabs|update)\(/.test(s)));process.exitCode=1});

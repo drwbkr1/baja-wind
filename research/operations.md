@@ -605,9 +605,17 @@ Success refreshes scores and checks your saved plan without redirecting a trip. 
 
 The browser stores the current response and, when possible, one adjacent response under `baja.wind.weather.v1`. After a failed attempt it can also keep the fully checked groups for a retry. Closing a tab mid-download can lose progress. Reopen the same file in the same browser. If storage or the browser digest is unavailable, expect to request all groups again. The computer has a separate [download cache](#interrupted-forecast-downloads).
 
-Reopening rechecks the roster, hourly values and receipt times before using a newer copy. If two copies of the same run disagree, comparisons pause. An unreadable browser copy falls back to the file. A storage warning can mean that closing this tab will discard new weather or a failed attempt. A phone file viewer may block scripts, connections or storage. Keep a current copy from the computer as a fallback. Reopen other tabs to load any changes.
+Reopening rechecks the roster, hourly values and receipt times before using a newer copy. If two copies of the same run disagree, comparisons pause. An unreadable browser copy falls back to the file. A storage warning can mean that closing this tab will discard new weather or a failed attempt. A phone file viewer may block scripts, connections or storage. Keep a current copy from the computer as a fallback.
 
 The [December analysis](daylight_gap.md) measures time without a current file. A browser update can only help if the device has a connection. Run `node --test research/test_browser_weather.js` for synthetic checks. With the matching local archive and Playwright Core, `node research/check_browser_weather.js` replays an interrupted download, retry and saved decision in isolated offline contexts.
+
+### Using more than one tab
+
+An update in another tab of the same atlas can reach this tab through shared browser storage. The atlas rechecks the data when notified, on returning to the tab, during the minute check and before saving or checking a drive. It requests no additional weather to do this. A failed update pauses new comparisons. A successful one checks your saved plan without changing the destination.
+
+If you had a comparison open, choose **Compare again** after a wind update. Check your dates and reenter any road and setup assumptions. A new plan saved elsewhere takes precedence over an older preview. [See how often previews differed](shared_wind.md).
+
+Tabs need the same weather points and access to the same browser storage. Separate devices, browsers and some local file viewers keep independent copies. Check the run time in each. Reload the file after a computer refresh.
 
 ### How much did a retry request?
 

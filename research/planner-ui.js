@@ -73,21 +73,28 @@ const tripPlanner=(()=>{
     consistency:'Most days need to improve by at least 10 daytime points.',
     'worse-day':'At least one day loses more than 10 daytime points.'
   };
-  let history=[],assessment=null,review=null,savedTrip=null,persistent=true,invalid=false;
+  let history=[],assessment=null,review=null,savedTrip=null,persistent=true,invalid=false,lastRead;
   function read(){
+    if(!persistent)return false;
     let raw;
-    try{raw=localStorage.getItem(key)}catch{persistent=false;return}
-    if(!raw)return;
+    try{raw=localStorage.getItem(key)}catch{persistent=false;return false}
+    if(raw===lastRead)return false;
+    lastRead=raw;
+    history=[];invalid=false;
+    if(!raw)return true;
     try{
       const stored=JSON.parse(raw);
       if(!Array.isArray(stored)||stored.length>30||!stored.every(Planner.validEntry))throw Error();
       history=stored;
     }catch{invalid=true}
+    return true;
   }
   function save(){
     try{
-      if(history.length)localStorage.setItem(key,JSON.stringify(history));
+      const raw=history.length?JSON.stringify(history):null;
+      if(raw)localStorage.setItem(key,raw);
       else localStorage.removeItem(key);
+      lastRead=raw;
       persistent=true;
     }catch{persistent=false}
   }
@@ -323,6 +330,7 @@ const tripPlanner=(()=>{
     $('tripHeading').textContent=heading;body.innerHTML=html;
     updateDeadline();
     modal.dataset.timing=outlook.status;
+    modal.dataset.issue=String(outlook.init);
     if(!modal.open)modal.showModal();
     modal.scrollTop=0;controls();
   }
@@ -1094,7 +1102,10 @@ const tripPlanner=(()=>{
         $('trialKm').focus();
       };
     }
-    if($('beforeDrive'))$('beforeDrive').onclick=()=>{
+    if($('beforeDrive'))$('beforeDrive').onclick=event=>{
+      checkClock();
+      if(!event.currentTarget.isConnected)return;
+      if(read()){view();return}
       const now=Date.now(),model=Wind.build(forecast,sites,now,p.prefs);
       const trial=trialOptions();
       if(trial&&invalidKm($('trialKm').value.trim(),p.alternatives[0])){
@@ -1260,12 +1271,17 @@ const tripPlanner=(()=>{
   const fingerprint=(p,model)=>JSON.stringify([p.dates,p.target,model.init,p.options,prefs]);
   function pausePreview(){
     const result=$('verdict');
-    result.textContent='New plans paused. '+$('timingNote').textContent;
+    const failed=outlook.status==='failed';
+    result.textContent=failed&&!weather?.state.note&&!forecast?.missingWind?$('timingNote').textContent:
+      'New plans paused. '+(failed&&weather?.state.note||$('timingNote').textContent);
     result.insertAdjacentHTML('beforeend','<button class="main-action" id="recoverForecast">Forecast details</button>');
     $('recoverForecast').onclick=forecastDetails;
     result.dataset.paused='true';
   }
   function refresh(){
+    // A peer can save a plan and new weather before either notification arrives.
+    // Never check or write the old plan over that replacement.
+    if(read()&&modal.open){view();return}
     const state=assessment?.state,closed=savedTrip?.closed;
     check();
     if(!modal.open)return;
@@ -1273,7 +1289,7 @@ const tripPlanner=(()=>{
       const trial=!!savedTrip?.checkDrive&&assessment.state==='held'&&Planner.canTryDrive(history[0].plan);
       const live=s=>s==='current'||s==='due';
       const changed=modal.dataset.timing!==outlook.status&&!(live(modal.dataset.timing)&&live(outlook.status));
-      if(state!==assessment?.state||closed!==savedTrip?.closed||changed||
+      if(state!==assessment?.state||closed!==savedTrip?.closed||changed||modal.dataset.issue!==String(outlook.init)||
          trial!==!!$('trialKm'))view();
       else if($('windReview'))$('windReview').innerHTML=warningDetail(history[0],review);
       return;
@@ -1293,7 +1309,8 @@ const tripPlanner=(()=>{
   }
   function compareAgain(){
     delete $('verdict').dataset.paused;
-    $('verdict').innerHTML='<p>The comparison changed. Recheck the dates and travel details.</p>'+
+    const message=modal.dataset.issue!==String(outlook.init)?'Wind updated.':'The comparison changed.';
+    $('verdict').innerHTML='<p>'+message+' Recheck the dates and travel details.</p>'+
       '<button type="button" id="updatePreview">Compare again</button>';
     $('updatePreview').onclick=preview;
   }
@@ -1307,6 +1324,7 @@ const tripPlanner=(()=>{
   }
   function preview(){
     updateDeadline();
+    modal.dataset.issue=String(outlook.init);
     previewed=null;
     const keepBalanceOpen=$('verdict').querySelector('.hour-balance')?.open;
     const hourView=$('verdict').querySelector('.hour-switch input:checked')?.value;
@@ -1425,7 +1443,11 @@ const tripPlanner=(()=>{
     };
     $('savePlan').onclick=commit;
   }
-  function commit(){
+  function commit(event){
+    // Recheck shared wind even if this click beats the storage event.
+    checkClock();
+    if(!event.currentTarget.isConnected||!previewed)return;
+    if(read()){view();return}
     const now=Date.now(),fresh=Wind.build(forecast,sites,now,prefs);
     if(fresh.status!==outlook.status||fresh.hour!==outlook.hour){
       refreshScores(now);
@@ -1504,8 +1526,7 @@ const tripPlanner=(()=>{
   };
   // A plan replaced in another atlas tab takes precedence over an old preview.
   window.addEventListener('storage',event=>{
-    if(!persistent||(event.key!==key&&event.key!==null))return;
-    history=[];invalid=false;read();
+    if((event.key!==key&&event.key!==null)||!read())return;
     if(modal.open)view();
     else check();
   });

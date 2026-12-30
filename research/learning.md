@@ -2182,3 +2182,30 @@ for r in rows:
 Expect `9 3 0 3` and `12 2 2 0`. At noon, zero hides two gains and two losses. The assertion works because the unresolved outings in these rows kept the same time. A missing observation at a changed time could leave a range of possible answers.
 
 Try `period = "development"` for the three earlier weeks. Which setup time gained more then?
+
+## 82. Would the other tab suggest the same camp?
+
+Imagine one atlas tab showing yesterday's forecast and another with an update. Each suggests twelve moves across the [same set of searches](shared_wind.md). Does that mean they agree?
+
+From the repository root, count decisions that changed. The CSV has one total row followed by one row for each pair of forecast times. Skip the total when adding the pairs.
+
+```python
+import csv
+
+with open("research/summary/shared_wind.csv", encoding="utf-8") as f:
+    total, *pairs = csv.DictReader(f)
+
+def count(column):
+    result = sum(int(row[column]) for row in pairs if row["status"] == "overlap")
+    assert result == int(total[column])
+    return result
+
+changed = count("added") + count("withdrawn") + count("redirected")
+print("Suggested moves before and after", count("old_move"), count("new_move"))
+print("Different destinations", changed, "out of", count("searches"))
+print("Wind warnings at unchanged destinations", count("warnings_same_target"))
+```
+
+Expect 12 moves each, four changed destinations in 288 comparisons and 73 warnings at unchanged destinations. Two new moves offset two withdrawn moves. A different destination on a move that still qualifies would count once under `redirected`.
+
+Try `print(count("distinct_warnings"), count("distinct_windows"))`. What changes when you count each forecast point and set of local dates just once per update?

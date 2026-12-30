@@ -129,7 +129,7 @@ const BrowserWeather=(planner=>{
 
   function open(sites,points,file,prior,storage=()=>localStorage){
     const {validate,download,binding,checksum}=prepare(sites,points);
-    let state={forecast:file,previous:prior,note:''},saved={binding};
+    let state={forecast:file,previous:prior,note:''},saved={binding},lastRead;
     const decoded=raw=>{
       const copy=JSON.parse(raw);
       if(copy?.binding!==binding)return null;
@@ -177,26 +177,54 @@ const BrowserWeather=(planner=>{
       state={forecast,previous,note};
     }
     try{
-      const record=decoded(storage().getItem(key));
+      lastRead=storage().getItem(key);
+      const record=decoded(lastRead);
       if(record)apply(record);
     }catch{state.note='Could not read saved wind in this browser. Using the file.'}
+    // Events can arrive late or out of order. Re-read shared storage, never the event payload.
+    // A removed, unrelated or damaged copy cannot undo this tab's last verified download.
+    function sync(){
+      let record;
+      try{
+        const raw=storage().getItem(key);
+        if(raw===lastRead)return false;
+        lastRead=raw;
+        record=decoded(raw);
+      }catch{return false}
+      if(!record)return false;
+      const {copy,active}=record,here=start(state.forecast),incoming=start(active);
+      const failed=copy.failedFor||0;
+      if(incoming<here&&failed<=here)return false;
+      if(saved.failedFor>Math.max(incoming,failed))return false;
+      if(incoming===here&&active&&(state.forecast.conflict||!same(state.forecast,active)))
+        copy.conflictFor=here;
+      if(incoming<here&&saved.current?.init===here){
+        // A peer may have failed after we obtained a newer, tab-only copy.
+        record.active=validate(saved.current);
+        record.copy={...saved,failedFor:failed,reason:copy.reason,pending:copy.pending};
+      }
+      apply(record);
+      if(incoming>here&&!state.forecast.conflict&&!state.forecast.failed)
+        state.note='Wind updated in another tab. The file and station reports are unchanged.';
+      return true;
+    }
     function finish(init,packet,reason,pending){
       // A different tab may already have finished the update.
-      let other;
-      try{other=decoded(storage().getItem(key))}catch{}
-      if(other&&start(other.active)>=init){
-        apply(other);
-        if(packet&&start(other.active)===init&&!same(other.active,validate(packet))){
+      sync();
+      if(start(state.forecast)>=init){
+        if(packet&&start(state.forecast)===init&&!same(state.forecast,validate(packet))){
           state.forecast={...state.forecast,conflict:true};
           state.note='Two downloads disagree. Wait for the next run.';
           saved={...saved,conflictFor:init};
-          try{storage().setItem(key,JSON.stringify(saved))}catch{}
+          try{
+            const raw=JSON.stringify(saved);
+            storage().setItem(key,raw);
+            lastRead=raw;
+          }catch{}
         }
         return;
       }
-      if(other?.copy.failedFor>init){apply(other);return}
-      if(other&&start(other.active)>start(state.forecast))apply(other);
-      if(init<=start(state.forecast))return;
+      if(saved.failedFor>init)return;
       const copy=packet?{binding,current:packet}:{...saved,failedFor:init,reason,pending};
       if(packet&&saved.current?.init===init-cycle&&!state.forecast?.conflict)copy.previous=saved.current;
       if(packet&&state.forecast?.conflict)copy.conflictFor=start(state.forecast);
@@ -207,6 +235,7 @@ const BrowserWeather=(planner=>{
         const raw=JSON.stringify(copy);
         try{storage().setItem(key,raw)}
         catch{continue}
+        lastRead=raw;
         apply(decoded(raw));
         return;
       }
@@ -214,7 +243,8 @@ const BrowserWeather=(planner=>{
       state.note=packet?'Wind updated for this tab only. Reopening may restore older weather.':
         'Download failed. This browser could not save the warning.';
     }
-    return {get state(){return state},async update(signal,progress,request){
+    return {get state(){return state},sync,async update(signal,progress,request){
+      sync();
       const init=eligible(Date.now());
       if(!(init>start(state.forecast)))return;
       let packet,pending,reason,prefix;

@@ -263,3 +263,84 @@ test('timeout pauses new picks even when the response did not arrive',async t=>{
   await a.update(controller.signal,()=>{},async()=>{controller.abort('timeout');throw Error()});
   assert.equal(Wind.freshness(a.state.forecast,Date.now()).status,'failed');
 });
+test('open clients share warnings, checked groups and recovery without duplicate requests',async t=>{
+  clock(t);
+  const data=store(),load=()=>B.open(sites,points,old,null,()=>data);
+  const a=load(),b=load(),c=load(),other=B.open(sites.slice(1),points.slice(1),null,null,()=>data);
+  assert.equal(b.sync(),false);
+  await attempt(a,packet(),1);
+  assert.equal(b.sync(),true);
+  assert.equal(b.state.forecast.failed,true);
+  assert.equal(b.sync(),false);
+  assert.equal(other.sync(),false);
+  assert.deepEqual((await attempt(b)).seen,[1]);
+  assert.equal(a.sync(),true);
+  assert.equal(a.state.forecast.failed,false);
+  assert.match(a.state.note,/another tab/);
+  assert.equal(a.state.previous,old);
+  assert.deepEqual((await attempt(c)).seen,[]);
+  assert(B.same(c.state.forecast,b.state.forecast));
+  assert.equal(other.sync(),false);
+  assert.equal(other.state.forecast,null);
+});
+test('an older, missing or corrupt record cannot roll back a newer run or clear a pause',async t=>{
+  clock(t);
+  const data=store(),load=()=>B.open(sites,points,old,null,()=>data),a=load(),b=load();
+  await attempt(a);
+  const complete=data.getItem(B.key);
+  const invalid=JSON.parse(complete);
+  invalid.current.batches[0].cells[0].hourly.wind_speed_10m[3]=null;
+  data.setItem(B.key,JSON.stringify(invalid));
+  assert.equal(b.sync(),false);
+  assert.equal(b.state.forecast,old);
+  data.setItem(B.key,complete);
+  assert(b.sync());
+  Date.now=()=>init+19*H;
+  await attempt(a,packet(init+12*H),0);
+  assert(b.sync());
+  assert(b.state.forecast.failed);
+  for(const raw of [complete,'bad',null]){
+    data.setItem(B.key,raw);
+    assert(!b.sync());
+    assert(b.state.forecast.failed);
+  }
+  await attempt(a,packet(init+12*H));
+  assert(b.sync());
+  data.setItem(B.key,complete);
+  assert(!b.sync());
+  assert.equal(Date.parse(b.state.forecast.init),init+12*H);
+});
+test('simultaneous downloads that disagree pause both tabs until a later run',async t=>{
+  clock(t);
+  const data=store(),load=()=>B.open(sites,points,old,null,()=>data);
+  const a=load(),b=load(),other=packet();
+  other.batches[0].cells[0].hourly.wind_speed_10m[13]+=1;
+  let start,release;
+  const ready=new Promise(resolve=>{start=resolve}),wait=new Promise(resolve=>{release=resolve});
+  const reply=request(other);
+  const slow=b.update(new AbortController().signal,()=>{},async(...args)=>{
+    start();await wait;return reply(...args);
+  });
+  await ready;
+  await attempt(a);
+  release();await slow;
+  assert(a.sync());
+  for(const tab of [a,b,load()])assert.equal(Wind.freshness(tab.state.forecast,Date.now()).status,'conflict');
+  Date.now=()=>init+19*H;
+  await attempt(a,packet(init+12*H));
+  assert(b.sync());
+  assert.equal(b.state.previous,null);
+  assert.equal(Wind.freshness(b.state.forecast,Date.now()).status,'current');
+});
+test('a newer local-only forecast survives a shared failure for the following run',async t=>{
+  clock(t);
+  const data=store(),a=B.open(sites,points,old,null,()=>data);
+  const local=B.open(sites,points,old,null,()=>({getItem:data.getItem,setItem(){throw Error()}}));
+  await attempt(local);
+  Date.now=()=>init+19*H;
+  await attempt(a,packet(init+12*H),0);
+  assert(local.sync());
+  assert.equal(Date.parse(local.state.forecast.init),init);
+  assert(local.state.forecast.failed);
+  assert(B.same(local.state.forecast,engine.validate(packet())));
+});

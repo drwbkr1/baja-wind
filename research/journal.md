@@ -80,6 +80,14 @@
 
 43. Measure how often [updated start times](start_update.md) reach the atlas before a camper would leave. Track the traveler's local cutoff, setup and campsite forecast receipt separately. Look for repeated gains across weather episodes before considering any change to the saved plan.
 
+44. Check shared weather on the actual travel device with the atlas open twice. Try returning from a suspended tab after a download. Record the browser, whether it shares storage for that file, the receipt time and the visible forecast on return. Keep those device checks separate from the offline replay.
+
+## 2026-12-30 UTC · Stage 82 · Wind updates across open tabs
+
+An interrupted update left the other tab's picks and Save button active. Even a successful retry left that tab on the previous forecast. We now [recheck shared weather](operations.md#using-more-than-one-tab) before saving and checking drives. In an offline Chromium replay, both tabs paused on missing wind and showed the same warning after recovery. A delayed notification could no longer let an outdated draft through.
+
+The [matched December comparison](shared_wind.md) found two added and two withdrawn moves, despite identical move totals. All 73 simulated wind warnings were at destinations that stayed the same. The [Python exercise](learning.md#82-would-the-other-tab-suggest-the-same-camp) shows how to count those changes. The forecast rules and the saved trip remain unchanged.
+
 ## 2026-12-30 UTC · Stage 81 · Check for a change of time
 
 The [departure check](operations.md#what-is-left-after-the-drive) now compares two-hour starts from the saved and latest forecasts when they differ. We apply the same setup and local clock to both. The comparison is optional and leaves the original plan intact.

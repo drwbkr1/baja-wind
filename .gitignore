@@ -8,6 +8,7 @@
 !/research/browser_weather.js
 !/research/test_browser_weather.js
 !/research/check_browser_weather.js
+!/research/shared_wind.js
 !/research/check_crossing.js
 !/research/check_map_input.js
 !/research/check_upwind.js
