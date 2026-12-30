@@ -86,10 +86,11 @@ const Planner = (W => {
       daytime:avg(daily.map(d=>d.daytime)),general:avg(daily.map(d=>d.general)),
       hours:daily.reduce((n,d)=>n+d.hours,0)};
   }
+  const comfortableSlots=d=>d.hours.filter(h=>h.hour>=9&&h.hour<17&&h.score>=W.comfortCutoff).map(h=>h.hour);
   function scoresForDays(days,start){
-    const daily=days.map((d,i)=>({date:d.date,daytime:d.comfort.daytime,general:d.comfort.general,
+    const daily=days.map(d=>({date:d.date,daytime:d.comfort.daytime,general:d.comfort.general,
       hours:d.comfort.comfortable,wind:d.mean,gust:d.peak,
-      slots:i<Math.max(2,start+1)?d.hours.filter(h=>h.hour>=9&&h.hour<17&&h.score>=W.comfortCutoff).map(h=>h.hour):undefined}));
+      slots:comfortableSlots(d)}));
     return {daily,firstComfort:daily[start].slots,...totals(daily.slice(start))};
   }
   function summarize(s,cell,days,start){
@@ -136,6 +137,35 @@ const Planner = (W => {
       rows.push({date,stay,low,high});
     }
     return {rows,stay,low,high,lateLead,earlyLead};
+  }
+  // Compare local days independently. A later start can make a different
+  // stretch the longest, so always remove travel and elapsed hours first.
+  function outdoorTime(p,hour=p.options.arrival?.hour,check){
+    const alt=p.alternatives[0],start=departure(p),dates=p.dates.slice(start);
+    if(!alt||p.options.road?.blocked||dates.length<2||dates.length>7||
+       (hour!==undefined&&!validHour(hour)))return null;
+    const first=check?check.first:[9,9];
+    if(!Array.isArray(first)||first.length!==2||!first.every(validHour))return null;
+    const pair=check?check.daySlots:[p.home,alt].map(s=>s.daily.slice(start));
+    if(!Array.isArray(pair)||pair.length!==2||!pair.every(days=>Array.isArray(days)&&
+      days.length===dates.length&&days.every((d,i)=>d?.date===dates[i]&&validSlots(d.slots)&&
+        d.slots.length===d.hours)))return null;
+    if(!check&&p.version){
+      // An old or damaged optional comparison must never borrow current data.
+      const chosen=pair[p.kind==='move'?1:0];
+      if(chosen.some((d,i)=>JSON.stringify(d.slots)!==JSON.stringify(comfortableSlots(p.baseline[start+i]))))
+        return null;
+    }
+    const column=(d,from)=>{
+      const slots=d.slots.filter(h=>h>=from);
+      return {from,slots,longest:W.longestStretch(slots)};
+    };
+    const rows=dates.map((date,i)=>({date,stay:column(pair[0][i],i?9:first[0]),
+      move:column(pair[1][i],i?9:Math.max(first[1],hour??9))}));
+    const two=s=>!!s.longest&&s.longest.end-s.longest.start>=2;
+    const stay=rows.filter(r=>two(r.stay)).length,high=rows.filter(r=>two(r.move)).length;
+    const unknown=hour===undefined&&first[1]<17;
+    return {rows,stay,low:high-Number(unknown&&two(rows[0].move)),high,unknown};
   }
   // Only a time-sensitive wind pick with no supplied setup hour needs a
   // cutoff beside the decision. Never reconstruct a saved one from new wind.
@@ -938,8 +968,9 @@ const Planner = (W => {
     });
     const updated=periods.map((days,i)=>{
       if(!partial)return summarize(endpoints[i],grids[i].cell,days,0);
-      const slots=days.map(d=>d.hours.filter(h=>h.hour>=9&&h.hour<17&&h.score>=W.comfortCutoff));
-      return {hours:slots.flat().length,firstComfort:slots[0].map(h=>h.hour)};
+      const slots=days.map(comfortableSlots);
+      return {hours:slots.flat().length,firstComfort:slots[0],
+        daily:days.map((d,j)=>({date:d.date,slots:slots[j],hours:slots[j].length}))};
     });
     // The original baseline follows the planned camp. Also verify the starting
     // camp and pre-setup slots before using another copy of the original issue.
@@ -948,7 +979,8 @@ const Planner = (W => {
       return !fresh.daily||JSON.stringify(fresh.firstComfort)!==JSON.stringify(s.firstComfort)||
         fresh.daily.some((d,j)=>{
           const prior=s.daily[j+departure(p)];
-          return ['daytime','general','hours','wind','gust'].some(k=>d[k]!==prior[k]);
+          return (prior.slots!==undefined&&JSON.stringify(d.slots)!==JSON.stringify(prior.slots))||
+            ['daytime','general','hours','wind','gust'].some(k=>d[k]!==prior[k]);
         });
     }))return stop('Conflicting scores for the saved forecast. Refresh before testing the drive.');
     const original=totalsFor(...pair,savedHour),current=totalsFor(...updated,by);
@@ -972,6 +1004,7 @@ const Planner = (W => {
       }
     }
     if(!review){
+      result.daySlots=updated.map(s=>s.daily.map(({date,hours,slots})=>({date,hours,slots})));
       // Use the same remaining local hours for the saved and latest cutoff.
       // A full-day deadline cannot be carried into a partial-day comparison.
       const cutoff=(camp,c)=>latestSetup(camp.firstComfort.filter(h=>h>=first[1]),c.high-c.stay,required);
@@ -994,6 +1027,6 @@ const Planner = (W => {
     return result;
   }
   return {defaults,radii,eligible,evaluate,widen,paidBackup,issue,assess,checkGap,checkMove,destination,valid,validEntry,pin,distance,nearby,searchPoints,boundary,travel,timing,repeatDrive,
-    departure,remaining,hourBalance,setupCutoff,readableTest,roadLimit,minimumRoad,detourRisk,crossingTest,roadTest,roadComparison,roadReversal,driveEstimate,daylight,windReview,savedTrip,driveClosed,canTryDrive};
+    departure,remaining,hourBalance,outdoorTime,setupCutoff,readableTest,roadLimit,minimumRoad,detourRisk,crossingTest,roadTest,roadComparison,roadReversal,driveEstimate,daylight,windReview,savedTrip,driveClosed,canTryDrive};
 })(typeof module!=='undefined'?require('./wind.js'):Wind);
 if(typeof module!=='undefined')module.exports=Planner;

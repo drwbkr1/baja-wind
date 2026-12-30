@@ -2043,3 +2043,34 @@ for hour in ("9", "12", "15"):
 At noon expect two losses avoided and one good move missed. At 9 AM you still avoid two losses but miss four good moves. The final numbers bound the change in equivalent hours per start. Missing station reports explain the range. Why can we ignore a missing reading when both rules make the same choice?
 
 Change the method from `"thursday"` to `"scaled"` to try the [local correction](sensor.md). At noon the range now includes zero. The [study](split_wind.md) explains why counting moves alone misses part of the trade-off.
+
+## 77. Would we gain a day outside?
+
+Two camps each offer four comfortable hours. One has those hours at 9, 11, 1 and 3. The other has them from 1 to 5. Only the second lets you sit outside for two hours together. Does moving give us more days like that? Would the next forecast say the same thing?
+
+Use the [public counts](summary/stretches.csv) from the project root. Select one setup time and one stay length so we count each comparison once.
+
+```python
+import csv
+
+setup = "12"
+with open("research/summary/stretches.csv", encoding="utf-8") as f:
+    rows = list(csv.DictReader(f))
+
+row, = [
+    r for r in rows
+    if (r["days"], r["week"], r["setup"], r["road"], r["min_hours"])
+       == ("5", "all", setup, "direct", "2")
+]
+
+gained = int(row["more"])
+both = int(row["next_both"])
+days_only = int(row["next_days_only"])
+lost_day = int(row["next_pass_only"]) + int(row["next_neither"])
+assert gained == both + days_only + lost_day
+print("Gained a day", gained, "of", row["passed"])
+print("Kept the extra day", both + days_only)
+print("Kept the extra day and passed the drive tests", both)
+```
+
+Expect 22 of 27, then 19, then 13. Change `setup` to `"17"`. Why does the number of moves you start with change? Check `row["swap"]` to find how often staying and moving have the same number of qualifying days on different dates. The [example trip](stretches.md) shows how extra hours can come with fewer days.

@@ -24,6 +24,8 @@ function episode(sites, start, next, origin, days) {
   for(const hour of [9,12,15,17]){
     const first=P.hourBalance(plan,hour), second=P.hourBalance(later,hour);
     assert(first&&second);
+    const opening=P.outdoorTime(plan,hour),following=P.outdoorTime(later,hour);
+    assert(opening&&following);
     for(const km of [null,Math.ceil(alt.km)+50]){
       const opts={origin,days,arrival:{...drive,hour}};
       if(km!==null)opts.road={...drive,blocked:false,km};
@@ -32,14 +34,18 @@ function episode(sites, start, next, origin, days) {
       assert.equal(p.alternatives[0].id,target);
       assert.deepEqual(p.dates,plan.dates);
       assert.deepEqual(P.hourBalance(p),first);
-      const test={hour,km,first,pass:p.kind==='move'};
+      assert.deepEqual(P.outdoorTime(p),opening);
+      const test={hour,km,first,opening,pass:p.kind==='move'};
       if(test.pass){
         const check=P.checkMove({plan:p,checked:p.init},sites,next.model,next.clock);
         assert.equal(check.state,'full');
         assert.equal(second.stay,check.current.stay);
         assert.equal(second.low,check.current.low);
         assert.equal(second.high,check.current.high);
-        test.update={second,pass:check.outcome==='enough',review:check.review};
+        // A live warning suppresses the extra display. Keep the independent
+        // second forecast in the research record regardless of warnings.
+        assert.deepEqual(P.outdoorTime(p,hour,check),check.review?null:following);
+        test.update={second,following,pass:check.outcome==='enough',review:check.review};
       }
       tests.push(test);
     }

@@ -286,6 +286,26 @@ button.from-here{padding:4px 8px;color:#116458;background:#edf4ee;margin:6px 0 0
 .hour-balance tbody th{font-weight:500}
 .hour-balance tbody tr:last-child>*{font-weight:700}
 .hour-balance small{display:block;margin:6px 0 10px;line-height:1.45}
+.hour-switch{display:flex;border:1px solid #b4cdc4;border-radius:9px;margin:3px 0 12px;padding:3px;min-width:0;background:#ffffff70}
+.hour-switch legend,.hour-switch input{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+.hour-switch label{flex:1;cursor:pointer;padding:8px 1px;font-size:12px;font-weight:600;color:#28544c;border-radius:6px;text-align:center}
+.hour-switch label:has(:checked){color:#fff;background:#14675b}
+.hour-switch label:has(:focus-visible){outline:2px solid #452a67;outline-offset:2px}
+.hour-switch:has([value=stretches]:checked)~.hour-totals,.hour-switch:has([value=totals]:checked)~.outdoor-table{display:none}
+#tripContent .outdoor-table strong{display:block;font-size:13px;margin:0 0 3px}
+#tripContent .outdoor-table table{table-layout:fixed;font-size:13px;font-variant-numeric:tabular-nums}
+#tripContent .outdoor-table tr>:first-child{width:21%;vertical-align:middle;font-weight:500}
+#tripContent .outdoor-table tr>:not(:first-child){text-align:center}
+#tripContent .outdoor-table tr td{font-weight:500;padding:7px 3px;line-height:1.35}
+#tripContent .outdoor-table thead th{font-size:12px;line-height:1.45}
+.hour-strip{display:flex;gap:2px;width:88%;max-width:155px;margin:4px auto 0}
+.hour-strip i{height:6px;flex:1;background:#bfcec9;border-radius:2px}
+.hour-strip .good{background:#11756a}
+.hour-strip .away{background:linear-gradient(transparent 40%,#7a918f 40% 60%,transparent 60%)}
+@media(max-width:420px){
+ #tripContent .outdoor-table tr :is(td,th),#tripContent .outdoor-table thead th{font-size:11px;padding-inline:1px}
+ .hour-switch label{font-size:11px}
+}
 .detour-note{background:#fff1db;color:#75370d;border-left:3px solid #bd641e;border-radius:6px;
   padding:8px 10px;font-size:13px;line-height:1.45;margin:7px 0 10px}
 #tripContent .detour-note summary{color:inherit;padding:2px 0}

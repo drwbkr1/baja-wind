@@ -368,6 +368,60 @@ test('no lasting lead after a final tie and no invented setup history',()=>{
   assert.equal(P.hourBalance(p),null);
 });
 
+test('the best outdoor stretch is recalculated after setup and stays on its local date',()=>{
+  const [sites,model,opts]=scenario({a:16,b:(d,h)=>d===1||d===2&&[9,10,11,13,14,15].includes(h)||
+    d===3&&[9,11,13,15].includes(h)||d===4&&h===16?7:11,opts:{wait:true,days:4}});
+  const p=P.issue(sites,model,opts,model.fetched);
+  assert.equal(p.kind,'move');
+  const saved=structuredClone(p);
+  const all=P.outdoorTime(p);
+  assert.deepEqual(all.rows.map(r=>r.date),p.dates.slice(1));
+  assert.deepEqual(all.rows.map(r=>r.move.longest),[{start:9,end:12},{start:9,end:10},{start:16,end:17}]);
+  assert.deepEqual([all.unknown,all.stay,all.low,all.high],[true,0,0,1]);
+  assert.deepEqual(P.outdoorTime(p,10).rows[0].move.longest,{start:13,end:16});
+  assert.equal(P.outdoorTime(p,14).low,1);
+  assert.equal(P.outdoorTime(p,15).high,0);
+  assert.equal(P.outdoorTime(p,17).rows[0].move.longest,null);
+  for(let h=9;h<=17;h++){
+    const {rows}=P.outdoorTime(p,h),balance=P.hourBalance(p,h);
+    assert.equal(rows.flatMap(r=>r.move.slots).length,balance.low);
+    assert.equal(rows.flatMap(r=>r.stay.slots).length,balance.stay);
+  }
+  assert.deepEqual(p,saved);
+});
+
+test('optional outdoor rows must agree with dates, counts and the original planned hours',()=>{
+  const [sites,model,opts]=scenario({a:16,b:(d,h)=>h===12?10:5});
+  const p=P.issue(sites,model,opts,model.fetched);
+  for(const mutate of [
+    plan=>delete plan.home.daily[2].slots,
+    plan=>plan.alternatives[0].daily[2].slots[2]=12,
+    plan=>plan.alternatives[0].daily[2].slots.pop(),
+    plan=>plan.alternatives[0].daily[2].slots[2]=10,
+  ]){
+    const plan=structuredClone(p);
+    mutate(plan);
+    assert.equal(P.outdoorTime(plan),null);
+    assert(P.valid(plan)&&P.hourBalance(plan));
+  }
+  assert.equal(P.outdoorTime(p,18),null);
+  assert.equal(P.outdoorTime(p,9,{state:'unavailable'}),null);
+  assert.equal(P.outdoorTime({...p,options:{road:{blocked:true}}}),null);
+  assert.equal(P.outdoorTime({...p,alternatives:[]}),null);
+});
+
+test('all 256 outdoor patterns preserve the earliest longest stretch after every setup hour',()=>{
+  for(let mask=0;mask<256;mask++){
+    for(let start=9;start<=17;start++){
+      const slots=Array.from({length:8},(_,i)=>9+i).filter(h=>h>=start&&mask&(1<<(h-9)));
+      const expected=slots.flatMap(a=>slots.filter(b=>b>=a&&
+        slots.indexOf(b)-slots.indexOf(a)===b-a).map(b=>({start:a,end:b+1})))
+        .sort((a,b)=>(b.end-b.start)-(a.end-a.start))[0]??null;
+      assert.deepEqual(W.longestStretch(slots),expected);
+    }
+  }
+});
+
 test('alternative gains use setup at that camp and retain the cost of backtracking',()=>{
   const [sites,model,options]=scenario({a:15,b:(d,h)=>h===9?7:10});
   const p=P.evaluate(sites,model,{...options,direction:'south'});

@@ -66,7 +66,7 @@ def check(pair, hour, km, reference, dates):
             and sum(v>=10 for v in changes)>n/2 and min(changes)>=-10 and balance[-1]>=n)
 
 
-def audit(rows, data):
+def audit(rows, data, inspect_stretches=None):
     roster = {s["id"]:s for s in data["sites"]}
     issues = {}
     for week in data["weeks"]:
@@ -102,10 +102,14 @@ def audit(rows, data):
             km = trial["km"] or r["km"]
             ok = check(first,trial["hour"],km,trial["first"],r["dates"])
             require(ok==trial["pass"]==("update" in trial),"Incorrect travel test")
+            if inspect_stretches:
+                inspect_stretches(first,trial["hour"],trial["opening"],r["dates"])
             if ok:
                 u = trial["update"]
                 require(isinstance(u["review"],bool) and
                         check(second,trial["hour"],km,u["second"],r["dates"])==u["pass"],"Incorrect next test")
+                if inspect_stretches:
+                    inspect_stretches(second,trial["hour"],u["following"],r["dates"])
     require(not expected,"Lost opening")
     with (REPORT.parent/"map_shortcuts.csv").open(encoding="utf8") as f:
         for unit in csv.DictReader(f):
@@ -153,7 +157,7 @@ def summarize(rows):
     return report
 
 
-def run():
+def run(inspect_stretches=None):
     require(digest((HERE/"lead_design.md").read_text(encoding="utf8").encode())==DESIGN, "Changed design")
     manifest,data = drive_study.inputs()
     manifest["lead_design"] = DESIGN
@@ -162,7 +166,7 @@ def run():
     result = subprocess.run(["node",str(HERE/"lead_study.js")],check=True,stdout=subprocess.PIPE,
                             input=json.dumps(data,allow_nan=False).encode(),timeout=120)
     report = json.loads(result.stdout)
-    audit(report["rows"],data)
+    audit(report["rows"],data,inspect_stretches)
     return dict(**report,manifest=manifest,counts=summarize(report["rows"]))
 
 

@@ -58,12 +58,21 @@ async function check(browser,width){
   await p.click('#beforeDrive');
   assert.equal(await p.locator('#trialKm').count(),0);
   assert.equal(await p.locator('#readyTime option').count(),9);
-  await p.locator('#driveResult summary').click();
+  await p.click('#driveResult > details > summary');
+  await p.click('#remainingOutdoors summary');
+  assert.equal(await p.locator('#remainingOutdoors .hour-strip').count(),6);
+  assert.match(await p.innerText('#remainingOutdoors'),/12 PM–3 PM\*/);
   for(const hour of [10,11,12,13,14,15,16,17]){
     await p.selectOption('#readyTime',String(hour));
     const row=await p.locator('#remainingTable tbody tr').nth(1).locator('td').allTextContents();
     assert.deepEqual(row,[(33-hour)+' h',Math.min(3,Math.max(0,15-hour))+' h']);
     assert.match(await p.innerText('#hoursLeft'),/set up by noon/);
+    const atCamp=p.locator('#remainingOutdoors tbody tr:first-child td:last-child');
+    assert.equal(await atCamp.locator('i.good').count(),Math.min(3,Math.max(0,15-hour)));
+    assert.equal(await atCamp.locator('i.away').count(),hour-9);
+    assert.equal(await atCamp.innerText(),hour>=17?'No time left':hour>=15?'None at 80+':
+      (hour<=12?'12':String(hour-12))+' PM–3 PM');
+    assert(await p.isVisible('#remainingOutdoors table'));
     await fit();
   }
   await p.focus('#readyTime');
@@ -92,6 +101,7 @@ async function check(browser,width){
   await p.click('#tripButton');
   await p.click('#beforeDrive');
   assert.match(await p.innerText('#driveResult'),/Review the wind warning/);
+  assert.equal(await p.locator('#driveResult .outdoor-table').count(),0);
   assert.equal(await p.locator('#readyTime').count(),0);
   assert.deepEqual(errors,[]);
   await p.close();

@@ -26,7 +26,7 @@ async function check(browser,width){
   p.setDefaultTimeout(5000);
   const tap=s=>touch?p.tap(s):p.click(s);
   const saved=()=>p.evaluate(()=>localStorage.getItem('baja.wind.plans.v1'));
-  const fit=async()=>assert.deepEqual(await p.locator('html,#tripDialog,#driveList,.drive-row,.road-cell,.wind-test,.wind-test :is(td,th)')
+  const fit=async()=>assert.deepEqual(await p.locator('html,#tripDialog,#driveList,.drive-row,.road-cell,.wind-test,.wind-test :is(td,th),.hour-switch,.outdoor-table,.outdoor-table :is(td,th)')
     .evaluateAll(els=>els.filter(e=>e.scrollWidth>e.clientWidth+1).map(e=>e.id||e.className)),[]);
   let version=0;
   await p.route(url,r=>r.fulfill({contentType:'text/html;charset=utf-8',body:snapshots[version]}));
@@ -90,6 +90,20 @@ async function check(browser,width){
   assert.equal(await p.locator('.road-cell.endpoint').count(),2);
   await tap('button.drive-row:last-of-type');
   assert.equal(await p.locator('.drive-row.selected .road-cell.endpoint').count(),2);
+  await tap('.hour-balance summary');
+  assert.equal(await p.locator('.hour-strip i').count(),80);
+  assert.equal(await p.isVisible('.hour-totals'),false);
+  const display=await p.innerText('.outdoor-table');
+  await fit();
+  await p.focus('.hour-switch input:checked');
+  await p.keyboard.press('ArrowRight');
+  assert(await p.isVisible('.hour-totals'));
+  await p.selectOption('#settledBy','9');
+  assert(await p.isVisible('.hour-totals'));
+  await tap('.hour-switch label:first-of-type');
+  assert(await p.isVisible('.outdoor-table'));
+  await p.selectOption('#settledBy','');
+  assert.equal(await p.innerText('.outdoor-table'),display);
   await tap('.wind-test summary');
   const example='.wind-test tbody tr:last-child';
   const preview=await p.innerText(example);
@@ -105,10 +119,19 @@ async function check(browser,width){
   await p.reload();
   await p.evaluate(()=>{delete layers.crossings;delete layers.otherRoads});
   await tap('#tripButton');
+  await tap('#originalTrip .hour-balance summary');
+  assert.equal(await p.innerText('#originalTrip .outdoor-table'),display);
   await tap('#originalTrip .wind-test summary');
   assert.equal(await p.innerText('#originalTrip '+example),preview);
   await p.selectOption('#trialHour','9');
   await tap('#beforeDrive');
+  await tap('#driveResult .updated-outdoors summary');
+  assert.equal(await p.locator('#driveResult .hour-strip i').count(),80);
+  assert.equal(await p.locator('#driveResult .hour-strip .away').count(),0);
+  assert.doesNotMatch(await p.innerText('#driveResult .outdoor-table'),/Earliest setup/);
+  assert.equal(await p.isVisible('#originalTrip .outdoor-table'),false);
+  await tap('#originalTrip > summary');
+  assert.equal(await p.innerText('#originalTrip .outdoor-table'),display);
   await tap('#driveResult .wind-test summary');
   assert.equal(await p.locator('#driveResult .wind-test tbody tr').count(),4);
   assert.doesNotMatch(await p.innerText('#driveResult '+example+' td:first-of-type'),/ to /);
@@ -124,16 +147,22 @@ async function check(browser,width){
   // The old snapshot has no joint example. Never invent one on reload.
   const legacy=JSON.parse(original);
   delete legacy[0].plan.windTest.split;
+  for(const site of [legacy[0].plan.home,...legacy[0].plan.alternatives]){
+    for(const day of site.daily.slice(2))delete day.slots;
+  }
   await p.evaluate(history=>localStorage.setItem('baja.wind.plans.v1',JSON.stringify(history)),legacy);
   await p.reload();
   await tap('#tripButton');
+  await tap('#originalTrip .hour-balance summary');
+  assert.equal(await p.locator('#originalTrip .outdoor-table').count(),0);
+  assert(await p.isVisible('#originalTrip .hour-totals'));
   await tap('#originalTrip .wind-test summary');
   assert.equal(await p.locator('#originalTrip .wind-test tbody tr').count(),3);
   assert.doesNotMatch(await p.innerText('#originalTrip .wind-test'),/1 mph/);
   assert.deepEqual(JSON.parse(await saved()),legacy);
   assert.deepEqual(errors,[]);
   await p.close();
-  console.log(width,'road tests, wind examples, travel drafts, saved and legacy plans and offline fallback passed');
+  console.log(width,'road tests, wind examples, stretches, travel drafts, saved and legacy plans and offline fallback passed');
 }
 (async()=>{
   const browser=await chromium.launch({headless:true});

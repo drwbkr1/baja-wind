@@ -70,6 +70,14 @@
 
 38. Check [wind sensitivity](split_wind.md) on new weather and additional northern pairs with matched reporting intervals. Record setup time independently of the forecast. Preserve the gains as well as the losses that a cautious rule would remove. Keep the winter evaluation separate.
 
+39. Check [consecutive comfortable hours](stretches.md) against observations at both ends of a drive. Track interruptions within an hour separately from changes between hourly forecasts. Distinguish losing a date to travel from losing it to weather. Seek actual setup times before interpreting the first afternoon.
+
+## 2026-12-30 UTC · Stage 77 · Time outside at each camp
+
+The [comfortable hours comparison](operations.md#what-is-left-after-the-drive) now shows the longest stretch at both camps each day and keeps running totals a tap away. Setup and elapsed hours come out before finding the longest stretch. Original plans and later checks keep separate displays. The two-hour count has no effect on alerts, scoring or the choice to move.
+
+In the [autumn replay](stretches.md), 22 of 27 qualifying five-day moves with noon setup gained a date with at least two consecutive comfortable hours. Nineteen kept that advantage one forecast later. Thirteen also passed the travel tests again. The [Python exercise](learning.md#77-would-we-gain-a-day-outside) follows the same drive across both issues. These comparisons use forecasts alone.
+
 ## 2026-12-30 UTC · Stage 76 · Small changes at both camps
 
 The move preview and pre-departure check now show the combined effect of 1 mph less wind here and 1 mph more at the destination. The original comparison stays intact on older plans. The examples never change a recommendation.

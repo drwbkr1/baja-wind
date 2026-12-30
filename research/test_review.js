@@ -560,6 +560,12 @@ test('on the travel date only future whole hours count toward the destination cu
   const r=check(t);
   assert.equal(r.state,'remaining');
   assert.deepEqual(r.first,[11,12]);
+  const outside=P.outdoorTime(entry.plan,undefined,r);
+  assert.equal(outside.rows[0].stay.from,11);
+  assert.equal(outside.rows[0].move.from,12);
+  assert.deepEqual(outside.rows[0].move.longest,{start:13,end:15});
+  assert.deepEqual(P.outdoorTime(entry.plan,14,r).rows[0].move.longest,{start:14,end:15});
+  assert.equal(P.outdoorTime(entry.plan,17,r).rows[0].move.longest,null);
   assert.deepEqual([r.outcome,r.setupBy],['conditional',13]);
   assert.equal(check(Date.parse('2027-01-01T20:00Z')).setupBy,13);
   const late=check(Date.parse('2027-01-01T20:00Z')+1);

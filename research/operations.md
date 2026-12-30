@@ -410,7 +410,15 @@ Saving keeps the displayed comparison, including the alternative scores and only
 
 ### What is left after the drive
 
-When a drive qualifies on wind, the new comparison shows how many extra comfortable hours moving would give you. Select that line to see **Stay**, **Move** and **Gain** through each evening. The totals start on the travel date and include all earlier dates since departure. Both options spend any earlier dates at your current camp, so those dates cancel out here. A lasting lead starts on the first evening when moving is ahead and remains ahead at the end of every later day. A tie resets it.
+When a drive qualifies on wind, select the comfortable hours line to compare **Stay** and **Move**. The comparison starts on the travel date. Both choices spend any earlier dates at your current camp.
+
+**Longest stretches** shows when you could spend time outside at each camp. Read across one date at a time. The eight bars run from 9 AM to 5 PM in each camp's local time. Teal hours reach 80 and gray hours fall below 80. Dashes mark time lost to travel or hours already underway or past during a departure check. The times above the bars show the longest uninterrupted run, with the earlier one winning a tie. Each heading counts dates with at least two consecutive hours at 80 or higher. The [two-hour example](stretches.md) leaves all scores and decision rules unchanged.
+
+With setup unknown the asterisk marks the longest stretch assuming the earliest possible setup on the first date. A range such as **Move · 4–5 days** means later setup could cost a day. Enter the first full hour you expect to have free to see the revised stretch. A different stretch may become the longest.
+
+**Running totals** shows **Stay**, **Move** and **Gain** through each evening. A lasting lead starts on the first evening when moving is ahead and remains ahead at the end of every later day. A tie resets it.
+
+Saved comparisons keep the original hourly availability in the browser. Older plans without enough detail still show their running totals when available. **Check before leaving** offers a separate view for an updated forecast or a trial with different travel details. On the departure date it uses only whole hours still ahead at each camp. A wind warning takes precedence over this extra view.
 
 The recommendation above the hours includes wind, distance and direction tests. You might gain time but still see **Stay** because the road is too long. Ruling out a drive or entering an invalid distance hides its gain. Open **Full-day scores** for the Daytime and General scores and hours before driving. See the [historical comparison](lead_study.md) for how often the advantage started later in a stay.
 

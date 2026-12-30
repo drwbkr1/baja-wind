@@ -33,17 +33,18 @@ const Wind = (() => {
     return 100-windLoss-gustLoss;
   }
   // Use the earlier stretch when two runs of comfortable hours tie.
-  function stretches(day) {
-    let comfortable=0,length=0,longest=null;
-    for(const h of day){
-      if(h.score<comfortCutoff){length=0;continue}
-      comfortable++;
-      length++;
-      if(!longest||length>longest.end-longest.start){
-        longest={start:h.hour+1-length,end:h.hour+1};
-      }
+  function longestStretch(slots) {
+    let longest=null,start,previous;
+    for(const hour of slots){
+      if(hour!==previous+1)start=hour;
+      previous=hour;
+      if(!longest||hour+1-start>longest.end-longest.start)longest={start,end:hour+1};
     }
-    return {comfortable,longest};
+    return longest;
+  }
+  function stretches(day) {
+    const slots=day.filter(h=>h.score>=comfortCutoff).map(h=>h.hour);
+    return {comfortable:slots.length,longest:longestStretch(slots)};
   }
   function comfort(hours,partial,p) {
     const result={daytime:null,general:null,other:null,comfortable:null,longest:null};
@@ -488,7 +489,7 @@ const Wind = (() => {
     const target=hours.findIndex(h=>h.utc===focusUtc);
     pick(target>=0?target:offset===0?0:Math.max(0,hours.findIndex(h=>h.hour===12)));
   }
-  return {freshness,build,show,upwind,num,direction,local,localCutoff,defaults,settings,scoreHour,comfort,comfortCutoff,stretches,hourLabel,
+  return {freshness,build,show,upwind,num,direction,local,localCutoff,defaults,settings,scoreHour,comfort,comfortCutoff,stretches,longestStretch,hourLabel,
     heat,hourly,campWindow,camping,freeBeach,feeFilters,beachSummary,complete,period,scoredCamps,sharedCamps,shortlist};
 })();
 if(typeof module!=='undefined')module.exports=Wind;
