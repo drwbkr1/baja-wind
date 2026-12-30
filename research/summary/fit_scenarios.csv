@@ -1,0 +1,5 @@
+scenario,radius_km,stations,excluded_from_fit,pairs,local,transfer,all_methods
+open_dates_match,100,6,,2,2,2,2
+open_dates_match,200,6,,4,4,4,4
+miss_one_pending_issue,100,5,LA_PAZ,2,1,2,1
+miss_one_pending_issue,200,5,LA_PAZ,4,2,4,2

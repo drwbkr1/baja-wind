@@ -90,6 +90,14 @@
 
 48. Check the next distinct issue logged during a [local build](operations.md#checking-the-local-build) against its original receipt. Keep cached rebuilds and retries separate. On the travel device, open the updated copy, check both forecast clocks and see whether the old tab [pauses](operations.md#opening-a-newer-atlas-file). Keep the date of first display unknown without direct evidence.
 
+49. Check the [winter fitting counts](operations.md#checking-winter-training-coverage) after the next long station refresh and both January training deadlines. Track whether 16 UTC reports at La Paz arrive on later revisions. Preserve the original station panel, hour minimum and receipt cutoffs even if fewer pairs qualify.
+
+## 2026-12-30 UTC · Stage 92 · One hour can limit the whole station
+
+Both December training forecasts arrived before noon. The [training audit](fit_coverage.md) found 420 matches out of 432 elapsed station hours, including only three of nine at 16 UTC in La Paz. Each missing slot fell inside a received file's time span. Later revisions remain possible. [Hourly counts](summary/fit_hours.csv) · [Conditional pair counts](summary/fit_scenarios.csv) · [Python exercise](learning.md#92-can-one-missing-hour-cost-a-station).
+
+Rechecked the first nine days against 42 station downloads and the two original model responses. Synthetic winds with the same availability showed how missing either January issue could cut four-method support to two of four pairs. No holdout results were read. This is a research diagnostic. The collector, winter protocol, atlas and relocation rules are unchanged.
+
 ## 2026-12-30 UTC · Stage 91 · Which tab has newer wind?
 
 The older of two local files accepted a late save after the updated atlas opened. Tabs with matching weather points now check a local notice before saving. An older tab keeps the map, filters and any saved plan available for review. [Offline browser tests](check_file_update.js) covered a delayed notification, reopening the older copy, catching up through a wind update and preserving a saved trip through a warning.

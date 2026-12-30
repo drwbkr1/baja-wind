@@ -64,6 +64,17 @@ If a value differs, the command reports the issue, station, lead and column. Sto
 
 This comparison can detect a changed database value when the downloaded file is intact. The audit and collector share a parser. A consistent error in that parser could pass. A plausible timestamp alone cannot prove the time of receipt. The [winter study](protocol.md) retains its own enrollment and scoring checks.
 
+### Checking winter training coverage
+
+Run `python research/fit_coverage.py` for [matched days at each study hour](fit_coverage.md). This separate, read-only audit uses only the four fitting issues, station metadata and fitting-period receipts. It does not download, fit or score. A clear queue and a recent report can coexist with gaps at the same hour on successive days.
+
+- `--cutoff 2026-12-30T12:00:00` uses only receipts strictly before that UTC time. The default stops at the earlier of the current time and January 25, 2027 at 00 UTC. The UTC cutoff applies before selecting revisions. Current identity holds apply to all dates, including replays. A new hold can change a prior report and warrant investigation.
+- `--verify` checks the December 30 noon replay against a fingerprint of its receipt history, holds and individual availability records, then compares both public tables and the figure. `--save` adds a private report under `data/experiments/fit-coverage-v1` with file digests, receipt references, the forecast schedule and a reason for each station hour. Equal reports share a filename. New results leave existing reports intact.
+- **Open dates** include weeks whose noon deadline is pending, target minutes still ahead or unfinished, and missing hours for which no later report has arrived. A **gap** falls between timestamps in one accepted station file. **Uncovered** means a later report exists without that span, or follow-up ended without a match. A missing speed, conflicting report, early receipt, identity hold or ineligible forecast gets its own reason. Only a valid minute 00 speed in an eligible week counts as a match.
+- **Margin** is matched days plus open dates minus 20 at that hour. A negative value means remaining dates alone cannot close the gap. Later revisions can still change prior coverage before the fitting cutoff. Check receipts and [observation history](#checking-observation-history) before diagnosing an outage. Keep the original target clock and retain missed issues.
+
+For January 4 and 11, check the 00 UTC run after it becomes eligible at 06 UTC and before the strict 12 UTC deadline. Use the [collection queue](#capture-and-recovery) to check for missing runs or rejected responses. The existing schedule remains responsible for routine downloads. A catch-up after noon cannot qualify that week's training forecast.
+
 ### Checking observation history
 
 The same `--verify` command reads every accepted daily observation download. The second output line counts first reports, revisions, unchanged repeats and excluded conflicts. A report here is a station and exact UTC timestamp, even when some measurements are missing.

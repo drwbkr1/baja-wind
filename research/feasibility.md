@@ -81,6 +81,8 @@ The [simultaneous error analysis](paired_errors.md) found that three-day wind er
 
 ## The next experiment
 
+The [December 30 coverage check](fit_coverage.md) found that the 16 UTC hour at La Paz needs 17 of the 19 remaining training dates if current gaps persist. Losing a Monday issue could remove two of four pairs from the common comparison while leaving the transfer comparison possible. This is a conditional check on sample availability. The winter test remains sealed.
+
 The first prospective step is the [winter station benchmark](protocol.md). Its schedule and baselines remain fixed. The [autumn replay](learning.md#2-does-a-better-wind-estimate-change-the-choice) and [directional exposure experiment](exposure.md) are exploratory. Upwind features proved sensitive to one training station and offered little evidence for anticipating changes in the usual station order. Expand independent geographic coverage before testing a more complex model.
 
 The [coastal station screen](station_screen.md) found scope for a later northern test at Ensenada. Three pair comparisons there share one new location. A second candidate, Santa Rosalía, lacks a qualifying partner within 200 km. Finding two previously untested locations with simultaneous wind reports remains an open problem. Neither candidate has been scored or enrolled.

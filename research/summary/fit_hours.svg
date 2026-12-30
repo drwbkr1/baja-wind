@@ -1,0 +1,130 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="488" viewBox="0 0 820 488" role="img" aria-labelledby="title desc" font-family="Arial, sans-serif">
+<title id="title">Winter training coverage by station and UTC hour</title>
+<desc id="desc"> Matched days from 16 to 23 UTC, out of nine. Playas de Rosarito 9, 9, 9, 9, 9, 9, 9, 9. San Quintín 9, 9, 9, 9, 9, 9, 9, 8. San Felipe 9, 9, 9, 9, 9, 9, 9, 9. Cabo Pulmo 9, 9, 9, 9, 9, 9, 9, 9. Todos Santos 9, 9, 9, 9, 9, 9, 9, 9. La Paz 3, 7, 7, 8, 9, 9, 9, 9.</desc>
+<rect width="820" height="488" fill="#fbfcfa"/>
+<text x="24" y="30" font-size="13" fill="#086a65" text-anchor="start" font-weight="700">WINTER STATION STUDY     /     21–29 DEC 2026</text>
+<text x="24" y="67" font-size="29" fill="#163740" text-anchor="start" font-weight="700">Matched days at each forecast hour</text>
+<text x="24" y="95" font-size="17" fill="#456270" text-anchor="start" font-weight="400">Each station needs 20 days at every hour. The first nine days leave 19 dates open.</text>
+<text x="24" y="137" font-size="16" fill="#163740" text-anchor="start" font-weight="700">Station</text>
+<text x="168" y="137" font-size="13" fill="#456270" text-anchor="start" font-weight="700">UTC</text>
+<text x="240" y="137" font-size="16" fill="#163740" text-anchor="middle" font-weight="700">16</text>
+<text x="294" y="137" font-size="16" fill="#163740" text-anchor="middle" font-weight="700">17</text>
+<text x="348" y="137" font-size="16" fill="#163740" text-anchor="middle" font-weight="700">18</text>
+<text x="402" y="137" font-size="16" fill="#163740" text-anchor="middle" font-weight="700">19</text>
+<text x="456" y="137" font-size="16" fill="#163740" text-anchor="middle" font-weight="700">20</text>
+<text x="510" y="137" font-size="16" fill="#163740" text-anchor="middle" font-weight="700">21</text>
+<text x="564" y="137" font-size="16" fill="#163740" text-anchor="middle" font-weight="700">22</text>
+<text x="618" y="137" font-size="16" fill="#163740" text-anchor="middle" font-weight="700">23</text>
+<text x="725" y="121" font-size="15" fill="#163740" text-anchor="middle" font-weight="700">Still needed</text>
+<text x="725" y="138" font-size="14" fill="#456270" text-anchor="middle" font-weight="400">at weakest hour</text>
+<text x="24" y="174" font-size="17" fill="#163740" text-anchor="start" font-weight="400">Playas de Rosarito</text>
+<rect x="215" y="150" width="50" height="36" rx="5" fill="#d3ebe4"/>
+<text x="240" y="174" font-size="18" fill="#163740" text-anchor="middle" font-weight="700">9</text>
+<rect x="269" y="150" width="50" height="36" rx="5" fill="#d3ebe4"/>
+<text x="294" y="174" font-size="18" fill="#163740" text-anchor="middle" font-weight="700">9</text>
+<rect x="323" y="150" width="50" height="36" rx="5" fill="#d3ebe4"/>
+<text x="348" y="174" font-size="18" fill="#163740" text-anchor="middle" font-weight="700">9</text>
+<rect x="377" y="150" width="50" height="36" rx="5" fill="#d3ebe4"/>
+<text x="402" y="174" font-size="18" fill="#163740" text-anchor="middle" font-weight="700">9</text>
+<rect x="431" y="150" width="50" height="36" rx="5" fill="#d3ebe4"/>
+<text x="456" y="174" font-size="18" fill="#163740" text-anchor="middle" font-weight="700">9</text>
+<rect x="485" y="150" width="50" height="36" rx="5" fill="#d3ebe4"/>
+<text x="510" y="174" font-size="18" fill="#163740" text-anchor="middle" font-weight="700">9</text>
+<rect x="539" y="150" width="50" height="36" rx="5" fill="#d3ebe4"/>
+<text x="564" y="174" font-size="18" fill="#163740" text-anchor="middle" font-weight="700">9</text>
+<rect x="593" y="150" width="50" height="36" rx="5" fill="#d3ebe4"/>
+<text x="618" y="174" font-size="18" fill="#163740" text-anchor="middle" font-weight="700">9</text>
+<text x="725" y="174" font-size="18" fill="#163740" text-anchor="middle" font-weight="700">11 of 19</text>
+<text x="24" y="216" font-size="17" fill="#163740" text-anchor="start" font-weight="400">San Quintín</text>
+<rect x="215" y="192" width="50" height="36" rx="5" fill="#d3ebe4"/>
+<text x="240" y="216" font-size="18" fill="#163740" text-anchor="middle" font-weight="700">9</text>
+<rect x="269" y="192" width="50" height="36" rx="5" fill="#d3ebe4"/>
+<text x="294" y="216" font-size="18" fill="#163740" text-anchor="middle" font-weight="700">9</text>
+<rect x="323" y="192" width="50" height="36" rx="5" fill="#d3ebe4"/>
+<text x="348" y="216" font-size="18" fill="#163740" text-anchor="middle" font-weight="700">9</text>
+<rect x="377" y="192" width="50" height="36" rx="5" fill="#d3ebe4"/>
+<text x="402" y="216" font-size="18" fill="#163740" text-anchor="middle" font-weight="700">9</text>
+<rect x="431" y="192" width="50" height="36" rx="5" fill="#d3ebe4"/>
+<text x="456" y="216" font-size="18" fill="#163740" text-anchor="middle" font-weight="700">9</text>
+<rect x="485" y="192" width="50" height="36" rx="5" fill="#d3ebe4"/>
+<text x="510" y="216" font-size="18" fill="#163740" text-anchor="middle" font-weight="700">9</text>
+<rect x="539" y="192" width="50" height="36" rx="5" fill="#d3ebe4"/>
+<text x="564" y="216" font-size="18" fill="#163740" text-anchor="middle" font-weight="700">9</text>
+<rect x="593" y="192" width="50" height="36" rx="5" fill="#fee1ac"/>
+<text x="618" y="216" font-size="18" fill="#163740" text-anchor="middle" font-weight="700">8</text>
+<text x="725" y="216" font-size="18" fill="#163740" text-anchor="middle" font-weight="700">12 of 19</text>
+<text x="24" y="258" font-size="17" fill="#163740" text-anchor="start" font-weight="400">San Felipe</text>
+<rect x="215" y="234" width="50" height="36" rx="5" fill="#d3ebe4"/>
+<text x="240" y="258" font-size="18" fill="#163740" text-anchor="middle" font-weight="700">9</text>
+<rect x="269" y="234" width="50" height="36" rx="5" fill="#d3ebe4"/>
+<text x="294" y="258" font-size="18" fill="#163740" text-anchor="middle" font-weight="700">9</text>
+<rect x="323" y="234" width="50" height="36" rx="5" fill="#d3ebe4"/>
+<text x="348" y="258" font-size="18" fill="#163740" text-anchor="middle" font-weight="700">9</text>
+<rect x="377" y="234" width="50" height="36" rx="5" fill="#d3ebe4"/>
+<text x="402" y="258" font-size="18" fill="#163740" text-anchor="middle" font-weight="700">9</text>
+<rect x="431" y="234" width="50" height="36" rx="5" fill="#d3ebe4"/>
+<text x="456" y="258" font-size="18" fill="#163740" text-anchor="middle" font-weight="700">9</text>
+<rect x="485" y="234" width="50" height="36" rx="5" fill="#d3ebe4"/>
+<text x="510" y="258" font-size="18" fill="#163740" text-anchor="middle" font-weight="700">9</text>
+<rect x="539" y="234" width="50" height="36" rx="5" fill="#d3ebe4"/>
+<text x="564" y="258" font-size="18" fill="#163740" text-anchor="middle" font-weight="700">9</text>
+<rect x="593" y="234" width="50" height="36" rx="5" fill="#d3ebe4"/>
+<text x="618" y="258" font-size="18" fill="#163740" text-anchor="middle" font-weight="700">9</text>
+<text x="725" y="258" font-size="18" fill="#163740" text-anchor="middle" font-weight="700">11 of 19</text>
+<text x="24" y="308" font-size="17" fill="#163740" text-anchor="start" font-weight="400">Cabo Pulmo</text>
+<rect x="215" y="284" width="50" height="36" rx="5" fill="#d3ebe4"/>
+<text x="240" y="308" font-size="18" fill="#163740" text-anchor="middle" font-weight="700">9</text>
+<rect x="269" y="284" width="50" height="36" rx="5" fill="#d3ebe4"/>
+<text x="294" y="308" font-size="18" fill="#163740" text-anchor="middle" font-weight="700">9</text>
+<rect x="323" y="284" width="50" height="36" rx="5" fill="#d3ebe4"/>
+<text x="348" y="308" font-size="18" fill="#163740" text-anchor="middle" font-weight="700">9</text>
+<rect x="377" y="284" width="50" height="36" rx="5" fill="#d3ebe4"/>
+<text x="402" y="308" font-size="18" fill="#163740" text-anchor="middle" font-weight="700">9</text>
+<rect x="431" y="284" width="50" height="36" rx="5" fill="#d3ebe4"/>
+<text x="456" y="308" font-size="18" fill="#163740" text-anchor="middle" font-weight="700">9</text>
+<rect x="485" y="284" width="50" height="36" rx="5" fill="#d3ebe4"/>
+<text x="510" y="308" font-size="18" fill="#163740" text-anchor="middle" font-weight="700">9</text>
+<rect x="539" y="284" width="50" height="36" rx="5" fill="#d3ebe4"/>
+<text x="564" y="308" font-size="18" fill="#163740" text-anchor="middle" font-weight="700">9</text>
+<rect x="593" y="284" width="50" height="36" rx="5" fill="#d3ebe4"/>
+<text x="618" y="308" font-size="18" fill="#163740" text-anchor="middle" font-weight="700">9</text>
+<text x="725" y="308" font-size="18" fill="#163740" text-anchor="middle" font-weight="700">11 of 19</text>
+<text x="24" y="350" font-size="17" fill="#163740" text-anchor="start" font-weight="400">Todos Santos</text>
+<rect x="215" y="326" width="50" height="36" rx="5" fill="#d3ebe4"/>
+<text x="240" y="350" font-size="18" fill="#163740" text-anchor="middle" font-weight="700">9</text>
+<rect x="269" y="326" width="50" height="36" rx="5" fill="#d3ebe4"/>
+<text x="294" y="350" font-size="18" fill="#163740" text-anchor="middle" font-weight="700">9</text>
+<rect x="323" y="326" width="50" height="36" rx="5" fill="#d3ebe4"/>
+<text x="348" y="350" font-size="18" fill="#163740" text-anchor="middle" font-weight="700">9</text>
+<rect x="377" y="326" width="50" height="36" rx="5" fill="#d3ebe4"/>
+<text x="402" y="350" font-size="18" fill="#163740" text-anchor="middle" font-weight="700">9</text>
+<rect x="431" y="326" width="50" height="36" rx="5" fill="#d3ebe4"/>
+<text x="456" y="350" font-size="18" fill="#163740" text-anchor="middle" font-weight="700">9</text>
+<rect x="485" y="326" width="50" height="36" rx="5" fill="#d3ebe4"/>
+<text x="510" y="350" font-size="18" fill="#163740" text-anchor="middle" font-weight="700">9</text>
+<rect x="539" y="326" width="50" height="36" rx="5" fill="#d3ebe4"/>
+<text x="564" y="350" font-size="18" fill="#163740" text-anchor="middle" font-weight="700">9</text>
+<rect x="593" y="326" width="50" height="36" rx="5" fill="#d3ebe4"/>
+<text x="618" y="350" font-size="18" fill="#163740" text-anchor="middle" font-weight="700">9</text>
+<text x="725" y="350" font-size="18" fill="#163740" text-anchor="middle" font-weight="700">11 of 19</text>
+<text x="24" y="392" font-size="17" fill="#163740" text-anchor="start" font-weight="400">La Paz</text>
+<rect x="215" y="368" width="50" height="36" rx="5" fill="#9e3f1a"/>
+<text x="240" y="392" font-size="18" fill="#ffffff" text-anchor="middle" font-weight="700">3</text>
+<rect x="269" y="368" width="50" height="36" rx="5" fill="#fee1ac"/>
+<text x="294" y="392" font-size="18" fill="#163740" text-anchor="middle" font-weight="700">7</text>
+<rect x="323" y="368" width="50" height="36" rx="5" fill="#fee1ac"/>
+<text x="348" y="392" font-size="18" fill="#163740" text-anchor="middle" font-weight="700">7</text>
+<rect x="377" y="368" width="50" height="36" rx="5" fill="#fee1ac"/>
+<text x="402" y="392" font-size="18" fill="#163740" text-anchor="middle" font-weight="700">8</text>
+<rect x="431" y="368" width="50" height="36" rx="5" fill="#d3ebe4"/>
+<text x="456" y="392" font-size="18" fill="#163740" text-anchor="middle" font-weight="700">9</text>
+<rect x="485" y="368" width="50" height="36" rx="5" fill="#d3ebe4"/>
+<text x="510" y="392" font-size="18" fill="#163740" text-anchor="middle" font-weight="700">9</text>
+<rect x="539" y="368" width="50" height="36" rx="5" fill="#d3ebe4"/>
+<text x="564" y="392" font-size="18" fill="#163740" text-anchor="middle" font-weight="700">9</text>
+<rect x="593" y="368" width="50" height="36" rx="5" fill="#d3ebe4"/>
+<text x="618" y="392" font-size="18" fill="#163740" text-anchor="middle" font-weight="700">9</text>
+<text x="725" y="392" font-size="18" fill="#163740" text-anchor="middle" font-weight="700">17 of 19</text>
+<text x="24" y="435" font-size="15" fill="#456270" text-anchor="start" font-weight="400">Assumes existing gaps remain open. Later reports can change these counts.</text>
+<text x="24" y="464" font-size="13" fill="#456270" text-anchor="start" font-weight="400">Receipts before 30 Dec at 12 UTC   ·   SMN, CONAGUA   ·   Modified ECMWF IFS via Open-Meteo</text>
+</svg>

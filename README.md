@@ -6,6 +6,8 @@ The offline atlas compares Daytime and General comfort, accounts for driving and
 
 [Plan a stay](research/operations.md#stable-relocation-plans) · [Check a forecast](research/operations.md#checking-a-saved-forecast) · [Explore the evidence](research/feasibility.md) · [Learn with Python](research/learning.md)
 
+**Stage 92 · Winter training coverage**. The [station check](research/fit_coverage.md) found 420 matches in 432 elapsed hours. At La Paz, just three of nine days matched at 16 UTC. [Coverage chart](research/summary/fit_hours.svg) · [Python exercise](research/learning.md#92-can-one-missing-hour-cost-a-station).
+
 **Stage 91 · Which tab has newer wind?** [Opening an updated atlas](research/operations.md#opening-a-newer-atlas-file) can now pause an older tab before you save a trip. Your map view and existing plan stay in place. [File transfer check](research/shared_wind.md#opening-a-replacement-file) · [Python exercise](research/learning.md#91-which-tab-has-newer-wind).
 
 **Stage 90 · Was the file ready?** The builder now verifies the installed HTML and keeps a [private build history](research/operations.md#checking-the-local-build). Check which updates reached the local file before a deadline. [December evidence](research/atlas_history.md) · [Python exercise](research/learning.md#90-was-the-file-ready).

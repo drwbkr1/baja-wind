@@ -2416,3 +2416,28 @@ print(pause_preview(new, new, received, now))
 The old tab pauses. A second copy of the noon run leaves the comparison available. Try changing `now` to `19:03`. Why would using the noon forecast then give a simulated traveler an advantage they did not have?
 
 The [file transfer check](shared_wind.md#opening-a-replacement-file) uses actual receipt times. The atlas can notice another file only after it opens. A receipt alone tells us nothing about when someone read the forecast.
+
+## 92. Can one missing hour cost a station?
+
+The first nine days produced 420 matches out of 432 station hours. Can you tell from that total which station could run out of training days?
+
+Start in the project root. Read the [public counts](summary/fit_hours.csv) for La Paz. Each row represents one UTC hour across the 28 dates. Every hour needs at least 20 matches. For this exercise, assume that earlier gaps stay missing and every remaining date matches.
+
+```python
+import csv
+
+with open("research/summary/fit_hours.csv", encoding="utf8") as stream:
+    hours = [row for row in csv.DictReader(stream) if row["station"] == "LA_PAZ"]
+
+def days_possible(row):
+    return int(row["matched"]) + int(row["remaining"])
+
+weakest = min(hours, key=days_possible)
+print(weakest["hour_utc"], weakest["matched"])
+print(days_possible(weakest) - 20)
+print(days_possible(weakest) - 7 >= 20)
+```
+
+You should see `16 3`, then `2`, then `False`. At 16 UTC the station needs 17 more days. That leaves room for two more gaps. A missed Monday forecast takes seven dates out of consideration at every hour.
+
+Change the station to `SANQUINTIN`. Which hour now has the fewest matches? Would losing one Monday leave room for another gap there? Check the [figure and pair comparison](fit_coverage.md) after trying it.
