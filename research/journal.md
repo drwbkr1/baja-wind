@@ -88,7 +88,15 @@
 
 47. Test the private wind log on the travel device. Sample at consistent local times on both calm and windy days. Record shelter at the occupied spot. Keep subjective comfort separate from any instrument readings, road time or alternative camps that were never visited.
 
-48. Follow up the [arrival view](operations.md#after-a-move) by checking the hours between an early arrival and the first saved destination hour. Examine how much wind coverage a camper would miss by reading only the original review. Keep the plan and its first warning intact. Do not infer an actual arrival time from a camp selection.
+48. Compare the remaining overnight forecast with the morning forecast available at the time of a planned departure. Check how often a new forecast arrives in time for that decision. Separate changes in forecast wind from changes in which hours remain. Use archived receipts and simulated decision times, keeping private travel history out of the comparison.
+
+## 2026-12-30 UTC · Stage 88 · Wind before saved checks
+
+The [arrival view](operations.md#wind-before-saved-checks) now shows the highest forecast gust between the viewing hour and the first saved destination check. The plan also links to the first pair of hourly scores below 80. A simulated early selection on the December 30 issue showed why the time matters. The largest gust was in a 7 AM sample outside the daytime summary. Selecting a destination provides no arrival timestamp.
+
+The [December replay](early_wind.md) found two additional windows with a low pair among 12 distinct all-fee windows and one among five free windows. Five of eleven evenings lacked a usable comparison forecast. These overlapping scenarios measure display coverage. They cannot establish forecast accuracy or the value of relocating.
+
+All 6,048 issued comparisons and the 566 initial move assessments at the December 30 12 UTC receipt matched Stage 87. The [browser checks](check_arrival.js) exercised midnight links, the scheduled cutoff, changed pins, two tabs, outages and persistent warnings. Synthetic checks distinguish repeated 1 AM samples. [Python exercise](learning.md#88-what-happens-after-4-pm).
 
 ## 2026-12-30 UTC · Stage 87 · At the saved destination
 

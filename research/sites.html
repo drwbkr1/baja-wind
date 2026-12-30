@@ -360,6 +360,12 @@ button.from-here{padding:4px 8px;color:#116458;background:#edf4ee;margin:6px 0 0
 #planLocation strong{display:block;font-size:16px;line-height:1.35}
 #planLocation small{display:block;line-height:1.4;color:#365b54}
 #tripContent #planLocation p{font-size:13px;margin:6px 0 0}
+#earlyHours:empty{display:none}
+#earlyHours{border-top:1px solid #c0d8cf;margin-top:10px;padding-top:9px;font-size:14px;line-height:1.4}
+#earlyHours small{margin-top:5px}
+#trip #earlyLink,#tripDialog .early-link{border:0;background:none;color:#125b51;text-align:left;padding:5px 0;line-height:1.45;text-decoration:underline;text-underline-offset:3px}
+#tripDialog .early-link{display:block}
+#trip #earlyLink[hidden]{display:none}
 #recoverForecast{display:block;margin-top:8px}
 .wait-note{font-size:13px;color:#385a55}
 .timing{font-size:14px;margin:14px 0}
@@ -1044,7 +1050,8 @@ We show up to three picks, one per forecast point. A tie favors free beach camps
 <section id="trip" aria-label="Stay or move">
 <label for="home" class="home-label">Current camp</label>
 <select id="home" aria-label="Select your current camp"></select>
-<div class="trip-copy" aria-live="polite"><strong id="tripTitle">Stay or move?</strong><small id="tripStatus"></small></div>
+<div class="trip-copy" aria-live="polite"><strong id="tripTitle">Stay or move?</strong><small id="tripStatus"></small>
+<button id="earlyLink" data-early="peak" aria-haspopup="dialog" hidden></button></div>
 <button class="main-action" id="tripButton">Compare camps</button>
 <div id="homeAdvice" hidden><b>Preview</b> <span></span><button id="compareHome">Compare from here</button></div>
 <small id="homeNote" hidden>Current camp is saved in this tab only.</small>

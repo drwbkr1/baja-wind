@@ -637,9 +637,10 @@ const Planner = (W => {
   }
   const severeDrop=(before,after)=>before-after>=30&&after<40;
   const daytimeDrop=(before,after)=>before-after>=20&&after<60;
+  const firstCheckHour=plan=>plan.options.arrival?.hour??(plan.options.wait?9:0);
   function monitored(plan,day,h){
     return plan.kind!=='move'||day.date!==plan.dates[departure(plan)]||
-      h.hour>=(plan.options.arrival?.hour??(plan.options.wait?9:0));
+      h.hour>=firstCheckHour(plan);
   }
   function deterioration(plan,model,now,prior,originalWindow){
     const checkedHours=[];
@@ -885,6 +886,51 @@ const Planner = (W => {
     if(p.kind!=='move'||current.id!==p.target)return 'elsewhere';
     return pin(current)===destination(p).pin?'destination':'changed';
   }
+  // A current forecast for the selected destination, separate from the
+  // original baseline. We know the viewing hour, never the arrival time.
+  function earlyWind(assessment,model,current,now=Date.now()){
+    const {entry,state,windState}=assessment,p=entry.plan;
+    if(tripLocation(p,current)!=='destination'||!eligible(current)||state==='due'||
+       now>=p.reviewAt||now<p.issued-300000||!timestamp(now))return null;
+    const day=p.baseline[departure(p)];
+    const edge=day.hours.find(h=>monitored(p,day,h));
+    if(!edge||now>=edge.utc||edge.utc%HOUR||edge.hour!==firstCheckHour(p)||
+       (day.site??p.target)!==current.id)return null;
+    const local=W.local(edge.utc,current.state);
+    if(local.date!==day.date||local.hour!==edge.hour)return null;
+    const until={utc:edge.utc,...local};
+    const unavailable={until,unavailable:true};
+    const first=Math.floor(now/HOUR)*HOUR,grid=model?.bySite?.[current.id];
+    if(state==='paused'||windState==='paused'||!Array.isArray(grid?.days)||model.warning||model.stale||
+       grid.cell!==destination(p).cell||!timestamp(model.init)||model.init<entry.checked||
+       !timestamp(model.fetched)||model.fetched<model.init||model.fetched>now+300000||
+       now-model.init>=24*HOUR||model.hour*HOUR!==first)return unavailable;
+    // Check every slot against UTC. Local clocks may repeat or skip an hour.
+    // The first scheduled hour belongs to the original review and is excluded.
+    let next=first,peak,low,previous,count=0;
+    for(const [offset,date] of grid.days.entries())for(const h of date.hours??[]){
+      if(h.utc<first||h.utc>=edge.utc)continue;
+      if(h.utc!==next)return unavailable;
+      const stamp=W.local(next,current.state);
+      const score=W.scoreHour(h,model.prefs);
+      if(stamp.date!==date.date||stamp.date!==h.date||stamp.hour!==h.hour||stamp.offset!==h.offset||
+         score===null||score!==h.score)return unavailable;
+      const slot={...h,dayIndex:offset};
+      if(!peak||slot.gust>peak.gust)peak=slot;
+      if(!low&&previous?.score<W.comfortCutoff&&score<W.comfortCutoff)low=previous;
+      previous=slot;
+      count++;
+      next+=HOUR;
+    }
+    if(next!==edge.utc||!peak)return unavailable;
+    for(const slot of [peak,low]){
+      if(slot)slot.repeated=[-HOUR,HOUR].some(delta=>{
+        const other=W.local(slot.utc+delta,current.state);
+        return other.date===slot.date&&other.hour===slot.hour;
+      });
+    }
+    return {until,count,peak,low};
+  }
   function savedTrip(assessment,model,now=Date.now(),current=null){
     const {entry:{plan:p},state}=assessment;
     const start=departure(p),move=p.kind==='move';
@@ -896,7 +942,8 @@ const Planner = (W => {
       {camp:p.home,first:start?p.dates[0]:null,last:start?p.dates[start-1]:null},
       {camp:destination(p),first:p.dates[start],last:p.dates.at(-1)}
     ]:[{camp:p.home,first:p.dates[0],last:p.dates.at(-1)}];
-    return {stops,closed,compare,location,away,reference:away||state!=='held'||closed||!compare,
+    const early=location==='destination'?earlyWind(assessment,model,current,now):null;
+    return {stops,closed,compare,location,away,early,reference:away||state!=='held'||closed||!compare,
       checkDrive:move&&compare&&!closed&&!away&&['held','worse'].includes(state)};
   }
 

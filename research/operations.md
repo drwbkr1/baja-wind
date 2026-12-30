@@ -558,11 +558,19 @@ When you reach the destination, open **View plan** and select **Set as current c
 
 Open **Camp forecast** on the home screen or **View camp forecast** in the saved plan to see conditions where you are. The latter opens today's chart without clearing the map search. **Original comparison** keeps the original camps, dates, estimates and scores. **Compare from here** starts a fresh comparison with this camp as the origin, retaining the saved duration and search settings. Review the dates and enter any new trip estimates. Only **Replace saved plan** records another decision.
 
-**If you get there early**, read the camp name on each warning. The saved wind checks still follow the original dates and setup hour. For a delayed move they can still flag the starting camp. Use the current camp forecast for the hours before the saved destination checks begin. Worsening wind, access changes, a forecast outage and the scheduled review still take priority.
+**If you get there early**, read the camp name on each warning. The saved wind checks still follow the original dates and setup hour. For a delayed move they can still flag the starting camp. Worsening wind, access changes, a forecast outage and the scheduled review still take priority.
 
 Choosing another camp also hides the old drive check. A shared weather point, nearby pin or changed coordinates cannot establish a match. Selecting the starting camp again or clearing **Current camp** restores the original drive check when its travel window and forecast still allow it. A second tab sharing browser storage picks up the change.
 
 With a complete private build, Node, Playwright Core and Chromium, run `node research/check_arrival.js` for the [offline scenarios](check_arrival.js). Add `--roster` to replay the current forecast at its actual receipt across all eligible origins, 21 stay windows, three directions and three fee scopes at 100 km. Each move is checked at the starting camp, destination and a third site. Counts depend on the local issue and roster. The [Python example](learning.md#87-are-we-at-the-saved-destination) illustrates the location check.
+
+### Wind before saved checks
+
+After you select the destination, the home card shows when wind checks there begin. Tap **Before checks** for the hour with the highest forecast gust from the current hour up to that start time. Open **View plan** for the first two consecutive hourly scores below 80. Tap the time to jump to the first of those hours, even if the second is after midnight. The forecast opens without changing your map search. When a warning takes priority, look in **Review plan**.
+
+All times are local to the destination. If you entered a setup hour, checks there start then. Otherwise they begin at 9 AM for a delayed move or midnight for a move on the first planned date. The earlier view includes the hour in progress and ends just before that first check. It disappears when the checks begin. A gust sample covers the preceding three hours. Ties open the earliest sample.
+
+The earlier view uses your current comfort settings and requires a complete, usable forecast. An unavailable forecast leaves no peak to open. A single low hour can still matter even when there is no consecutive pair. These hours do not change the saved settings, comparison, review date or alerts. See the [December replay](early_wind.md) for an example of what the longer view adds.
 
 ### Reading a saved plan offline
 

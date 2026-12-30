@@ -242,6 +242,9 @@ const tripPlanner=(()=>{
     $('pickContext').textContent='';
     $('trip').classList.toggle('limited',!!last&&noComfort(last.plan));
     const title=$('tripTitle'),status=$('tripStatus'),open=$('tripButton');
+    const link=$('earlyLink');
+    link.hidden=true;
+    link.textContent='';
     if(!last){
       savedTrip=null;
       if(!invalid&&outlook.warning){
@@ -286,7 +289,14 @@ const tripPlanner=(()=>{
       savedTrip.away?'Saved plan starts at '+p.home.name+'. ':'';
     const reviewDate=p.dates.at(-1).split(',')[0];
     const stayDates=leaveDay(p).split(',')[0]+' – '+reviewDate;
+    const early=savedTrip.early;
+    if(early?.peak&&assessment.state==='held'){
+      link.hidden=false;
+      link.dataset.utc=early.peak.utc;
+      link.textContent='Before checks · '+peakLabel(early.peak)+' ›';
+    }
     status.textContent=locationNote+(assessment.state==='held'?
+      early?.peak?'Checks here start '+localLabel(early.until)+' · Review '+reviewDate+' at 5 PM.':
       savedTrip.away?'Saved dates · '+stayDates+' · Review at 5 PM on '+reviewDate+' local time.':
       (savedTrip.closed?'Travel window passed · ':p.kind==='move'?
         feeNotice(target)+(p.options.wait?'At '+p.home.name+' through '+p.dates[Planner.departure(p)-1].split(',')[0]:'From '+p.home.name)+' · '+
@@ -1045,6 +1055,35 @@ const tripPlanner=(()=>{
       (savedTrip.closed&&outlook.status!=='clock'?'<p>The travel window has passed.</p>':'')+
       '<small>Checked against IFS <span>'+utc(checked)+'</span></small></section>';
   }
+  const localLabel=h=>h.weekday+' '+h.month+' '+h.day+' at '+clock(h.hour).replace(' ','\u00a0')+
+    (h.repeated?' '+h.offset:'');
+  const peakLabel=h=>'Gusts to '+Math.round(h.gust)+' mph · '+localLabel(h);
+  function earlyDetails(){
+    const early=savedTrip?.early;
+    if(!early)return '';
+    const {until,peak,low,count}=early;
+    const start='<b>Wind checks start '+esc(localLabel(until))+'.</b>';
+    if(!peak)return start+'<small>Wind before then is unavailable.</small>';
+    const button=(key,label)=>'<button class="early-link" data-early="'+key+'" data-utc="'+
+      early[key].utc+'" aria-haspopup="dialog">'+esc(label)+' ›</button>';
+    return start+'<small>From this hour until then, in local time</small>'+button('peak',peakLabel(peak))+
+      (low?button('low','First two scores below 80 in a row · '+localLabel(low)):
+       '<small>'+(count===1?'Only this hour remains.':'No two consecutive hours score below 80.')+'</small>')+
+      '<small>Current comfort settings. Each gust covers the preceding three hours. These hours don’t trigger saved alerts.</small>';
+  }
+  function openEarly(event){
+    const link=event.target.closest('[data-early]');
+    if(!link)return;
+    const {early,utc}=link.dataset,camp=home;
+    checkClock();
+    if(read()){if(modal.open)view();else check();return}
+    const slot=savedTrip?.early?.[early];
+    if(!link.isConnected||link.hidden||camp!==home||!slot||String(slot.utc)!==utc)return;
+    if(modal.open)modal.close();
+    seeMore('wind',slot.dayIndex,camp,slot.utc);
+  }
+  $('earlyLink').onclick=openEarly;
+  body.addEventListener('click',openEarly);
   function locationCard(p){
     const target=byId(p.target),here=savedTrip.location==='destination';
     const canSet=p.kind==='move'&&!here&&Planner.eligible(target)&&
@@ -1058,7 +1097,7 @@ const tripPlanner=(()=>{
       (here?'Current camp · Saved destination':canSet?'Saved destination':'Current camp')+'</small><strong>'+
       esc(canSet?target.name:home.name)+'</strong></div>'+
       (canSet?'<button id="setDestination">Set as current camp</button>':'')+'</div>'+
-      (note?'<p>'+note+'</p>':'')+'</section>';
+      (note?'<p>'+note+'</p>':'')+(here?'<div id="earlyHours">'+earlyDetails()+'</div>':'')+'</section>';
   }
   function gapNote(entry){
     const gap=Planner.checkGap(entry);
@@ -1103,7 +1142,7 @@ const tripPlanner=(()=>{
       '<br>Wind '+p.prefs.wind+' mph · Gusts '+p.prefs.gust+' mph · Daytime weight '+p.prefs.daytime+'%'+
       '<br>Issued '+utc(p.issued)+' · IFS '+utc(p.init)+(reference?'':'<br>Last checked against IFS '+utc(checked))+'</small></p>'+
       breakdown(p)+details+'<details><summary>When does a plan need review?</summary>'+
-      '<p>On opening a newer atlas, we check remaining hours at each planned camp with the saved settings. For a delayed move we monitor all earlier dates here, then the destination from setup or 9 AM if unknown. A review is flagged for a 20-point daytime drop below 60 with at least three samples left on a date, or two consecutive hours each dropping at least 30 points to below 40.</p>'+
+      '<p>On opening a newer atlas, we check remaining hours at each planned camp with the saved settings. For a delayed move we monitor all earlier dates at the saved starting camp, then the destination from setup or 9 AM if unknown. A review is flagged for a 20-point daytime drop below 60 with at least three samples left on a date, or two consecutive hours each dropping at least 30 points to below 40.</p>'+
       '<p>Daily picks can change independently. The atlas does not track your movement. Confirm your current location when you compare again.</p></details>'+
       privacy()+maintenance());
     function trialOptions(){
@@ -1330,7 +1369,10 @@ const tripPlanner=(()=>{
       const changed=modal.dataset.timing!==outlook.status&&!(live(modal.dataset.timing)&&live(outlook.status));
       if(campChanged||state!==assessment?.state||closed!==savedTrip?.closed||changed||modal.dataset.issue!==String(outlook.init)||
          trial!==!!$('trialKm'))view();
-      else if($('windReview'))$('windReview').innerHTML=warningDetail(history[0],review);
+      else{
+        if($('windReview'))$('windReview').innerHTML=warningDetail(history[0],review);
+        if($('earlyHours'))$('earlyHours').innerHTML=earlyDetails();
+      }
       return;
     }
     if(outlook.warning){previewed=null;resetDrives();pausePreview();return}

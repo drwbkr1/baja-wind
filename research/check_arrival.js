@@ -24,6 +24,14 @@ function issue(offset,worse){
     data[site.id]={lat:site.lat,lon:site.lon,km:0,speed:Array(216).fill(mph*1.609344),
       gust:Array(216).fill(Math.max(15,mph)*1.609344),direction:Array(216).fill(20)};
   }
+  // The strongest gust and the first two low scores cross local midnight
+  // before any of the saved destination checks begin.
+  if(!offset){
+    const g=data[target.id];
+    g.speed[31]=g.speed[32]=12*1.609344;
+    g.gust[31]=35*1.609344;
+    g.gust[32]=39*1.609344;
+  }
   return {init:new Date(init).toISOString(),fetched:new Date(init+9*H).toISOString(),
     hours:216,data,failed:false};
 }
@@ -59,6 +67,14 @@ function rosterCheck(){
           const trip=Planner.savedTrip(review,model,at,camp);
           assert.equal(trip.location,camp===target?'destination':'elsewhere');
           assert.ok(trip.reference&&!trip.checkDrive);
+          if(camp===target){
+            const next=plan.baseline[delay].hours.find(h=>h.hour===(delay?9:0)).utc;
+            const slots=model.bySite[target.id].days.flatMap(d=>d.hours).filter(h=>h.utc<next);
+            assert.equal(trip.early.count,slots.length);
+            assert.equal(trip.early.peak.gust,Math.max(...slots.map(h=>h.gust)));
+            const pair=slots.find((h,i)=>h.score<80&&slots[i+1]?.score<80);
+            assert.equal(trip.early.low?.utc,pair?.utc);
+          }else assert.equal(trip.early,null);
         }
         assert.ok(JSON.stringify(review.entry)===before,'Location changed the original record');
       }
@@ -109,6 +125,7 @@ async function check(browser,width){
   assert.equal(plan.target,target.id);
   assert.equal(Planner.departure(plan),1);
   assert.ok(await p.isVisible('#beforeDrive'));
+  assert.ok(await p.isHidden('#earlyLink'));
   assert.ok(await fit());
   await tap('#setDestination');
   assert.equal(await p.inputValue('#home'),target.id);
@@ -118,6 +135,8 @@ async function check(browser,width){
   assert.ok((await p.innerText('#planLocation')).includes(origin.name));
   assert.ok(await p.isHidden('#homeAdvice'));
   assert.equal(await state(),'held');
+  assert.match(await p.innerText('#earlyHours'),/Dec 31 at 9\sAM/);
+  assert.match(await p.innerText('#earlyHours [data-early=low]'),/Dec 29 at 11\sPM/);
   await noDrive();
   await tap('#originalTrip summary');
   assert.ok((await p.innerText('#savedTrip')).includes(origin.name));
@@ -134,6 +153,19 @@ async function check(browser,width){
   assert.ok(await p.isVisible('#campWind'));
   assert.match(await p.innerText('#tripTitle'),/At saved destination/);
   await p.fill('#q','no matching camp here');
+  assert.match(await p.innerText('#earlyLink'),/39 mph.*Dec 30 at 12\sAM/);
+  await tap('#earlyLink');
+  assert.equal(await p.innerText('#siteName'),target.name);
+  assert.equal(await p.getAttribute('#wind [data-day="1"]','aria-pressed'),'true');
+  assert.equal(await p.inputValue('#wind .scrub'),'0');
+  assert.match(await p.innerText('#wind .readout'),/Gust 39/);
+  await tap('#closeSite');await tap('#tripButton');
+  await tap('#earlyHours [data-early=low]');
+  assert.equal(await p.innerText('#siteName'),target.name);
+  assert.equal(await p.getAttribute('#wind [data-day="0"]','aria-pressed'),'true');
+  assert.equal(await p.inputValue('#wind .scrub'),'21');
+  assert.match(await p.innerText('#wind .readout'),/Gust 35/);
+  await tap('#closeSite');
   await tap('#tripButton');await noDrive();await tap('#showTarget');
   assert.equal(await p.innerText('#siteName'),target.name);
   assert.equal(await p.inputValue('#q'),'no matching camp here');
@@ -146,6 +178,8 @@ async function check(browser,width){
   await tap('#tripButton');
   await peer.selectOption('#home',origin.id);
   await p.waitForSelector('#beforeDrive');
+  assert.ok(await p.isHidden('#earlyLink'));
+  assert.equal(await p.locator('#earlyHours').count(),0);
   await tap('#beforeDrive');
   assert.ok(await p.isVisible('#driveResult'));
   await peer.selectOption('#home',third.id);
@@ -175,6 +209,9 @@ async function check(browser,width){
     await refresh(f);
     await noDrive();
     assert.equal(await state(),'paused');
+    assert.ok(await p.isHidden('#earlyLink'));
+    assert.match(await p.innerText('#earlyHours'),/unavailable/);
+    assert.equal(await p.locator('#earlyHours button').count(),0);
     assert.ok(await p.isVisible('#recoverForecast'));
     assert.equal(await p.locator('#replan').count(),0);
     assert.ok(await saved()===original);
@@ -185,6 +222,8 @@ async function check(browser,width){
   await refresh(issue(12,origin.id));
   await noDrive();
   assert.equal(await state(),'worse');
+  assert.ok(await p.isHidden('#earlyLink'));
+  assert.ok(await p.isVisible('#earlyHours [data-early=peak]'));
   assert.ok((await p.innerText('#tripTitle')).includes(origin.name));
   assert.ok((await p.innerText('#windReview')).includes(origin.name));
   const warned=await saved(),[entry]=JSON.parse(warned);
@@ -193,6 +232,12 @@ async function check(browser,width){
   await refresh(issue(24,target.id),base+34*H);
   await noDrive();
   assert.ok((await p.innerText('#additionalWind')).includes(target.name));
+  assert.ok(await saved()===warned);
+  await refresh(issue(48),base+64*H);
+  assert.match(await p.innerText('#earlyHours'),/Only this hour/);
+  await p.evaluate(now=>{Date.now=()=>now;checkClock()},base+65*H);
+  assert.ok(await p.isHidden('#earlyHours'));
+  assert.ok(await p.isVisible('#windReview'));
   assert.ok(await saved()===warned);
   await p.evaluate(()=>{home.lat+=.001;refreshScores()});
   await noDrive();

@@ -2316,3 +2316,26 @@ for camp in (None, start, target, other, revised):
 Only the third line should be true. The slice `[:2]` takes the identifier and pin. Try using only the identifier, then only the weather cell. Which record would fool each test?
 
 Now consider a traveler who selected the destination a day early. Knowing which camp is selected tells us whether to show the drive check. It cannot tell us when the van arrived. The [arrival view](operations.md#after-a-move) keeps the forecast checks tied to the original schedule and provides the current camp forecast separately.
+
+## 88. What happens after 4 PM?
+
+Imagine you reached the beach at noon. The next six hourly comfort scores run from noon through 5 PM. Before running the code, predict whether you can see two scores below 80 in a row if you stop reading at 4 PM.
+
+```python
+scores = [93, 86, 82, 80, 79.9, 73]
+
+def first_pair(values):
+    for i in range(len(values) - 1):
+        if values[i] < 80 and values[i + 1] < 80:
+            return 12 + i
+    return None
+
+print(first_pair(scores[:5]))
+print(first_pair(scores))
+```
+
+The five daytime samples give `None`. With the 5 PM forecast included, the answer is `16`, or 4 PM. The first hour of the pair was already on screen. You needed one more hour to recognize it.
+
+Try rounding the scores before the comparison. What happens to 79.9? Change the 3 PM score from 80 to 79 and run the original function again. Which hour starts the first pair now?
+
+The [December replay](early_wind.md) checks 21 consecutive samples. In a real forecast, check the UTC timestamps before treating neighboring values as consecutive hours. A missing sample or repeated local hour can otherwise mislead you.

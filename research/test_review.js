@@ -371,6 +371,7 @@ test('only a matching destination ID and pin identify the current camp as the sa
   ]){
     const trip=P.savedTrip(review,model,issued,home);
     assert.equal(trip.location,location);
+    assert.equal(!!trip.early,location==='destination');
     assert.equal(trip.closed,false);
     assert.equal(trip.checkDrive,drive);
     assert.equal(trip.reference,!drive);
@@ -380,6 +381,87 @@ test('only a matching destination ID and pin identify the current camp as the sa
     if(location==='destination')assert.match(check.message,/current camp is the saved destination/);
   }
   assert.deepEqual(entry,copy);
+});
+
+test('early wind includes the current hour and stops exactly where the original check starts',()=>{
+  for(const [options,count] of [[{},10],[{arrival:byNoon},22],[{wait:true},43],
+    [{wait:2,days:5,arrival:{...byNoon,date:'Jan 3, 2027'}},70]]){
+    const end=issued+count*HOUR;
+    const wind={b:t=>t===end?30:t<issued?26:6};
+    const entry=start(wind,options),snapshot=structuredClone(entry);
+    const at=(now,cycle)=>{
+      const model=build(cycle,now,wind);
+      const review=P.assess(entry,camps,model,now);
+      assert.equal(review.state,'held');
+      return P.savedTrip(review,model,now,camps[1]).early;
+    };
+    const result=at(issued+HOUR-1,0);
+    assert.equal(result.count,count);
+    assert.equal(result.until.utc,end);
+    assert.equal(result.peak.utc,issued);
+    assert.equal(result.low,undefined);
+    const cycle=Math.floor((end-base-7*HOUR)/(12*HOUR));
+    assert.equal(at(end-1,cycle).count,1);
+    assert.equal(at(end,cycle),null);
+    assert.deepEqual(entry,snapshot);
+  }
+});
+
+test('a dip can cross midnight but cannot bridge an exact 80 or start at the scheduled boundary',()=>{
+  const midnight=issued+10*HOUR;
+  const wind={b:t=>t===issued?13:t===issued+HOUR?9:t===issued+2*HOUR?12:
+    t===midnight-HOUR?9.02:t===midnight?25:6};
+  const entry=start(wind,{arrival:byNoon}),copy=structuredClone(entry);
+  function summary(prefs){
+    const model=build(0,issued,wind,prefs);
+    const review=P.assess(entry,camps,model,issued);
+    assert.equal(review.state,'held');
+    return P.savedTrip(review,model,issued,camps[1]).early;
+  }
+  const {low,peak}=summary();
+  assert.equal(low.utc,midnight-HOUR);
+  assert.equal(low.dayIndex,0);
+  assert.equal(Math.round(low.score),80);
+  assert.equal(peak.utc,midnight);
+  assert.equal(peak.dayIndex,1);
+  assert.equal(summary({wind:12,gust:30}).low,undefined);
+  assert.deepEqual(entry,copy);
+  const first=start(wind);
+  assert.equal(P.savedTrip(run(first,0,wind),build(0,issued,wind),issued,camps[1]).early.low,undefined);
+});
+
+test('an incomplete, stale, conflicting or shifted early window never reports a partial peak',()=>{
+  const entry=start({},{wait:true});
+  for(const change of [
+    m=>{m.bySite.b.days[0].hours.splice(3,1)},
+    m=>{m.bySite.b.days[1].hours[4].gust=NaN},
+    m=>{m.bySite.b.days[0].hours[3].score=0},
+    m=>{m.bySite.b.days[0].hours[5].offset='GMT'},
+    m=>{m.bySite.b.cell='other'},
+    m=>{m.hour++},m=>{m.fetched=issued+HOUR},m=>{m.warning=true},m=>{m.stale=true}
+  ]){
+    const model=build(0,issued);
+    const review=P.assess(entry,camps,model,issued);
+    change(model);
+    const result=P.savedTrip(review,model,issued,camps[1]).early;
+    assert.ok(result.unavailable&&!result.peak&&!result.low);
+  }
+});
+
+test('the two 1 AM samples during the fall clock change have distinct offsets and links',()=>{
+  const init=Date.parse('2026-10-31T12:00Z'),now=init+10*HOUR;
+  const repeat=Date.parse('2026-11-01T08:00Z');
+  const wind={b:t=>t===repeat?16:t===repeat+HOUR?24:6};
+  const model=build((init-base)/(12*HOUR),now,wind);
+  const plan=P.issue(camps,model,{origin:'a',wait:true},now);
+  const review=P.assess({plan,checked:init},camps,model,now);
+  const {low,peak,count}=P.savedTrip(review,model,now,camps[1]).early;
+  assert.equal(count,43);
+  assert.ok(low.repeated&&peak.repeated);
+  assert.equal(low.hour,1);
+  assert.equal(peak.hour,1);
+  assert.notEqual(low.offset,peak.offset);
+  assert.equal(peak.utc-low.utc,HOUR);
 });
 
 test('arrival keeps scheduled warnings, review dates, access changes and outage states intact',()=>{
