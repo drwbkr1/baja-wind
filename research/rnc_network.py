@@ -93,13 +93,16 @@ class Network:
             for r in RADII:
                 if km<=r:
                     self.near[k,r][node].add(access)
-        for a,b,cost in link_parts(fid,first,last,metres,points,(i for _,i,_ in nearby)):
-            self.graph[a].append((b,cost,access))
-            if both:
-                self.graph[b].append((a,cost,access))
+        self.add_links(link_parts(fid,first,last,metres,points,(i for _,i,_ in nearby)),both,access)
         self.audit["motor"]+=1
         self.audit["surface_limited"]+=int(restricted)
         self.audit["one_way"]+=int(not both)
+
+    def add_links(self,parts,both,access):
+        for a,b,cost in parts:
+            self.graph[a].append((b,cost,access))
+            if both:
+                self.graph[b].append((a,cost,access))
 
     def solve(self,start,end,radius,mode):
         require(mode in MODES and radius in RADII, "Unknown road scenario")

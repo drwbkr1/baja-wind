@@ -117,7 +117,7 @@ def summarize(rows):
                 yield dict(scope=scope,group=group,endpoint_km=radius,mode=mode,**counts(selected,i))
 
 
-def run():
+def run(surfaces=None):
     require(digest((HERE/"reach_design.md").read_text(encoding="utf8").encode())==PLAN,"Changed study plan")
     source,manifest = parking.inputs()
     baseline,record = parking.run(verify=True)
@@ -129,6 +129,8 @@ def run():
     cases = list(selections(record))
     inputs = dict(sites=source["sites"],runs=source["runs"],cases=cases,
                   layers={k:layer.display_links(v) for k,v in data.items()})
+    if surfaces is not None:
+        inputs["layers"]["surfaces"] = surfaces
     output = subprocess.run(["node","reach_study.js"],cwd=HERE,input=json.dumps(inputs).encode(),
                             stdout=subprocess.PIPE,check=True,timeout=120)
     rows = json.loads(output.stdout)

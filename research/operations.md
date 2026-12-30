@@ -453,6 +453,8 @@ For any proposed drive, leave **One-way road km** blank and expand the road note
 
 The table compares whole kilometres against the Daytime cutoff. **Unpaved allowed** includes unpaved rural roads. **Near camps only** allows those links only when the whole link falls within 15 km of either camp. Both tests allow some streets with unknown surface. The 1 km and 3 km rows show what happens when each endpoint can be anywhere on a qualifying road vertex within that radius of the pin. This can omit part of the drive. **Fits** and **Over** refer only to the distance test. The result may depend on rounding.
 
+When the 1 km **Unpaved allowed** distance fits, look for **Road surfaces** below the table. Compare total, marked unpaved and unknown kilometres. **Less unpaved** minimizes marked unpaved distance within the Daytime cutoff. Check whether the unknown distance rises enough to offset the gain. Roads without a surface label could also be unpaved. A single surface description means the shortest test is already as good at the precision shown. **Drive unmeasured** means both pins matched one road point. Check the actual drive between entrances. [How the comparison works](surfaces.md).
+
 **No pin match** means at least one endpoint lacks a road vertex. **No link** means both ends have candidates but the map found no connection between them. A verified entrance, actual road conditions and setup time still matter. Check those independently before deciding. The comparison omits turn restrictions. It provides no navigation or evidence of access.
 
 The stricter test uses the 1 km row and the last column. Where the test omits both approaches its length can fall below the direct distance. Check the full distance separately. If the order of a free drive and its paid backup reverses with road surface at both pin radii, the offer shows their stricter test values. This note requires both drives to have known map results and no entered distance.
@@ -465,10 +467,11 @@ Changing the setup hour keeps the table open. Entering your own road distance or
 python research/crossing_layer.py
 python research/crossing_layer.py --verify
 python research/crossing_layer.py --other
+python research/surface_layer.py
 python research/sites.py
 ```
 
-The first two commands rebuild and check opposite coasts. The third measures all remaining eligible pairs within 300 km and independently verifies them before updating the optional file. Use `--other --verify` to recheck that file alone. The builder checks the snapshot, roster, completeness and distance relationships. A missing or inconsistent file leaves the other pairs and earlier OpenStreetMap cautions usable. Read the [original crossing replay](crossing.md) and [beach comparison](reach.md). With matching local records, Playwright Core and Chromium run `node research/check_crossing.js` and `node research/check_parking.js`.
+The first two commands rebuild and check opposite coasts. The third measures all remaining eligible pairs within 300 km and independently verifies them before updating the optional file. Use `--other --verify` to recheck that file alone. The fourth command compares the surface distances in both search directions before installing them. If this optional file is missing or inconsistent, the atlas skips the breakdown. The builder checks the snapshot, roster, completeness and distance relationships. A missing or inconsistent file leaves the other pairs and earlier OpenStreetMap cautions usable. Read the [original crossing replay](crossing.md) and [beach comparison](reach.md). With matching local records, Playwright Core and Chromium run `node research/check_crossing.js` and `node research/check_parking.js`.
 
 ### Compare another drive
 

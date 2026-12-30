@@ -12,7 +12,7 @@ INNER = (-117.7,-113,28.5,33)
 SQL = """
 SELECT fid,UNION_INI,UNION_FIN,LONGITUD,geom,CIRCULA,
        CASE WHEN TIPO_VIAL IN ('Carretera','Camino') AND
-                 COALESCE(COND_PAV,'')!='Con pavimento' THEN 1 ELSE 0 END
+                 COALESCE(COND_PAV,'')!='Con pavimento' THEN 1 ELSE 0 END, COND_PAV
 FROM red_vial
 WHERE CIRCULA IN ('Un sentido','Dos sentidos') AND ESTATUS='Habilitado'
   AND CONDICION='En operación' AND COALESCE(ADMINISTRA,'')!='Particular'
@@ -35,7 +35,7 @@ def metres(a,b):
     return 12742000*asin(dist(a,b)*.5)
 
 
-def reverse(conn,pins,area=INNER,*,compact=False):
+def reverse(conn,pins,area=INNER,*,compact=False,surfaces=False):
     """Reverse each arc. Optionally collapse whole links outside endpoint neighborhoods."""
     conn.create_function("in_box",1,lambda blob:in_box(blob,area),deterministic=True)
     coords = {k:vector(*p) for k,p in pins.items()}
@@ -43,7 +43,7 @@ def reverse(conn,pins,area=INNER,*,compact=False):
     ends = defaultdict(list)
     num = vertex = 0
     written = measured = 0.
-    for fid,a,b,m,geo,traffic,unpaved in conn.execute(SQL):
+    for fid,a,b,m,geo,traffic,unpaved,pavement in conn.execute(SQL):
         points = [vector(y,x) for x,y in struct.iter_unpack("<dd",memoryview(geo)[49:])]
         n = len(points)
         lengths = [metres(p,q) for p,q in zip(points,points[1:])]
@@ -66,9 +66,20 @@ def reverse(conn,pins,area=INNER,*,compact=False):
             for idx,d in enumerate(ds):
                 if d<=3000:
                     ends[key].append((nodes[idx],d,local))
+        walked = previous = 0
         for j,km in enumerate(lengths):
             u,v = nodes[j:j+2]
             w = m*km/length
+            if surfaces:
+                # A second geometry reader, summing from the opposite end of a trip.
+                walked += km
+                at = round(1000*m*walked/length)
+                mm,previous = at-previous,at
+                weight = (mm,mm if unpaved else 0,mm if pavement=="N/A" else 0)
+                graph[v].append((u,*weight))
+                if traffic=="Dos sentidos":
+                    graph[u].append((v,*weight))
+                continue
             graph[v].append((u,w,local))
             if traffic=="Dos sentidos":
                 graph[u].append((v,w,local))

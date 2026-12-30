@@ -16,6 +16,7 @@ from approach import attach as attach_approaches
 from camp_history import refresh_notice
 from collect import now
 from crossing_layer import attach as attach_crossings
+from surface_layer import attach as attach_surfaces
 from shore_pair import attach as attach_shore_pair
 from upwind_layer import attach as attach_upwind
 from detour_layer import attach as attach_detours
@@ -138,6 +139,7 @@ def render(folder,refresh,run):
         layers["previousIssue"] = earlier
     attach_detours(layers, folder, rows)
     attach_crossings(layers, folder, rows)
+    attach_surfaces(layers, folder, rows)
     attach_upwind(layers, folder, rows, forecast)
     attach_approaches(layers, folder, rows)
     attach_shore_pair(layers, folder, rows)

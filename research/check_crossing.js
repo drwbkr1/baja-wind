@@ -49,8 +49,19 @@ async function check(browser,width){
   assert.equal(await panel.count(),1);
   assert.equal(await page.inputValue('#roadKm'),'');
   await panel.locator('summary').focus();await page.keyboard.press('Enter');
-  assert.match(await panel.innerText(),/Limiting unpaved/);
+  assert.match(await panel.innerText(),/Limiting unpaved roads to the approaches/);
   assert.match(await panel.innerText(),/INEGI/);
+  const surfaces=panel.locator('.surface-km');
+  const detail=await surfaces.innerText();
+  assert.match(detail,/1 km pin radius/);
+  assert.match(detail,/no surface listed/);
+  assert.equal(await surfaces.locator('tbody tr').count(),3);
+  const distanceRows=await page.evaluate(({key,limit})=>{
+    const all=layers.surfaces[key],start=all[0];
+    const best=all.filter(([mm])=>mm<(limit+1)*1e6).sort((a,b)=>a[1]-b[1])[0];
+    return start.flatMap((n,i)=>[n,best[i]]).map(n=>n===0?'0':n<100000?'<0.1':(n/1e6).toFixed(1));
+  },{key,limit});
+  assert.deepEqual(await surfaces.locator('td').allTextContents(),distanceRows);
   assert.match(await panel.innerText(),/OpenStreetMap/);
   assert.deepEqual(await panel.locator('td b').allTextContents(),values.map(x=>x+' km'));
   assert.deepEqual(await panel.locator('td span').allTextContents(),['Fits','Over','Fits','Over']);
@@ -85,6 +96,40 @@ async function check(browser,width){
   assert.equal(await panel.count(),1);
   await tap('.surface-test summary');
   assert.match(await panel.innerText(),/Original Daytime cutoff/);
+  assert.equal(await surfaces.innerText(),detail);
+  assert(!original.includes('surfaces'));
+  await tap('#closeTrip');
+  // Simulate an apparent reduction entirely replaced by unknown surface.
+  await page.evaluate(({key,limit,values})=>{
+    layers.surfaces[key]=[[values[0]*1e6,3e6,1e6],[limit*1e6+1,0,5e6]];
+  },{key,limit,values});
+  await tap('#tripButton');await tap('.surface-test summary');
+  assert.match(await surfaces.innerText(),/offsets the entire drop/);
+  assert.match(await surfaces.innerText(),/second test fits only after rounding/);
+  await fit();
+  await tap('#closeTrip');
+  await page.evaluate(k=>{layers.surfaces[k].pop()},key);
+  await tap('#tripButton');await tap('.surface-test summary');
+  assert.match(await surfaces.innerText(),/shortest test includes 3.0 km marked unpaved/);
+  assert.equal(await surfaces.locator('table').count(),0);
+  assert.equal(await saved(),original);
+  await tap('#closeTrip');
+  await page.evaluate(k=>{layers.crossings[k]=[0,0,0,0];layers.surfaces[k]=[[0,0,0]]},key);
+  await tap('#tripButton');await tap('.surface-test summary');
+  assert.match(await surfaces.innerText(),/same road point/);
+  assert.doesNotMatch(await panel.innerText(),/Fits|marked unpaved/);
+  await fit();await tap('#closeTrip');
+  await page.evaluate(({key,values})=>{
+    layers.crossings[key]=values;
+    layers.surfaces[key]=[[3000,4000,0]];
+  },{key,values});
+  await tap('#tripButton');await tap('.surface-test summary');
+  assert.equal(await surfaces.count(),0);
+  assert.equal(await saved(),original);
+  await page.evaluate(()=>{delete layers.surfaces});
+  await tap('#closeTrip');await tap('#tripButton');await tap('.surface-test summary');
+  assert.equal(await surfaces.count(),0);
+  assert.equal(await saved(),original);
   for(const km of [limit+1,limit]){
     await page.fill('#trialKm',String(km));await tap('#beforeDrive');
     assert.match(await page.innerText('#driveResult'),km>limit?/1 km over/:/At the limit/);

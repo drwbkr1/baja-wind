@@ -92,6 +92,14 @@
 
 49. Check the [winter fitting counts](operations.md#checking-winter-training-coverage) after the next long station refresh and both January training deadlines. Track whether 16 UTC reports at La Paz arrive on later revisions. Preserve the original station panel, hour minimum and receipt cutoffs even if fewer pairs qualify.
 
+50. On a future drive with independently confirmed entrances, compare the [mapped surface distances](surfaces.md) with the actual approach and any observed unpaved stretches. Keep the trip private and separate from the forecast replay.
+
+## 2026-12-30 UTC · Stage 93 · A shorter stretch of dirt?
+
+A five-day preview raised a practical question. Could a little more driving avoid much of the unpaved road? The [new comparison](operations.md#compare-road-surfaces) shows the total, marked unpaved and unknown kilometres side by side. In the [earlier beach replay](surfaces.md), 21 of 24 matched free-beach previews cut combined unpaved and unknown distance by at least 1 km. All three exceptions came from one drive. [Grouped counts](summary/surfaces.csv) · [Python exercise](learning.md#93-does-less-unpaved-road-mean-more-pavement).
+
+The two searches agreed on all 5,145 combinations for 250 directed pairs. Another 118 pairs lacked a nearby road vertex at one or both ends. All 6,048 current forecast previews retained the previous decisions. Wind scores, cutoff rules and saved plans are unchanged.
+
 ## 2026-12-30 UTC · Stage 92 · One hour can limit the whole station
 
 Both December training forecasts arrived before noon. The [training audit](fit_coverage.md) found 420 matches out of 432 elapsed station hours, including only three of nine at 16 UTC in La Paz. Each missing slot fell inside a received file's time span. Later revisions remain possible. [Hourly counts](summary/fit_hours.csv) · [Conditional pair counts](summary/fit_scenarios.csv) · [Python exercise](learning.md#92-can-one-missing-hour-cost-a-station).

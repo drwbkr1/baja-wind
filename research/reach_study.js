@@ -40,6 +40,8 @@ function measure({index,origin,scope,target,dates}){
     };
     return {km,move:check({}),noon:check({arrival:{...trip,hour:12}})};
   });
-  return {index,origin,scope,target,limit:test.limit,values:test.values,trials,reversal};
+  const result={index,origin,scope,target,limit:test.limit,values:test.values,trials,reversal};
+  if(layers.surfaces)result.surface=P.surfaceChoices(layers,p.home,a);
+  return result;
 }
 process.stdout.write(JSON.stringify(cases.map(measure)));

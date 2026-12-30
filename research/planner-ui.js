@@ -406,19 +406,45 @@ const tripPlanner=(()=>{
     return (across(p.home,a)?'Opposite coast · ':'')+Math.round(a.km)+' km direct · '+
       (limit===null||limit<Planner.minimumRoad(a)?'No room for a detour':'Daytime cutoff '+limit+' km by road');
   }
-  function surfaceNote(test,flag,saved,radius,direct){
+  function surfaceBreakdown(choice){
+    if(!choice)return '';
+    const {shortest,least,rounded,shortRounded}=choice;
+    if(shortest[0]===0)return '<div class="surface-km"><strong>Drive unmeasured · 1 km pin radius</strong>'+
+      '<p>Both pins match the same road point. Check the full distance and surface between entrances.</p></div>';
+    const km=n=>n===0?'0':n<100000?'&lt;0.1':(n/1e6).toFixed(1);
+    const row=(label,i)=>'<tr><th scope="row">'+label+'</th><td>'+km(shortest[i])+
+      '</td><td>'+km(least[i])+'</td></tr>';
+    const comparison=km(shortest[1])!==km(least[1]);
+    const body=comparison?
+      '<table aria-label="Road surface distances in kilometres"><thead><tr><th scope="col">km</th>'+
+      '<th scope="col">Shortest</th><th scope="col">Less unpaved</th></tr></thead><tbody>'+
+      row('Total',0)+row('Unpaved',1)+row('Unknown',2)+'</tbody></table>'+
+      (least[2]>shortest[2]&&km(least[2])!==km(shortest[2])?
+        '<p><strong>More road with unknown surface.</strong> '+
+        (least[1]+least[2]>=shortest[1]+shortest[2]?'That increase offsets the entire drop in marked unpaved km.':
+          'Some of it could also be unpaved.')+'</p>':''):
+      '<p>The shortest test includes '+km(shortest[1])+' km marked unpaved and '+km(shortest[2])+
+        ' km with no surface listed.</p>';
+    return '<div class="surface-km"><strong>Road surfaces · 1 km pin radius</strong>'+body+
+      ((comparison?rounded:shortRounded)?'<p>The '+(comparison?'second':'shortest')+
+        ' test fits only after rounding total km down.</p>':'')+
+      '<small>'+(comparison?'The second test minimizes marked unpaved km within the Daytime cutoff. ':'')+
+      'Unknown roads have no surface listed and may be unpaved.</small></div>';
+  }
+  function surfaceNote(test,flag,saved,radius,direct,choice){
     const {values,limit,primary,wider}=test;
     const beyond=Number.isInteger(values[1])&&values[1]>radius;
     const short=values.some(n=>Number.isInteger(n)&&n<Math.round(direct));
-    const heading=primary!==wider?'The result depends on where the drive starts and ends.':
+    const shared=choice?.shortest[0]===0;
+    const heading=shared?'Check both entrances · Drive unmeasured':primary!==wider?'The result depends on where the drive starts and ends.':
       primary==='over'?'Even the broader road check exceeds the cutoff.':
-      primary==='surface'?'Limiting unpaved roads puts the drive over the cutoff.':
+      primary==='surface'?'Limiting unpaved roads to the approaches puts the drive over the cutoff.':
       primary==='missing'?'Check the entrances before comparing road km.':
       primary==='partial'?'The stricter surface check has no distance.':
       flag==='crossing'?(beyond?'Check the crossing · '+values[1]+' km in the stricter road test':'Check the crossing before you leave.'):
       flag?'Check the road distance before you leave.':
-      beyond?'Road test · '+values[1]+' km with fewer unpaved roads':'Compare road surfaces';
-    const status=n=>n==='endpoint'?'No pin match':n==='disconnected'?'No link':
+      beyond?'Road test · '+values[1]+' km with unpaved roads limited':'Compare road surfaces';
+    const status=n=>shared&&n===0?'Unmeasured':n==='endpoint'?'No pin match':n==='disconnected'?'No link':
       '<b>'+n+' km</b><span class="'+(n>limit?'exceeds':'')+'">'+(n>limit?'Over':'Fits')+'</span>';
     const row=(label,i)=>'<tr><th scope="row">'+label+'</th><td>'+status(values[i])+'</td><td>'+status(values[i+1])+'</td></tr>';
     const osm={crossing:'Only the shortcut test found a connection. It allows paths and ignores one-way signs.',
@@ -431,19 +457,21 @@ const tripPlanner=(()=>{
       '<table aria-label="National road map compared with Daytime cutoff"><thead><tr><th scope="col">Pin radius</th>'+
       '<th scope="col">Unpaved allowed</th><th scope="col">Near camps only</th></tr></thead><tbody>'+
       row('1 km',0)+row('3 km',2)+'</tbody></table>'+
-      '<p>The last column limits unpaved rural roads to within 15 km of either camp. The top right test also uses the tighter pin radius.</p>'+
+      '<p>The last column allows unpaved rural roads only within 15 km of either camp.</p>'+
+      surfaceBreakdown(choice)+
       (short?'<p>Some values fall below the direct distance because the test can skip the approach at both ends. Check the full drive.</p>':
-        '<p>Each test can skip the approach inside the pin radius.</p>')+
+        '<p>The tests can skip the final approach at either end.</p>')+
       (values.some(n=>typeof n==='string')?'<p>No pin match means a nearby road point is missing. No link means the map could not connect the two ends.</p>':'')+
       '<p>Check actual entrances, access and one-way km. The tests omit turn restrictions and cannot confirm a route.</p>'+
-      '<small>Distances rounded down. Baja Wind calculations. Fuente: INEGI, Red Nacional de Caminos 2026.</small>'+
+      '<small>Whole km rounded down. Baja Wind calculations. Fuente: INEGI, Red Nacional de Caminos 2026.</small>'+
       (flag?'<small>Separate OpenStreetMap check · '+osm[flag]+'</small>':'')+'</details>';
   }
   function detourNote(p,saved=false){
     if(p.options.road)return '';
     const flag=risk(p);
     const test=roadTest(p);
-    if(test)return surfaceNote(test,flag,saved,p.options.radius,p.alternatives[0].km);
+    if(test)return surfaceNote(test,flag,saved,p.options.radius,p.alternatives[0].km,
+      Planner.surfaceChoices(layers,p.home,p.alternatives[0]));
     if(!flag)return '';
     const cutoff=(saved?'the original ':'the ')+Planner.roadLimit(p.alternatives[0])+' km cutoff';
     if(flag==='crossing'){
@@ -1323,7 +1351,7 @@ const tripPlanner=(()=>{
     })));
     const anyMap=maps.rows.some(Boolean);
     const headline=maps.bothOver?'Every drive exceeds its cutoff in both road tests.':
-      maps.over?'Every drive exceeds its cutoff with fewer unpaved roads.':'';
+      maps.over?'Every drive exceeds its cutoff when unpaved roads are limited to the approaches.':'';
     const scene=({status,km},label)=>{
       const value=status==='endpoint'?'No pin match':status==='disconnected'?'No link':
         status==='partial'?'Partial distance':km+' km · '+(status==='over'?'Over':'Fits');

@@ -256,6 +256,24 @@ const Planner = (W => {
     }
     return {limit,values,primary:outcome(0),wider:outcome(2)};
   }
+  // Read-only map evidence. Rows give total, marked unpaved and unspecified
+  // lengths in mm. Use the same whole-km test as the existing 1 km comparison.
+  function surfaceChoices(layers,home,alt){
+    const test=roadTest(layers,home,alt),km=test?.values[0];
+    if(!Number.isInteger(km)||km>test.limit)return null;
+    const rows=layers.surfaces?.[home.id+'|'+alt.id];
+    if(!Array.isArray(rows)||!rows.length)return null;
+    let length=-1,unpaved=Infinity,least;
+    for(const row of rows){
+      if(!Array.isArray(row)||row.length!==3||!row.every(n=>Number.isSafeInteger(n)&&n>=0))return null;
+      const [d,u,z]=row;
+      if(d>=1701e6||d<=length||u>=unpaved||u+z>d)return null;
+      if(Math.floor(d/1e6)<=test.limit)least=row;
+      length=d;unpaved=u;
+    }
+    if(!least||Math.floor(rows[0][0]/1e6)!==km)return null;
+    return {shortest:rows[0],least,rounded:least[0]>test.limit*1e6,shortRounded:rows[0][0]>test.limit*1e6};
+  }
   // One radius for every row. A broader endpoint match can hide a missing approach.
   function roadComparison(choices){
     const rows=choices.map(({test,minimum})=>{
@@ -1110,6 +1128,6 @@ const Planner = (W => {
     return result;
   }
   return {defaults,radii,eligible,evaluate,widen,paidBackup,issue,assess,checkGap,checkMove,destination,valid,validEntry,pin,distance,nearby,searchPoints,boundary,travel,timing,repeatDrive,
-    departure,remaining,hourBalance,departureChange,outdoorTime,setupCutoff,readableTest,roadLimit,minimumRoad,detourRisk,crossingTest,roadTest,roadComparison,roadReversal,driveEstimate,daylight,windReview,savedTrip,driveClosed,canTryDrive};
+    departure,remaining,hourBalance,departureChange,outdoorTime,setupCutoff,readableTest,roadLimit,minimumRoad,detourRisk,crossingTest,roadTest,surfaceChoices,roadComparison,roadReversal,driveEstimate,daylight,windReview,savedTrip,driveClosed,canTryDrive};
 })(typeof module!=='undefined'?require('./wind.js'):Wind);
 if(typeof module!=='undefined')module.exports=Planner;

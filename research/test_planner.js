@@ -24,6 +24,31 @@ test('opposite-coast checks separate surfaces, endpoints and missing connections
   }
 });
 
+test('unpaved comparisons preserve cutoff rounding, missing roads and directed pairs',()=>{
+  const home={id:'a',coast:'Pacific'},alt={id:'b',coast:'Gulf',gain:20,km:91};
+  const key='a|b',first=[93200000,7100000,16000000],next=[99800000,3200000,18000000],
+    last=[100300000,1300000,23900000],beyond=[101000000,0,63500000];
+  const layers={crossings:{[key]:[93,127,92,99]},surfaces:{[key]:[first,next,last,beyond]}};
+  const checked=(a=alt)=>P.surfaceChoices(layers,home,a);
+  const before=JSON.stringify(layers);
+  assert.deepEqual(checked(),{shortest:first,least:last,rounded:true,shortRounded:false});
+  assert.deepEqual(checked({...alt,gain:19.99}).least,next);
+  assert.deepEqual(checked({...alt,gain:20.1}).least,beyond);
+  assert.equal(checked({...alt,gain:19.64}),null);
+  assert.equal(P.surfaceChoices(layers,alt,{...alt,...home}),null);
+  assert.equal(before,JSON.stringify(layers));
+  for(const paths of [null,[],['endpoint'],[[93500000,-1,1]],[[93000000,12000000,82000000]],
+      [first,first],[first,[94000000,8100000,0]],[first,next,[97e6,0,0]],[next],
+      [first,[94e6,0,'?']],[first,[94e6,0,0,0]]]){
+    layers.surfaces[key]=paths;
+    assert.equal(checked(),null);
+  }
+  layers.surfaces[key]=[first];
+  assert.equal(checked({...alt,gain:19.66}).shortRounded,true);
+  delete layers.crossings;
+  assert.equal(checked(),null);
+});
+
 test('national road checks cover same coast and inland drives separately from crossings',()=>{
   const home={id:'a',coast:'Pacific'},a={id:'b',coast:'Pacific',km:65,gain:21};
   const layers={crossings:{'a|b':[81,90,79,88]},otherRoads:{'a|b':[98,130,94,127]}};

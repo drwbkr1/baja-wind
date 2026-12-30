@@ -1,0 +1,3 @@
+scope,moves,drives,issues,fits,over,endpoint,disconnected,fit_drives,fit_issues,reduced,reduced_drives,reduced_issues,more_unknown,combined_lower,rounding_loss,rounding_change
+beach,25,8,10,24,0,1,0,7,9,24,7,9,15,21,0,0
+beach_all,39,14,14,35,2,2,0,11,12,27,10,10,16,24,0,0

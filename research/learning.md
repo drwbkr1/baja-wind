@@ -2441,3 +2441,28 @@ print(days_possible(weakest) - 7 >= 20)
 You should see `16 3`, then `2`, then `False`. At 16 UTC the station needs 17 more days. That leaves room for two more gaps. A missed Monday forecast takes seven dates out of consideration at every hour.
 
 Change the station to `SANQUINTIN`. Which hour now has the fewest matches? Would losing one Monday leave room for another gap there? Check the [figure and pair comparison](fit_coverage.md) after trying it.
+
+## 93. Does less unpaved road mean more pavement?
+
+Try a made-up drive with a 90 km cutoff. Each tuple holds total kilometres, kilometres marked unpaved and kilometres with no surface listed. Pick the shortest option and then the one with the least marked unpaved road. Guess how the unknown distance changes before you run it.
+
+```python
+options = [(80, 9, 8), (84, 3, 15), (95, 1, 2)]
+limit = 90
+fits = [row for row in options if row[0] <= limit]
+
+def surface_order(row):
+    total, unpaved, unknown = row
+    return unpaved, total, unknown
+
+shortest = min(fits)
+least = min(fits, key=surface_order)
+for total, unpaved, unknown in (shortest, least):
+    print(total, unpaved, unknown, unpaved + unknown)
+```
+
+Python compares tuples from left to right. The first `min` starts with total distance. The second uses the order returned by `surface_order`, so marked unpaved distance takes priority.
+
+The 84 km option cuts marked unpaved distance by 6 km while adding 7 km of unknown surface. If all the unknown roads are unpaved, the combined distance goes from 17 to 18 km.
+
+Raise the cutoff to 95. Which option wins now? How many kilometres could be unpaved if every unknown stretch is dirt? Compare this example with the [December beach results](surfaces.md).
