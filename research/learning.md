@@ -1738,3 +1738,32 @@ assert sum(counts.values()) == len(centers)
 ```
 
 The example has three listings in two areas. The December snapshot has 73 listings in 16 areas. Area names group records geographically. The map groups them by distance on the screen. Try **Fit**, then zoom in twice. Which numbers should stay the same?
+
+## 63. How many drives would a detour change?
+
+Suppose the same beach looks promising for a three-day stay and a five-day stay. An extra 25 km could change both recommendations. How many different drives would you need to check?
+
+Run this from the project root. It uses the public [distance comparison](summary/road_margin.csv). Each row holds the counts for one set of map and travel assumptions.
+
+```python
+import csv
+
+with open("research/summary/road_margin.csv", encoding="utf8", newline="") as f:
+    rows = list(csv.DictReader(f))
+
+for row in rows:
+    if (row["network"], row["radius"], row["rounding"], row["sample"]) != (
+        "local", "1", "ceil", "all_windows"
+    ):
+        continue
+    passed = int(row["within_0"])
+    unknown = sum(int(row[k]) for k in ("endpoint", "disconnected", "missing"))
+    assert passed + int(row["over"]) + unknown == int(row["calls"])
+    changes = passed - int(row["within_25"])
+    print(row["direction"], changes, "changed picks on",
+          row["lost_drives_25"], "drives,", unknown, "unknown distances")
+```
+
+Both **either** and **south** lose two picks. They cover two drives for either direction and one drive for southbound travel. The same drive can still qualify for other dates.
+
+Now change `"local"` to `"paved"`. Four either-way picks have no usable endpoint under that rule. Why would subtracting `within_25` from `calls` make the detour seem more important than it was? [Check the explanation](road_margin.md#why-the-distance-source-matters).

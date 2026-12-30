@@ -57,6 +57,8 @@ async function check(browser,width,all){
           require(text.includes(a.name)&&text.includes(fees[a.fee][0]),'Wrong leading camp or fee');
           const alert=sites.find(s=>s.id===a.id).access_alert||'';
           require((btn.querySelector('.area-warning')?.textContent||'')===alert,'Incorrect access alert');
+          const report=a.misses.length?'':layers.roadNotes?.[home.id+'|'+a.id]?.title||'';
+          require((btn.querySelector('.road-label')?.textContent||'')===report,'Incorrect road report');
           require(text.includes(a.coast)&&text.includes('direct'),'Missing geography');
           require(!!btn.querySelector('.crossing')===crossing,'Wrong coast warning');
           require(text.includes('Wind gain')===!a.misses.length,'Unexpected advice');

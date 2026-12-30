@@ -30,6 +30,8 @@
 !/research/check_offers.js
 !/research/check_fees.js
 !/research/gulf_study.js
+!/research/road_margin.js
+!/research/check_road_notes.js
 !/research/warning_study.js
 !/research/delay_study.js
 !/research/lead_study.js

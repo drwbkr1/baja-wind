@@ -15,6 +15,7 @@ from approach import attach as attach_approaches
 from detour_layer import attach as attach_detours
 from evaluate import distance
 from outlook import atomic_write, outlook
+from road_notes import attach as attach_road_notes
 from station_context import overlay
 
 DATA = Path(__file__).resolve().parents[1] / "data"
@@ -109,6 +110,7 @@ def build(folder=ROOT, refresh=False):
     layers = read_layers(folder)
     attach_detours(layers, folder, rows)
     attach_approaches(layers, folder, rows)
+    attach_road_notes(layers, folder, rows)
     template = template.replace("__LAYERS__", json.dumps(layers, ensure_ascii=False,
                                 separators=(",", ":")).replace("<", "\\u003c"))
     page = template.replace("__CATALOG__",json.dumps(payload,ensure_ascii=False).replace("<","\\u003c"))

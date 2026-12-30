@@ -303,6 +303,12 @@ A saved plan retains the alert and evidence available when issued. A new, change
 
 ### Check the road distance
 
+Set **Current camp** and expand the camp you are considering. A dated road report appears when the two endpoints match a reviewed pair. Open it for the note, source links and the date the sources were last checked. You can read it offline even when the forecast favors staying. Opening a source requires a connection. Confirm the actual route and conditions locally. A report can be out of date, and a drive without one may never have been reviewed.
+
+The same reports appear beside the relevant drive in **Review & save** and when checking an active saved move. They supply no route, distance or automatic veto. Changing a saved endpoint's location removes its old report from view. The notes stay out of saved plans and exports.
+
+For a private build, the optional `data/sites/road-notes.json` contains a list of reports with `title`, `note`, `reported` and `checked` dates (YYYY-MM-DD), `sources` (one to four HTTPS URLs) and `ends`. Each of the two endpoint groups in `ends` contains one or more `[id, latitude, longitude]` entries matching the roster exactly. Only cross-group pairs are covered, in both directions. A changed pin, duplicate pair or malformed record disables the reports for that build. Review the [validator](road_notes.py) before adding records. Keep the file private.
+
 When wind favors a move, look for **Detour risk**, **Map checks disagree** or **Check the crossing** beside the home preview. In **Review & save**, expand the caution below **One-way road km**. A detour risk means even the optimistic test is over the cutoff. Disagreement means the stricter test goes over but the optimistic one fits. Each alternative has its own check. A saved move with no estimate can show the comparison against its original cutoff under **Still worth the drive?**
 
 **Check the crossing** applies to a Gulf–Pacific move when only the optimistic shortcut check found a link and that length fits the cutoff. The stricter check may miss a real road. Enter the actual one-way distance between entrances to test this drive. A detour warning still takes precedence if the optimistic length already exceeds the cutoff. The [national network comparison](rnc.md) is a separate experiment. It supplies no distance to the planner.
@@ -314,6 +320,8 @@ Both [map checks](shortcuts.md) are approximate. The optimistic one permits impo
 The search radius and initial ranking use straight-line distances. When wind favors a move, **Daytime score cutoff** shows the longest whole-kilometre drive that still meets the Daytime gain requirement. For example, a 20-point gain with no backtracking covers 100 km. At 101 km the planner favors staying. The cutoff uses the unrounded scores. It says nothing about whether a road exists or how long the drive will take.
 
 When a new move has no road estimate, the verdict shows the direct distance, the Daytime cutoff and whether the camps are on opposite coasts. Use **One-way road km** to enter an estimate in whole kilometres or leave it blank to keep the direct distance. The minimum entry is the rounded distance between the pins, at least 1 km. The penalty uses the larger of the entry and the unrounded direct distance. A trip can pass the distance test and still leave too few comfortable hours after setup.
+
+For a 100 km cutoff, an estimate of 95 km leaves **5 km to spare**. At 100 km the drive still passes. At 101 km the extra kilometre costs the move. Try a longer distance under **Check before leaving** to see the effect without editing your saved plan. The [road comparison](road_margin.md) shows why the last few kilometres can matter.
 
 Choose **Rule out this drive** to stay even if the distance is unknown. Neither a long drive nor ruling it out triggers a switch to a third camp. The departure rows use the same road details to compare dates.
 

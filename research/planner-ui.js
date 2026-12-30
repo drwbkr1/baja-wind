@@ -10,6 +10,30 @@ const tripPlanner=(()=>{
   const clock=h=>(h%12||12)+(h<12?' AM':' PM');
   const risk=(p,a=p.alternatives[0])=>Planner.detourRisk(layers.detours,p.home.id,a,p.home.coast);
   const riskLabel={over:'Detour risk',split:'Map checks disagree',crossing:'Check the crossing'};
+  // Reports describe this atlas's reviewed pins. Never attach one to a changed saved endpoint.
+  const currentReport=(from,to)=>from&&to&&layers.roadNotes?.[from.id+'|'+to.id];
+  function reportFor(p,a=p.alternatives[0]){
+    const r=currentReport(p.home,a);
+    return r&&[p.home,a].every(s=>byId(s.id)&&Planner.pin(byId(s.id))===s.pin)?r:null;
+  }
+  function reportDetails(r,from){
+    if(!r)return '';
+    const links=r.sources.map(url=>link(url,new URL(url).hostname.replace(/^www\./,''))).join(' · ');
+    const date=day=>new Date(day+'T00:00:00Z').toLocaleDateString('en-US',
+      {timeZone:'UTC',month:'short',day:'numeric',year:'numeric'});
+    return '<details class="road-report"><summary>'+esc(r.title)+' · '+date(r.reported)+' report</summary>'+
+      (from?'<strong>From '+esc(from.name)+'</strong>':'')+
+      '<p>'+esc(r.note)+'</p><small>Sources checked '+date(r.checked)+' · '+links+'</small></details>';
+  }
+  function roadReport(p){
+    if(layers.roadNotes===null)return '<small>Road reports unavailable. Check conditions locally.</small>';
+    return reportDetails(reportFor(p));
+  }
+  const fromHome=(from,to)=>reportDetails(currentReport(from,to),from);
+  function reportLabel(p,a){
+    const r=reportFor(p,a);
+    return r?'<span class="road-label">'+esc(r.title)+'</span>':'';
+  }
   const across=(home,a)=>[home.coast,a.coast].sort().join('/')==='Gulf/Pacific';
   // The search and the drive comparison can pick different representatives of one forecast.
   const sharedDrive=p=>p.kind==='move'&&p.alternatives[0].cell&&p.alternatives.slice(1).find(a=>
@@ -166,7 +190,7 @@ const tripPlanner=(()=>{
       (hidden?' · Hidden by filters':'')+
       (caution?' · '+riskLabel[caution]+' · Check road km':
        shared?(rank?' · Shares forecast with pick '+rank:' · Shared forecast')+' · Compare access':
-       p.kind==='move'?' · Check drive and access':noComfort(p)?' · No calm daytime hours at 80+':''));
+       p.kind==='move'?' · '+(reportFor(p)?.title||'Check drive and access'):noComfort(p)?' · No calm daytime hours at 80+':''));
     if(last){
       extra.hidden=false;
       extra.querySelector('span').textContent='from '+home.name+' · '+title+' · '+note;
@@ -239,7 +263,7 @@ const tripPlanner=(()=>{
     status.textContent=(assessment.state==='held'?
       (savedTrip.closed?'Travel window passed · ':p.kind==='move'?
         feeNotice(target)+(p.options.wait?'At '+p.home.name+' through '+p.dates[Planner.departure(p)-1].split(',')[0]:'From '+p.home.name)+' · '+
-        (caution?riskLabel[caution]+' · ':'')+
+        (caution?riskLabel[caution]+' · ':reportFor(p)?reportFor(p).title+' · ':'')+
         (cutoff?'Original setup cutoff '+clock(cutoff)+' on '+leaveDay(p).split(',')[0]+' at destination · Check before leaving · ':
         p.options.arrival?'Set up by '+clock(p.options.arrival.hour)+' · ':'Check drive and access · '):
         (noComfort(p)?'No daytime hours at 80+ on the compared dates. ':'')+(p.alternatives.length?'':'No comparable alternative · '))+
@@ -322,10 +346,13 @@ const tripPlanner=(()=>{
       '<p>'+esc(e.overnight_evidence)+'</p><p>'+esc(e.fee_detail)+'</p>'+
       '<p>Sources checked '+esc(e.checked_on)+' · '+links.join(' · ')+'</p></details></div>';
   }
-  function limitText(alt,limit){
+  const marginText=(limit,km)=>limit===km?'At the limit. No room for a longer drive.':
+    km>limit?(km-limit)+' km over the limit.':(limit-km)+' km to spare.';
+  function limitText(alt,limit,km){
     return limit===null?'Daytime falls short even at the direct distance.':
       limit<Planner.minimumRoad(alt)?'No room for a detour.':
-      'Daytime score cutoff · '+limit+' km'+(alt.backtrack?' with backtracking':'')+'.';
+      'Daytime score cutoff · '+limit+' km'+(alt.backtrack?' with backtracking':'')+'.'+
+      (km?' '+marginText(limit,km):'');
   }
   function roadSummary(p){
     const a=p.alternatives[0],limit=Planner.roadLimit(a);
@@ -359,8 +386,8 @@ const tripPlanner=(()=>{
       '<label for="settledBy">Set up by · '+short(leaveDay(p))+
       '<select id="settledBy" aria-describedby="setupHint"><option value="">Unknown</option>'+setupTimes()+'</select></label></div>'+
       '<small id="setupHint">Use the first full hour free at the destination, local time.</small>'+
-      '<div id="roadNote"></div><p id="roadError" role="alert" hidden></p>'+
-      accessCheck(p.alternatives[0])+
+      '<div id="roadNote" role="status"></div><p id="roadError" role="alert" hidden></p>'+
+      roadReport(p)+accessCheck(p.alternatives[0])+
       '<label class="skip-drive"><input type="checkbox" id="skipDrive">Rule out this drive</label></div>';
   }
   function savedRoad(p){
@@ -368,7 +395,7 @@ const tripPlanner=(()=>{
     if(!road)return '';
     return '<div class="travel road-box'+(alt.misses.some(k=>k==='road'||k==='blocked')?' veto':'')+'">'+
       '<strong>'+(road.blocked?'Drive ruled out · ':'')+(road.km===null?'Road distance unknown':road.km+' km by road · your estimate')+
-      '</strong><p>'+limitText(alt,Planner.roadLimit(alt))+'</p></div>';
+      '</strong><p>'+limitText(alt,Planner.roadLimit(alt),road.blocked?null:road.km)+'</p></div>';
   }
   function savedTravel(p){
     const best=p.alternatives[0], by=p.options.arrival?.hour;
@@ -554,6 +581,7 @@ const tripPlanner=(()=>{
         '<span>'+esc(fee(a))+' · '+direct+' direct · '+esc(coast)+
         (opposite?' <strong class="crossing">(opposite coast)</strong>':'')+'</span>'+
         '<span class="offer-status">'+status+'</span>'+
+        (check?reportLabel(p,a):'')+
         (a.evidence?.access_alert?'<span class="area-warning">'+esc(a.evidence.access_alert)+'</span>':'')+
         '</span></button>';
     };
@@ -749,9 +777,9 @@ const tripPlanner=(()=>{
     return (trial?'<div class="kicker">Trial · '+(trial.same?'Same forecast':'Updated forecast')+'</div>':'')+
       '<div class="drive-title'+(shortfall||r.review?' caution':'')+'">'+title+'</div>'+
       '<p>'+esc(why)+'</p>'+effects+'<strong>'+esc(p.home.name)+' → '+esc(p.alternatives[0].name)+'</strong>'+
-      (trial?'<small>'+(trial.same?'Original':'Updated')+' · '+limitText(p.alternatives[0],r.roadLimit)+'</small>':
+      (trial?'<small>'+(trial.same?'Original':'Updated')+' · '+limitText(p.alternatives[0],r.roadLimit,trial.km)+'</small>':
        p.options.road?'<small>Saved drive · '+p.options.road.km+' km by road. '+
-        (partial?'Distance test unavailable today.':limitText(p.alternatives[0],r.roadLimit))+'</small>':'')+
+        (partial?'Distance test unavailable today.':limitText(p.alternatives[0],r.roadLimit,p.options.road.km))+'</small>':'')+
       '<small>'+span(p)+' · '+esc(timing)+(p.options.wait?' Excludes dates before departure.':'')+'</small>'+
       '<table aria-label="Comfortable daytime hours after travel"><thead><tr><th>'+(partial?'Hours left':'Hours at 80+')+
       '</th><th>Saved</th><th>'+(trial?'Trial':'Latest')+'</th></tr></thead><tbody>'+
@@ -870,7 +898,8 @@ const tripPlanner=(()=>{
       '<div class="kicker">ORIGINAL COMPARISON</div>'+verdict(p);
     display(warning?'Review your plan':'Your saved plan',
       '<div class="'+(warning?'trip-msg':'trip-reason')+'">'+esc(message)+alert+recovery+'</div>'+
-      changedCamps(p,assessment.changes)+(reference?record(p,checked):'')+driveCheck(p)+original+
+      changedCamps(p,assessment.changes)+(reference?record(p,checked):'')+
+      (p.kind==='move'&&!savedTrip.closed?roadReport(p):'')+driveCheck(p)+original+
       '<p>'+(assessment.state==='due'?'Review was due':'Review')+' at 5 PM on '+esc(p.dates.at(-1))+
         ' at the planned camp. A change in the daily rankings won’t replace this decision.</p>'+
       '<div class="trip-actions">'+(byId(p.target)?'<button id="showTarget">View planned camp</button>':'')+
@@ -984,6 +1013,7 @@ const tripPlanner=(()=>{
       const note=shared&&choices.length>2?'Shares a forecast with another drive':
         a.precision==='area'?'Area pin':'Site pin';
       const label=[esc(fee(a)),across(initial.home,a)?'Opposite coast':'',note,
+        reportLabel(initial,a),
         a.evidence?.access_alert?'<span class="area-warning">'+esc(a.evidence.access_alert)+'</span>':''].filter(Boolean).join(' · ');
       const open=index?'<button type="button" class="drive-row" data-drive="'+esc(a.id)+'">':'<div class="drive-row selected">';
       return open+'<span class="drive-name">'+(index?'':'<small>Selected</small>')+esc(a.name)+'</span>'+
@@ -1117,7 +1147,7 @@ const tripPlanner=(()=>{
       const blocked=$('skipDrive').checked;
       const note=blocked?'Drive ruled out.':!value||error?roadSummary(initial):
         Number(value)>limit?(Number(value)-limit)+' km over the '+limit+' km cutoff.':
-        'Distance passes · Daytime cutoff '+limit+' km';
+        'Distance passes · Daytime cutoff '+limit+' km. '+marginText(limit,Number(value));
       $('roadNote').innerHTML=esc(note)+(!error&&!blocked&&!value?detourNote(initial):'');
       if(error){
         $('tripChoice').innerHTML=choice(initial,true);
@@ -1250,5 +1280,5 @@ const tripPlanner=(()=>{
       delete result.dataset.firstHour;
     }
   }
-  return {edit,refresh,checkTravelClock,showHome};
+  return {edit,refresh,checkTravelClock,showHome,fromHome};
 })();

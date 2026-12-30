@@ -327,12 +327,12 @@ button.from-here{padding:4px 8px;color:#116458;background:#edf4ee;margin:6px 0 0
 #tripContent :is(.travel,.camp-notes) p{font-size:13px;margin:4px 0 0}
 .trip-caution{color:#714016;font-size:13px;font-weight:600}
 .camp-notes,.access-update{font-size:13px;line-height:1.45;margin:10px 0;padding:10px 12px;overflow-wrap:anywhere;background:#f3f6ef;border-radius:10px}
-.area-warning{font-weight:600;color:#794416}
-.access-check,.access-alert{margin:8px 0;border-radius:7px;padding:8px 10px;background:#fff3df;
+.area-warning,.road-label{font-weight:600;color:#794416}
+.access-check,.road-report,.access-alert{margin:8px 0;border-radius:7px;padding:8px 10px;background:#fff3df;
  color:#75370d;font-size:13px;line-height:1.45;overflow-wrap:anywhere}
-#tripContent .access-check{border:1px solid #eed1a6}
-#tripContent .access-check summary{color:inherit;padding:3px 0}
-#tripContent .access-check[open] summary{margin-bottom:6px}
+#tripContent .access-check,.road-report{border:1px solid #eed1a6}
+#tripContent .access-check summary,.road-report summary{color:inherit;padding:3px 0;cursor:pointer;font-weight:650}
+#tripContent .access-check[open] summary,.road-report[open] summary{margin-bottom:6px}
 .access-alert{display:block;text-align:left;font-weight:650}
 button.access-alert{width:100%;border-color:#eed1a6}
 .access-alert span{text-decoration:underline;margin-left:4px}
@@ -1281,6 +1281,7 @@ function expand(s){
      (!outsideWindow&&i+1>=day&&i+1<day+pickLength?'included':'')+'">'+d.weekday+'<br>'+d.day+'</button>').join('')+
      line('Daytime','daytime',d=>d.comfort.daytime)+line('General','general',d=>d.comfort.general)+
      line('Wind mph','mean',d=>d.mean)+line('Gust mph','peak',d=>d.peak)+'</div>':'<p>No outlook saved for this camp.</p>')+
+   tripPlanner.fromHome(home,s)+
    (s.access_alert?'<button class="access-alert" id="quickAccess">'+esc(s.access_alert)+' <span>Access notes</span></button>':'')+
    '<div class="quick-actions">'+(Planner.eligible(s)?'<button id="setCurrent">'+(s===home?'Clear current camp':'Set current camp')+'</button>'+
      (s===center?'':'<button id="findNearby">Search nearby</button>'):'')+

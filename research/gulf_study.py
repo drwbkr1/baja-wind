@@ -128,12 +128,16 @@ def summarize(rows, old, by_id, cells):
                                **counts(subset,case,previous,by_id,cells))
 
 
-def report(archive=False):
-    source = inputs()
+def replay(source):
     out = subprocess.run(["node","gulf_study.js"],cwd=HERE,check=True,input=json.dumps(source).encode(),
                          stdout=subprocess.PIPE,timeout=120)
     rows = json.loads(out.stdout)
     result = table(list(summarize(rows,*check(rows,**source))))
+    return result,rows
+
+
+def report(archive=False):
+    result,rows = replay(inputs())
     if archive:
         save(REVIEW,dict(design=DESIGN,before=OLD,after=NEW,rows=rows))
     return result

@@ -46,6 +46,16 @@
 
 26. Recheck [dive listings and resupply stops](places.md) when business records change. Prioritize conflicting addresses, smaller coastal communities and independent confirmation of operators missing from directories.
 
+27. Prioritize verified entrances and one-way distances on the two [drives sensitive to 25 extra km](road_margin.md). Record when a road condition was observed separately from when the source was reviewed. Test the measured distances and actual setup times on new forecast issues before changing the travel rule.
+
+## 2026-12-30 UTC · Stage 63 · Room for a detour
+
+The [road check](operations.md#check-the-road-distance) shows a dated report for a reviewed pair, including when a camper expands a destination without a wind recommendation. A one-way estimate now shows the remaining distance to the Daytime cutoff. Reports never enter a saved decision. The archived issue let us exercise both reported and unreported moves when the current forecast lacked that combination.
+
+In the [northern Gulf replay](road_margin.md), 10 extra kilometres kept all 21 either-way picks. Adding 25 km changed two picks on different drives. With a southbound preference, two changes came from one drive. A wider free approach allowance erased both either-way changes. Retain manual distance entry. The [Python exercise](learning.md#63-how-many-drives-would-a-detour-change) separates distinct drives, dates and missing road estimates.
+
+Reproduced 54 national road scenarios in reverse and checked 2,424 planner trials. Exercised reports on 18 directed pairs offline at four screen widths, including changed pins, saved decisions and cutoff checks. The road comparison used one archived forecast. The winter study remains separate.
+
 ## 2026-12-30 UTC · Stage 62 · Where can we stop?
 
 Added independent [town and dive layers](operations.md#resupply-towns-and-dive-centers) to the overview and local road maps. The private snapshot includes 63 selected locality footprints and 73 dive listings. Users can look up a name without selecting a new camp. The [Python lesson](learning.md#62-how-many-places-does-a-marker-represent) distinguishes listings, areas and groups at a particular zoom.

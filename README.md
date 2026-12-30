@@ -6,6 +6,8 @@ The offline atlas compares Daytime and General comfort, accounts for driving and
 
 [Plan a stay](research/operations.md#stable-relocation-plans) · [Check a forecast](research/operations.md#checking-a-saved-forecast) · [Explore the evidence](research/feasibility.md) · [Learn with Python](research/learning.md)
 
+**Stage 63 · How much longer could the drive be?** Set your current camp and expand another camp to see any [dated road report](research/operations.md#check-the-road-distance) for that drive. Enter a one-way estimate to see how many kilometres you have to spare. In [one forecast replay](research/road_margin.md), 25 extra kilometres changed two of 21 wind picks to stays. [Count the affected drives in Python](research/learning.md#63-how-many-drives-would-a-detour-change).
+
 **Stage 62 · Resupply towns and dive centers**. The [offline map](research/operations.md#resupply-towns-and-dive-centers) has two optional layers. Hover or tap for a town name, open a group of dive centers or find one by name. Read the [coverage notes](research/places.md) or [count places in Python](research/learning.md#62-how-many-places-does-a-marker-represent).
 
 **Stage 61 · Which beaches are in the comparison?** New trip previews follow the fee filter you choose. The default still checks free camps. Two more paid beach options are available on the northern Gulf. In a [paired replay](research/gulf.md), correcting the filter gave five starts a first comparison. The two additions changed four stays into wind picks across 630 overlapping searches. [Separate the effects in Python](research/learning.md#61-did-the-filter-or-the-camp-list-change-the-decision).
