@@ -860,6 +860,10 @@ const tripPlanner=(()=>{
   function showRemaining(p,r){
     const box=$('driveResult'),times=r.setups;
     const saved=p.options.arrival?.hour;
+    const zone=byId(p.home.id).state,received=Wind.local(outlook.fetched,zone);
+    const minutes=new Date(outlook.fetched).toISOString().slice(14,16);
+    const receipt=received.month+' '+received.day+' at '+clock(received.hour).replace(' ',':'+minutes+' ')+
+      ' '+zone;
     const time=h=>h===12?'Noon':h===17?'5 PM or later':clock(h);
     const select=times.length>1?'<label class="ready-time">Set up by · Destination time'+
       '<select id="readyTime" aria-controls="hoursLeft">'+
@@ -869,10 +873,9 @@ const tripPlanner=(()=>{
       '<small>No full daytime hours left at the destination on '+short(leaveDay(p))+'.</small>';
     box.innerHTML='<small class="hours-only">Hours only · No distance or full-day test</small>'+
       select+'<div id="hoursLeft"></div>'+
-      '<details><summary>Compare forecasts</summary><div id="remainingTable"></div>'+
-      '<small>Only whole hours ahead scoring 80+ count. '+
-      (times.length>1?'Both forecasts use the same setup time. ':'')+
-        'IFS '+utc(r.init)+' · Saved plan unchanged.</small></details><div id="remainingOutdoors"></div>';
+      '<details><summary>Compare forecasts</summary><div id="gainChange"></div><div id="remainingTable"></div>'+
+      '<small>Only whole hours ahead scoring 80+ count. Saved plan unchanged.<br>'+
+      'IFS '+utc(r.init)+' · <span class="receipt">Received '+esc(receipt)+'</span></small></details><div id="remainingOutdoors"></div>';
     const input=$('readyTime');
     const range=(lo,hi)=>lo===hi?lo+' h':lo+' to '+hi+' h';
     const unit=n=>n===1?'hour':'hours';
@@ -881,6 +884,19 @@ const tripPlanner=(()=>{
     const setupBy=key=>times.filter(t=>t[key]-(key==='saved'?r.original:r.current).stay>=r.required).at(-1)?.hour;
     const label=h=>h?time(h):'Falls short';
     const row=(name,a,b)=>'<tr><th scope="row">'+name+'</th><td>'+a+'</td><td>'+b+'</td></tr>';
+    function whyChanged(shift){
+      if(!shift)return '';
+      const {elapsed,min,max,rows}=shift;
+      const delta=n=>n>0?'+'+n:n<0?'−'+(-n):'0';
+      const wind=(min===max?delta(min):delta(min)+' to '+delta(max))+' h';
+      const when=rows.length===1?'The original gain for this setup was '+delta(rows[0].initial)+' h.':
+        min===max?'The effect is the same at every remaining setup time.':'Choose a setup time for the exact change.';
+      const lost=elapsed?' '+(elapsed===1?'One comfortable hour for staying is':
+        elapsed+' comfortable hours for staying are')+' now past or underway.':'';
+      return '<b>How the gain changed</b><div class="gain-factors">'+
+        '<span>Time passed <b>'+delta(elapsed)+' h</b></span><span>Wind update <b>'+wind+'</b></span></div>'+
+        '<small>'+when+lost+'</small>';
+    }
     function update(){
       const choice=input?times.find(t=>t.hour===Number(input.value)):times[0];
       const extra=$('remainingOutdoors'),opened=extra.querySelector('details')?.open;
@@ -903,6 +919,7 @@ const tripPlanner=(()=>{
         'No remaining setup time gives you '+minimum+'.';
       $('hoursLeft').innerHTML='<div class="drive-title'+(enough?'':' caution')+'">'+title+'</div>'+
         '<p>Stay '+b.stay+' h · Move '+b.move+'</p><p>'+note+'</p>';
+      $('gainChange').innerHTML=whyChanged(Planner.departureChange(p,r,choice?.hour));
       $('remainingTable').innerHTML='<table aria-label="Comfortable hours still ahead"><thead><tr>'+
         '<th>Hours left</th><th>Saved</th><th>Latest</th></tr></thead><tbody>'+
         row('Stay',a.stay+' h',b.stay+' h')+row('Move',a.move,b.move)+

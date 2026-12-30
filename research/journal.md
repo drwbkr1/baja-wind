@@ -88,7 +88,15 @@
 
 47. Test the private wind log on the travel device. Sample at consistent local times on both calm and windy days. Record shelter at the occupied spot. Keep subjective comfort separate from any instrument readings, road time or alternative camps that were never visited.
 
-48. Compare the remaining overnight forecast with the morning forecast available at the time of a planned departure. Check how often a new forecast arrives in time for that decision. Separate changes in forecast wind from changes in which hours remain. Use archived receipts and simulated decision times, keeping private travel history out of the comparison.
+48. Follow the [morning replay](morning.md) by checking the interval from the last successful forecast download to publication of a usable local atlas. Look for actual build completion evidence, including failures. Keep an unknown publication time separate from a failed refresh and from opening the file on another device. Preserve the original forecast receipts.
+
+## 2026-12-30 UTC · Stage 89 · The morning drive
+
+The [departure check](operations.md#why-the-gain-changed) separates the effect of removing earlier hours from the effect of a new forecast, holding the setup hour fixed. With setup unknown it checks all feasible times. The [December replay](morning.md) found one comparison where dropping an hour at the start raised the gain by one and updated wind lowered it by one. No tested gain crossed the five-hour minimum.
+
+At 8 AM the archive supported five of nine free moves and nine of fifteen all-fee moves. A single December 22 file supplied the additional comparisons at 10:30 AM. In the south its receipt preceded the cutoff by 30 seconds. This cannot establish availability on the travel device or justify waiting to leave. The scopes overlap. No observations or winter outcomes entered the replay.
+
+The [browser check](check_departure.js) covers canceling effects, unknown setup, expiration, conflicting forecasts and warnings. The December 30 12 UTC issue reproduced all 6,048 Stage 88 plans, including 566 moves. [Python exercise](learning.md#89-why-did-the-gain-stay-the-same).
 
 ## 2026-12-30 UTC · Stage 88 · Wind before saved checks
 

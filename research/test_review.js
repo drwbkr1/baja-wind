@@ -732,6 +732,50 @@ test('the saved column also drops elapsed comfortable time at the origin',()=>{
   assert.equal(result.originalSetupBy,13);
   assert.equal(result.setupBy,13);
   assert.equal(P.setupCutoff(entry.plan),11);
+  const shift=P.departureChange(entry.plan,result,12);
+  assert.deepEqual(shift,{elapsed:1,min:0,max:0,rows:[
+    {hour:12,initial:2,remaining:3,updated:3,revision:0}
+  ]});
+});
+
+test('a revision can exactly cancel elapsed time and vary between identical endpoint effects',()=>{
+  const first=base+29*HOUR;
+  const pattern=(hours,other)=>t=>hours.includes((t-first)/HOUR)?7:other;
+  const original={a:pattern([0,3],18),b:pattern([0,1,2,3,5,6,7],10)};
+  const next={a:pattern([3,4],18),b:pattern([0,1,2,4,5,6,7],10)};
+  const entry=early({},camps,original),copy=structuredClone(entry);
+  const now=first+HOUR*1.5;
+  const result=P.checkMove(entry,camps,build(2,now,next),now);
+  const at=h=>P.departureChange(entry.plan,result,h);
+  assert.equal(result.state,'remaining');
+  assert.deepEqual(at(12).rows,[{hour:12,initial:2,remaining:3,updated:2,revision:-1}]);
+  const all=at();
+  assert.equal(all.elapsed,1);
+  assert.deepEqual([all.min,all.max],[-1,0]);
+  assert.equal(at(11).min,-1);
+  assert.equal(at(13).min,0);
+  assert.equal(at(17).min,-1);
+  assert.equal(at(10),null);
+  for(const x of [null,{state:'full'},{...result,review:true},{...result,init:entry.plan.init},
+    {...result,first:[9,9]},{...result,setups:[{hour:12,saved:0,latest:3}]}])
+    assert.equal(P.departureChange(entry.plan,x,12),null);
+  assert.deepEqual(entry,copy);
+});
+
+test('both clocks, the selected setup and only the destination dates determine the effect',()=>{
+  const sites=camps.map(s=>s.id==='b'?{...s,state:'BCS'}:s);
+  const first=Date.parse('2027-01-02T17:00Z');
+  const wind={a:t=>t<=first+HOUR?7:15,b:5};
+  const entry=early({wait:true,days:5},sites,wind);
+  for(const [now,elapsed] of [[first,0],[first+1,1],[first+HOUR,1],[first+HOUR+1,2]]){
+    const current=build(3,now,{a:15,b:5},undefined,sites);
+    const r=P.checkMove(entry,sites,current,now);
+    assert.equal(r.state,'remaining');
+    const change=P.departureChange(entry.plan,r,12);
+    assert.equal(change.elapsed,elapsed);
+    assert.deepEqual(change.rows,[{hour:12,initial:27,remaining:27+elapsed,updated:29,revision:2-elapsed}]);
+    assert.equal(P.departureChange(entry.plan,r).rows[0].hour,10+elapsed);
+  }
 });
 
 test('waiting excludes the shared day and preserves a fixed two-day trip',()=>{

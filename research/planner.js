@@ -138,6 +138,29 @@ const Planner = (W => {
     }
     return {rows,stay,low,high,lateLead,earlyLead};
   }
+  // Compare each still possible setup with itself. A later estimate cannot
+  // masquerade as a change in wind. Only the stay side can lose earlier
+  // samples here, since setup is at or after the first whole destination hour.
+  function departureChange(p,check,hour){
+    if(p.kind!=='move'||check?.state!=='remaining'||check.review||!(check.init>p.init)||
+       !check.setups?.length||!validSlots(p.home.firstComfort))return null;
+    const elapsed=p.home.firstComfort.filter(h=>h<check.first[0]).length;
+    const values=hour===undefined?check.setups:check.setups.filter(t=>t.hour===hour);
+    if(!values.length)return null;
+    const rows=[];
+    for(const t of values){
+      const full=hourBalance(p,t.hour);
+      if(!full||t.hour<check.first[1]||full.stay-elapsed!==check.original.stay||full.high!==t.saved)
+        return null;
+      const initial=full.high-full.stay;
+      const remaining=t.saved-check.original.stay;
+      const updated=t.latest-check.current.stay;
+      rows.push({hour:t.hour,initial,remaining,updated,revision:updated-remaining});
+    }
+    // Across setup choices the largest change can occur between the endpoints.
+    const changes=rows.map(r=>r.revision);
+    return {elapsed,min:Math.min(...changes),max:Math.max(...changes),rows};
+  }
   // Compare local days independently. A later start can make a different
   // stretch the longest, so always remove travel and elapsed hours first.
   function outdoorTime(p,hour=p.options.arrival?.hour,check){
@@ -1087,6 +1110,6 @@ const Planner = (W => {
     return result;
   }
   return {defaults,radii,eligible,evaluate,widen,paidBackup,issue,assess,checkGap,checkMove,destination,valid,validEntry,pin,distance,nearby,searchPoints,boundary,travel,timing,repeatDrive,
-    departure,remaining,hourBalance,outdoorTime,setupCutoff,readableTest,roadLimit,minimumRoad,detourRisk,crossingTest,roadTest,roadComparison,roadReversal,driveEstimate,daylight,windReview,savedTrip,driveClosed,canTryDrive};
+    departure,remaining,hourBalance,departureChange,outdoorTime,setupCutoff,readableTest,roadLimit,minimumRoad,detourRisk,crossingTest,roadTest,roadComparison,roadReversal,driveEstimate,daylight,windReview,savedTrip,driveClosed,canTryDrive};
 })(typeof module!=='undefined'?require('./wind.js'):Wind);
 if(typeof module!=='undefined')module.exports=Planner;

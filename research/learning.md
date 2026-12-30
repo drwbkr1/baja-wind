@@ -2339,3 +2339,29 @@ The five daytime samples give `None`. With the 5 PM forecast included, the answe
 Try rounding the scores before the comparison. What happens to 79.9? Change the 3 PM score from 80 to 79 and run the original function again. Which hour starts the first pair now?
 
 The [December replay](early_wind.md) checks 21 consecutive samples. In a real forecast, check the UTC timestamps before treating neighboring values as consecutive hours. A missing sample or repeated local hour can otherwise mislead you.
+
+## 89. Why did the gain stay the same?
+
+The night before a drive, you expect seven more comfortable hours if you move. At 10:30 AM the screen still says seven. Could the new forecast have made staying more attractive?
+
+Use the same noon setup in each row. Each pair gives the comfortable hours for staying first and moving second. Before running the code, predict which change comes from the clock.
+
+```python
+def gain(stay, move):
+    return move - stay
+
+evening = gain(7, 14)
+still_ahead = gain(6, 14)
+morning = gain(7, 14)
+
+time_passed = still_ahead - evening
+wind_update = morning - still_ahead
+print(time_passed, wind_update)
+assert evening + time_passed + wind_update == morning
+```
+
+You should get `1 -1`. One hour you could have spent at the starting camp is past or underway. The gain goes up by one. The new forecast then gives staying another comfortable hour in the remaining window. The gain drops by one.
+
+Try changing only the last pair to `gain(9, 14)`. How much of the change comes from wind? What would you miss by comparing only the first and last rows?
+
+The [December drive example](morning.md) uses these same counts. It also checks which forecast files had actually arrived by each simulated decision time.

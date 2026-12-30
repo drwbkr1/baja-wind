@@ -552,6 +552,17 @@ A check never dismisses a wind warning or changes the saved decision. Expand **O
 
 The optional [departure check](check_departure.js) uses synthetic forecasts in fresh, offline browser contexts. Run `node research/check_departure.js` with a local atlas, Playwright Core and Chromium available.
 
+### Why the gain changed
+
+On the travel date, use **Check before leaving → Compare forecasts** with an updated forecast. **How the gain changed** explains the difference in comfortable hours for moving minus staying. A positive change favors moving in this one calculation. The saved plan, warnings and driving assumptions stay in place.
+
+- **Time passed** removes hours that have already begun. At a fixed setup time still ahead, those hours could only count for staying. The advantage of moving can grow even if the forecast stays exactly the same.
+- **Wind update** compares the same remaining hours under the two forecasts. The wind at either camp can change the gain.
+
+Select **Set up by** for one comparison, in destination time. The original gain shown here uses that same setup in the saved forecast, even if you saved a different estimate. **Unknown** shows the range of wind effects across all remaining setup choices. The largest effect can occur between the earliest and latest setup.
+
+**Received** uses the starting camp's clock and identifies when the forecast inputs arrived. A file can reach your travel device later. The IFS run time is in UTC. In the [December example](morning.md), the gain held at seven hours because the effects canceled.
+
 ### After a move
 
 When you reach the destination, open **View plan** and select **Set as current camp** beside its name. You can also use the current camp selector above the map. **At saved destination** replaces the drive advice once the identifier, state and coordinates match the saved destination. The atlas uses your selection. It has no GPS track, arrival time or record of the drive.

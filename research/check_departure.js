@@ -14,7 +14,7 @@ async function check(browser,width){
   await p.goto(pathToFileURL(resolve(__dirname,'../data/sites/index.html')).href);
   const key='baja.wind.plans.v1';
   const saved=()=>p.evaluate(key=>localStorage.getItem(key),key);
-  const fit=async()=>assert(await p.locator('html,#tripDialog,#tripContent,.drive-check,#driveResult,#remainingTable')
+  const fit=async()=>assert(await p.locator('html,#tripDialog,#tripContent,.drive-check,#driveResult,#remainingTable,#gainChange')
     .evaluateAll(nodes=>nodes.every(n=>n.scrollWidth<=n.clientWidth+1)));
   const setup=async mode=>p.evaluate(({key,mode})=>{
     const H=3600000,init=Date.parse('2026-12-29T00:00Z');
@@ -27,6 +27,10 @@ async function check(browser,width){
       for(const [i,site] of [a,b].entries()){
         const speed=Array.from({length:216},(_,j)=>{
           const t=time+j*H;
+          if(mode==='cancel'){
+            const from=init+(offset?91:89)*H;
+            return (i===1||t>=from&&t<from+2*H?7:14)*1.609344;
+          }
           const good=t>=init+92*H&&t<init+95*H; // Friday noon to 3 PM in BC
           return (i===0?14:worse?25:offset===0||good?7:10)*1.609344;
         });
@@ -36,7 +40,7 @@ async function check(browser,width){
       return {init:new Date(time).toISOString(),fetched:new Date(time+10*H).toISOString(),
         hours:216,data,failed:false};
     };
-    const start=init+10*H,now=init+89.5*H;
+    const start=init+10*H,now=init+(mode==='cancel'?90.5:89.5)*H;
     const opening=Wind.build(issue(0),[a,b],start);
     const options={origin:a.id,radius:300,scope:'all',days:5,wait:2};
     if(mode==='timed')options.arrival={origin:a.id,destination:b.id,date:'Jan 1, 2027',hour:12};
@@ -59,6 +63,10 @@ async function check(browser,width){
   assert.equal(await p.locator('#trialKm').count(),0);
   assert.equal(await p.locator('#readyTime option').count(),9);
   await p.click('#driveResult > details > summary');
+  const factors=()=>p.locator('#gainChange .gain-factors b').allTextContents();
+  assert.deepEqual(await factors(),['0 h','−20 to −16 h']);
+  assert.match(await p.innerText('#gainChange'),/Choose a setup time/);
+  assert.match(await p.innerText('#driveResult'),/Received Jan 1 at 2:00 AM BC/);
   await p.click('#remainingOutdoors summary');
   assert.equal(await p.locator('#remainingOutdoors .hour-strip').count(),6);
   assert.match(await p.innerText('#remainingOutdoors'),/12 PM–3 PM\*/);
@@ -84,6 +92,8 @@ async function check(browser,width){
     await p.selectOption('#readyTime',String(hour));
     const row=await p.locator('#remainingTable tbody tr').nth(1).locator('td').allTextContents();
     assert.deepEqual(row,[(33-hour)+' h',Math.min(3,Math.max(0,15-hour))+' h']);
+    const loss=33-hour-Math.min(3,Math.max(0,15-hour));
+    assert.deepEqual(await factors(),['0 h','−'+loss+' h']);
     assert.match(await p.innerText('#hoursLeft'),/set up by noon/);
     const atCamp=p.locator('#remainingOutdoors tbody tr:first-child td:last-child');
     assert.equal(await atCamp.locator('i.good').count(),Math.min(3,Math.max(0,15-hour)));
@@ -102,6 +112,7 @@ async function check(browser,width){
   assert.equal(await p.locator('#readyTime option').count(),9);
   await advance(18.01);
   assert.equal(await p.locator('#readyTime').count(),0);
+  assert.equal(await p.locator('#gainChange').count(),0);
   await p.click('#beforeDrive');
   assert.equal(await p.locator('#readyTime option').count(),8);
   await p.click('#driveResult > details > summary');
@@ -131,6 +142,25 @@ async function check(browser,width){
   assert.match(await p.innerText('#driveResult'),/Review the wind warning/);
   assert.equal(await p.locator('#driveResult .outdoor-table').count(),0);
   assert.equal(await p.locator('#readyTime').count(),0);
+  assert.equal(await p.locator('#gainChange').count(),0);
+  await p.click('#closeTrip');
+  await setup('cancel');
+  const morning=await saved();
+  await p.click('#tripButton');
+  await p.click('#beforeDrive');
+  await p.selectOption('#readyTime','12');
+  await p.click('#driveResult > details > summary');
+  assert.deepEqual(await factors(),['+2 h','−2 h']);
+  assert.match(await p.innerText('#gainChange'),/\+19 h/);
+  assert.match(await p.innerText('#hoursLeft'),/Moving adds 19 comfortable hours/);
+  assert.deepEqual(await p.locator('#remainingTable tbody tr:nth-child(3) td').allTextContents(),['21 h','19 h']);
+  await fit();
+  await p.selectOption('#readyTime','17');
+  assert.match(await p.innerText('#gainChange'),/\+14 h/);
+  assert.ok(await saved()===morning);
+  await p.evaluate(()=>{forecast={...forecast,conflict:true};refreshScores()});
+  assert.equal(await p.locator('#gainChange,#beforeDrive').count(),0);
+  assert.ok(await saved()===morning);
   assert.deepEqual(errors,[]);
   await p.close();
 }

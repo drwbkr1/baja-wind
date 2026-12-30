@@ -1,0 +1,5 @@
+at,scope,state_dates,dates_no_evening,dates_no_morning,dates_same,dates_new,starts,missing,stay,watch,move,no_morning,same,warning,checked,last_minute,move_routes,move_evenings,windows,time_same,time_up,wind_down,wind_same,wind_up,opposite,cancel,time_cross,wind_cross_up,wind_cross_down
+08:00,free,22,10,2,0,10,352,160,135,48,9,4,0,0,5,0,5,4,5,5,0,0,1,4,0,0,0,0,0
+08:00,all,22,10,2,0,10,352,160,177,0,15,6,0,0,9,0,9,5,9,9,0,1,2,6,0,0,0,0,0
+10:30,free,22,10,0,0,12,352,160,135,48,9,0,0,0,9,4,5,4,9,4,5,4,1,4,0,0,0,0,0
+10:30,all,22,10,0,0,12,352,160,177,0,15,0,0,0,15,5,9,5,15,8,7,7,2,6,1,1,0,0,0

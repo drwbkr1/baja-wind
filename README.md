@@ -6,6 +6,8 @@ The offline atlas compares Daytime and General comfort, accounts for driving and
 
 [Plan a stay](research/operations.md#stable-relocation-plans) · [Check a forecast](research/operations.md#checking-a-saved-forecast) · [Explore the evidence](research/feasibility.md) · [Learn with Python](research/learning.md)
 
+**Stage 89 · Checking a morning drive**. On the travel date, open **Check before leaving → Compare forecasts** to see [how much of the change comes from the new wind forecast](research/operations.md#why-the-gain-changed) and how much comes from hours that have passed. [Morning replay](research/morning.md) · [Python exercise](research/learning.md#89-why-did-the-gain-stay-the-same).
+
 **Stage 88 · Arriving early**. Select your destination as your current camp to see the [peak gust before saved checks begin](research/operations.md#wind-before-saved-checks). Open the plan to see when comfort first falls below 80 for two hours in a row. [December replay](research/early_wind.md) · [Python exercise](research/learning.md#88-what-happens-after-4-pm).
 
 **Stage 87 · At the saved destination**. Open a saved move and choose **Set as current camp**. The [arrival view](research/operations.md#after-a-move) drops the drive check, keeps the original comparison and warnings, and opens today's forecast at that camp. [Try matching a camp in Python](research/learning.md#87-are-we-at-the-saved-destination).
