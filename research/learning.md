@@ -1790,3 +1790,27 @@ print("Next-run passes also filtered out", counts["new_retained"])
 ```
 
 Eight moves have no timely follow-up. A two-run rule removes two moves that soon fall short and two that still pass. Change `"1"` to `"2"` to start a day later. How does the trade-off change? Those searches cover different travel dates. [Read the comparison](repeat.md) before deciding what agreement can tell you about wind at a campsite.
+
+## 65. What did the cache miss?
+
+Suppose we only study the forecasts that arrived during the trip. Would we describe the same weather changes if we could also retrieve the missing runs later? The [public table](summary/cache_changes.csv) separates those samples. Each pair compares two adjacent forecasts over the same five dates. One window represents one distinct model point and local clock in that pair.
+
+```python
+import csv
+
+with open("research/summary/cache_changes.csv", encoding="utf8", newline="") as f:
+    sample = {row["sample"]: row for row in csv.DictReader(f) if row["later_utc"] == "all"}
+
+def counts(group):
+    row = sample[group]
+    return int(row["daily_drops"]), int(row["point_windows"])
+
+a, n = counts("original")
+b, m = counts("historical")
+assert (a + b, n + m) == counts("combined")
+print(f"Original files only {a / n:.1%}")
+print(f"At least one late file {b / m:.1%}")
+print(f"All windows {(a + b) / (n + m):.1%}")
+```
+
+The combined rate is 18.4%. The first two groups have different numbers of windows, so add the counts before dividing. Try `"00"` and `"12"` separately. Would we have seen these changes on the road? Read the [receipt timeline](cache.md#two-kinds-of-gap) to see why a model run and a timely download are different things.

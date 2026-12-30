@@ -1,0 +1,10 @@
+later_utc,sample,expected,unavailable,pairs,point_windows,mean_abs_daytime,mean_abs_hours,daily_drops
+all,original,24,0,13,377,4.071971,2.978780,82
+all,historical,24,0,11,319,4.015660,3.216301,46
+all,combined,24,0,24,696,4.046162,3.087644,128
+00,original,12,0,7,203,4.165118,2.896552,50
+00,historical,12,0,5,145,3.960484,3.337931,25
+00,combined,12,0,12,348,4.079854,3.080460,75
+12,original,12,0,6,174,3.963299,3.074713,32
+12,historical,12,0,6,174,4.061640,3.114943,21
+12,combined,12,0,12,348,4.012470,3.094828,53

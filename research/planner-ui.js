@@ -907,6 +907,15 @@ const tripPlanner=(()=>{
       (savedTrip.closed&&outlook.status!=='clock'?'<p>The travel window has passed.</p>':'')+
       '<small>Checked against IFS <span>'+utc(checked)+'</span></small></section>';
   }
+  function gapNote(entry){
+    const gap=Planner.checkGap(entry);
+    if(!gap)return '';
+    const dates=gap.count===1?utc(gap.first):utc(gap.first)+' through '+utc(gap.last);
+    return '<details class="check-gap"><summary>Last gap · '+gap.count+' forecast '+
+      (gap.count===1?'run':'runs')+' unchecked</summary><p>This saved plan skipped the IFS '+
+      (gap.count===1?'run from ':'runs from ')+dates+
+      '. A wind change in between checks could have gone unnoticed.</p></details>';
+  }
   function view(){
     resetDrives();
     check();
@@ -926,7 +935,7 @@ const tripPlanner=(()=>{
         (reference?' <span>IFS '+utc(p.init)+'</span>':'')+'</summary>'+verdict(p)+'</details>':
       '<div class="kicker">ORIGINAL COMPARISON</div>'+verdict(p);
     display(warning?'Review your plan':'Your saved plan',
-      '<div class="'+(warning?'trip-msg':'trip-reason')+'">'+esc(message)+alert+recovery+'</div>'+
+      '<div class="'+(warning?'trip-msg':'trip-reason')+'">'+esc(message)+alert+recovery+'</div>'+gapNote(history[0])+
       changedCamps(p,assessment.changes)+(reference?record(p,checked):'')+
       (p.kind==='move'&&!savedTrip.closed?roadReport(p):'')+driveCheck(p)+original+
       '<p>'+(assessment.state==='due'?'Review was due':'Review')+' at 5 PM on '+esc(p.dates.at(-1))+

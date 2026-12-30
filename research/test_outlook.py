@@ -9,6 +9,7 @@ from unittest.mock import patch
 from urllib.parse import parse_qs, urlsplit
 
 import outlook as api
+import camp_history as history
 from outlook import eligible_run, outlook, parse_run, weather_point
 
 
@@ -222,6 +223,55 @@ class RefreshRecovery(unittest.TestCase):
     def pending(self):
         path, = (self.cache/"pending").glob("*.json.gz")
         return path
+
+    def test_research_download_resumes_without_replacing_or_exposing_raw_batches(self):
+        t = self.init+timedelta(hours=25)
+        def drop(url):
+            if self.requests:
+                raise TimeoutError
+            return self.fetch(url)
+        with patch("camp_history.now",return_value=t):
+            with self.assertRaises(TimeoutError):
+                history.read_late(self.root,self.rows,self.init,drop)
+            self.assertIsNone(history.read_late(self.root,self.rows,self.init))
+        path, = (self.root/"history").rglob("*.gz")
+        first = path.read_bytes()
+        with self.assertRaises(FileExistsError):
+            history.publish(path,b"do not replace")
+        self.assertEqual(path.read_bytes(),first)
+        with patch("camp_history.now",return_value=t+timedelta(hours=1)):
+            record = history.read_late(self.root,self.rows,self.init,self.fetch)
+            self.assertEqual(record,history.read_late(self.root,self.rows,self.init,self.fetch))
+        self.assertEqual([n for _,n in self.requests],[40,1])
+        self.assertEqual(len(record["grids"]),41)
+        self.assertEqual([r["fetched"] for r in record["receipts"]],
+                         [(t+timedelta(hours=h)).isoformat()+"Z" for h in (0,1)])
+        self.assertNotIn("data",record)
+        self.assertIsNone(outlook(self.root,self.rows))
+        self.assertFalse(list(self.cache.glob("*.gz")))
+        with self.assertRaisesRegex(ValueError,"Research archive"):
+            api.decode(json.loads(gzip.decompress(first)),self.init,api.request_points(self.rows)[1])
+
+    def test_recovery_rejects_live_slots_changed_checksums_and_future_receipts(self):
+        with patch("camp_history.now",return_value=self.time):
+            with self.assertRaisesRegex(ValueError,"live window"):
+                history.read_late(self.root,self.rows,self.init,self.fetch)
+        self.assertFalse(self.requests)
+        t = self.init+timedelta(hours=25)
+        with patch("camp_history.now",return_value=t):
+            history.read_late(self.root,self.rows,self.init,self.fetch)
+            path = sorted((self.root/"history").rglob("*.gz"))[0]
+            original = json.loads(gzip.decompress(path.read_bytes()))
+            for key,value in (("sha256","invalid"),("fetched",(t+timedelta(minutes=1)).isoformat()+"Z"),
+                              ("fetched",self.time.isoformat()+"Z"),("url","bad")):
+                changed = dict(original,batch=dict(original["batch"],**{key:value}))
+                path.write_bytes(api.pack(changed))
+                with self.assertRaises(ValueError):
+                    history.read_late(self.root,self.rows,self.init,self.fetch)
+            self.assertEqual(len(self.requests),2)
+            outlook(self.root,self.rows,True)
+            with self.assertRaisesRegex(ValueError,"Original issue exists"):
+                history.read_late(self.root,self.rows,self.init,self.fetch)
 
     def test_resume_only_missing_group_across_year_boundary_and_preserve_receipt_times(self):
         first = outlook(self.root,self.rows,True)

@@ -651,10 +651,22 @@ const Planner = (W => {
     if(result.conflict)return status('paused','Conflicting scores for the same forecast run. Refresh before relying on this plan.');
     if(repeated&&prior)return status('held','Original decision retained.');
     const next={...entry,checked:model.init,checkedHours:result.checkedHours};
+    // Only successful plan checks advance this clock. A cached forecast is not a review.
+    if(model.init-entry.checked>12*HOUR){
+      next.lastGap={from:entry.checked,to:model.init};
+    }
     if(plan.kind==='move')next.checkedRoute=routeSamples(plan,model);
     if(result.warning)next.flag={...result.warning,init:model.init,detected:now};
     return {state:next.flag?'worse':'held',entry:next,message:next.flag?
       'The planned camp has a materially worse forecast. Review before changing course.':'No major deterioration at the planned camp.'};
+  }
+  function checkGap(entry){
+    // Optional metadata, never a condition for reading a plan or issuing a warning.
+    const gap=entry?.lastGap,step=12*HOUR;
+    if(!gap||![gap.from,gap.to].every(t=>timestamp(t)&&t%step===0)||
+       !(entry.plan?.init<=gap.from&&gap.from+step<gap.to&&gap.to<=entry.checked&&gap.to<entry.plan.reviewAt))
+      return null;
+    return {count:(gap.to-gap.from)/step-1,first:gap.from+step,last:gap.to-step};
   }
   // Recover the exact hours of the first warning from the original plan and
   // the checked scores retained with it. Never infer past wind from a score.
@@ -907,7 +919,7 @@ const Planner = (W => {
       result.windTest=windTest(periods,grids,p.prefs,cost,by);
     return result;
   }
-  return {defaults,radii,eligible,evaluate,widen,issue,assess,checkMove,destination,valid,validEntry,pin,distance,nearby,searchPoints,boundary,travel,timing,repeatDrive,
+  return {defaults,radii,eligible,evaluate,widen,issue,assess,checkGap,checkMove,destination,valid,validEntry,pin,distance,nearby,searchPoints,boundary,travel,timing,repeatDrive,
     departure,remaining,hourBalance,setupCutoff,readableTest,roadLimit,minimumRoad,detourRisk,driveEstimate,daylight,windReview,savedTrip,driveClosed,canTryDrive};
 })(typeof module!=='undefined'?require('./wind.js'):Wind);
 if(typeof module!=='undefined')module.exports=Planner;

@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1042 380" role="img" aria-labelledby="title desc">
+<title id="title">Campsite forecast coverage in December 2026</title>
+<desc id="desc">16 of 25 runs in the original cache. 7 gaps totaling 126 h 14 min with no current file. Longest gap 95 h 14 min.</desc>
+<defs><pattern id="gap" width="9" height="9" patternUnits="userSpaceOnUse">
+<rect width="9" height="9" fill="#fbe5c7"/><path d="M0 9L9 0" stroke="#cc7938" stroke-width="2"/>
+</pattern></defs><rect width="1042" height="380" rx="14" fill="#fbfaf4"/>
+<g font-family="Arial, sans-serif" fill="#153e3c">
+<text x="44" y="43" font-weight="bold" font-size="26">When could the cache support new plans?</text>
+<text x="44" y="73" font-size="17">December 2026 · UTC · One mark per run at its scheduled eligibility time</text>
+<g font-size="16"><circle cx="55" cy="111" r="7" fill="#116b64"/>
+<text x="72" y="117">Original file</text><circle cx="233" cy="111" r="7" fill="none" stroke="#a94e16" stroke-width="2.5"/>
+<text x="250" y="117">Recovered later</text><rect x="466" y="103" width="30" height="16" fill="#116b64"/>
+<text x="505" y="117">Usable file</text><rect x="700" y="103" width="30" height="16" fill="url(#gap)"/>
+<text x="740" y="117">No current file</text></g>
+<path d="M75.07 140v97" stroke="#b6c9c3"/><text x="75.07" y="259" text-anchor="middle" font-size="16">18</text>
+<path d="M151.34 140v97" stroke="#b6c9c3"/><text x="151.34" y="259" text-anchor="middle" font-size="16">19</text>
+<path d="M227.61 140v97" stroke="#b6c9c3"/><text x="227.61" y="259" text-anchor="middle" font-size="16">20</text>
+<path d="M303.88 140v97" stroke="#b6c9c3"/><text x="303.88" y="259" text-anchor="middle" font-size="16">21</text>
+<path d="M380.15 140v97" stroke="#b6c9c3"/><text x="380.15" y="259" text-anchor="middle" font-size="16">22</text>
+<path d="M456.42 140v97" stroke="#b6c9c3"/><text x="456.42" y="259" text-anchor="middle" font-size="16">23</text>
+<path d="M532.69 140v97" stroke="#b6c9c3"/><text x="532.69" y="259" text-anchor="middle" font-size="16">24</text>
+<path d="M608.96 140v97" stroke="#b6c9c3"/><text x="608.96" y="259" text-anchor="middle" font-size="16">25</text>
+<path d="M685.23 140v97" stroke="#b6c9c3"/><text x="685.23" y="259" text-anchor="middle" font-size="16">26</text>
+<path d="M761.50 140v97" stroke="#b6c9c3"/><text x="761.50" y="259" text-anchor="middle" font-size="16">27</text>
+<path d="M837.77 140v97" stroke="#b6c9c3"/><text x="837.77" y="259" text-anchor="middle" font-size="16">28</text>
+<path d="M914.04 140v97" stroke="#b6c9c3"/><text x="914.04" y="259" text-anchor="middle" font-size="16">29</text>
+<circle cx="56.00" cy="158" r="7" stroke="#116b64" stroke-width="2.5" fill="#116b64"/>
+<circle cx="94.14" cy="158" r="7" stroke="#116b64" stroke-width="2.5" fill="#116b64"/>
+<circle cx="132.27" cy="158" r="7" stroke="#116b64" stroke-width="2.5" fill="#116b64"/>
+<circle cx="170.41" cy="158" r="7" stroke="#116b64" stroke-width="2.5" fill="#116b64"/>
+<circle cx="208.54" cy="158" r="7" stroke="#116b64" stroke-width="2.5" fill="#116b64"/>
+<circle cx="246.68" cy="158" r="7" stroke="#116b64" stroke-width="2.5" fill="#116b64"/>
+<circle cx="284.81" cy="158" r="7" stroke="#116b64" stroke-width="2.5" fill="#116b64"/>
+<circle cx="322.95" cy="158" r="7" stroke="#116b64" stroke-width="2.5" fill="#116b64"/>
+<circle cx="361.08" cy="158" r="7" stroke="#116b64" stroke-width="2.5" fill="#116b64"/>
+<circle cx="399.22" cy="158" r="7" stroke="#116b64" stroke-width="2.5" fill="#116b64"/>
+<circle cx="437.35" cy="158" r="7" stroke="#a94e16" stroke-width="2.5" fill="#fbfaf4"/>
+<circle cx="475.49" cy="158" r="7" stroke="#a94e16" stroke-width="2.5" fill="#fbfaf4"/>
+<circle cx="513.62" cy="158" r="7" stroke="#a94e16" stroke-width="2.5" fill="#fbfaf4"/>
+<circle cx="551.76" cy="158" r="7" stroke="#a94e16" stroke-width="2.5" fill="#fbfaf4"/>
+<circle cx="589.89" cy="158" r="7" stroke="#a94e16" stroke-width="2.5" fill="#fbfaf4"/>
+<circle cx="628.03" cy="158" r="7" stroke="#a94e16" stroke-width="2.5" fill="#fbfaf4"/>
+<circle cx="666.16" cy="158" r="7" stroke="#a94e16" stroke-width="2.5" fill="#fbfaf4"/>
+<circle cx="704.30" cy="158" r="7" stroke="#a94e16" stroke-width="2.5" fill="#fbfaf4"/>
+<circle cx="742.44" cy="158" r="7" stroke="#116b64" stroke-width="2.5" fill="#116b64"/>
+<circle cx="780.57" cy="158" r="7" stroke="#116b64" stroke-width="2.5" fill="#116b64"/>
+<circle cx="818.71" cy="158" r="7" stroke="#116b64" stroke-width="2.5" fill="#116b64"/>
+<circle cx="856.84" cy="158" r="7" stroke="#116b64" stroke-width="2.5" fill="#116b64"/>
+<circle cx="894.98" cy="158" r="7" stroke="#a94e16" stroke-width="2.5" fill="#fbfaf4"/>
+<circle cx="933.11" cy="158" r="7" stroke="#116b64" stroke-width="2.5" fill="#116b64"/>
+<circle cx="971.25" cy="158" r="7" stroke="#116b64" stroke-width="2.5" fill="#116b64"/>
+<rect x="56" y="184" width="930" height="40" fill="#116b64"/>
+<rect x="56.00" y="184" width="4.01" height="40" fill="url(#gap)"/>
+<rect x="113.20" y="184" width="11.37" height="40" fill="url(#gap)"/>
+<rect x="189.47" y="184" width="6.38" height="40" fill="url(#gap)"/>
+<rect x="265.74" y="184" width="6.30" height="40" fill="url(#gap)"/>
+<rect x="418.29" y="184" width="17.45" height="40" fill="url(#gap)"/>
+<rect x="456.42" y="184" width="302.67" height="40" fill="url(#gap)"/>
+<rect x="914.04" y="184" width="52.99" height="40" fill="url(#gap)"/>
+<rect x="505.76" y="188" width="204" height="32" rx="5" fill="#fff7eb"/>
+<text x="607.76" y="210" font-size="16" text-anchor="middle" fill="#723512" font-weight="bold">95 h 14 min gap</text>
+<text x="44" y="304" font-size="20" font-weight="bold">7 gaps · 126 h 14 min without a current forecast</text>
+<text x="44" y="334" font-size="16">Coverage starts when the final batch arrives and ends 24 hours after model initialization.</text>
+<text x="44" y="358" font-size="16">This assumes immediate use. A late reload or a failed update could extend the interruption.</text>
+</g></svg>

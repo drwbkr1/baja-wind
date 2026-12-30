@@ -507,6 +507,20 @@ The last batch's receipt time marks when all forecast inputs were available. Eac
 
 After a failed attempt, `python research/sites.py` can rebuild offline from the last matching complete snapshot. The warning and nonzero exit persist while a newer attempt remains incomplete. New picks and plan checks pause. The saved decision, map, campsite evidence and older hourly outlook remain available. If a site list change leaves no matching snapshot, the builder preserves an existing atlas backed by an earlier cache. A copy already open in a browser cannot show a new failure or recovery until the file is rebuilt and reloaded.
 
+### Missing campsite forecasts
+
+Open **View plan** or **Review plan**. If two completed wind checks were more than one 12-hour cycle apart, **Last gap** gives the number of unchecked runs. Expand it for their initialization times in UTC. A successful check today cannot tell you what warning an earlier forecast might have raised. The gap alone never changes your plan or adds an alert.
+
+This records what the browser checked. A file might have been downloaded but never opened. A failed or paused review does not advance the check time. A later successful check retains the most recent gap until a new gap or decision replaces it. A wind warning still keeps its original check time. The optional `lastGap` field in a private export holds the model start times on either side. Older plans have no record of earlier gaps.
+
+**Archive check.** Run `python research/camp_history.py` offline. It uses the current roster's opted-in rounded points. It checks each expected 00 and 12 UTC issue from the earliest matching completed filename through the latest eligible issue. Before that first file, or while another set of points was in use, coverage cannot be inferred. A successful atlas refresh prints a short notice when the preceding original issue is missing. The regular refresh continues to prioritize the current forecast.
+
+**Research recovery.** After a live refresh, `python research/camp_history.py --recover 1` requests at most one missing historical issue, newest first. Change the limit for a longer outage. This sends the same rounded points to [Open-Meteo](https://open-meteo.com/en/docs/single-runs-api) and waits at least eight seconds between requests. Review [service terms](https://open-meteo.com/en/terms) before using a larger roster or changing frequency. A missing issue becomes eligible for this command only once its 24-hour operational window has ended.
+
+Each completed batch keeps its actual UTC receipt, response, request URL and digest under the private `data/sites/history/retrospective-camps-v1` directory. A retry validates and reuses complete batches. It never incorporates pending live batches or replaces an existing file. If a check fails, investigate the local record before retrying. Late files cannot supply map scores, previous-run comparisons, alerts or a live replay. An original gap remains an original gap.
+
+Exit 0 means every expected slot has a verified original or complete historical copy. Exit 1 means some slots still need a live refresh or historical recovery. Exit 2 indicates a validation, storage or network error. This coverage check is separate from the [station queue](#is-collection-due). See [the archive study](cache.md) for the difference between file coverage and availability during a trip.
+
 ## Wind comfort
 
 Select **Comfort** for seven days of scores or **Wind** for daytime means and peak gusts in mph. Select a day to update the chart and hourly table. Select an hour to move the chart cursor or use the slider. On small screens swipe through the columns. Arrows point toward the source of the wind. Both speed rows use the same 5 mph bands, from blue below 5 through red at 30 or more. These colors are independent of score settings. The panel also shows the highest gust for the full local date. The remaining hours today receive individual scores only. This keeps short evening windows separate from complete dates.

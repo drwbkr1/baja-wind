@@ -26,6 +26,35 @@ function start(wind={},opts={}){
 const run=(entry,cycle,wind={},prefs,now=issued+cycle*12*HOUR)=>
   P.assess(entry,camps,build(cycle,now,wind,prefs),now);
 
+test('record only gaps between completed checks, retaining the decision and warning rules',()=>{
+  const entry=start({}, {days:6}),first=run(entry,1).entry;
+  assert.equal(P.checkGap(entry),null);
+  assert.equal(P.checkGap(first),null);
+  const paused=P.assess(first,camps,null,issued+24*HOUR);
+  assert.equal(paused.state,'paused');
+  assert.deepEqual(paused.entry,first);
+  const later=run(first,4);
+  assert.equal(later.state,'held');
+  assert.deepEqual(later.entry.plan,entry.plan);
+  assert.deepEqual(P.checkGap(later.entry),{count:2,first:base+24*HOUR,last:base+36*HOUR});
+  const resumed=run(later.entry,5);
+  assert.deepEqual(P.checkGap(resumed.entry),P.checkGap(later.entry));
+  const warning=run(resumed.entry,7,{b:24});
+  assert.equal(warning.state,'worse');
+  assert.deepEqual(P.checkGap(warning.entry),{count:1,first:base+72*HOUR,last:base+72*HOUR});
+  assert.deepEqual(warning.entry.plan,entry.plan);
+  assert.deepEqual(run(warning.entry,9).entry,warning.entry);
+});
+test('invalid gap metadata is ignored without losing the saved plan',()=>{
+  const entry=run(start(),3).entry;
+  for(const lastGap of [undefined,{},null,{from:base-12*HOUR,to:base+24*HOUR},
+      {from:base,to:base+48*HOUR},{from:base,to:base+12*HOUR},{from:base,to:base+25*HOUR}]){
+    const bad={...entry,lastGap};
+    assert(P.validEntry(bad));
+    assert.equal(P.checkGap(bad),null);
+  }
+});
+
 test('an eligible refresh keeps the decision active until cutoff, then pauses without replacing it',()=>{
   const entry=start(),copy=structuredClone(entry);
   for(const [hours,status,held] of [[18,'due',true],[23,'due',true],[24,'old',false],[36,'old',false]]){

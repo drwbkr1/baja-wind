@@ -12,6 +12,8 @@ from urllib.request import Request, urlopen
 
 from atlas_map import read_layers
 from approach import attach as attach_approaches
+from camp_history import refresh_notice
+from collect import now
 from detour_layer import attach as attach_detours
 from evaluate import distance
 from outlook import atomic_write, outlook, previous_issue
@@ -127,6 +129,11 @@ def build(folder=ROOT, refresh=False):
         if forecast["failed"]:
             print("Refresh incomplete. Kept the last validated forecast.")
             return 1
+        if refresh:
+            try:
+                refresh_notice(folder, rows, now())
+            except (OSError,ValueError):
+                print("Campsite history check unavailable. The current atlas is ready.")
     else:
         print("No forecasts embedded. Enable rounded weather points and run with --refresh.")
         return int(refresh)

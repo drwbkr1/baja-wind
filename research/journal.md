@@ -50,6 +50,16 @@
 
 28. Check [forecast persistence](repeat.md) across more distinct weather episodes and more routes. Track gaps in the twice-daily campsite cache separately from the station archive. Preserve actual retrieval times and count late updates. Seek independent observations at both ends before using agreement to decide whether to move.
 
+29. Measure the delay between a forecast becoming eligible and the next successful campsite download. Compare scheduler activity with actual receipts. Check whether gaps concentrate around one publication time, and how much useful daytime coverage was lost in each state. Keep the existing schedule until there is evidence for a change.
+
+## 2026-12-30 UTC · Stage 65 · Which runs did we miss?
+
+The [cache audit](operations.md#missing-campsite-forecasts) found 17 original files in 29 expected slots for the current request set. Recovered all 12 missing runs into a separate historical archive with actual receipt times. All 23 pre-existing forecast files across the roster versions retained their checksums. The live replay still uses its original 16 of 25 forecasts.
+
+In the [fixed study period](cache.md), all nine missing runs coincided with a lack of recorded station collection starts in the corresponding download windows. The station archive later obtained its own forecasts. We cannot infer the cause of the gaps. The nine additional campsite runs allowed 11 more comparisons of successive forecasts. Sharp daily score declines occurred in 46 of 319 windows using a recovered run and 82 of 377 using two original files. The [Python exercise](learning.md#65-what-did-the-cache-miss) shows how to combine the counts without double counting.
+
+Saved plans now record the latest gap between completed checks. Replayed the December 28–29 interruption through expiry, reopening and two successful reviews at four widths. A skipped run did not create a wind warning, replace the decision or change the review deadline.
+
 ## 2026-12-30 UTC · Stage 64 · Would the same drive have qualified earlier?
 
 Added a [previous forecast comparison](operations.md#did-the-previous-forecast-agree) in the unsaved move preview. It holds the drive and local dates fixed, uses the current travel and score settings, and disappears if the prior issue cannot support the comparison. No new network requests or changes to saved decisions.

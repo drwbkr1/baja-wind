@@ -87,7 +87,21 @@ class GridConflict(ValueError):
     """Two responses disagree about the same model point in one issue."""
 
 
+def checked_batch(batch, init, group, cells):
+    """Common request and grid validation. Each archive enforces its own receipt window."""
+    require(request_url(init, group) == batch["url"], "Grid request mismatch")
+    raw = batch["body"].encode()
+    require(digest(raw) == batch["sha256"], "Forecast checksum mismatch")
+    grids = parse_run(raw, init, group)
+    for grid in grids:
+        cell = grid["lat"], grid["lon"]
+        if cells.setdefault(cell, grid) != grid:
+            raise GridConflict("Conflicting values at a shared model point")
+    return grids
+
+
 def decode(snapshot, init, points, *, partial=False):
+    require("archive_kind" not in snapshot, "Research archive cannot supply an atlas forecast")
     require(snapshot["init"] == init.isoformat()+"Z", "Wrong cached initialization")
     # Completed snapshots from before resumable downloads have only the exact request URLs.
     if partial or "points_sha256" in snapshot:
@@ -104,14 +118,7 @@ def decode(snapshot, init, points, *, partial=False):
         require(previous <= captured < init+timedelta(hours=24) and captured <= clock,
                 "Invalid acquisition time")
         previous = captured
-        require(request_url(init, group) == b["url"], "Grid request mismatch")
-        raw = b["body"].encode()
-        require(digest(raw) == b["sha256"], "Forecast checksum mismatch")
-        for grid in parse_run(raw, init, group):
-            cell = grid["lat"], grid["lon"]
-            if cells.setdefault(cell, grid) != grid:
-                raise GridConflict("Conflicting values at a shared model point")
-            series.append(grid)
+        series.extend(checked_batch(b, init, group, cells))
     if not partial:
         return dict(zip(points, series, strict=True))
 
