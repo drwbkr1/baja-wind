@@ -2209,3 +2209,21 @@ print("Wind warnings at unchanged destinations", count("warnings_same_target"))
 Expect 12 moves each, four changed destinations in 288 comparisons and 73 warnings at unchanged destinations. Two new moves offset two withdrawn moves. A different destination on a move that still qualifies would count once under `redirected`.
 
 Try `print(count("distinct_warnings"), count("distinct_windows"))`. What changes when you count each forecast point and set of local dates just once per update?
+
+## 83. Do both maps agree about the same spots?
+
+Imagine wind coming from the north. For each possible parking spot, we sample twelve points to the north and count how many fall in water on each map. The two numbers in each tuple describe the **same spot**. These are invented examples for the [area check](operations.md#area-check).
+
+```python
+def contrast(spots):
+    mostly_water = [name for name, counts in spots.items() if min(counts) >= 9]
+    mostly_land = [name for name, counts in spots.items() if max(counts) <= 3]
+    return bool(mostly_water and mostly_land)
+
+print(contrast({"A": (10, 2), "B": (1, 9)}))
+print(contrast({"A": (10, 9), "B": (1, 2)}))
+```
+
+Expect `False` followed by `True`. In the first example the maps disagree about which spot faces water. In the second they both put at least nine of twelve samples over water at A and at most three at B.
+
+Change the second example to `"A": (10, 8)`. That single sample removes the highlight. This tells us how sensitive the rule is near a cutoff. It does not tell us how fast the wind blows.

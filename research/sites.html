@@ -549,9 +549,24 @@ nav select{min-width:0}
 #layerMenu{max-height:min(64dvh,400px);overflow:auto;overscroll-behavior:contain}
 .guide-button,#showPicks{font-size:13px;color:#704206;background:#fff5dc;border:1px solid #e4c88a;font-weight:650;padding:6px 9px}
 #showPicks{width:100%;margin-top:9px}
-#guidePicks{width:min(540px,96vw);max-height:90dvh;border:1px solid #c4d1ca;border-radius:15px;padding:0;color:inherit;background:#fffefa;overscroll-behavior:contain}
-#guidePicks::backdrop{background:#123c3966}
-#guidePicks .site-head h2{font-size:20px}
+#guidePicks,#leadCheck{width:min(540px,96vw);max-height:90dvh;border:1px solid #c4d1ca;border-radius:15px;padding:0;color:inherit;background:#fffefa;overscroll-behavior:contain}
+#guidePicks::backdrop,#leadCheck::backdrop{background:#123c3966}
+:is(#guidePicks,#leadCheck) .site-head h2{font-size:20px}
+#leadCheck{width:min(454px,96vw);max-width:96vw}
+#leadBody h3{font-size:15px;margin:12px 0 4px}
+#leadBody p{margin:5px 0 9px}
+.lead-intro,.lead-hold,.place-info .lead-hold{color:#924016;font-weight:650}
+.listed-pin{border:1px solid #c7dcd3;border-radius:9px;margin:5px 0;padding:9px 11px;background:#f5faf7}
+.listed-pin summary{color:#15584e;cursor:pointer}
+.listed-pin small{display:block;font-size:12px;color:#385b55}
+.lead-exposure{border-top:1px solid #dce5df;margin-top:14px}
+.lead-exposure [role=group]{display:flex;gap:3px;padding:3px;background:#e7efeb;border-radius:10px}
+.lead-exposure button{flex:1;border:0;background:none;padding:7px 3px;font-size:13px}
+.lead-exposure button[aria-pressed=true]{background:#15675b;color:white;font-weight:650}
+.lead-compass{display:grid;grid-template-columns:42% 1fr;align-items:center;gap:11px;margin:6px 0;font-size:13px}
+.lead-compass b{color:#924016}
+.lead-compass svg{width:100%;fill:#244e48;font:600 12px system-ui,sans-serif}
+@media(max-width:370px){#leadBody{padding:10px}.lead-compass{gap:6px}.lead-compass svg{font-size:13px}}
 .guide-body{padding:13px 16px 18px;font-size:14px;line-height:1.45}
 #guideRegion{width:100%;font-size:16px;padding:8px}
 .guide-body p{font-size:13px;margin:9px 0}
@@ -623,6 +638,9 @@ nav select{min-width:0}
 .place-info em{display:inline-block;background:#fff0d9;padding:2px 5px;border-radius:4px}
 .place-info .lead-note{padding:2px 12px 9px}
 .lead-note small{margin-top:4px;font-variant-numeric:tabular-nums}
+.lead-actions{display:flex;gap:5px;margin:6px 0}
+.lead-actions button[data-check-lead]{flex:1;background:#edf6f2;font-weight:650;padding:5px}
+.place-info .lead-actions button[data-center]{width:auto;padding:5px 10px;border:1px solid #c4d1ca;border-radius:8px}
 .pin-map .place-info:has(em){position:static;max-height:160px;width:100%;box-shadow:none;margin-top:5px}
 [data-dives],[data-birds],[data-explore],[data-water]{cursor:pointer}
 [data-explore]:is(:hover,:focus,.highlight) .dive-pin{fill:#743116;stroke:#ffcf72;stroke-width:2.4}
@@ -993,6 +1011,10 @@ We show up to three picks, one per forecast point. A tie favors free beach camps
 </div>
 <div id="legend" class="row"></div>
 </main>
+<dialog id="leadCheck" aria-labelledby="leadHeading">
+<div class="site-head"><h2 id="leadHeading"></h2><button id="closeLead">Close</button></div>
+<div id="leadBody" class="guide-body"></div>
+</dialog>
 <dialog id="guidePicks" aria-labelledby="picksHeading">
 <div class="site-head"><h2 id="picksHeading">Regional guide picks</h2><button id="closeGuide">Close</button></div>
 <div class="guide-body">

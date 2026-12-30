@@ -82,6 +82,14 @@
 
 44. Check shared weather on the actual travel device with the atlas open twice. Try returning from a suspended tab after a download. Record the browser, whether it shares storage for that file, the receipt time and the visible forecast on return. Keep those device checks separate from the offline replay.
 
+45. Follow the private area review with an independent check for free overnight van access. Prioritize a named vehicle entrance, current fees, evidence of beachside camping and possible duplicates. Keep reported group centers out of forecast requests. Compare the mapped exposure at actual permitted parking spots when available.
+
+## 2026-12-30 UTC · Stage 83 · Check a reported area
+
+The [area check](operations.md#area-check) connects a reported circle to nearby listing evidence without treating the group as a campground. An optional compass compares the first kilometre with the full 10 km upwind. It requires agreement on both positions across two maps. It leaves scores and alerts unchanged.
+
+We [tested the same circles at two radii](lead_area_design.md). Some contrasts depended on including the outer edge. The local review keeps the group numbers, counts and search results private. The [Python exercise](learning.md#83-do-both-maps-agree-about-the-same-spots) illustrates why separate extremes on each map can be misleading.
+
 ## 2026-12-30 UTC · Stage 82 · Wind updates across open tabs
 
 An interrupted update left the other tab's picks and Save button active. Even a successful retry left that tab on the previous forecast. We now [recheck shared weather](operations.md#using-more-than-one-tab) before saving and checking drives. In an offline Chromium replay, both tabs paused on missing wind and showed the same warning after recovery. A delayed notification could no longer let an outdated draft through.

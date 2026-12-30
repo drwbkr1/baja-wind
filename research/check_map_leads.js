@@ -88,6 +88,44 @@ async function check(browser,width){
            !node.innerText.includes(row.point[1]+', '+row.point[0])||node.scrollWidth>node.clientWidth+1||
            (k==='water'?!!circle:!circle||Math.abs(Number(circle.getAttribute('ry'))-
              row.radius_km*61*zoom/(6371*Math.PI/180))>1e-6))throw Error('Unexpected reference placement');
+        const button=node.querySelector('[data-check-lead]');
+        if(k==='water'){
+          if(button)throw Error('Water point treated as a camping area');
+          continue;
+        }
+        const expected=sites.filter(s=>Planner.distance({lat:row.point[1],lon:row.point[0]},s)<=row.radius_km);
+        const shore=layers.leadShore?.[index];
+        if(!!button!==!!(expected.length||shore))throw Error('Unexpected area action');
+        if(!button)continue;
+        if(button.getBoundingClientRect().bottom>node.getBoundingClientRect().bottom+1)
+          throw Error('Hidden area check');
+        button.click();
+        const dialog=$('leadCheck'),listed=[...dialog.querySelectorAll('.listed-pin')];
+        if(!dialog.open||$('leadHeading').textContent!==node.querySelector('b').textContent||
+           listed.length!==expected.length)throw Error('Wrong area or listings');
+        for(const site of expected){
+          const el=listed.find(d=>d.querySelector('b').textContent===site.name);
+          if(!el||!el.textContent.includes(site.access_notes)||!el.textContent.includes(site.fee_detail)||
+             !el.textContent.includes(review[site.review])||!el.textContent.includes(fees[site.fee_status][0]))
+            throw Error('Unmatched access or fee');
+          el.open=true;
+        }
+        if(shore?.landCount>=2){
+          for(const [range,key] of [[1,'near'],[10,'far']]){
+            const toggle=dialog.querySelector('[data-range="'+range+'"]');
+            toggle.click();
+            const arcs=[...dialog.querySelectorAll('svg path')];
+            if(toggle.getAttribute('aria-pressed')!=='true'||arcs.length!==16||
+              arcs.some((e,i)=>(e.getAttribute('fill')==='#ae491d')!==shore[key].includes(i)))
+              throw Error('Unexpected exposure direction');
+          }
+          const split=shore.localLand!==shore.globalLand;
+          if(node.innerText.includes('Shorelines disagree')!==split)throw Error('Incorrect map caution');
+          dialog.querySelector('.guide-note').open=true;
+        }else if(dialog.querySelector('svg'))throw Error('Insufficient map coverage');
+        if(dialog.scrollWidth>dialog.clientWidth+1)throw Error('Area dialog overflow');
+        $('closeLead').click();
+        if(cx!==x||cy!==y||node.hidden)throw Error('Lost position after area check');
       }
       return options.length;
     },kind);
@@ -104,6 +142,13 @@ async function check(browser,width){
     await tap(local+' [data-'+kind+']');
     if(await p.isVisible(local+' [data-center]'))await tap(local+' [data-center]');
     assert.match(await p.innerText(local+' .place-info'),i?/drinkability unknown/:/km radius/);
+    if(await p.isVisible(local+' [data-check-lead]')){
+      await tap(local+' [data-check-lead]');
+      assert(await p.isVisible('#leadCheck'));
+      await p.keyboard.press('Escape');
+      assert(await p.isHidden('#leadCheck'));
+      assert(await p.isVisible(local+' .place-info'));
+    }
     await tap(local+' [data-width="1"]');
     assert.equal(await p.isVisible(local+' .place-info'),false);
     await tap(select(kind,local));
@@ -118,7 +163,7 @@ async function check(browser,width){
   assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   assert.deepEqual(errors,[]);
   await p.close();
-  console.log(width,'offline groups, exact positions, coverage, toggles and close-ups passed');
+  console.log(width,'offline groups, exact positions, listings, area compass, toggles and close-ups passed');
 }
 
 (async()=>{

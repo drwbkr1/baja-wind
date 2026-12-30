@@ -105,7 +105,14 @@ const Places=(()=>{
         if(d<km){km=d;near=town}
       }
       const area=near?near.name+' · '+(km<1?'<1':Math.round(km))+' km direct':lat+'°, '+lon+'°';
-      return {...s,lead:true,name:label+' '+String(i+1).padStart(2,'0'),area};
+      const extra={};
+      if(kind==='camp_group'){
+        extra.shore=layers.leadShore?.[i];
+        // Check all pins, even if a fee filter or a hold hides one from the planner.
+        extra.inside=sites.map(site=>({site,km:Planner.distance({lat,lon},site)}))
+          .filter(p=>p.km<=s.radius_km).sort((a,b)=>a.km-b.km);
+      }
+      return {...s,...extra,lead:true,name:label+' '+String(i+1).padStart(2,'0'),area};
     });
   }
   const camps=references('camp_group','Camp lead'),water=references('water','Water point');
@@ -200,6 +207,7 @@ const Places=(()=>{
       $('map').scrollIntoView({block:'center'});
     });
     if(!towns.length&&!centers.length)return;
+    $('closeLead').onclick=()=>$('leadCheck').close();
     const finder=$('placeFinder');
     $('placeOptions').innerHTML=options(true);
     const group=(title,kind,items)=>items.length?'<optgroup label="'+title+'">'+items
@@ -245,6 +253,8 @@ const Places=(()=>{
       const frame=e.target.closest('.place-frame');
       if(!frame)return;
       if(e.target.closest('[data-dismiss]')){clear(frame);return}
+      const check=e.target.closest('button[data-check-lead]');
+      if(check){inspectLead(centers[Number(check.dataset.checkLead)]);return}
       if(e.target.closest('[data-group]')&&frame===overview()&&focus){
         const pts=focus.ids.map(i=>pt(points[i]));
         const fitAxis=k=>{
@@ -380,16 +390,90 @@ const Places=(()=>{
       if(el===overview())focus=null;
     }
   }
+  function shoreWarning(shore){
+    if(!shore||shore.localLand==null)return '';
+    if(shore.globalLand!==shore.localLand)return 'Shorelines disagree at the center.';
+    return shore.localLand?'':'Both maps put the center in water.';
+  }
+  function listedPin({site,km}){
+    const distance=km<1?Math.round(km*1000)+' m':km.toFixed(1)+' km';
+    const label=site.precision==='area'?'Area pin':'Site pin';
+    const held=site.review==='hold'?' class="lead-hold"':'';
+    return '<details class="listed-pin"><summary><b>'+esc(site.name)+'</b><small>'+
+      label+' · '+distance+' from center</small><small><strong'+held+'>'+esc(review[site.review])+
+      '</strong> · '+esc(fees[site.fee_status][0])+'</small></summary>'+
+      (site.access_alert?'<p class="lead-hold">'+esc(site.access_alert)+'</p>':'')+
+      '<p>'+esc(site.access_notes)+'</p><p><b>Overnight</b> '+esc(site.overnight_evidence)+'</p>'+
+      '<p><b>Fees</b> '+esc(site.fee_detail)+'</p><small>Listing checked '+esc(site.checked_on)+'</small></details>';
+  }
+  function compass(dirs,range){
+    // The text lists the highlighted source bearings for screen readers.
+    const label=i=>Wind.direction(i*22.5);
+    const wedge=i=>'<path transform="rotate('+i*22.5+')" fill="'+(dirs.includes(i)?'#ae491d':'#dfe9e5')+
+      '" d="M-5.8 -29 A30 30 0 0 1 5.8 -29 L10 -51 A52 52 0 0 0 -10 -51Z"/>';
+    const tick=i=>{
+      const theta=i*Math.PI/4;
+      return '<text x="'+63*Math.sin(theta)+'" y="'+(4-63*Math.cos(theta))+'">'+label(2*i)+'</text>';
+    };
+    return '<svg aria-hidden="true" viewBox="-75 -75 150 150" text-anchor="middle">'+
+      '<g stroke="#fffefa" stroke-width="1.6">'+Array.from({length:16},(_,i)=>wedge(i)).join('')+'</g>'+
+      Array.from({length:8},(_,i)=>tick(i)).join('')+'<text y="4">'+range+' km</text></svg>'+
+      (dirs.length?'<div><b>'+dirs.map(label).join(', ')+'</b>'+
+        '<p>For winds from these directions, some sample spots have mostly water upwind and others have mostly land.</p></div>':
+        '<div><b>No strong contrast at '+range+' km</b><p>Local shelter can still vary.</p></div>');
+  }
+  function inspectLead(s){
+    const dialog=$('leadCheck'),body=$('leadBody'),shore=s.shore;
+    $('leadHeading').textContent=s.name;
+    const side=land=>land==null?'unknown':land?'land':'water';
+    const warning=shoreWarning(shore);
+    const pins=s.inside.length?'<h3>Listed inside the circle</h3><p>Fees and access apply only to the named listing.</p>'+
+      s.inside.map(listedPin).join(''):'<p>No listed pin inside the circle.</p>';
+    const usable=shore?.landCount>=2;
+    body.innerHTML='<div class="lead-intro">Unverified · ~'+s.radius_km+' km radius</div>'+
+      '<p>'+esc(s.area)+' · Check where you can park overnight.</p>'+
+      (warning?'<p class="lead-hold">'+warning+'</p>':'')+pins+
+      (shore?'<section class="lead-exposure"><h3>What’s upwind?</h3>'+
+        (usable?'<div role="group" aria-label="Distance upwind"><button data-range="1">First 1 km</button>'+
+          '<button data-range="10">Full 10 km</button></div><div class="lead-compass" aria-live="polite"></div>':
+          '<p>Too few sample spots on land in both maps to compare.</p>')+
+        '<small>Shorelines only. Wind speed and gusts are unknown.</small></section>'+
+        '<details class="guide-note"><summary>How the maps compare</summary>'+
+        '<p>At the center · GSHHG shows '+side(shore.globalLand)+' · OpenStreetMap shows '+side(shore.localLand)+'.</p>'+
+        (shore.localLand==null?'<p>The local shoreline could not be checked here.</p>':
+          '<p>Of 33 test positions at the center, halfway out and along the edge, '+shore.landCount+
+          ' fall on land in both maps. The positions are simulated. They do not identify campsites.</p>'+
+          '<p>The compass highlights directions where both maps show at least 75% water upwind at one spot and at most 25% at another. We sample three lines every 250 m.</p>')+
+        '<small>GSHHG 2.3.7 · Wessel &amp; Smith · LGPL v3 · '+
+        link('https://www.openstreetmap.org/copyright','© OpenStreetMap contributors')+'</small></details>':'');
+    if(usable){
+      const controls=body.querySelectorAll('[data-range]');
+      const choose=km=>{
+        for(const b of controls)b.setAttribute('aria-pressed',Number(b.dataset.range)===km);
+        body.querySelector('.lead-compass').innerHTML=compass(km===1?shore.near:shore.far,km);
+      };
+      for(const b of controls)b.onclick=()=>choose(Number(b.dataset.range));
+      choose(1);
+    }
+    dialog.showModal();
+    dialog.scrollTop=0;
+  }
   function leadCard(id,main,close){
     const s=centers[id],camp=s.kind==='camp_group',[lon,lat]=s.point;
     const label=camp?'Area center':'Point';
-    const details=camp?'<strong>Still needs exploring!</strong> Overnight access and fees unknown.'+
-      '<small>'+s.camp_positions+' reported positions · ~'+s.radius_km+' km radius</small>':
+    const details=camp?'<strong>Still needs exploring!</strong> Overnight access and fees unknown.':
       '<strong>Water stop?</strong> Access, availability and drinkability unknown.';
+    const spread=camp?'<small>'+s.camp_positions+' reported positions · ~'+s.radius_km+' km radius</small>':'';
+    const warning=shoreWarning(s.shore);
+    const count=s.inside?.length;
+    const check=camp&&(count||s.shore)?'<button type="button" data-check-lead="'+id+'">Area check'+
+      (count?' · '+count+' listed pin'+(count===1?'':'s'):'')+' ›</button>':'';
     const zoomIn=main&&zoom<(camp?100:400)?'<button type="button" data-center="'+id+'">'+
-      (camp?'Zoom to area':'Zoom to point')+'</button>':'';
+      (check?'Zoom':camp?'Zoom to area':'Zoom to point')+'</button>':'';
+    const actions=check?'<div class="lead-actions">'+check+zoomIn+'</div>':'';
     return '<div><span><b>'+esc(s.name)+'</b> <em>Unverified</em><small>'+esc(s.area)+'</small></span>'+close+'</div>'+
-      '<section class="lead-note">'+details+'<small>'+label+' · '+lat+', '+lon+'</small></section>'+zoomIn;
+      '<section class="lead-note">'+details+(warning?'<small class="lead-hold">'+warning+'</small>':'')+
+      actions+spread+'<small>'+label+' · '+lat+', '+lon+'</small></section>'+(check?'':zoomIn);
   }
   function show(frame,kind,ids){
     clear(frame);

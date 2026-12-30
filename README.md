@@ -6,6 +6,8 @@ The offline atlas compares Daytime and General comfort, accounts for driving and
 
 [Plan a stay](research/operations.md#stable-relocation-plans) · [Check a forecast](research/operations.md#checking-a-saved-forecast) · [Explore the evidence](research/feasibility.md) · [Learn with Python](research/learning.md)
 
+**Stage 83 · Check a camping area**. Open [Area check](research/operations.md#area-check) on a private camp lead to see which listed pins fall inside the circle. A compass shows where wind from the same direction could cross mostly land at one spot and mostly water at another. [Try two shoreline maps in Python](research/learning.md#83-do-both-maps-agree-about-the-same-spots).
+
 **Stage 82 · One forecast across open tabs**. [Shared wind updates](research/operations.md#using-more-than-one-tab) pause an outdated comparison before you can save it. In a [December replay](research/shared_wind.md), four previews changed destinations, while 73 others prompted a wind review at the same camp. [Compare the decisions in Python](research/learning.md#82-would-the-other-tab-suggest-the-same-camp).
 
 **Stage 81 · Has our time outside changed?** [Check before leaving](research/operations.md#what-is-left-after-the-drive) to compare saved and updated start times after setup. A [station replay](research/start_update.md) found two better times among five failed first choices with another time available. [Count gains and losses in Python](research/learning.md#81-would-we-keep-the-time).

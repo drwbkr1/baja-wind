@@ -19,6 +19,7 @@ from shore_pair import attach as attach_shore_pair
 from upwind_layer import attach as attach_upwind
 from detour_layer import attach as attach_detours
 from evaluate import distance
+from lead_area import attach as attach_lead_shore
 from map_leads import attach as attach_leads
 from outlook import atomic_write, outlook, previous_issue, request_points
 from outings import attach as attach_outings
@@ -131,6 +132,7 @@ def build(folder=ROOT, refresh=False):
     attach_road_notes(layers, folder, rows)
     attach_outings(layers, folder, rows)
     attach_leads(layers, folder)
+    attach_lead_shore(layers, folder)
     template = template.replace("__LAYERS__", json.dumps(layers, ensure_ascii=False,
                                 separators=(",", ":")).replace("<", "\\u003c"))
     page = template.replace("__CATALOG__",json.dumps(payload,ensure_ascii=False).replace("<","\\u003c"))

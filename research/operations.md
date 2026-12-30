@@ -309,6 +309,14 @@ Tap a numbered marker to choose an entry or **Zoom to group**. The number counts
 
 These switches leave scored camps, nearby searches, guide stars and travel decisions alone. **Reset** switches both off. The references stay in the private atlas and work offline.
 
+#### Area check
+
+Choose an orange tent and open **Area check** on the main map or a local road view. Expand any listed pin to read its access, overnight and fee evidence. Pins on hold and those hidden by a search filter still appear here. A pin inside the circle may represent a different place. Its permissions and fees apply only to the listing. Close the check to return to the same map view.
+
+With the optional shoreline layer, **What’s upwind?** shows where the exact spot could matter. Switch between **First 1 km** and **Full 10 km**. A highlighted compass direction means that for wind **from** that direction, both maps show mostly water upwind of one sample spot and mostly land upwind of another. The same two spots must show the contrast on both maps. The 10 km view includes the first kilometre. A blank compass does not establish equal winds.
+
+The center is a geographic reference. A caution appears when the two shorelines disagree at the center or both place it in water. The samples are hypothetical and say nothing about vehicle access or shelter. No wind request, comfort score or travel recommendation uses these positions. [Method](lead_area_design.md) · [Python exercise](learning.md#83-do-both-maps-agree-about-the-same-spots)
+
 #### Rebuild the private layers
 
 Use matching CSV and GeoJSON exports of unverified WGS84 points. From the repository root, substitute your own local paths.
@@ -321,6 +329,22 @@ python research/sites.py
 The [importer](map_leads.py) checks kind, status, coordinates and group statistics. It rejects duplicate entries and disagreements before replacing the local copy. The CSV has `kind,latitude,longitude,status,camp_positions,radius_km,span_km`. GeoJSON uses longitude then latitude with the remaining fields in properties. Use `unverified` throughout. For `camp_group` supply a count, radius and span. For `water` leave those three CSV fields blank and omit them in GeoJSON.
 
 The private file `data/sites/map-leads.json` holds one copy of the records, source hashes and an integrity check. Later rebuilds use this file automatically. If it is absent or corrupt the atlas still works without the references. Keep the exports, local copy and generated HTML private.
+
+The listing check uses the current roster on every opening. To add the compass and generate a private field review, use the same offline environments and pinned source files as the [paired shoreline study](shore_pair.md#reproduce). The example uses a cached 00 UTC initialization. Supply an existing complete run matching your roster. Only the review of free beach alternatives needs the forecast grid.
+
+```powershell
+$python = "data/experiments/exposure-v1/env/Scripts/python.exe"
+$env:PYTHONPATH = (Resolve-Path "data/roads/env/Lib/site-packages").Path
+& $python research/lead_area.py data/roads/dec15 --issue 20261230_00 --save
+& $python research/lead_area.py data/roads/dec15 --issue 20261230_00 --verify
+python research/sites.py
+```
+
+The [script](lead_area.py) verifies the shoreline inputs and keeps the review and supporting records in `data/experiments/lead-area-v1`. Match the Markdown and JSON files by their shared filename. The review prioritizes areas without a listed pin by how many starting camps lack another free beach forecast within 100 km and can reach the circle by that straight-line measure. It cannot establish a drivable route or that an additional forecast point exists. Use the report only with the corresponding input order and atlas.
+
+The private `atlas-lead-area.json` stores the map results. If group order, coordinates or group statistics change, rebuild the shoreline check. An incompatible layer is skipped without affecting the map pins. Run `python -S -m unittest discover -s research -p test_lead_area.py` for synthetic checks. With the private build, Node and Playwright Core, run `node research/check_map_leads.js` for offline interaction tests.
+
+Shorelines from GSHHG 2.3.7 by Paul Wessel and Walter H. F. Smith, LGPL v3, and [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL 1.0, via OpenStreetMap France.
 
 ### Birding and regional guide picks
 
