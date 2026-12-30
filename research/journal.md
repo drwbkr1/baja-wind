@@ -114,6 +114,14 @@
 
 60. Test [fixed outing times](outing.md) on additional weeks with simultaneous readings at both ends. Compare each model with choosing the same direction every week using only earlier history. Count changes in that direction separately from repeated preferences. Keep the existing winter evaluation untouched.
 
+61. For [changes from the usual choice](reversals.md), seek additional northern pairs with complete October or other prior history and simultaneous later reports. Measure how changing the length of that history affects the starting choice before scoring any new weather. Retain dates with no reversal and estimate the cost of unnecessary moves. Keep future data collection separate from reserved winter outcomes.
+
+## 2026-12-30 UTC · Stage 104 · One reason to leave
+
+In the [noon replay](reversals.md), raw IFS suggested leaving the October favorite 15 times in 20 comparisons. One move added an outing, four tied and ten lost a total of twenty outings. The northern pair supplied the single gain and also had the least stable training history. The December 14 receipt added four comparisons, with a net loss of one outing under raw IFS. No operational choices changed.
+
+We froze all 24 choices before joining reports. A second reading of the sources matched 180 station dates and every choice, including checks of all eight ways the three missing dates could resolve. The [Python exercise](learning.md#104-what-did-it-cost-to-catch-one-good-move) compares recall with precision.
+
 ## 2026-12-30 UTC · Stage 103 · Two hours at the time we want
 
 One nearby first pick had a better average than the current camp yet offered five fewer comfortable hours after a noon setup. The expanded camp now compares hours and days with two hours together under a chosen setup time. Fix the start of the outing to check a particular part of the day. Saved decisions and travel estimates remain separate. On the current issue we checked 27,608 comparisons at noon and withheld 168 shared-point comparisons across all 28 date selections.

@@ -1,0 +1,19 @@
+# When should a forecast overturn the usual choice?
+
+December 30, 2026 UTC. Fix this design before counting reversals. This is a follow-up on familiar development data. The [noon comparison](outing.md) favored a choice that was identical every week. Even the added December issue has appeared in [other work](week_match.md). No confirmatory claims, new tuning, winter reports, private trips or network requests.
+
+## Choose the starting point from October alone
+
+Use the four same-region station pairs and October training calendar from [the two-hour study](two_hours_design.md). Within a pair keep dates with all twelve scheduled ten-minute reports between noon and 2 PM local at **both** ends. Count dates with all speeds at or below 9 mph. Start at the station with more passing dates, abstaining on a tie or fewer than ten matched dates. This uses the order of the two rates even if both exceed 50% or both fall below it. Check the choice by leaving out each October week in turn. Keep the full October choice regardless of these checks. Report coverage and sensitivity.
+
+## Decide once per pair each week
+
+This asks about a camper **already at the usual choice**, able to set up at the other end by noon Tuesday. A tie favors staying. Test one move for the five local dates Tuesday to Saturday. The reverse journey is a different question. Keep November 9, 16 and 23 separate from November 30 and December 7, 2026 and also report their combined result. Add December 14 as a separate operational receipt check. Use only the Monday 00 UTC issue. Verify the first five weeks against the original calls and the sixth against the frozen receipt inventory and atlas clocks. Freeze the full decision panel before joining reports.
+
+**Primary comparison.** Move if raw IFS gives the alternative at least one more qualifying noon outing out of five. Each day requires both hourly speeds to be at most 9 mph. Measure net change in passing dates against always staying at the October favorite over the original five weeks. Report by week and region. Count better, tied, worse and unresolved outcomes for the alternative, then for actual calls. Count missed confirmed reversals. Track the number of different pairs with a reversal and with a successful change. No travel costs beyond assumed setup.
+
+**Secondary comparisons.** Use all the original full-donor methods at the same hours. Repeat the earlier rule counting dates scoring at least 0.5. Also compare the sums of the five daily scores directly, again requiring at least one extra day. These sums are model estimates, with no guarantee of calibration. Include a stay control. For a timing check, reassign entire weeks of predictions together across the first five weeks in all 120 orders. Hold the observed dates, paired stations and October ordering fixed. Compare the actual net with the range and counts below, equal and above it. Keep the receipt week out. This is a diagnostic of timing, with no exchangeability or significance claim.
+
+## Verification
+
+Use the original pilot files for the first five weeks. For the sixth use only reports received before December 21 00 UTC under the [scheduled minute rules](start_update.py). One excess fails the date. With no known excess, a gap leaves that date unknown. For each comparison calculate the full interval for alternative minus usual passing dates. A strictly positive interval confirms a reversal, a strictly negative one confirms a loss, exactly zero is a tie, and otherwise report uncertainty. Sum signed contributions for each station and date before bounding totals. A single unknown cannot have different values across pairs. Require fully resolved dates for the five-week timing check. Repeated locations, shared stations and common weather limit inference. Report only grouped results. Keep the application rules and the prospective winter benchmark unchanged.

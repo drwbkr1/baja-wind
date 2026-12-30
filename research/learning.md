@@ -2740,3 +2740,34 @@ for row in rows:
 The raw forecast gains 2 outings across 16 decisions in the main period and loses 8 across 24 earlier ones. Dividing by all decisions gives the average change for a camper facing the choice, including days when both rules picked the same place.
 
 Try `"direction"`, `"geography"` and `"local_rate"`. Which method had the largest noon gain in both periods? The [study](outing.md) explains how a choice that never changes with the weather can win. The assertion works at noon because all those reports were present. At other starts, print both bounds before drawing a conclusion.
+
+## 104. What did it cost to catch one good move?
+
+A camper is already at the station with more calm noon outings in October. A Monday forecast suggests moving for at least one extra outing over the next five days. Did it catch the weeks when leaving helped? How often did a proposed move pay off?
+
+Run this from the repository root. Each row here summarizes the same 20 choices using a different method. The grouped data are public.
+
+```python
+import csv
+
+with open("research/summary/reversals.csv", encoding="utf8") as file:
+    rows = list(csv.DictReader(file))
+
+rule = "count"
+for row in rows:
+    if (row["period"], row["sector"], row["rule"]) != ("five", "all", rule):
+        continue
+    if row["method"] not in {"stay", "raw", "direction", "geography", "clock"}:
+        continue
+    opportunities = int(row["better"])
+    moves = int(row["moves"])
+    wins = int(row["move_better"])
+    caught = f"{wins}/{opportunities}" if opportunities else "no opportunities"
+    paid_off = f"{wins}/{moves}" if moves else "no moves"
+    assert row["low"] == row["high"]
+    print(row["method"], caught, paid_off, int(row["low"]))
+```
+
+Raw IFS caught **1 of 1** opportunities, yet only **1 of 15** proposed moves paid off. The last number is −19 days outside across all choices. The first fraction is recall. The second is precision. With zero proposed moves the second fraction is undefined.
+
+Change `rule` to `"sum"` to add daily scores before comparing stations. Did the model using speed and time (`clock`) cut losses by finding the right move or by making fewer moves? The [chart and study](reversals.md) show why a single useful move tells us so little about the next week. The assertion checks for exact totals on the first five weeks. For the December 14 receipt, print both bounds instead.

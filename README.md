@@ -6,6 +6,8 @@ The offline atlas compares Daytime and General comfort, accounts for driving and
 
 [Plan a stay](research/operations.md#stable-relocation-plans) · [Check a forecast](research/operations.md#checking-a-saved-forecast) · [Explore the evidence](research/feasibility.md) · [Learn with Python](research/learning.md)
 
+**Stage 104 · When is it worth leaving a usually calmer spot?** In a [station study](research/reversals.md), raw IFS caught the one week and pair where moving gained a noon outing. Ten other moves lost outings and four tied. The atlas keeps its existing relocation rules. [Figure](research/summary/reversals.svg) · [Python exercise](research/learning.md#104-what-did-it-cost-to-catch-one-good-move).
+
 **Stage 103 · Would the drive leave time outside?** Expand another camp and choose [Compare with staying](research/operations.md#comparing-an-outing-with-staying). Try a setup time and check how many days offer two comfortable hours at the time you want. A [station replay](research/outing.md) found that planning for noon helped in one period and hurt in another. [Figure](research/summary/outing.svg) · [Python exercise](research/learning.md#103-what-if-we-have-to-start-at-noon).
 
 **Stage 102 · Wind picks near your camp**. Set a current camp and tap [Near my camp](research/operations.md#searching-near-a-camp) beside the top picks. All three cards were over 100 km away in 342 of 512 unrestricted searches. The radius brings local options into view while leaving saved plans alone. [Replay](research/pick_distance.md) · [Figure](research/summary/pick_distance.svg) · [Python exercise](research/learning.md#102-how-many-first-picks-are-within-reach).

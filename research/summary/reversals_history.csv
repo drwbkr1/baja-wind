@@ -1,0 +1,4 @@
+sector,pairs,ranked,min_dates,max_dates,same,opposite,undecided
+all,4,4,17,19,14,2,0
+north,1,1,19,19,2,2,0
+south,3,3,17,18,12,0,0

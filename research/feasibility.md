@@ -85,6 +85,8 @@ In the [six-week station comparison](week_match.md), raw IFS predicted the 9 mph
 
 The [fixed outing comparison](outing.md) tested noon to 2 PM at both stations. Including terrain and water improved fixed-time choices over the direction model in the south, with no change in the north. The strongest noon result used only October event frequencies. It suggested the same three directed trips in each of five weeks. A future test should measure changes from that usual choice on new weather as well as the total gain. Neither a usual preference nor an effect at a station establishes a reason to move between camps.
 
+Starting at the [October favorite](reversals.md) gave a stricter test of the value of changing places. Only one of 20 comparisons favored the alternative at noon. Raw IFS caught it but suggested ten losing moves and four ties. Terrain and water reduced losses compared with direction alone. The advantage shrank from nine outings to one when we summed scores before comparing stations. These familiar dates cannot establish whether a model recognizes genuine changes reliably. The only reversal came from the pair whose October order flipped in two of four checks leaving a week out.
+
 ## The next experiment
 
 The [December 30 coverage check](fit_coverage.md) found that the 16 UTC hour at La Paz needs 17 of the 19 remaining training dates if current gaps persist. Losing a Monday issue could remove two of four pairs from the common comparison while leaving the transfer comparison possible. This is a conditional check on sample availability. The winter test remains sealed.
