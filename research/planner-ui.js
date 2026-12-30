@@ -1139,13 +1139,30 @@ const tripPlanner=(()=>{
     if(choices.length===1)return '';
     const days=Planner.remaining(initial);
     const signed=n=>n>0?'+'+n:String(n);
+    const draftsHere=choices.map(a=>driveDraftSummary(initial,a));
+    const maps=Planner.roadComparison(choices.map((a,i)=>({
+      test:draftsHere[i].result&&!draftsHere[i].km?roadTest(initial,a):null,
+      minimum:Planner.minimumRoad(a)
+    })));
+    const anyMap=maps.rows.some(Boolean);
+    const headline=maps.bothOver?'Every drive exceeds its cutoff in both road tests.':
+      maps.over?'Every drive exceeds its cutoff with fewer unpaved roads.':'';
+    const scene=({status,km},label)=>{
+      const value=status==='endpoint'?'No pin match':status==='disconnected'?'No link':
+        status==='partial'?'Partial distance':km+' km · '+(status==='over'?'Over':'Fits');
+      return '<span class="road-cell '+status+'"><span>'+label+'</span><b>'+value+'</b></span>';
+    };
     let ranged=false;
     const option=(a,index)=>{
-      const {km,hour,result,status,invalid}=driveDraftSummary(initial,a);
+      const {km,hour,result,status,invalid}=draftsHere[index];
+      const pair=maps.rows[index];
+      const comparison=pair?'<span class="road-pair">'+scene(pair.limited,'Near camps only')+
+        scene(pair.broad,'Unpaved allowed')+'</span>':'';
       const range=result?((result.low===result.high?'':signed(result.low)+' to ')+signed(result.high)+' h'):'';
       if(result&&result.low!==result.high)ranged=true;
       const caution=!result||!km||result.outcome!=='enough';
-      const road=invalid?'':km?' · <span>'+km+' km by road</span>':' · <span>Road unknown</span>';
+      const road=invalid||pair||!result?'':km?' · <span>'+km+' km by road</span>':' · <span>Road unknown</span>';
+      const hint=pair&&result.outcome==='enough'?'':status;
       const setup=hour?'Setup by '+clock(hour):'Setup unknown';
       const shared=choices.some(b=>b!==a&&b.cell===a.cell);
       const note=shared&&choices.length>2?'Shares a forecast with another drive':
@@ -1155,18 +1172,21 @@ const tripPlanner=(()=>{
         a.evidence?.access_alert?'<span class="area-warning">'+esc(a.evidence.access_alert)+'</span>':''].filter(Boolean).join(' · ');
       const open=index?'<button type="button" class="drive-row" data-drive="'+esc(a.id)+'">':'<div class="drive-row selected">';
       return open+'<span class="drive-name">'+(index?'':'<small>Selected</small>')+esc(a.name)+'</span>'+
-        '<span class="drive-gain'+(caution?' caution':'')+'">'+(range?'<span>'+range+'</span> ':'')+'<small>'+status+'</small></span>'+
-        '<small class="drive-data"><span>'+Math.round(a.km)+' km direct</span>'+road+' · <span>Cutoff '+Planner.roadLimit(a)+' km</span>'+
-        '<br><span>'+setup+'</span> · '+label+'</small>'+(index?'</button>':'</div>');
+        '<span class="drive-gain'+(caution?' caution':'')+'">'+(range?'<span>'+range+'</span> ':'')+
+        (hint?'<small>'+hint+'</small>':'')+'</span>'+
+        '<small class="drive-data"><span>'+Math.round(a.km)+' km direct</span>'+road+' · <span>Cutoff '+Planner.roadLimit(a)+' km</span></small>'+
+        comparison+'<small class="drive-data">'+(pair&&!hour?'':'<span>'+setup+'</span> · ')+label+'</small>'+(index?'</button>':'</div>');
     };
     const rows=choices.map(option).join('');
     const shared=sharedDrive(initial);
     const title=shared&&choices.length===2?'Same forecast · Compare both drives':'Compare another drive ('+(choices.length-1)+')';
     return '<details class="drive-list" id="driveList"><summary>'+title+'</summary>'+
       (shared&&choices.length>2?'<p>'+esc(choices[0].name)+' and '+esc(shared.name)+' share a wind forecast. Check access to each camp separately.</p>':'')+
-      '<p><strong>Gain over staying after setup</strong> · Staying gives '+initial.home.hours+' h at 80+. A move needs at least +'+days+' h.</p>'+
-      '<small>'+(ranged?'The low end assumes 5 PM setup, the high end 9 AM. ':'')+
-      'Use destination time and one-way road km. Choose a camp to check its drive.</small>'+rows+
+      (headline?'<p class="road-headline">'+headline+(maps.broadFits?' Check which roads you can use.':'')+'</p>':'')+
+      '<p><strong>Gain over staying</strong> · A move needs +'+days+' comfortable hours after setup.</p>'+
+      '<small>'+(ranged?'Low end at 5 PM setup, high end at 9 AM local. ':'')+
+      (anyMap?'Map tests use a 1 km pin radius. Fits and Over compare distance only.':'Choose a camp to check its drive.')+'</small>'+rows+
+      (anyMap?'<small>The left column limits unpaved rural roads to within 15 km of either camp. Both tests can skip the approaches. Check the full one-way distance and access.</small>':'')+
       '<small>Each drive keeps its own estimates. Only saving changes your plan.</small></details>';
   }
   const fingerprint=(p,model)=>JSON.stringify([p.dates,p.target,model.init,p.options,prefs]);

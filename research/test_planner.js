@@ -39,6 +39,25 @@ test('national road checks cover same coast and inland drives separately from cr
   assert.equal(test(a,{otherRoads:{'a|b':[80,60,75,55]}}),null);
 });
 
+test('road comparisons use the tighter endpoint, distinguish gaps and never combine a manual drive',()=>{
+  const comparison=(values,minimum=30)=>({test:{values,limit:100},minimum});
+  const late=comparison([100,121,95,96]),long=comparison([101,110,89,92]);
+  const summary=P.roadComparison([late,long]);
+  assert(summary.over&&summary.broadFits&&!summary.bothOver);
+  assert.deepEqual(summary.rows[0],{limited:{km:121,status:'over'},broad:{km:100,status:'fits'}});
+  assert(P.roadComparison([long,long]).bothOver);
+  assert(!P.roadComparison([long]).over);
+  const gap=comparison(['endpoint','endpoint',95,96]);
+  const missing=comparison([99,'disconnected',95,96]);
+  for(const item of [gap,missing,{test:null},comparison([78,99,75,92])]){
+    assert.equal(P.roadComparison([late,item]).over,false);
+  }
+  assert.equal(P.roadComparison([gap,missing]).rows[0].broad.status,'endpoint');
+  const short=P.roadComparison([comparison([28,29,24,26]),long]);
+  assert.deepEqual(short.rows[0].limited,{status:'partial'});
+  assert.equal(short.over,false);
+});
+
 test('compare paid and free distance order only when both pin allowances agree',()=>{
   const first={values:[80,110,78,109]},next={values:[90,101,88,99]};
   assert.equal(P.roadReversal(first,next),'shorter');

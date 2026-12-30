@@ -6,6 +6,8 @@ The offline atlas compares Daytime and General comfort, accounts for driving and
 
 [Plan a stay](research/operations.md#stable-relocation-plans) · [Check a forecast](research/operations.md#checking-a-saved-forecast) · [Explore the evidence](research/feasibility.md) · [Learn with Python](research/learning.md)
 
+**Stage 75 · Compare the drives**. When more than one camp qualifies, [see both road tests for each drive](research/operations.md#compare-another-drive). The atlas flags cases where every drive exceeds its cutoff under the stricter test. [When did a backup still work?](research/backup.md) · [Check the follow-up counts in Python](research/learning.md#75-did-a-backup-still-qualify).
+
 **Stage 74 · How far is the drive?** [Compare road distances](research/operations.md#compare-road-surfaces) on the same coast as well as across the peninsula. In a [five-day replay](research/reach.md), 21 of 25 free beach picks inside a 100 km radius exceeded 100 km in the stricter road test. Nineteen of those longer drives still passed the wind cutoff. [Try the calculation in Python](research/learning.md#74-which-limit-did-the-drive-exceed).
 
 **Stage 73 · Check parking before moving**. Open the destination images in a drive comparison. After you rule out the last qualifying free drive, you can [compare a paid beach](research/operations.md#a-paid-beach-backup) when one qualifies. The saved plan stays in place. [What changed in 512 free beach searches?](research/parking.md)

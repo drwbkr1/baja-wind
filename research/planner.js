@@ -203,6 +203,24 @@ const Planner = (W => {
     }
     return {limit,values,primary:outcome(0),wider:outcome(2)};
   }
+  // One radius for every row. A broader endpoint match can hide a missing approach.
+  function roadComparison(choices){
+    const rows=choices.map(({test,minimum})=>{
+      if(!test)return null;
+      const cell=km=>{
+        if(!Number.isInteger(km))return {status:km};
+        if(km<minimum)return {status:'partial'};
+        return {km,status:km>test.limit?'over':'fits'};
+      };
+      return {limited:cell(test.values[1]),broad:cell(test.values[0])};
+    });
+    // Never sum inactive rows, vetoes or manual distances into a map claim.
+    const complete=rows.length>1&&rows.every(r=>r&&['over','fits'].includes(r.limited.status));
+    const over=complete&&rows.every(r=>r.limited.status==='over');
+    const broadFits=over&&rows.some(r=>r.broad.status==='fits');
+    const bothOver=over&&rows.every(r=>r.broad.status==='over');
+    return {rows,over,broadFits,bothOver};
+  }
   // Compare like-for-like scenarios only. Both endpoint allowances must agree
   // about the reversal before flagging it in a fee comparison.
   function roadReversal(first,second){
@@ -973,6 +991,6 @@ const Planner = (W => {
     return result;
   }
   return {defaults,radii,eligible,evaluate,widen,paidBackup,issue,assess,checkGap,checkMove,destination,valid,validEntry,pin,distance,nearby,searchPoints,boundary,travel,timing,repeatDrive,
-    departure,remaining,hourBalance,setupCutoff,readableTest,roadLimit,minimumRoad,detourRisk,crossingTest,roadTest,roadReversal,driveEstimate,daylight,windReview,savedTrip,driveClosed,canTryDrive};
+    departure,remaining,hourBalance,setupCutoff,readableTest,roadLimit,minimumRoad,detourRisk,crossingTest,roadTest,roadComparison,roadReversal,driveEstimate,daylight,windReview,savedTrip,driveClosed,canTryDrive};
 })(typeof module!=='undefined'?require('./wind.js'):Wind);
 if(typeof module!=='undefined')module.exports=Planner;

@@ -1,0 +1,117 @@
+// Offline, disposable copies of two original forecast issues. Never touch a user's decisions.
+'use strict';
+const {chromium}=require('playwright-core');
+const assert=require('node:assert/strict');
+const {readFileSync}=require('node:fs');
+const {resolve}=require('node:path');
+const {execFileSync}=require('node:child_process');
+const file=readFileSync(resolve(__dirname,'../data/sites/index.html'),'utf8');
+const url='https://atlas.invalid/index.html';
+const [roster,...runs]=JSON.parse(execFileSync('python',['-c',
+  'import json,repeat_study; s=repeat_study.inputs()[0]; print(json.dumps([s["sites"],*s["runs"][-2:]]))'
+],{cwd:__dirname,encoding:'utf8',maxBuffer:6*1024*1024}));
+const start=file.indexOf('{"sites":'),end=file.indexOf('\n',start);
+assert(start>0&&end>start);
+const data=JSON.parse(file.slice(start,end).trim().replace(/;$/,''));
+assert(data.sites.length===roster.length&&roster.every((s,i)=>['id','state','lat','lon','coast','review','kind','fee_status']
+  .every(k=>s[k]===data.sites[i][k])));
+const snapshots=runs.map(forecast=>file.slice(0,start)+JSON.stringify({...data,forecast}).replaceAll('<','\\u003c')+
+  ';\ndelete layers.previousIssue;Date.now=()=>'+Date.parse(forecast.fetched)+';'+file.slice(end));
+
+async function check(browser,width){
+  const touch=width<=390,errors=[];
+  const p=await browser.newPage({offline:true,hasTouch:touch,viewport:{width,height:740}});
+  p.on('pageerror',e=>errors.push(e.message));
+  p.on('request',r=>{if(r.url()!==url)errors.push('Unexpected request')});
+  p.setDefaultTimeout(5000);
+  const tap=s=>touch?p.tap(s):p.click(s);
+  const saved=()=>p.evaluate(()=>localStorage.getItem('baja.wind.plans.v1'));
+  const fit=async()=>assert.deepEqual(await p.locator('html,#tripDialog,#driveList,.drive-row,.road-cell')
+    .evaluateAll(els=>els.filter(e=>e.scrollWidth>e.clientWidth+1).map(e=>e.id||e.className)),[]);
+  let version=0;
+  await p.route(url,r=>r.fulfill({contentType:'text/html;charset=utf-8',body:snapshots[version]}));
+  await p.goto(url);
+  const choose=async()=>{
+    const trial=await p.evaluate(()=>{
+      for(const s of sites.filter(Planner.eligible)){
+        const plan=Planner.evaluate(sites,outlook,{origin:s.id,days:5,scope:'beach'});
+        if(plan.kind!=='move')continue;
+        const choices=plan.alternatives.filter(a=>!a.misses.length);
+        if(choices.length>=2)return {origin:s.id,choices:choices.map(a=>({id:a.id,limit:Planner.roadLimit(a),
+          values:layers.crossings[s.id+'|'+a.id]}))};
+      }
+    });
+    assert(trial);
+    await p.selectOption('#home',trial.origin);
+    await tap('#tripButton');
+    if(!await p.isVisible('#planScope'))await tap('#tripOptions summary');
+    await p.selectOption('#planScope','beach');
+    await p.locator('#driveList summary').focus();
+    await p.keyboard.press('Enter');
+    assert(await p.isVisible('#driveList .drive-row'));
+    for(const [i,a] of trial.choices.entries()){
+      const labels=await p.locator('.drive-row').nth(i).locator('.road-cell b').allTextContents();
+      const expected=[a.values[1],a.values[0]].map(n=>n==='endpoint'?'No pin match':
+        n==='disconnected'?'No link':n+' km · '+(n>a.limit?'Over':'Fits'));
+      assert.deepEqual(labels,expected);
+    }
+    await fit();
+    return trial;
+  };
+  const {choices}=await choose();
+  assert.equal(choices.length,2);
+  assert.match(await p.innerText('.road-headline'),/Every drive exceeds/);
+  assert.equal(await p.inputValue('#roadKm'),'');
+  await p.fill('#roadKm',String(choices[0].limit+1));
+  assert.match(await p.innerText('#tripChoice h3'),/Stay/);
+  assert.equal(await p.locator('.drive-row.selected .road-cell,.road-headline').count(),0);
+  assert.equal(await p.locator('button.drive-row .road-cell').count(),2);
+  await tap('#seeDrives');
+  await tap('button.drive-row');
+  assert.equal(await p.inputValue('#roadKm'),'');
+  assert.equal(await p.locator('.drive-row.selected .road-cell').count(),2);
+  await p.selectOption('#settledBy','12');
+  await tap('#skipDrive');
+  assert.equal(await p.locator('.road-cell,.road-headline').count(),0);
+  assert.match(await p.innerText('.drive-row.selected'),/Ruled out/);
+  await tap('button.drive-row');
+  assert.equal(await p.inputValue('#roadKm'),String(choices[0].limit+1));
+  await p.fill('#roadKm','2');
+  assert.equal(await p.locator('.drive-row.selected .road-cell,#savePlan').count(),0);
+  await p.fill('#roadKm','');
+  assert.equal(await p.locator('.road-cell').count(),2);
+  assert.equal(await p.locator('.road-headline').count(),0);
+  await tap('#closeTrip');
+  version=1;
+  await p.reload();
+  const later=await choose();
+  assert.equal(later.choices.length,3);
+  assert.equal(await p.locator('.road-headline').count(),0);
+  assert.equal(await p.locator('.road-cell.endpoint').count(),2);
+  await tap('button.drive-row:last-of-type');
+  assert.equal(await p.locator('.drive-row.selected .road-cell.endpoint').count(),2);
+  await tap('#savePlan');
+  const original=await saved();
+  assert(original&&!/road-pair|otherRoads|crossings|road-headline/.test(original));
+  const plan=JSON.parse(original)[0].plan;
+  assert.equal(plan.target,later.choices.at(-1).id);
+  assert.equal(plan.options.road,undefined);
+  await p.reload();
+  await p.evaluate(()=>{delete layers.crossings;delete layers.otherRoads});
+  await tap('#tripButton');
+  await tap('#replan');
+  await p.selectOption('#origin',later.origin);
+  await tap('#driveList summary');
+  assert.equal(await p.locator('.road-pair,.road-headline').count(),0);
+  assert.match(await p.innerText('#driveList'),/Road unknown/);
+  await fit();
+  assert.equal(await saved(),original);
+  assert.deepEqual(errors,[]);
+  await p.close();
+  console.log(width,'paired road tests, incomplete coverage, travel drafts, saved decision and offline fallback passed');
+}
+(async()=>{
+  const browser=await chromium.launch({headless:true});
+  try{for(const width of [320,390,768,1366])await check(browser,width)}
+  finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});

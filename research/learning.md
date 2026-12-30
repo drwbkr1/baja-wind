@@ -1989,3 +1989,28 @@ print(total("moves"), longer, too_far, unknown)
 ```
 
 Expect `25 21 2 1`. The two drives that failed the wind cutoff are already in the 21 longer selections. How many longer selections still passed? Switch the scope to `"beach_all"`. Now one selection fails the wind cutoff while still within 100 km. Why would adding up every row in the file count the same weather many times? See the [road study](reach.md).
+
+## 75. Did a backup still qualify?
+
+Imagine checking nine alternative camps again 12 hours later. Only two have a new forecast in time. If both fall short, how many backups do you know failed? How many remain unknown?
+
+Run this example from the project root using the [public comparison table](summary/backup.csv). It selects one road assumption and one setup time per group.
+
+```python
+import csv
+
+with open("research/summary/backup.csv", encoding="utf-8") as f:
+    rows = list(csv.DictReader(f))
+
+for row in rows:
+    settings = row["endpoint_km"], row["mode"], row["setup"], row["rounding"]
+    if settings != ("1", "local", "12", "floor"):
+        continue
+    checked = int(row["pass"]) + int(row["fail"])
+    unknown = sum(int(row[k]) for k in ("missing", "late", "incomparable"))
+    assert checked + unknown == int(row["alternative"])
+    rate = f"{int(row['pass']) / checked:.0%}" if checked else "no comparison"
+    print(row["group"], checked, "checked,", unknown, "unknown,", rate)
+```
+
+For December beaches at any price (`beach_all`), both checked backups failed. Seven remain unknown. For free beaches (`beach`), no backup had a usable recheck. Why would reporting 0% for both groups be misleading? Change `"local"` to `"motor"` and see whether you still have the same number of checks. The [study](backup.md) explains which travel assumptions changed.

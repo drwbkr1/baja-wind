@@ -23,6 +23,8 @@
 !/research/parking_study.js
 !/research/check_parking.js
 !/research/reach_study.js
+!/research/backup_study.js
+!/research/check_alternatives.js
 !/research/test_planner.js
 !/research/test_review.js
 !/research/stability.js

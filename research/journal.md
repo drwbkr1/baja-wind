@@ -66,6 +66,14 @@
 
 36. Verify the drive from the starting beach to the paid park against measured entrance-to-entrance kilometres. The operator describes two approaches. Check the last stretch to the dispersed free area separately. In the [road replay](reach.md), unpaved road assumptions reversed the order. One same-coast selection also failed its wind cutoff while within the chosen radius. Check that drive before evaluating a road distance filter.
 
+37. Collect measured drives from a common origin to two wind-qualified destinations, especially where both require the broader road assumption. Confirm entrance, time and passability independently. Recheck the same backup on new weather episodes, retaining missing and late forecasts as separate outcomes.
+
+## 2026-12-30 UTC · Stage 75 · A second drive
+
+The current five-day comparison showed two different cautions for drives that both exceeded their cutoff in the stricter map test. [Compare another drive](operations.md#compare-another-drive) now shows both road tests on each row. The shared warning needs a known overrun for every option. Each driver's distance and veto take precedence for that drive. The tests never change the ranking or redirect a saved decision.
+
+Remeasured the historical road graph with the autumn roster after finding a changed pin. The [paired replay](backup.md) could compare the leader and a second mapped choice in all four multi-choice Monday openings. Two backups passed initially and both fell short in the following forecast. Of nine passing backups in December's all-fee searches, only two had a usable next issue. The [Python exercise](learning.md#75-did-a-backup-still-qualify) separates those follow-ups from missing and late issues.
+
 ## 2026-12-30 UTC · Stage 74 · How far is a nearby beach?
 
 Extended the national road comparison to 194 more directed pairs. The second implementation reproduced all four scenarios for each, plus all 696 existing cross-peninsula cases. The two files fail independently. Updated one park's approach notes after checking its published directions and coordinates. Neither entrance conditions nor one-way distances have been measured.
