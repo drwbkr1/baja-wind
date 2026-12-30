@@ -100,6 +100,14 @@
 
 53. Check [starred picks](operations.md#birding-and-regional-guide-picks) on the travel phone in sunlight. After a night with the device asleep, check the selected local hour and the saved wind warning on a private pin. Browser simulations cover the clock change and shared storage. They cannot establish how the phone handles a suspended tab.
 
+54. Test [departure-day changes](drive_update.md) on new weather with forecasts received before both decisions and simultaneous readings away from Cabo Pulmo. Record issues that missed the deadline. Compare a station correction with a transfer model at a place without fitting history. Preserve the winter study’s fixed windows and methods.
+
+## 2026-12-30 UTC · Stage 97 · What changed on departure day?
+
+The [two-date replay](drive_update.md) checked five-day choices at four station pairs. In 40 historical starts the raw update added one drive and canceled one. Both changes involved Cabo Pulmo and cost time in calmer wind. A station-specific correction gave an overall gain from updating. The terrain model reduced hourly error with the new forecast, yet the two extra moves together lost five passing readings.
+
+The December 14 and 15 receipts missed the local cutoff. The [design](drive_update_design.md) records their exclusion before scoring. Five historical comparisons remain conditional on having both forecasts. The [chart](summary/drive_update.svg) and [Python exercise](learning.md#97-can-two-forecasts-suggest-the-same-number-of-moves-and-disagree) use public summaries. This research leaves all saved plans and alert rules unchanged.
+
 ## 2026-12-30 UTC · Stage 96 · Starred picks and private camp forecasts
 
 The star beside **Pins** had no visible label at common phone widths. [★ Starred](operations.md#birding-and-regional-guide-picks) now fits on the same row at 320 pixels. An empty view offers a way back without changing the map position. The filter leaves the list, scores and saved plan alone.

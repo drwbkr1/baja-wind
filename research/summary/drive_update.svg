@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="708" viewBox="0 0 1080 708" font-family="Arial, sans-serif" role="img" aria-labelledby="title desc">
+<title id="title">Tuesday versus Monday for the same five days</title>
+<desc id="desc">Raw IFS. Error reduction −0.0099. 2 changes. Hours −0.68 to −0.65. Station speed correction. Error reduction +0.0020. 4 changes. Hours +0.38 to +0.61. Station hourly rate. Error reduction 0. 0 changes. Hours 0. Other region’s hourly rate. Error reduction 0. 0 changes. Hours 0. Speed model. Error reduction +0.0039. 3 changes. Hours −0.67 to −0.55. + Time of day and stay. Error reduction +0.0031. 2 changes. Hours −0.07 to +0.05. + Wind direction. Error reduction +0.0028. 1 changes. Hours +0.09. + Terrain and ocean. Error reduction +0.0029. 2 changes. Hours −0.02. Reversed terrain bearings. Error reduction +0.0062. 2 changes. Hours −0.03 to +0.02.</desc>
+<rect width="1080" height="708" fill="#fbfcfa"/>
+<text x="28" y="33" font-size="14" text-anchor="start" fill="#006f63" font-weight="700">BAJA WIND    /    FIVE HISTORICAL WEEKS    /    NOV–DEC 2026</text>
+<text x="28" y="77" font-size="32" text-anchor="start" fill="#143746" font-weight="700">Would Tuesday’s forecast improve Monday’s plan?</text>
+<text x="28" y="110" font-size="19" text-anchor="start" fill="#445e6d" font-weight="400">The same five days at both stations, with noon setup after a move. Positive changes favor Tuesday.</text>
+<text x="28" y="154" font-size="17" text-anchor="start" fill="#143746" font-weight="700">Prediction method</text>
+<text x="28" y="176" font-size="14" text-anchor="start" fill="#445e6d" font-weight="400">October model fits held fixed</text>
+<text x="337" y="154" font-size="16" text-anchor="middle" fill="#143746" font-weight="700">Error reduction</text>
+<text x="337" y="176" font-size="14" text-anchor="middle" fill="#445e6d" font-weight="400">Brier score</text>
+<text x="454" y="154" font-size="16" text-anchor="middle" fill="#143746" font-weight="700">Changes</text>
+<text x="454" y="176" font-size="14" text-anchor="middle" fill="#445e6d" font-weight="400">In 40 starts</text>
+<text x="539" y="154" font-size="17" text-anchor="start" fill="#143746" font-weight="700">Change in equivalent hours per start</text>
+<text x="558.2" y="176" font-size="14" text-anchor="middle" fill="#445e6d" font-weight="400">−0.6</text>
+<text x="628.1" y="176" font-size="14" text-anchor="middle" fill="#445e6d" font-weight="400">−0.3</text>
+<text x="698" y="176" font-size="14" text-anchor="middle" fill="#445e6d" font-weight="400">0</text>
+<text x="767.9" y="176" font-size="14" text-anchor="middle" fill="#445e6d" font-weight="400">+0.3</text>
+<text x="837.8" y="176" font-size="14" text-anchor="middle" fill="#445e6d" font-weight="400">+0.6</text>
+<rect x="16" y="189" width="1048" height="44" rx="5" fill="#edf3ef"/>
+<rect x="16" y="277" width="1048" height="44" rx="5" fill="#edf3ef"/>
+<rect x="16" y="365" width="1048" height="44" rx="5" fill="#edf3ef"/>
+<rect x="16" y="453" width="1048" height="44" rx="5" fill="#edf3ef"/>
+<rect x="16" y="541" width="1048" height="44" rx="5" fill="#edf3ef"/>
+<line x1="558.2" y1="189" x2="558.2" y2="584" stroke="#d5e0dc" stroke-width="1" stroke-linecap="round"/>
+<line x1="628.1" y1="189" x2="628.1" y2="584" stroke="#d5e0dc" stroke-width="1" stroke-linecap="round"/>
+<line x1="698" y1="189" x2="698" y2="584" stroke="#445e6d" stroke-width="1.6" stroke-linecap="round"/>
+<line x1="767.9" y1="189" x2="767.9" y2="584" stroke="#d5e0dc" stroke-width="1" stroke-linecap="round"/>
+<line x1="837.8" y1="189" x2="837.8" y2="584" stroke="#d5e0dc" stroke-width="1" stroke-linecap="round"/>
+<text x="28" y="217" font-size="17" text-anchor="start" fill="#143746" font-weight="700">Raw IFS</text>
+<text x="337" y="217" font-size="17" text-anchor="middle" fill="#a5431f" font-weight="700">−0.0099</text>
+<text x="454" y="217" font-size="17" text-anchor="middle" fill="#143746" font-weight="700">2</text>
+<line x1="539.75" y1="211" x2="547.52" y2="211" stroke="#a5431f" stroke-width="6" stroke-linecap="round"/>
+<line x1="539.75" y1="204" x2="539.75" y2="218" stroke="#a5431f" stroke-width="2" stroke-linecap="round"/>
+<line x1="547.52" y1="204" x2="547.52" y2="218" stroke="#a5431f" stroke-width="2" stroke-linecap="round"/>
+<text x="891" y="217" font-size="17" text-anchor="start" fill="#a5431f" font-weight="700">−0.68 to −0.65</text>
+<text x="28" y="261" font-size="17" text-anchor="start" fill="#143746" font-weight="400">Station speed correction</text>
+<text x="337" y="261" font-size="17" text-anchor="middle" fill="#006f63" font-weight="700">+0.0020</text>
+<text x="454" y="261" font-size="17" text-anchor="middle" fill="#143746" font-weight="700">4</text>
+<line x1="785.38" y1="255" x2="840.71" y2="255" stroke="#006f63" stroke-width="6" stroke-linecap="round"/>
+<line x1="785.38" y1="248" x2="785.38" y2="262" stroke="#006f63" stroke-width="2" stroke-linecap="round"/>
+<line x1="840.71" y1="248" x2="840.71" y2="262" stroke="#006f63" stroke-width="2" stroke-linecap="round"/>
+<text x="891" y="261" font-size="17" text-anchor="start" fill="#006f63" font-weight="700">+0.38 to +0.61</text>
+<text x="28" y="305" font-size="17" text-anchor="start" fill="#143746" font-weight="400">Station hourly rate</text>
+<text x="337" y="305" font-size="17" text-anchor="middle" fill="#445e6d" font-weight="700">0</text>
+<text x="454" y="305" font-size="17" text-anchor="middle" fill="#143746" font-weight="700">0</text>
+<circle cx="698.0" cy="299" r="5" fill="#445e6d"/>
+<text x="891" y="305" font-size="17" text-anchor="start" fill="#445e6d" font-weight="700">0</text>
+<text x="28" y="349" font-size="17" text-anchor="start" fill="#143746" font-weight="400">Other region’s hourly rate</text>
+<text x="337" y="349" font-size="17" text-anchor="middle" fill="#445e6d" font-weight="700">0</text>
+<text x="454" y="349" font-size="17" text-anchor="middle" fill="#143746" font-weight="700">0</text>
+<circle cx="698.0" cy="343" r="5" fill="#445e6d"/>
+<text x="891" y="349" font-size="17" text-anchor="start" fill="#445e6d" font-weight="700">0</text>
+<text x="28" y="393" font-size="17" text-anchor="start" fill="#143746" font-weight="400">Speed model</text>
+<text x="337" y="393" font-size="17" text-anchor="middle" fill="#006f63" font-weight="700">+0.0039</text>
+<text x="454" y="393" font-size="17" text-anchor="middle" fill="#143746" font-weight="700">3</text>
+<line x1="542.67" y1="387" x2="570.82" y2="387" stroke="#a5431f" stroke-width="6" stroke-linecap="round"/>
+<line x1="542.67" y1="380" x2="542.67" y2="394" stroke="#a5431f" stroke-width="2" stroke-linecap="round"/>
+<line x1="570.82" y1="380" x2="570.82" y2="394" stroke="#a5431f" stroke-width="2" stroke-linecap="round"/>
+<text x="891" y="393" font-size="17" text-anchor="start" fill="#a5431f" font-weight="700">−0.67 to −0.55</text>
+<text x="28" y="437" font-size="17" text-anchor="start" fill="#143746" font-weight="400">+ Time of day and stay</text>
+<text x="337" y="437" font-size="17" text-anchor="middle" fill="#006f63" font-weight="700">+0.0031</text>
+<text x="454" y="437" font-size="17" text-anchor="middle" fill="#143746" font-weight="700">2</text>
+<line x1="681.5" y1="431" x2="709.65" y2="431" stroke="#445e6d" stroke-width="6" stroke-linecap="round"/>
+<line x1="681.5" y1="424" x2="681.5" y2="438" stroke="#445e6d" stroke-width="2" stroke-linecap="round"/>
+<line x1="709.65" y1="424" x2="709.65" y2="438" stroke="#445e6d" stroke-width="2" stroke-linecap="round"/>
+<text x="891" y="437" font-size="17" text-anchor="start" fill="#445e6d" font-weight="700">−0.07 to +0.05</text>
+<text x="28" y="481" font-size="17" text-anchor="start" fill="#143746" font-weight="400">+ Wind direction</text>
+<text x="337" y="481" font-size="17" text-anchor="middle" fill="#006f63" font-weight="700">+0.0028</text>
+<text x="454" y="481" font-size="17" text-anchor="middle" fill="#143746" font-weight="700">1</text>
+<circle cx="719.36" cy="475" r="5" fill="#006f63"/>
+<text x="891" y="481" font-size="17" text-anchor="start" fill="#006f63" font-weight="700">+0.09</text>
+<text x="28" y="525" font-size="17" text-anchor="start" fill="#143746" font-weight="400">+ Terrain and ocean</text>
+<text x="337" y="525" font-size="17" text-anchor="middle" fill="#006f63" font-weight="700">+0.0029</text>
+<text x="454" y="525" font-size="17" text-anchor="middle" fill="#143746" font-weight="700">2</text>
+<circle cx="693.15" cy="519" r="5" fill="#a5431f"/>
+<text x="891" y="525" font-size="17" text-anchor="start" fill="#a5431f" font-weight="700">−0.02</text>
+<text x="28" y="569" font-size="17" text-anchor="start" fill="#143746" font-weight="400">Reversed terrain bearings</text>
+<text x="337" y="569" font-size="17" text-anchor="middle" fill="#006f63" font-weight="700">+0.0062</text>
+<text x="454" y="569" font-size="17" text-anchor="middle" fill="#143746" font-weight="700">2</text>
+<line x1="691.2" y1="563" x2="702.85" y2="563" stroke="#445e6d" stroke-width="6" stroke-linecap="round"/>
+<line x1="691.2" y1="556" x2="691.2" y2="570" stroke="#445e6d" stroke-width="2" stroke-linecap="round"/>
+<line x1="702.85" y1="556" x2="702.85" y2="570" stroke="#445e6d" stroke-width="2" stroke-linecap="round"/>
+<text x="891" y="569" font-size="17" text-anchor="start" fill="#445e6d" font-weight="700">−0.03 to +0.02</text>
+<line x1="28" y1="600" x2="1052" y2="600" stroke="#d5e0dc" stroke-width="1" stroke-linecap="round"/>
+<text x="28" y="628" font-size="16" text-anchor="start" fill="#143746" font-weight="400">Lines show the range allowed by missing readings. Dots mark a single value. Six passing readings equal one hour.</text>
+<text x="28" y="653" font-size="16" text-anchor="start" fill="#143746" font-weight="400">Hourly error uses 1,180 complete station hours. The travel comparison keeps every start, including decisions to stay.</text>
+<text x="28" y="686" font-size="14" text-anchor="start" fill="#445e6d" font-weight="400">Baja Wind calculations    ·    Modified ECMWF IFS via Open-Meteo    ·    SMN, CONAGUA station reports</text>
+</svg>

@@ -2545,3 +2545,32 @@ print(column(before), column(after))
 The index changes from 3 to 2. The two checks have the same UTC date, but local midnight falls between them. Try subtracting the UTC dates instead. Why would keeping index 3 send you to Sunday?
 
 A second problem appears when you inspect today. Each time an hour passes, the atlas drops that column. It looks for the selected hour by its UTC timestamp. If that hour has passed in a current forecast, the selection moves to the first remaining hour. [Try it with a private pin](operations.md#private-pins-and-verification-photos).
+
+## 97. Can two forecasts suggest the same number of moves and disagree?
+
+On Monday the raw forecast proposed 14 moves. On Tuesday it proposed 14 again. The **Confirm** rule counts only starts where both forecasts supported the same move. Which number do you need from that rule to tell how often the decision changed?
+
+From the repository root, try this on the [published table](summary/drive_update.csv).
+
+```python
+import csv
+
+with open("research/summary/drive_update.csv", encoding="utf8") as stream:
+    totals = {
+        row["method"]: row
+        for row in csv.DictReader(stream)
+        if row["issue"] == row["sector"] == row["donors"] == "all"
+    }
+
+row = totals["raw"]
+shared = int(row["confirm_calls"])
+canceled = int(row["keep_calls"]) - shared
+added = int(row["replan_calls"]) - shared
+unchanged = int(row["starts"]) - canceled - added
+print(canceled, added, unchanged)
+print(row["change_low"], row["change_high"])
+```
+
+Thirteen moves overlapped. The update canceled one, added one and left 38 choices unchanged. The second line gives the possible change in equivalent hours **per start**, allowing for missing readings. Both ends are negative.
+
+Now try `"local_offset"` and `"speed"` in place of `"raw"`. Compare `monday_brier` with `tuesday_brier` as numbers. Lower is better. Which model improved its hourly error but gave up a large advantage on a drive? Check the [two forecast dates](drive_update.md) after making your prediction.

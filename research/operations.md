@@ -296,6 +296,8 @@ The check holds the departure date, destination, duration, direction, road estim
 
 Both runs use the same model. Agreement gives context, with no change to ranking, alerts or the saved plan. The comparison is available only in a new move preview. If the immediately preceding 12-hour issue was never collected, failed validation, changed model points or lacks the same full dates, the line stays hidden. The offline build never fetches an earlier forecast. See the [December replay](repeat.md) for the limitations. With the matching private archive, Playwright Core and Chromium, run `node research/check_repeat.js` to test the preview offline.
 
+A separate [five-day study](drive_update.md) compared two station forecasts issued 24 hours apart. Of 13 drives both supported, eight fell short on sustained wind alone. It used noon setup and a simpler rule. The atlas keeps the saved destination and its existing warning thresholds.
+
 ### Pan and zoom
 
 Drag the main map to explore the area while a camp is selected. The **+** and **−** buttons keep the current view centered, even after you pan away from a highlighted camp or station. **Fit** returns to the search extent.
