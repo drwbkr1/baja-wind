@@ -2771,3 +2771,28 @@ for row in rows:
 Raw IFS caught **1 of 1** opportunities, yet only **1 of 15** proposed moves paid off. The last number is −19 days outside across all choices. The first fraction is recall. The second is precision. With zero proposed moves the second fraction is undefined.
 
 Change `rule` to `"sum"` to add daily scores before comparing stations. Did the model using speed and time (`clock`) cut losses by finding the right move or by making fewer moves? The [chart and study](reversals.md) show why a single useful move tells us so little about the next week. The assertion checks for exact totals on the first five weeks. For the December 14 receipt, print both bounds instead.
+
+## 105. How often do extra hours change the plan?
+
+A five-day alternative offers 17 more comfortable hours after a noon setup. The planner says to stay. Can those results agree? Check the first reason behind each stay. Run this from the repository root using the grouped [results](summary/stay_reasons.csv).
+
+```python
+import csv
+
+with open("research/summary/stay_reasons.csv", encoding="utf8") as file:
+    rows = list(csv.DictReader(file))
+
+radius = "100"
+selected = [row for row in rows if row["radius"] == radius]
+stays = sum(int(row["stays"]) for row in selected)
+extra = sum(int(row["five_after_noon"]) for row in selected)
+print(extra, "of", stays, f"({extra / stays:.1%})")
+
+for row in selected:
+    if int(row["five_after_noon"]):
+        print(row["reason"], row["five_after_noon"])
+```
+
+There were 83 such cases in 403 stays, or 20.6%. The first reason in 33 of those 83 was `daytime`. The average Daytime gain was too small for the distance. In six it was `consistency`. Too few individual days improved by ten points.
+
+Try 200 km. Each stay appears under its first failed check, and a drive can fail several. At this larger radius, five leading alternatives failed the consistency check first but relaxing that requirement added only four moves. Use the [drive table](summary/stay_drives.csv) and [study](stay.md) to check how many distinct routes those four covered. Why would counting four independent examples overstate the evidence?

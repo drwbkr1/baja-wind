@@ -6,6 +6,8 @@ The offline atlas compares Daytime and General comfort, accounts for driving and
 
 [Plan a stay](research/operations.md#stable-relocation-plans) · [Check a forecast](research/operations.md#checking-a-saved-forecast) · [Explore the evidence](research/feasibility.md) · [Learn with Python](research/learning.md)
 
+**Stage 105 · Why stay here?** Tap [Why?](research/operations.md#why-stay-here) beside a stay preview to see the leading alternative, how each day changes and which checks the drive missed. In a [five-day replay](research/stay.md), 83 of 403 stays had an alternative offering at least five extra comfortable hours after noon setup. [Figure](research/summary/stay.svg) · [Python exercise](research/learning.md#105-how-often-do-extra-hours-change-the-plan).
+
 **Stage 104 · When is it worth leaving a usually calmer spot?** In a [station study](research/reversals.md), raw IFS caught the one week and pair where moving gained a noon outing. Ten other moves lost outings and four tied. The atlas keeps its existing relocation rules. [Figure](research/summary/reversals.svg) · [Python exercise](research/learning.md#104-what-did-it-cost-to-catch-one-good-move).
 
 **Stage 103 · Would the drive leave time outside?** Expand another camp and choose [Compare with staying](research/operations.md#comparing-an-outing-with-staying). Try a setup time and check how many days offer two comfortable hours at the time you want. A [station replay](research/outing.md) found that planning for noon helped in one period and hurt in another. [Figure](research/summary/outing.svg) · [Python exercise](research/learning.md#103-what-if-we-have-to-start-at-noon).

@@ -214,6 +214,14 @@ The first preview looks within 100 km in a straight line from your current camp.
 
 The destination name opens its row. If other filters hide the destination, the name opens **Campsite details** and keeps your search in place. With no current camp set, **Compare camps** opens the same planner without an origin. **Plan from here** in the details opens a separate comparison. **Daily comparison** shows the dates, scores, comfortable hours and alternatives.
 
+### Why stay here?
+
+When the home preview says **Stay here**, tap **Why?** beside it. The panel names the leading alternative under the planner’s fee and distance settings, which can differ from the first numbered wind pick. It shows the change in comfortable daytime hours before travel and every check that kept the drive from qualifying. The headline gives the first reason. Tap **Why?** again to close it.
+
+The tiles show how many Daytime points moving would add or cost on each selected date. Green marks a gain of at least ten. Orange marks a loss of more than ten. The planner uses unrounded values. A tile marked **&lt;+10** fell just short of ten even though it would round up. A **&lt;−10** tile lost slightly more than ten. Days before a delayed departure are excluded. On a five-day stay, at least three days must gain ten points each. A large improvement on two days alone can still leave the planner favoring a stay.
+
+Open the alternative’s card and [compare with staying](#comparing-an-outing-with-staying) to see what setup time would cost. The explanation leaves your map, filters and saved plan alone. It appears only for a new stay preview with a comparable alternative. Saved plans keep their original review and monitoring information. [Study](stay.md) · [Offline interface checks](check_stay.js)
+
 ### Comparing an outing with staying
 
 Set **Current camp**, then expand another camp in the locations list or tap a numbered wind pick. Open **Compare with staying** below its seven-day forecast. This uses the current wind forecast, the dates above the map and your comfort settings, even when the planner suggests a different camp. The names at the top confirm the two places. Distance is straight from the current camp, including when you are searching around somewhere else.

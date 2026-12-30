@@ -116,6 +116,14 @@
 
 61. For [changes from the usual choice](reversals.md), seek additional northern pairs with complete October or other prior history and simultaneous later reports. Measure how changing the length of that history affects the starting choice before scoring any new weather. Retain dates with no reversal and estimate the cost of unnecessary moves. Keep future data collection separate from reserved winter outcomes.
 
+62. For [stays with extra comfortable hours elsewhere](stay.md), collect simultaneous reports on distinct routes, preserve the forecast available before departure and check the worst day as well as total hours. Measure whether either station would have lost a planned outing. Keep late receipts and destinations without adequate access evidence visible in the accounting.
+
+## 2026-12-30 UTC · Stage 105 · Why stay here?
+
+An alternative gained 17 forecast hours after a noon setup but only two of five days gained ten Daytime points. The home preview now gives the first reason for staying and [Why?](operations.md#why-stay-here) shows the leading alternative, the other reasons and a daily breakdown. All 6,048 relocation previews and saved decision snapshots matched Stage 104.
+
+Within 100 km, [six more moves](stay.md) would have passed with two strong days instead of three. Only two had timely follow-up forecasts and both were on one route. We kept the current rules. Independent calculations checked 1,152 searches across two radii and 33 timely follow-ups. [Python exercise](learning.md#105-how-often-do-extra-hours-change-the-plan).
+
 ## 2026-12-30 UTC · Stage 104 · One reason to leave
 
 In the [noon replay](reversals.md), raw IFS suggested leaving the October favorite 15 times in 20 comparisons. One move added an outing, four tied and ten lost a total of twenty outings. The northern pair supplied the single gain and also had the least stable training history. The December 14 receipt added four comparisons, with a net loss of one outing under raw IFS. No operational choices changed.

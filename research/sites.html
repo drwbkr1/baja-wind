@@ -531,6 +531,24 @@ button.access-alert{width:100%;border-color:#eed1a6}
 }
 #trip #tripTitle button{display:inline;background:none;font:inherit;color:#145a50;border:0;padding:0;text-decoration:underline;text-underline-offset:3px;text-align:left}
 #trip .trip-copy{min-width:160px}
+#trip .trip-copy:has(#whyStay:not([hidden])) #tripTitle{display:inline}
+#trip #whyStay{border:0;background:none;color:#115b50;padding:3px 5px;text-decoration:underline;text-underline-offset:3px;vertical-align:1px}
+#stayWhy{order:3;width:100%;padding:10px;background:#fffefa;border-radius:8px;color:#1a433e;font-size:14px;line-height:1.4;overflow-wrap:anywhere}
+#stayWhy ul{padding-left:18px;margin:7px 0}
+@media(min-width:850px){
+ #stayWhy:not([hidden]){display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:center;gap:15px}
+ #stayWhy ul{margin-bottom:0}
+}
+.stay-days{display:flex;gap:3px;max-width:480px;margin-top:4px;font-size:12px;font-variant-numeric:tabular-nums}
+.stay-days>div{flex:1;display:flex;flex-direction:column;justify-content:space-between;min-width:0;text-align:center;background:#efeee7;padding:4px 0;border-radius:5px}
+.stay-days b{display:block;font-size:13px}
+@media(max-width:380px){
+ .stay-days:has(>div:nth-child(7)) span span{display:block}
+ .stay-days:has(>div:nth-child(7)) b{font-size:11px}
+}
+.stay-days [data-result=win]{color:#fff;background:#14685b}
+.stay-days [data-result=loss]{color:#842e13;background:#fae3cb}
+.stay-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #home{max-width:min(34%,430px);font-size:14px;font-weight:600;color:#164f49}
 #homeAdvice,#homeNote{width:100%;font-size:13px}
 #homeAdvice{order:3;border-top:1px solid #bdcbbf;padding-top:8px}
@@ -1122,9 +1140,11 @@ We show up to three picks, one per forecast point. A tie favors free beach camps
 <section id="trip" aria-label="Stay or move">
 <label for="home" class="home-label">Current camp</label>
 <select id="home" aria-label="Select your current camp"></select>
-<div class="trip-copy" aria-live="polite"><strong id="tripTitle">Stay or move?</strong><small id="tripStatus"></small>
+<div class="trip-copy" aria-live="polite"><strong id="tripTitle">Stay or move?</strong>
+<button id="whyStay" aria-controls="stayWhy" aria-expanded="false" aria-label="Why stay here?" hidden>Why?</button><small id="tripStatus"></small>
 <button id="earlyLink" data-early="peak" aria-haspopup="dialog" hidden></button></div>
 <button class="main-action" id="tripButton">Compare camps</button>
+<div id="stayWhy" role="region" aria-label="Why stay here?" hidden></div>
 <div id="homeAdvice" hidden><b>Preview</b> <span></span><button id="compareHome">Compare from here</button></div>
 <small id="homeNote" hidden>Current camp is saved in this tab only.</small>
 <button class="update-due" id="checkUpdate" aria-controls="timing" hidden><span></span><strong>Update help</strong></button>

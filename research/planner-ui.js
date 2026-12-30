@@ -73,6 +73,72 @@ const tripPlanner=(()=>{
     consistency:'Most days need to improve by at least 10 daytime points.',
     'worse-day':'At least one day loses more than 10 daytime points.'
   };
+  const stayTitle=alt=>({
+    'already-comfortable':'calm on average',destination:'low score away',
+    daytime:alt.gain>0?'too far for the gain':'no Daytime gain',
+    general:alt.generalGain>0?'small General gain':'no General gain',
+    hours:'too few extra hours',consistency:'uneven gains','worse-day':'a worse day away'
+  })[alt.misses[0]];
+  function stayLines(p,facts){
+    const best=p.alternatives[0],n=facts.days.length;
+    const gap=(label,gain,needed)=>{
+      const limit=needed.toFixed(1).replace(/\.0$/,'');
+      if(gain.toFixed(1)===needed.toFixed(1))return label+' gain falls just short of '+limit+' points before rounding.';
+      const value=Math.abs(gain)<.05?'about 0':(gain>0?'+':'−')+Math.abs(gain).toFixed(1);
+      return label+' change is '+value+' points. This drive needs +'+limit+'.';
+    };
+    const worst=facts.days.reduce((a,b)=>a.gain<=b.gain?a:b);
+    const explanations={
+      'already-comfortable':'Your Daytime average here already reaches 80.',
+      destination:'The alternative’s Daytime average falls below 60.',
+      daytime:gap('Daytime',best.gain,facts.requiredGain),
+      general:gap('General',best.generalGain,10),
+      hours:'A move needs at least '+n+' extra comfortable hours.',
+      consistency:'Daytime gains '+facts.threshold+'+ points on '+facts.wins+' of '+n+' days. The minimum is '+facts.needed+'.',
+      'worse-day':'Daytime drops more than '+facts.threshold+' points on '+worst.date.split(',')[0]+'.'
+    };
+    return facts.misses.map(k=>explanations[k]);
+  }
+  function stayPanel(p,facts){
+    const hours=facts.hours;
+    const time=hours===0?'Same comfortable hours':Math.abs(hours)+(hours>0?' more':' fewer')+
+      ' comfortable hour'+(Math.abs(hours)===1?'':'s');
+    const heading='<div>Best alternative · <b>'+esc(p.alternatives[0].name)+'</b></div>';
+    // A displayed 10 must never make a near miss appear to pass.
+    const change=v=>{
+      const n=Math.round(v);
+      if(n===facts.threshold&&v<n)return '&lt;+'+n;
+      if(n===-facts.threshold&&v<n)return '&lt;−'+(-n);
+      return n>0?'+'+n:n<0?'−'+(-n):'0';
+    };
+    return '<div>'+heading+'<div>'+time+' before travel</div>'+
+      '<ul>'+stayLines(p,facts).map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul></div>'+
+      '<div>Daytime change by date · rounded points'+
+      '<div class="stay-days">'+facts.days.map(d=>{
+        const label=d.result==='win'?'Gain of at least '+facts.threshold:
+          d.result==='loss'?'Loss over '+facts.threshold:'Below the gain target';
+        const date=short(d.date).replace(/ (\d+)$/,'<span> $1</span>');
+        return '<div data-result="'+d.result+'"><span>'+date+'</span><b>'+change(d.gain)+
+          '</b><span class="stay-label">'+label+'</span></div>';
+      }).join('')+'</div></div>';
+  }
+  function explainStay(p){
+    const button=$('whyStay'),box=$('stayWhy'),facts=Planner.stayFacts(p);
+    const key=facts?JSON.stringify([p.home.id,p.options,p.dates,facts.id,outlook.init]):'';
+    const open=!!key&&box.dataset.key===key&&!box.hidden;
+    box.dataset.key=key;
+    box.hidden=!open;
+    button.hidden=!facts;
+    button.setAttribute('aria-expanded',String(open));
+    box.innerHTML=facts?stayPanel(p,facts):'';
+  }
+  $('whyStay').onclick=()=>{
+    const box=$('stayWhy'),key=box.dataset.key;
+    checkClock();
+    if(!key||box.dataset.key!==key)return;
+    box.hidden=!box.hidden;
+    $('whyStay').setAttribute('aria-expanded',String(!box.hidden));
+  };
   let history=[],assessment=null,review=null,savedTrip=null,persistent=true,invalid=false,lastRead;
   function read(){
     if(!persistent)return false;
@@ -170,6 +236,7 @@ const tripPlanner=(()=>{
     const last=history[0],extra=$('homeAdvice');
     extra.hidden=true;
     $('pickContext').textContent='';
+    if(invalid||outlook.warning||last||!home)explainStay(null);
     if(invalid||outlook.warning)return;
     // A saved decision takes precedence until explicitly replaced, even on a new run.
     if(last&&(!home||last.plan.home.id===home.id||last.plan.target===home.id))return;
@@ -181,6 +248,7 @@ const tripPlanner=(()=>{
     if(!home)return;
     const selection=pickedWindow(home.id);
     if(!selection){
+      explainStay(null);
       const note=pickLength===1?'Choose 2–7 days to compare a move.':'Choose matching dates at your current camp.';
       if(last){
         extra.hidden=false;
@@ -195,7 +263,7 @@ const tripPlanner=(()=>{
     const empty={beach:'No comparable free beach nearby',free:'No comparable free camp nearby'};
     const title=p.kind==='move'?leadIn(p)+p.alternatives[0].name:
       p.kind==='watch'?(empty[options.scope]||'No comparable camp nearby'):p.kind==='stay'?
-        (p.home.daytime>=80?'Stay here · strong daytime average':'Stay here · too little gain'):'Comparison unavailable';
+        'Stay here · '+stayTitle(p.alternatives[0]):'Comparison unavailable';
     const scope=scopes[options.scope].toLowerCase();
     const caution=p.kind==='move'&&(mapLabel(p)||riskLabel[risk(p)]);
     const target=p.kind==='move'&&byId(p.target);
@@ -214,6 +282,7 @@ const tripPlanner=(()=>{
     }else{
       $('pickContext').textContent=firstPickContext(p,dates,scope);
       $('tripTitle').textContent=title;
+      explainStay(p);
       if(p.kind==='watch')$('tripButton').textContent='See options';
       if(target){
         const link=document.createElement('button');
@@ -238,6 +307,7 @@ const tripPlanner=(()=>{
       $('beforeDrive').textContent='Check again';
     }
     const last=history[0];
+    if(last||invalid||outlook.warning)explainStay(null);
     $('homeAdvice').hidden=true;
     $('pickContext').textContent='';
     $('trip').classList.toggle('limited',!!last&&noComfort(last.plan));
@@ -741,10 +811,11 @@ const tripPlanner=(()=>{
     const cutoff=Planner.setupCutoff(p);
     const headline=archived?(move?'Original wind pick · '+best.name:best?'Saved stay · '+p.home.name:'No comparable camp found'):
       cutoff?'Possible move · '+best.name:move?moveTitle(p,best.name):best?'Stay at '+p.home.name:'No comparable camp found';
+    const facts=Planner.stayFacts(p);
     const why=invalidDistance?'Enter a valid distance or leave the field blank.':
       !best?(archived?'No other camp qualified in this comparison.':
       'No match on a different forecast point. You can watch this camp for worsening wind.'):
-      !move?reasons[best.misses[0]]:'';
+      facts?stayLines(p,facts)[0]:!move?reasons[best.misses[0]]:'';
     const checked=move||p.options.road||p.options.arrival;
     const notice=archived||invalidDistance||!cutoff?'':'<div class="setup-notice"><strong>'+
       (saved?'Original setup cutoff · ':'Set up by ')+clock(cutoff)+' on '+short(leaveDay(p))+

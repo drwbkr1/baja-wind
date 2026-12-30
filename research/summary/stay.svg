@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="876" height="462" viewBox="0 0 876 462" font-family="Arial,sans-serif" role="img" aria-labelledby="heading detail">
+<title id="heading">Why did the five-day planner favor staying?</title>
+<desc id="detail">In 83 of 403 stays, the alternative offered at least five extra comfortable hours with a noon setup. The chart groups stays by the first failed check.</desc>
+<rect width="876" height="462" fill="#f7f9f6" rx="12"/>
+<text x="22" y="38" font-size="27" text-anchor="start" font-weight="700" fill="#143e37">Why did the five-day planner favor staying?</text>
+<text x="22" y="67" font-size="18" text-anchor="start" font-weight="400" fill="#143e37">In 83 of 403 stays, the leading alternative offered five or more extra hours after noon setup.</text>
+<text x="22" y="111" font-size="16" text-anchor="start" font-weight="700" fill="#143e37">First failed check</text>
+<rect x="295" y="96" width="16" height="16" rx="2" fill="#b3cbc6"/>
+<text x="319" y="110" font-size="16" text-anchor="start" font-weight="700" fill="#143e37">All stays</text>
+<rect x="464" y="96" width="16" height="16" rx="2" fill="#14665d"/>
+<text x="488" y="110" font-size="16" text-anchor="start" font-weight="700" fill="#143e37">Of those, 5+ extra hours</text>
+<text x="843" y="111" font-size="16" text-anchor="end" font-weight="700" fill="#143e37">5+ / all</text>
+<text x="22" y="146" font-size="16" text-anchor="start" font-weight="400" fill="#143e37">Daytime gain vs distance</text>
+<rect x="295" y="129" width="438.9" height="22" fill="#b3cbc6"/>
+<rect x="295" y="129" width="108.9" height="22" fill="#14665d"/>
+<text x="843" y="146" font-size="16" text-anchor="end" font-weight="700" fill="#143e37">33 / 133</text>
+<text x="22" y="183" font-size="16" text-anchor="start" font-weight="400" fill="#143e37">Destination below 60</text>
+<rect x="295" y="166" width="435.6" height="22" fill="#b3cbc6"/>
+<rect x="295" y="166" width="42.9" height="22" fill="#14665d"/>
+<text x="843" y="183" font-size="16" text-anchor="end" font-weight="700" fill="#143e37">13 / 132</text>
+<text x="22" y="220" font-size="16" text-anchor="start" font-weight="400" fill="#143e37">Current camp already at 80+</text>
+<rect x="295" y="203" width="396.0" height="22" fill="#b3cbc6"/>
+<rect x="295" y="203" width="66.0" height="22" fill="#14665d"/>
+<text x="843" y="220" font-size="16" text-anchor="end" font-weight="700" fill="#143e37">20 / 120</text>
+<text x="22" y="257" font-size="16" text-anchor="start" font-weight="400" fill="#143e37">One day loses over 10 points</text>
+<rect x="295" y="240" width="36.3" height="22" fill="#b3cbc6"/>
+<rect x="295" y="240" width="36.3" height="22" fill="#14665d"/>
+<text x="843" y="257" font-size="16" text-anchor="end" font-weight="700" fill="#143e37">11 / 11</text>
+<text x="22" y="294" font-size="16" text-anchor="start" font-weight="400" fill="#143e37">Too few gains of 10+ points</text>
+<rect x="295" y="277" width="19.8" height="22" fill="#b3cbc6"/>
+<rect x="295" y="277" width="19.8" height="22" fill="#14665d"/>
+<text x="843" y="294" font-size="16" text-anchor="end" font-weight="700" fill="#143e37">6 / 6</text>
+<text x="22" y="331" font-size="16" text-anchor="start" font-weight="400" fill="#143e37">Too few extra hours</text>
+<rect x="295" y="314" width="3.3" height="22" fill="#b3cbc6"/>
+<rect x="295" y="314" width="0.0" height="22" fill="#14665d"/>
+<text x="843" y="331" font-size="16" text-anchor="end" font-weight="700" fill="#143e37">0 / 1</text>
+<text x="22" y="368" font-size="16" text-anchor="start" font-weight="400" fill="#143e37">General gain below 10</text>
+<rect x="295" y="351" width="0.0" height="22" fill="#b3cbc6"/>
+<rect x="295" y="351" width="0.0" height="22" fill="#14665d"/>
+<text x="843" y="368" font-size="16" text-anchor="end" font-weight="700" fill="#143e37">No cases</text>
+<text x="22" y="409" font-size="16" text-anchor="start" font-weight="400" fill="#143e37">32 starting camps · 18 forecasts · Free alternatives within 100 km in a straight line</text>
+<text x="22" y="438" font-size="15" text-anchor="start" font-weight="400" fill="#143e37">Each stay counts once. The extra hours are forecast differences. The replay did not measure actual travel.</text>
+</svg>

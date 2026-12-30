@@ -1,0 +1,15 @@
+radius,reason,stays,five_after_noon
+100,already-comfortable,120,20
+100,destination,132,13
+100,daytime,133,33
+100,general,0,0
+100,hours,1,0
+100,consistency,6,6
+100,worse-day,11,11
+200,already-comfortable,143,30
+200,destination,129,21
+200,daytime,236,77
+200,general,0,0
+200,hours,0,0
+200,consistency,5,5
+200,worse-day,18,18

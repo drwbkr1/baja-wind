@@ -153,6 +153,43 @@ function scenario({a=13,b=7,dest={},run={},opts={},sameCell=false}={}) {
     data:{a:cell(origin,a),b:cell(sameCell?origin:sites[1],b)},...run};
   return [sites,W.build(fc,sites,Date.parse(fc.fetched)),options];
 }
+test('the stay explanation keeps the exact dates after departure and all reasons',()=>{
+  const [sites,m,opts]=scenario({a:13,b:d=>d<3?6:12,opts:{days:7,wait:2}});
+  const alt=m.bySite.b.days;
+  for(const [i,v] of [10,9.999,-10,-10.001,20].entries()){
+    alt[i+3].comfort.daytime=m.bySite.a.days[i+3].comfort.daytime+v;
+  }
+  const plan=P.evaluate(sites,m,opts);
+  const saved=JSON.stringify(plan);
+  const facts=P.stayFacts(plan);
+  assert.deepEqual(facts.days.map(d=>d.date),plan.dates.slice(2));
+  assert.deepEqual(facts.days.map(d=>d.result),['win','other','other','loss','win']);
+  assert.deepEqual([facts.wins,facts.needed,facts.threshold],[2,3,10]);
+  assert.deepEqual(facts.misses,['daytime','general','hours','consistency','worse-day']);
+  assert.equal(facts.hours,0);
+  assert.equal(facts.requiredGain,15+plan.alternatives[0].cost);
+  facts.misses.pop();
+  assert.equal(JSON.stringify(plan),saved);
+  for(const p of [null,{kind:'watch'},{kind:'unavailable'},P.evaluate(...scenario()),
+      {...plan,version:1},{...plan,options:{...opts,arrival:{}}},{...plan,options:{...opts,road:{}}}]){
+    assert.equal(P.stayFacts(p),null);
+  }
+});
+
+test('a large gain on two dates alone explains a five-day stay and not a three-day stay',()=>{
+  const args={a:14,b:d=>d<=2?5:14};
+  const plan=P.evaluate(...scenario({...args,opts:{days:5}}));
+  const facts=P.stayFacts(plan);
+  assert.deepEqual(facts.misses,['consistency']);
+  assert.equal(facts.hours,16);
+  assert.equal(P.evaluate(...scenario(args)).kind,'move');
+  for(let days=2;days<=7;days++){
+    const x=P.stayFacts(P.evaluate(...scenario({a:12,b:12,opts:{days}})));
+    assert.equal(x.needed,[2,2,3,3,4,4][days-2]);
+    assert.equal(x.days.length,days);
+  }
+});
+
 test('outings keep both hours on the selected date and remove travel only on day one',()=>{
   const [sites,m]=scenario({a:(d,h)=>h===9||h===11?8:12,b:(d,h)=>h>=12&&h<=14?9:9.01});
   const ds=m.bySite.a.days.slice(2,5).map(d=>d.date);

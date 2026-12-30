@@ -87,6 +87,8 @@ The [fixed outing comparison](outing.md) tested noon to 2 PM at both stations. I
 
 Starting at the [October favorite](reversals.md) gave a stricter test of the value of changing places. Only one of 20 comparisons favored the alternative at noon. Raw IFS caught it but suggested ten losing moves and four ties. Terrain and water reduced losses compared with direction alone. The advantage shrank from nine outings to one when we summed scores before comparing stations. These familiar dates cannot establish whether a model recognizes genuine changes reliably. The only reversal came from the pair whose October order flipped in two of four checks leaving a week out.
 
+The [five-day stay replay](stay.md) found six additional moves in 576 searches within 100 km when two strong days sufficed instead of three. Although all six initially offered at least five more hours after noon setup, only two had timely follow-ups. Those repeated a single route. The comparison supports explaining the tradeoff in the atlas. It leaves the effect of changing the rule on actual comfort unresolved.
+
 ## The next experiment
 
 The [December 30 coverage check](fit_coverage.md) found that the 16 UTC hour at La Paz needs 17 of the 19 remaining training dates if current gaps persist. Losing a Monday issue could remove two of four pairs from the common comparison while leaving the transfer comparison possible. This is a conditional check on sample availability. The winter test remains sealed.

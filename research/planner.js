@@ -356,11 +356,15 @@ const Planner = (W => {
     const outcome=km>limit?'distance':high<days?'hours':low<days?'conditional':'enough';
     return {limit,low,high,outcome,latest:late.latest};
   }
+  const dayChange=10;
+  const requiredWins=days=>Math.floor(days/2)+1;
+  const dayDifferences=(home,away,start)=>away.daily.slice(start).map((d,i)=>
+    d.daytime-home.daily[start+i].daytime);
   function tests(home,away,cost,start){
     const days=home.daily.length-start;
     const gain=away.daytime-home.daytime;
-    const changes=away.daily.map((d,i)=>d.daytime-home.daily[i].daytime).slice(start);
-    const wins=changes.filter(x=>x>=10).length;
+    const changes=dayDifferences(home,away,start);
+    const wins=changes.filter(x=>x>=dayChange).length;
     const hours=away.hours-home.hours;
     const general=away.general-home.general;
     const misses=[];
@@ -369,9 +373,21 @@ const Planner = (W => {
     if(gain<15+cost)misses.push('daytime');
     if(general<10)misses.push('general');
     if(hours<days)misses.push('hours');
-    if(wins<=days/2)misses.push('consistency');
-    if(Math.min(...changes)<-10)misses.push('worse-day');
+    if(wins<requiredWins(days))misses.push('consistency');
+    if(Math.min(...changes)<-dayChange)misses.push('worse-day');
     return {gain,hoursGained:hours,generalGain:general,wins,misses};
+  }
+  // Explain the ranked alternative in a live stay preview. Saved and road-checked
+  // plans have their own reasons. Waiting dates do not count towards a move.
+  function stayFacts(p){
+    if(p?.kind!=='stay'||p.version!==undefined||p.options.road||p.options.arrival)return null;
+    const alt=p.alternatives[0],start=departure(p),n=remaining(p);
+    if(!alt?.misses.length)return null;
+    const changes=dayDifferences(p.home,alt,start);
+    return {id:alt.id,threshold:dayChange,needed:requiredWins(n),wins:alt.wins,
+      hours:alt.hoursGained,requiredGain:15+alt.cost,misses:[...alt.misses],
+      days:changes.map((gain,i)=>({date:p.dates[start+i],gain,
+        result:gain>=dayChange?'win':gain< -dayChange?'loss':'other'}))};
   }
   function comparison(origin,home,s,away,options,km){
     const north=s.lat-origin.lat;
@@ -1193,6 +1209,6 @@ const Planner = (W => {
     return result;
   }
   return {defaults,radii,eligible,evaluate,widen,paidBackup,issue,assess,checkGap,checkMove,destination,valid,validEntry,pin,distance,nearby,searchPoints,boundary,travel,timing,repeatDrive,outing,
-    departure,remaining,hourBalance,departureChange,outdoorTime,setupCutoff,readableTest,driveAgreement,roadLimit,minimumRoad,detourRisk,crossingTest,roadTest,surfaceChoices,roadComparison,roadReversal,driveEstimate,daylight,windReview,savedTrip,driveClosed,canTryDrive};
+    departure,remaining,stayFacts,hourBalance,departureChange,outdoorTime,setupCutoff,readableTest,driveAgreement,roadLimit,minimumRoad,detourRisk,crossingTest,roadTest,surfaceChoices,roadComparison,roadReversal,driveEstimate,daylight,windReview,savedTrip,driveClosed,canTryDrive};
 })(typeof module!=='undefined'?require('./wind.js'):Wind);
 if(typeof module!=='undefined')module.exports=Planner;
