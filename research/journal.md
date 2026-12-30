@@ -44,6 +44,14 @@
 
 25. Check the two new northern Gulf approaches, overnight access and paid terms. Seek a free beach with credible current overnight evidence. Test the four [new wind picks](gulf.md) with dated one-way road distances before drawing a conclusion about travel. Keep paired comparisons separate from new starting points.
 
+26. Recheck [dive listings and resupply stops](places.md) when business records change. Prioritize conflicting addresses, smaller coastal communities and independent confirmation of operators missing from directories.
+
+## 2026-12-30 UTC · Stage 62 · Where can we stop?
+
+Added independent [town and dive layers](operations.md#resupply-towns-and-dive-centers) to the overview and local road maps. The private snapshot includes 63 selected locality footprints and 73 dive listings. Users can look up a name without selecting a new camp. The [Python lesson](learning.md#62-how-many-places-does-a-marker-represent) distinguishes listings, areas and groups at a particular zoom.
+
+Checked all finder targets, town hover and tap, grouped markers, the local road views and missing layers offline. A phone test exposed a second activation when a group opened under a tap. Waiting for the click fixed it. Replayed a saved decision using an earlier forecast with a relevant drive. Place coverage remains incomplete. The overlays leave scores, forecast requests, trip thresholds and the winter protocol unchanged.
+
 ## 2026-12-16 UTC · Stage 61 · Which beaches did the preview consider?
 
 The map offered paid beaches after an empty free beach search while the preview still checked free camps. The preview now uses the selected fee evidence. The unrestricted map retains the free default for moves. Tested all eight map choices offline, saved and reopened a paid drive, and verified an earlier saved decision through a separate road estimate that crossed its cutoff. Made the mobile fee selection easier to read.

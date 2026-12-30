@@ -121,6 +121,9 @@ def checked(data, layer):
                            for x, y, name, kind in data["towns"]) or not isinstance(data["dates"], dict)
                 or set(data["dates"]) != {"BC", "BCS"}):
             raise ValueError("Incomplete road lines")
+    elif layer in ("resupply", "diving"):
+        from places import validate
+        validate(data, layer)
     else:
         raise ValueError("Unknown atlas layer")
     return data
@@ -128,7 +131,7 @@ def checked(data, layer):
 
 def read_layers(folder):
     result = {}
-    for key in ("roads", "shore"):
+    for key in ("roads", "shore", "resupply", "diving"):
         path = folder/("atlas-"+key+".json")
         if not path.exists():
             continue

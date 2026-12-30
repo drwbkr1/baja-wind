@@ -275,6 +275,14 @@ These are provisional preferences. Scores use unrounded values and give each dat
 
 For example, a camp 80 km away must improve Daytime by at least 19 points, or 24 if it involves backtracking. Backtracking means more than 0.1° of latitude opposite the selected travel direction. **Either way** removes that penalty. Rank passing camps by mean Daytime after subtracting distance and direction penalties. Ties at the nearest whole point favor free, then nearer camps, then stable IDs. Road distances can be much longer, especially between coasts. Check travel time, access, overnight permission and fees independently.
 
+### Resupply towns and dive centers
+
+Open **Layers** beside **Near a camp**. Roads, resupply towns and dive centers each have a switch. The amber town outlines start on. Hover over an outline or tap inside it to read the town name. The blue dive masks start off. A number groups nearby listings at the current scale. Select a group and choose a name to isolate its pin.
+
+**Find a place** turns on the relevant layer and centers the map without changing the camp list, scores or saved plan. **Fit** returns to the current search. The town and dive switches also work on the 1 km and 4 km close-ups and stay in sync on the page. **Reset** restores the defaults.
+
+The layers work offline. **View pin** opens an external map when online. The outlines cover selected localities with grocery leads. Check supplies and contact the dive operator to confirm its current meeting point. See [place sources and offline rebuilds](places.md).
+
 ### Roads near a camp
 
 Open **See more → Campsite details** to view the roads near a pin. In the drive comparison, expand **Local roads at both camps** under the access notes. Switch between **Start** and **Destination**. The controls change just this map. Entered road distance, setup time, browsing filters and the saved plan stay in place.

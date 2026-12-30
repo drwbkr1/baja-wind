@@ -6,6 +6,8 @@ The offline atlas compares Daytime and General comfort, accounts for driving and
 
 [Plan a stay](research/operations.md#stable-relocation-plans) · [Check a forecast](research/operations.md#checking-a-saved-forecast) · [Explore the evidence](research/feasibility.md) · [Learn with Python](research/learning.md)
 
+**Stage 62 · Resupply towns and dive centers**. The [offline map](research/operations.md#resupply-towns-and-dive-centers) has two optional layers. Hover or tap for a town name, open a group of dive centers or find one by name. Read the [coverage notes](research/places.md) or [count places in Python](research/learning.md#62-how-many-places-does-a-marker-represent).
+
 **Stage 61 · Which beaches are in the comparison?** New trip previews follow the fee filter you choose. The default still checks free camps. Two more paid beach options are available on the northern Gulf. In a [paired replay](research/gulf.md), correcting the filter gave five starts a first comparison. The two additions changed four stays into wind picks across 630 overlapping searches. [Separate the effects in Python](research/learning.md#61-did-the-filter-or-the-camp-list-change-the-decision).
 
 **Stage 60 · Which entrance?** A new [access alert](research/operations.md#access-alerts) stays beside the drive estimate when a camp needs a specific check. In a [comparison of three map references](research/entry.md), the choice of point affected whether a distance was available. Only one wind comparison crossed its cutoff, and rounding changed that result. [Explore it in Python](research/learning.md#60-what-changes-when-the-pin-moves).

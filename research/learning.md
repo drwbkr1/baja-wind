@@ -1713,3 +1713,28 @@ for before, after in [("legacy", "corrected"), ("corrected", "expanded")]:
 For the first five days the filter gives five starts a first comparison and adds one wind pick for moving. The extra beaches add no moves. Change `"first_five"` to `"all_windows"`. Now the two additions yield four more moves. Compare `moves` with `drives` in the CSV. A three-day stay and a four-day stay can favor the very same drive.
 
 Finally, try `"BC_Gulf"` with `"north"` and then `"south"`. The options are the same. Which travel direction makes a new beach worth considering under this forecast?
+
+## 62. How many places does a marker represent?
+
+The same marina can host several dive centers. At peninsula scale even businesses in different towns can share one blue mask. Zoom in and the count changes. How many records are actually in the file?
+
+From the project root, use the [local layer](places.md) if available. The small example below also works without a private atlas.
+
+```python
+from collections import Counter
+from pathlib import Path
+import json
+
+path = Path("data/sites/atlas-diving.json")
+if path.exists():
+    centers = json.loads(path.read_bytes())["data"]["items"]
+else:
+    centers = [{"area": "Bay"}, {"area": "Bay"}, {"area": "Port"}]
+
+counts = Counter(row["area"] for row in centers)
+print(len(centers), "listings in", len(counts), "areas")
+print(counts.most_common(3))
+assert sum(counts.values()) == len(centers)
+```
+
+The example has three listings in two areas. The December snapshot has 73 listings in 16 areas. Area names group records geographically. The map groups them by distance on the screen. Try **Fit**, then zoom in twice. Which numbers should stay the same?
