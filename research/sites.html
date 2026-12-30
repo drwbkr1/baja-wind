@@ -35,6 +35,17 @@ article{padding:20px}p{margin:6px 0 11px}a{color:#146458;text-underline-offset:3
 #timing dd{font-weight:650;margin:0;font-variant-numeric:tabular-nums}
 #timing p:last-child{margin-bottom:0}
 #timing code{overflow-wrap:anywhere}
+#weatherSource{color:#375852}
+#weatherAction{border-top:1px solid #d4e1d9;margin-top:12px}
+#weatherAction p{margin:10px 0;font-size:13px;line-height:1.45}
+#weatherAction button,#weatherStop{min-height:43px;justify-content:center;width:100%;border-radius:8px}
+#weatherAction button{background:#116658;color:white}
+#weatherDialog{width:min(380px,92vw);border:1px solid #c4d1ca;border-radius:14px;background:#fffefa;color:inherit;padding:20px}
+#weatherDialog::backdrop{background:#112e2b77}
+#weatherDialog h2{margin:0;font:normal 24px Georgia,serif}
+#weatherDialog p{line-height:1.5}
+#timing details{font-size:13px;margin-top:12px}
+#timing summary{cursor:pointer;color:#13574f;font-weight:600}
 @media(max-width:630px){
  #fileStatus{width:100%;text-align:left}
  #edition{width:100%;min-height:40px}
@@ -758,8 +769,14 @@ body:has(dialog[open]){overflow:hidden}
 </dl>
 <p id="localTimes" hidden></p>
 <strong id="timingNote"></strong>
-<p>This page works offline. Reload the file after the next successful update. If you copied it to another device, open the updated copy there.</p>
-<p>To retry, wait until you’re online and any update has finished. Run this in the project folder on your computer. <code>python research/sites.py --refresh</code></p>
+<p id="weatherSource"></p>
+<div id="weatherAction" hidden>
+<p>Send all <span id="weatherCount"></span> forecast points rounded to 0.01° to Open-Meteo. Your current camp choice and plans stay here.</p>
+<button id="getWeather">Update wind in this browser</button>
+</div>
+<details><summary>Update the file on a computer</summary>
+<p>When online, wait for any active refresh to finish. Run this in the project folder. <code>python research/sites.py --refresh</code></p>
+<p>Reload the file after the update. If you copied it to another device, open the new copy there.</p></details>
 </section>
 <h3>Wind picks</h3>
 <button id="how" aria-controls="method" aria-expanded="false">How picks work</button>
@@ -877,11 +894,23 @@ We show up to three picks, one per forecast point. A tie favors free beach camps
 <div class="actions"><button type="button" id="restore">Defaults</button><button type="button" id="dismiss">Cancel</button><button type="submit">Apply</button></div>
 </form>
 </dialog>
+<dialog id="weatherDialog" aria-labelledby="weatherHeading" aria-describedby="weatherProgress">
+ <h2 id="weatherHeading">Updating wind</h2>
+ <p id="weatherProgress" role="status"></p>
+ <button id="weatherStop" autofocus>Cancel</button>
+</dialog>
 <script>
 /* WIND_MODULE */
 /* PLANNER_MODULE */
+/* BROWSER_WEATHER */
 const layers=__LAYERS__;
-const {sites,shapes,stations,asof,forecast}=__CATALOG__;
+const {sites,shapes,stations,asof,forecast:fileForecast}=__CATALOG__;
+let weather,forecast=fileForecast;
+try{
+ weather=BrowserWeather.open(sites,layers.windPoints,fileForecast,layers.previousIssue);
+ forecast=weather.state.forecast;
+ layers.previousIssue=weather.state.previous;
+}catch{} // A missing or invalid request list must leave the offline atlas usable.
 const $=id=>document.getElementById(id),svg=$('geo');
 const fees={free_verified:['Host lists free','#006657'],free_reported:['Reported free','#147b86'],paid:['Paid','#6d568d'],variable:['Variable','#af5526'],unknown:['Unknown','#606864']};
 const kind={campground:'Campground',dispersed:'Informal camping',host:'Host arrangement',overnight:'Short stop'};
@@ -970,7 +999,8 @@ function edition(){
  }
  $('timingNote').textContent={
   current:'Forecast age starts at the model run. Picks and new plans pause after 24 hours or if an update fails.',
-  due:'A newer forecast may be available. Reload to check the file.',
+  due:'A newer forecast may be available.',
+  conflict:'Wind picks and plan checks are paused. Use the next complete run.',
   failed:'The update failed. The last complete forecast is available for reference only.',
   old:'This run is '+age+' hours old. Only the dates saved with this forecast are shown.',
   expired:'All forecast hours have passed. Use the map and access notes until the next update.',
@@ -978,8 +1008,44 @@ function edition(){
   missing:'This file has no forecast. The map and campsite notes still work.',
   invalid:'The forecast timing or coverage is incomplete. Rebuild from a complete run.'
  }[status];
+ $('weatherSource').textContent=weather?.state.note||(init==null?'':'Showing wind from this file.');
+ $('weatherSource').hidden=!$('weatherSource').textContent;
+ $('weatherAction').hidden=!weather||status==='clock'||status==='invalid'||
+    !(BrowserWeather.eligible(Date.now())>(init??0));
+ $('weatherCount').textContent=layers.windPoints?.length||0;
 }
 edition();
+$('getWeather').onclick=async()=>{
+ checkClock();
+ if($('weatherAction').hidden)return;
+ const dialog=$('weatherDialog'),stop=$('weatherStop'),progress=$('weatherProgress');
+ const controller=new AbortController();
+ const cancel=()=>{controller.abort();dialog.close()};
+ stop.onclick=cancel;
+ dialog.oncancel=cancel;
+ stop.textContent='Cancel';
+ $('weatherHeading').textContent='Updating wind';
+ dialog.showModal();
+ // Bound the wait. A timeout is a failed refresh, unlike an explicit cancellation.
+ const timeout=setTimeout(()=>controller.abort('timeout'),120000);
+ try{
+  await weather.update(controller.signal,(i,n)=>{
+   progress.textContent='Downloading group '+i+' of '+n+'. The forecast changes only after all groups pass their checks.';
+  });
+  if(!dialog.open)return;
+  forecast=weather.state.forecast;
+  layers.previousIssue=weather.state.previous;
+  refreshScores();
+  $('weatherHeading').textContent=outlook.warning?'Check the forecast':'Wind updated';
+  progress.textContent=outlook.warning?weather.state.note+' '+$('timingNote').textContent:
+   'IFS run from '+$('runTime').textContent+'. '+weather.state.note;
+ }finally{
+  clearTimeout(timeout);
+  stop.textContent='Done';
+  dialog.oncancel=null;
+  stop.onclick=()=>{dialog.close();$('guide').open=false;$('guide').querySelector('summary').focus()};
+ }
+};
 $('layer').hidden=!Object.keys(stations).length;
 $('stationDate').textContent='· Checked '+asof.slice(0,10)+' UTC';
 $('meta').textContent=sites.length+' locations · Sources checked '+sites.map(s=>s.checked_on).sort().at(-1);

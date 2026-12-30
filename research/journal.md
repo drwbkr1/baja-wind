@@ -52,6 +52,14 @@
 
 29. Measure the delay between a forecast becoming eligible and the next successful campsite download. Compare scheduler activity with actual receipts. Check whether gaps concentrate around one publication time, and how much useful daytime coverage was lost in each state. Keep the existing schedule until there is evidence for a change.
 
+30. Check browser storage and network access on a physical travel device. Test reopening the same local file after a computer refresh. Track future intervals of missing coverage separately from the December sample. Check whether the earlier timing difference persists before adjusting the collection schedule.
+
+## 2026-12-30 UTC · Stage 66 · Wind updates from the road
+
+Added [manual browser updates](operations.md#updating-wind-on-the-road) for a newer eligible forecast or an empty atlas. A live two-group download from a local Chromium file matched the computer's hourly wind, gust and direction series across 62 locations and 216 hours, model points, distances and five-day decisions. Reloading offline retained the new weather. An offline replay at four widths checked cancellation, a failed second group, retry, a saved trip, conflicting copies and an empty forecast. No changes to station collection, campsite archive writes, comfort rules or relocation thresholds.
+
+The [daytime coverage study](daylight_gap.md) found roughly 34 hours without a current file in each state. More than 90% came from the longest gap. The [Python exercise](learning.md#66-when-would-a-manual-download-help) compares hypothetical download times. We have no evidence of connectivity during the interruption. Keep the current schedule and the winter sample unchanged.
+
 ## 2026-12-30 UTC · Stage 65 · Which runs did we miss?
 
 The [cache audit](operations.md#missing-campsite-forecasts) found 17 original files in 29 expected slots for the current request set. Recovered all 12 missing runs into a separate historical archive with actual receipt times. All 23 pre-existing forecast files across the roster versions retained their checksums. The live replay still uses its original 16 of 25 forecasts.

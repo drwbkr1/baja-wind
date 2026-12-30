@@ -6,6 +6,8 @@ The offline atlas compares Daytime and General comfort, accounts for driving and
 
 [Plan a stay](research/operations.md#stable-relocation-plans) · [Check a forecast](research/operations.md#checking-a-saved-forecast) · [Explore the evidence](research/feasibility.md) · [Learn with Python](research/learning.md)
 
+**Stage 66 · Update wind on the road**. When a new forecast is due, [update it in the browser](research/operations.md#updating-wind-on-the-road) without a computer. The map still opens offline. A [December replay](research/daylight_gap.md) found that one interruption accounted for over 90% of missing daytime coverage in both states. [Try a morning check in Python](research/learning.md#66-when-would-a-manual-download-help).
+
 **Stage 65 · Which forecasts went unchecked?** A saved plan now shows its most recent [gap in wind checks](research/operations.md#missing-campsite-forecasts). A separate historical archive recovered nine missing runs for the [December study](research/cache.md) while preserving the original decisions and receipt times. [See the timeline](research/summary/cache_timeline.svg) or [compare the samples in Python](research/learning.md#65-what-did-the-cache-miss).
 
 **Stage 64 · Did the previous forecast agree?** Open [Review & save](research/operations.md#did-the-previous-forecast-agree) to compare two forecasts for the same drive and dates. In the [five-day replay](research/repeat.md), requiring agreement would have discarded two moves that still qualified a forecast later. [Explore the trade-off in Python](research/learning.md#64-what-would-we-miss-by-waiting-for-agreement).

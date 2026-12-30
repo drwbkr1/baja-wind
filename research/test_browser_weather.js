@@ -1,0 +1,153 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict');
+const B=require('./browser_weather.js'),Wind=require('./wind.js');
+const H=3600000,init=Date.UTC(2026,11,29,12);
+const points=Array.from({length:41},(_,i)=>[25,Number((-113+i/100).toFixed(2)),['s'+i]]);
+const sites=points.map(([lat,lon,[id]])=>({id,lat:lat+.001,lon,forecast_point:'rounded'}));
+const engine=B.prepare(sites,points);
+function cell(t,id,lon){
+  const values=Array(216).fill(5);
+  return {latitude:25,longitude:lon,location_id:id,utc_offset_seconds:0,
+    hourly_units:{wind_speed_10m:'km/h',wind_direction_10m:'°',wind_gusts_10m:'km/h'},
+    hourly:{time:values.map((_,i)=>new Date(t+i*H).toISOString().slice(0,16)),
+      wind_speed_10m:values,wind_direction_10m:values.slice(),wind_gusts_10m:[null,...values.slice(1)]}};
+}
+function packet(t=init){
+  return {init:t,batches:[points.slice(0,40),points.slice(40)].map((group,i)=>({
+    fetched:t+7*H+i,cells:group.map((p,j)=>cell(t,j,p[1]))}))};
+}
+function store(){
+  const data=new Map();
+  return {getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v)};
+}
+function request(p){
+  let i=0;
+  return async(url,opts)=>{
+    const u=new URL(url);
+    assert.equal(u.origin+u.pathname,'https://single-runs-api.open-meteo.com/v1/forecast');
+    assert.equal(u.searchParams.get('latitude').split(',').length,i?1:40);
+    assert.equal(opts.credentials,'omit');
+    assert.equal(opts.referrerPolicy,'no-referrer');
+    assert.equal(opts.redirect,'error');
+    assert.equal(opts.cache,'no-store');
+    const batch=p.batches[i++];
+    return {ok:true,json:async()=>batch.cells.length===1?batch.cells[0]:batch.cells};
+  };
+}
+const old=engine.validate(packet(init-12*H));
+function clock(t){
+  const now=Date.now;
+  t.after(()=>{Date.now=now});
+  Date.now=()=>init+7*H;
+}
+test('fixed roster, no extra precision, opted-out or missing destinations',()=>{
+  assert.equal(B.eligible(init+6*H-1),init-12*H);
+  assert.equal(B.eligible(init+6*H),init);
+  assert.equal(B.eligible(init+18*H),init+12*H);
+  assert.throws(()=>B.prepare(sites,points.slice(1)));
+  assert.throws(()=>B.prepare(sites,points.concat([points[0]])));
+  assert.throws(()=>B.prepare(sites,[...points.slice(0,-1),[25.001,-112.6,['s40']]]));
+  assert.throws(()=>B.prepare(sites.map(s=>({...s,forecast_point:''})),points));
+  const duplicate={...sites[0],id:'s41'};
+  const same=structuredClone(points);
+  same[0][2].push(duplicate.id);
+  assert.equal(Object.keys(B.prepare([...sites,duplicate],same).validate(packet()).data).length,42);
+});
+test('reject partial, reordered, inconsistent or malformed packets including cross-batch conflicts',()=>{
+  for(const damage of [
+    p=>p.batches.pop(),p=>p.batches[1].fetched-=2,
+    p=>p.batches[1].fetched=init+24*H,p=>p.batches[0].fetched=init+6*H-1,
+    p=>p.init++,p=>p.batches[0].cells.reverse()
+  ]){
+    const p=packet();damage(p);assert.throws(()=>engine.validate(p));
+  }
+  for(const damage of [
+    c=>c.latitude=0,c=>c.longitude=247.4,c=>c.utc_offset_seconds=3600,c=>c.hourly.time.shift(),
+    c=>c.hourly.time[1]=c.hourly.time[0],c=>c.hourly_units.wind_gusts_10m='mph',
+    c=>c.hourly.wind_gusts_10m[1]=null,c=>c.hourly.wind_speed_10m[0]='0',
+    c=>c.hourly.wind_direction_10m[14]=361,c=>c.hourly.wind_speed_10m.pop(),
+    c=>{c.longitude=points[39][1];c.hourly.wind_speed_10m[199]=6}
+  ]){
+    const p=packet();damage(p.batches[1].cells[0]);assert.throws(()=>engine.validate(p));
+  }
+});
+test('a failed update pauses checks through reload, cancellation changes nothing, retry restores both runs',async t=>{
+  clock(t);
+  const data=store(),load=()=>B.open(sites,points,old,null,()=>data);
+  const controller=new AbortController(),atlas=load();
+  const update=(c,r)=>atlas.update(c.signal,()=>{},r);
+  await update(controller,async()=>{controller.abort();throw Error()});
+  assert.equal(data.getItem(B.key),null);
+  assert.equal(atlas.state.forecast,old);
+  const p=packet();
+  p.batches[1].cells[0].hourly.wind_gusts_10m.pop();
+  await update(new AbortController(),request(p));
+  assert.equal(load().state.forecast.failed,true);
+  assert(B.same(load().state.forecast,old));
+  await update(new AbortController(),request(packet()));
+  const active=load().state;
+  assert.equal(active.forecast.init,'2026-12-29T12:00:00Z');
+  assert.equal(active.forecast.failed,false);
+  assert.equal(active.previous,old);
+  let count=0;
+  await load().update(new AbortController().signal,()=>{},async()=>{count++});
+  assert.equal(count,0);
+});
+test('survives denied writes, validates stored copies and isolates different requests',async t=>{
+  clock(t);
+  const data=store(),run=async storage=>{
+    const a=B.open(sites,points,null,null,storage);
+    await a.update(new AbortController().signal,()=>{},request(packet()));
+    return a.state;
+  };
+  const tab=await run(()=>{throw Error()});
+  assert.match(tab.note,/tab only/);assert.equal(tab.forecast.hours,216);
+  const fresh=await run(()=>data);
+  const change=structuredClone(fresh.forecast);
+  change.data.s0.gust[3]=35;
+  const conflict=B.open(sites,points,change,null,()=>data).state.forecast;
+  assert.equal(Wind.freshness(conflict,Date.now()).status,'conflict');
+  assert(Wind.freshness(conflict,Date.now()).warning);
+  assert.equal(B.open(sites.slice(1),points.slice(1),null,null,()=>data).state.forecast,null);
+  const broken=JSON.parse(data.getItem(B.key));
+  broken.current.batches[1].cells=[];
+  data.setItem(B.key,JSON.stringify(broken));
+  assert.equal(B.open(sites,points,old,null,()=>data).state.forecast,old);
+});
+test('a newer download wins, previous issue survives reload, no gap filled by an older run',async t=>{
+  clock(t);
+  const data=store(),load=()=>B.open(sites,points,old,null,()=>data);
+  const a=load(),b=load();
+  const refresh=(atlas,t)=>atlas.update(new AbortController().signal,()=>{},request(packet(t)));
+  await refresh(a,init);
+  Date.now=()=>init+19*H;
+  await refresh(a,init+12*H);
+  assert.equal(Date.parse(load().state.previous.init),init);
+  await b.update(new AbortController().signal,()=>{},async()=>({ok:false}));
+  assert.equal(Date.parse(b.state.forecast.init),init+12*H);
+  assert(!load().state.forecast.failed);
+  Date.now=()=>init+43*H;
+  await refresh(a,init+36*H);
+  assert.equal(load().state.previous,null);
+});
+test('a newer file wins, and a previous issue must agree across devices',async t=>{
+  clock(t);
+  const data=store(),next=engine.validate(packet(init+12*H)),prior=engine.validate(packet());
+  const load=f=>B.open(sites,points,next,f,()=>data).state;
+  await B.open(sites,points,null,null,()=>data).update(new AbortController().signal,()=>{},request(packet()));
+  assert.equal(load(null).forecast,next);
+  assert(B.same(load(null).previous,prior));
+  assert.equal(load(prior).previous,prior);
+  prior.data.s0.gust[2]+=1;
+  assert.equal(load(prior).previous,null);
+  const saved=JSON.parse(data.getItem(B.key));
+  saved.current.batches[1].fetched=init+20*H;
+  data.setItem(B.key,JSON.stringify(saved));
+  assert.equal(load(null).previous,null);
+});
+test('timeout pauses new picks even when the response did not arrive',async t=>{
+  clock(t);
+  const a=B.open(sites,points,old,null,store),controller=new AbortController();
+  await a.update(controller.signal,()=>{},async()=>{controller.abort('timeout');throw Error()});
+  assert.equal(Wind.freshness(a.state.forecast,Date.now()).status,'failed');
+});

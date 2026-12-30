@@ -1814,3 +1814,24 @@ print(f"All windows {(a + b) / (n + m):.1%}")
 ```
 
 The combined rate is 18.4%. The first two groups have different numbers of windows, so add the counts before dividing. Try `"00"` and `"12"` separately. Would we have seen these changes on the road? Read the [receipt timeline](cache.md#two-kinds-of-gap) to see why a model run and a timely download are different things.
+
+## 66. When would a manual download help?
+
+Suppose you can get online once a day. Start with the [public results](summary/daylight_gap.csv). Each row uses one local check time. The `none` row shows the original gaps.
+
+```python
+import csv
+
+with open("research/summary/daylight_gap.csv", encoding="utf8", newline="") as f:
+    rows = list(csv.DictReader(f))
+
+for state in ("BC", "BCS"):
+    checks = {r["local_hour"]: r for r in rows if r["state"] == state}
+    lost = int(checks["none"]["missing_s"])
+    morning = checks["9"]
+    gain = lost - int(morning["missing_s"])
+    assert gain == int(morning["restored_s"])
+    print(state, round(gain / 3600, 1), "hours restored,", morning["downloads"], "downloads")
+```
+
+The 9 AM scenario restores 27.7 hours in BC and 33.4 hours in BCS if every attempt succeeds. Try `"12"` and `"16"`. Why does the morning option still leave gaps on six dates in BC? Hint — convert midnight UTC to local time. Then [check the explanation](daylight_gap.md#would-a-manual-check-have-helped).

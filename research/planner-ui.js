@@ -1,4 +1,4 @@
-// Private browser state only. The generated atlas has no location or network API.
+// Private browser state only. No plan or location choice goes into weather requests.
 const tripPlanner=(()=>{
   const key='baja.wind.plans.v1',modal=$('tripDialog'),body=$('tripContent');
   const origins=sites.filter(Planner.eligible).sort((a,b)=>b.lat-a.lat);
@@ -231,7 +231,7 @@ const tripPlanner=(()=>{
         $('trip').dataset.state='paused';
         title.textContent='New plans paused';
         status.textContent=outlook.status==='clock'?'Check the device clock before comparing camps.':
-          'You can still browse the map and access notes. Reopen an updated atlas to compare camps.';
+          'The map and access notes still work. Check forecast details for update options.';
         open.textContent='Forecast details';
         assessment=review=null;
         return;
@@ -870,7 +870,7 @@ const tripPlanner=(()=>{
       !other&&review.rest&&review.rest.init>f.init?'No additional hours meet the review tests'+
         (state==='past'?' in IFS '+utc(review.rest.init):'')+'.':'';
     const note=latest?(newer?'Latest scores and wind from IFS '+utc(review.init)+'. ':
-      'Wind and gusts from this file for the same IFS run. ')+(latest.length<rows.length?'Dashes mark past hours. ':'')+
+      'Wind and gusts from the same IFS run. ')+(latest.length<rows.length?'Dashes mark past hours. ':'')+
       'Table shows the first warning.':esc(review.message);
     const travel=beforeSetup(rows)?' Setup time unknown. Some hours may be before arrival.':'';
     return additional+'<b>First warning</b><strong>'+esc(interval(review))+'</strong><div>'+esc(camp.name)+'</div>'+
@@ -1260,7 +1260,7 @@ const tripPlanner=(()=>{
       '<label class="same"><input type="checkbox" id="sameCoast"> <span id="coastLabel"></span></label></div>'+
       '</details></div>'+
       '<div id="verdict" aria-live="polite"></div>'+details+
-      '<p><small>Only campgrounds and dispersed camps without a hold are available. This comparison uses its own filters. Distances are straight lines. Reload the atlas after a forecast refresh to check a saved plan.</small></p>'+
+      '<p><small>Only campgrounds and dispersed camps without a hold are available. This comparison uses its own filters. Distances are straight lines. New wind downloads check the saved plan when opened here.</small></p>'+
       privacy()+(saved?'<div class="trip-actions"><button id="cancelEdit">Back to saved plan</button></div>':''));
     $('origin').value=id||'';
     dateMenu(selection,true);$('radius').value=o.radius;$('direction').value=o.direction;

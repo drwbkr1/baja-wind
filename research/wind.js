@@ -136,9 +136,9 @@ const Wind = (() => {
     const badClock=!Number.isFinite(clock)||clock<fetched-300000;
     const age=badClock?null:Math.floor((clock-init)/HOUR);
     const status=badClock?'clock':age>=fc.hours?'expired':clock>=pause?'old':
-      fc.failed?'failed':clock>=next?'due':'current';
+      fc.conflict?'conflict':fc.failed?'failed':clock>=next?'due':'current';
     const message={clock:'Check device time',expired:'Expired forecast',old:'Old forecast',
-      failed:'Refresh failed',due:'Check for update',current:'IFS 9 km'}[status];
+      conflict:'Forecasts disagree',failed:'Refresh failed',due:'Check for update',current:'IFS 9 km'}[status];
     return {hour,status,message,age,init,fetched,next,pause,warning:status!=='current'&&status!=='due',
       stale:badClock||clock>=pause};
   }

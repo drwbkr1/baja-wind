@@ -396,7 +396,7 @@ If the atlas has a newer forecast, read **Travel changes alone**, **Forecast upd
 
 ### Check before leaving
 
-While you are still at the starting camp, open **View plan** on a saved move. Leave any trial fields blank and choose **Check before leaving**. Use **Review plan** if the atlas shows a wind warning. The check runs locally with the forecast embedded in this file. Reload an updated atlas in the same browser to get a newer issue.
+While you are still at the starting camp, open **View plan** on a saved move. Leave any trial fields blank and choose **Check before leaving**. Use **Review plan** if the atlas shows a wind warning. The check runs locally with the active forecast. [Update wind](#updating-wind-on-the-road) or reload a newer file in the same browser.
 
 The table compares **Saved** and **Latest** for the same two camps. **Move minus stay** is the difference in comfortable daytime hours after accounting for travel. A negative number favors staying. Both columns start with the saved setup hour, or a range from late to early setup when the time was unknown. For a delayed departure the check excludes all dates spent at the starting camp before departure.
 
@@ -419,7 +419,7 @@ If an update fails, choose **Review plan**. The summary shows the original local
 - **Saved stay** keeps the whole window at the starting camp, including when you ruled out a drive. **Saved watch** means there was no suitable comparison.
 - **Notes** opens the camp's record in this copy of the atlas. If the record is missing, the stored name remains visible. Open **Original comparison** for the earlier forecast, hourly scores and any access evidence included with that comparison.
 
-Wind warnings and access changes appear above the summary. **Forecast details** opens the [forecast timing and recovery instructions](#checking-a-saved-forecast) when new comparisons are paused. After a successful refresh, reload the same file in the same browser. A newer issue can prompt a review. It cannot choose a new destination for you.
+Wind warnings and access changes appear above the summary. **Forecast details** opens the [forecast timing and recovery instructions](#checking-a-saved-forecast) when new comparisons are paused. Browser updates apply immediately. After a computer refresh, reload the same file in the same browser. A newer issue can prompt a review. It cannot choose a new destination for you.
 
 The summary also appears during a review with a usable forecast, or after the saved travel window closes. The drive check ends after your planned setup time or at 5 PM on the travel date at either camp, whichever comes first. The atlas still checks the planned camp through the review period. Only a new save changes the plan.
 
@@ -473,13 +473,25 @@ Open or reload `data/sites/index.html` in a browser. The map, forecasts and deta
 
 Private downloads, site coordinates, the map, SQLite files and future trip logs stay outside Git. Only the generic tools, methods and previously published aggregate pilot results are tracked.
 
+### Updating wind on the road
+
+Open **Menu → Forecast & updates** and select the forecast age. When a newer full run is eligible, or the file has no wind, choose **Update wind in this browser** while online. Opening the map, changing filters, choosing a camp and reading the timing panel work offline. Only the update button requests weather. Check the device clock first.
+
+The browser sends the full list of approved forecast points rounded to 0.01° to the [Open-Meteo Single Runs API](https://open-meteo.com/en/docs/single-runs-api). The provider receives approximate locations and normal connection information including the IP address. Requests omit credentials and the referring page. They contain no campsite names, exact pin fields, selected camp, saved trips or device location. Use the service within its [terms](https://open-meteo.com/en/terms).
+
+Every group of up to 40 points must pass the same run, clock, grid, unit and hourly checks. **Cancel** leaves the loaded forecast in place. An interruption or two-minute timeout pauses picks and new checks. Retry when connected. The browser starts the entire download again. Success refreshes the scores and checks your saved plan without redirecting a trip. The station overlay, access notes, map layers and computer archive still use the last computer build. Only the computer maintains the research record.
+
+The browser stores the current response and, when possible, one adjacent response under `baja.wind.weather.v1`. Reopening rechecks the roster, hourly values and receipt times before using a newer copy. If two copies of the same run disagree, comparisons pause. An unreadable browser copy falls back to the file. A storage warning can mean that closing this tab will discard new weather or a failed attempt. A phone file viewer may block scripts, connections or storage. Keep a current copy from the computer as a fallback. Reopen other tabs to load any changes.
+
+The [December analysis](daylight_gap.md) measures time without a current file. A browser update can only help if the device has a connection. Run `node --test research/test_browser_weather.js` for synthetic checks. With the matching local archive and Playwright Core, `node research/check_browser_weather.js` replays an interrupted download, retry and saved decision in isolated offline contexts.
+
 ### Checking a saved forecast
 
 The age under **Menu** counts whole hours since the IFS run started. Open it to see when the last batch arrived, when the next full run becomes eligible and when comparisons pause. The station layer shows its own UTC check date. Each camp's hourly chart uses local time.
 
 During the six-hour update window, look beside the current camp or saved decision for **Update help**. The time shown is the forecast cutoff. The separate 5 PM trip review stays tied to your last planned date. The comparison dialog shows the cutoff too. With an active camp in one state and a saved plan in the other, the home screen shows both clocks. BC means Baja California and BCS means Baja California Sur. The two clocks can agree in summer.
 
-With no camp or plan, a dot on **Menu** points to the forecast status. Select the forecast age for both local clocks and the UTC record. Opening these instructions leaves saved decisions alone. The page does not download a new forecast. [One missed check](delay_study.md) can change which hours trigger a review.
+With no camp or plan, a dot on **Menu** points to the forecast status. Select the forecast age for both local clocks and the UTC record. Opening these instructions leaves saved decisions alone. [One missed check](delay_study.md) can change which hours trigger a review.
 
 For an optional offline test use `node research/check_deadline.js` with a complete local atlas downloaded before the update window, both states represented, and `playwright-core` with Chromium. It runs in new isolated contexts at eight widths.
 
@@ -487,17 +499,20 @@ For an optional offline test use `node research/check_deadline.js` with a comple
 | --- | --- |
 | IFS 9 km | The file is within the first 18 hours of this run. |
 | Check for update | The following run starts 12 hours later and becomes eligible after another six hours. A download may still be pending. The existing rankings and plan checks continue until the cutoff. |
-| Refresh failed | The file records an unsuccessful update. Browse the saved forecast for reference. New comparisons and forecast checks pause immediately. |
+| Refresh failed | An update failed. Browse the saved forecast for reference. New comparisons and forecast checks pause immediately. |
+| Forecasts disagree | Two copies of one run disagree. Wait for the next complete run. |
 | Old forecast | At 24 hours the atlas pauses rankings and new plans. The calendar goes back to the dates saved at download. Check the year and date on the selected day. |
 | Expired forecast | All 216 hours have passed. The forecast is historical. |
 | Check device time | The download appears more than five minutes in the future. Check the device date, time and time zone. |
 | No saved forecast or Incomplete forecast | Use the map and access notes until a complete forecast can be loaded. |
 
-An open tab checks the hour and forecast status once a minute, on focus and when the browser restores or shows the page. These checks read the device clock and the file already open. Reload after a successful update to see a newer forecast. If you carried a copy on a phone, replace it with the updated copy. Browser storage can depend on the file location. Keep the same location and browser when possible.
+An open tab checks the hour and forecast status once a minute, on focus and when the browser restores or shows the page. These checks read the device clock and the active forecast. Reload after a successful computer update. If you carried a copy on a phone, replace it to get new camps, maps and station reports. Browser storage can depend on the file location. Keep the same location and browser when possible.
 
 If a comparison expires while you edit, the atlas removes the save action. Your existing decision and any recorded warning stay available. A scheduled review or access change may still need attention while wind checks are paused.
 
 ### Interrupted forecast downloads
+
+The following recovery steps apply to the computer's collection job. A [manual browser update](#updating-wind-on-the-road) uses separate storage.
 
 If the connection drops, keep the atlas and its cache in place. The next scheduled refresh can resume the download. To retry manually once the connection returns, run `python research/sites.py --refresh` from the project root when another refresh is not running. Reload the local HTML file in the same browser after success.
 

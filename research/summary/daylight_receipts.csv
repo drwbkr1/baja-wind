@@ -1,0 +1,3 @@
+init_utc,expected,received,with_collector_start,minimum_delay_s,median_delay_s,maximum_delay_s,with_previous_slot,before_previous_expiry,previous_received,before_received_expiry
+00,12,8,8,7297,28784,41370,12,3,7,3
+12,13,8,8,4545,10261,18916,12,7,8,6
