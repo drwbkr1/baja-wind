@@ -62,6 +62,14 @@ async function check(browser,width){
   await p.click('#remainingOutdoors summary');
   assert.equal(await p.locator('#remainingOutdoors .hour-strip').count(),6);
   assert.match(await p.innerText('#remainingOutdoors'),/12 PM–3 PM\*/);
+  await p.click('#remainingOutdoors .hour-switch label:last-of-type');
+  const firstChoice='#remainingOutdoors tbody tr:first-child td:last-child';
+  assert.equal(await p.innerText(firstChoice),'12 or 1 PM*');
+  for(const hour of [10,12,13,14,15,17]){
+    await p.selectOption('#readyTime',String(hour));
+    assert.equal(await p.innerText(firstChoice),hour<=12?'12 or 1 PM':hour===13?'1 PM':'None');
+  }
+  await p.click('#remainingOutdoors .hour-switch label:first-of-type');
   for(const hour of [10,11,12,13,14,15,16,17]){
     await p.selectOption('#readyTime',String(hour));
     const row=await p.locator('#remainingTable tbody tr').nth(1).locator('td').allTextContents();

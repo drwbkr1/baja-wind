@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="418" viewBox="0 0 920 418" role="img" aria-labelledby="title desc">
+<title id="title">How long did the forecast stretch hold?</title>
+<desc id="desc">Of 47 station days with a forecast stretch, 30 met the wind limit for the first two hours and 15 for the entire stretch. Some days had missing reports.</desc>
+<rect width="920" height="418" fill="#fbfaf5"/>
+<text x="32" y="35" font-family="Arial, sans-serif" font-weight="700" font-size="14" fill="#11685f" text-anchor="start">BAJA WIND    /    STATION REPLAY    /    30 NOV &amp; 7 DEC 2026</text>
+<text x="32" y="79" font-family="Arial, sans-serif" font-weight="700" font-size="32" fill="#123840" text-anchor="start">How long did the forecast stretch hold?</text>
+<text x="32" y="110" font-family="Arial, sans-serif" font-weight="400" font-size="17" fill="#123840" text-anchor="start">IFS suggested two or more hours at 9 mph or less on 47 of 60 station days.</text>
+<rect x="32" y="144" width="16" height="16" fill="#11685f"/>
+<text x="56" y="158" font-family="Arial, sans-serif" font-weight="400" font-size="16" fill="#123840" text-anchor="start">All reports passed</text>
+<rect x="293" y="144" width="16" height="16" fill="#a34824"/>
+<text x="317" y="158" font-family="Arial, sans-serif" font-weight="400" font-size="16" fill="#123840" text-anchor="start">At least one exceeded 9 mph</text>
+<rect x="650" y="144" width="16" height="16" fill="#c8d4d5"/>
+<text x="674" y="158" font-family="Arial, sans-serif" font-weight="400" font-size="16" fill="#123840" text-anchor="start">Missing evidence</text>
+<text x="32" y="217" font-family="Arial, sans-serif" font-weight="700" font-size="18" fill="#123840" text-anchor="start">First two hours</text>
+<rect x="218" y="187" width="425.1063829787234" height="48" fill="#11685f"/>
+<text x="430.55319148936167" y="218" font-family="Arial, sans-serif" font-weight="700" font-size="20" fill="#ffffff" text-anchor="middle">30</text>
+<rect x="643.1063829787233" y="187" width="170.04255319148936" height="48" fill="#a34824"/>
+<text x="728.127659574468" y="218" font-family="Arial, sans-serif" font-weight="700" font-size="20" fill="#ffffff" text-anchor="middle">12</text>
+<rect x="813.1489361702127" y="187" width="70.85106382978724" height="48" fill="#c8d4d5"/>
+<text x="848.5744680851063" y="218" font-family="Arial, sans-serif" font-weight="700" font-size="20" fill="#123840" text-anchor="middle">5</text>
+<text x="32" y="283" font-family="Arial, sans-serif" font-weight="700" font-size="18" fill="#123840" text-anchor="start">Full stretch</text>
+<rect x="218" y="253" width="212.5531914893617" height="48" fill="#11685f"/>
+<text x="324.27659574468083" y="284" font-family="Arial, sans-serif" font-weight="700" font-size="20" fill="#ffffff" text-anchor="middle">15</text>
+<rect x="430.55319148936167" y="253" width="396.7659574468085" height="48" fill="#a34824"/>
+<text x="628.9361702127659" y="284" font-family="Arial, sans-serif" font-weight="700" font-size="20" fill="#ffffff" text-anchor="middle">28</text>
+<rect x="827.3191489361702" y="253" width="56.680851063829785" height="48" fill="#c8d4d5"/>
+<text x="855.6595744680851" y="284" font-family="Arial, sans-serif" font-weight="700" font-size="20" fill="#123840" text-anchor="middle">4</text>
+<text x="32" y="343" font-family="Arial, sans-serif" font-weight="700" font-size="18" fill="#123840" text-anchor="start">Both rows use the same dates. The full stretch can last up to eight hours.</text>
+<text x="32" y="376" font-family="Arial, sans-serif" font-weight="400" font-size="16" fill="#123840" text-anchor="start">Six scheduled speed reports per hour. A gap with no observed excess leaves the result unknown.</text>
+<text x="32" y="401" font-family="Arial, sans-serif" font-weight="400" font-size="14" fill="#11685f" text-anchor="start">Modified ECMWF IFS via Open-Meteo   ·   SMN, CONAGUA SIVEA   ·   Exploratory station comparison</text>
+</svg>

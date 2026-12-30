@@ -573,33 +573,46 @@ const tripPlanner=(()=>{
       '<span class="stretch">Longest at 80+</span></div>'+rows.map(row).join('')+
       '<small>Bold scores reach 80. Times show the longest stretch at 80+ each day. '+travel+'</small></details>';
   }
-  function outdoorTable(result){
+  function outdoorTable(result,updated=false){
     if(!result)return '';
     const {rows,stay,low,high,unknown}=result;
     const count=(n,max=n)=>(n===max?n:n+'–'+max)+(n===max&&n===1?' day':' days');
+    const option=(value,label)=>'<label><input type="radio" name="'+(updated?'checkHourView':'hourView')+
+      '" value="'+value+'"'+(value==='stretches'?' checked':'')+'>'+label+'</label>';
+    const controls='<fieldset class="hour-switch"><legend>Compare comfortable hours</legend>'+
+      option('stretches','Stretches')+option('starts','2h starts')+(updated?'':option('totals','Totals'))+'</fieldset>';
     const cell=({from,slots,longest},early)=>{
       const text=longest?clock(longest.start)+'–'+clock(longest.end)+(early?'*':''):
         from>=17?'No time left':'None at 80+';
+      const starts=Wind.twoHourStarts(slots);
+      const times=starts.map(({first,last})=>{
+        const left=first<12&&last>=12?clock(first):String(first%12||12);
+        return (first===last?'':left+(last===first+1?' or ':'–'))+clock(last);
+      }).join('<br>');
       const bars=Array.from({length:8},(_,i)=>{
         const h=i+9,good=slots.includes(h),away=h<from;
         return '<i class="'+(away?'away':good?'good':'')+'" title="'+clock(h)+' · '+
           (away?'Unavailable':good?'Comfortable':'Below 80')+'"></i>';
       }).join('');
-      return '<td>'+text+'<span class="hour-strip" aria-hidden="true">'+bars+'</span></td>';
+      return '<td><span class="show-stretch">'+text+'<span class="hour-strip" aria-hidden="true">'+bars+'</span></span>'+
+        '<span class="show-starts'+(times?'':' no-start')+'">'+(times?times+(early?'*':''):'None')+'</span></td>';
     };
-    return '<div class="outdoor-table"><strong>Days with 2+ hours in a row</strong>'+
-      '<table aria-label="Longest comfortable stretch each day"><thead><tr><th scope="col">Local</th>'+
+    return controls+'<div class="outdoor-table"><strong><span class="show-stretch">Days with 2+ hours in a row</span>'+
+      '<span class="show-starts">When to start two hours outside</span></strong>'+
+      '<table aria-label="Forecast time outside by local date"><thead><tr><th scope="col">Local</th>'+
       '<th scope="col">Stay · '+count(stay)+'</th><th scope="col">Move · '+count(low,high)+'</th></tr></thead><tbody>'+
       rows.map((r,i)=>'<tr><th scope="row">'+short(r.date)+'</th>'+cell(r.stay,false)+cell(r.move,i===0&&unknown)+'</tr>').join('')+
-      '</tbody></table><small>Each bar is one hour from 9 AM to 5 PM local time. Teal hours score 80+. Times show the longest stretch.'+
+      '</tbody></table><small><span class="show-stretch">Each bar is one hour from 9 AM to 5 PM local time. Teal hours score 80+. Times show the longest stretch.'+
       (rows[0].stay.from>9||rows[0].move.from>9?' Dashes mark elapsed or travel time.':'')+
-      (unknown&&rows[0].move.longest?' * Earliest setup shown. Later setup can shorten or erase this stretch.':'')+
-      '</small></div>';
+      (unknown&&rows[0].move.longest?' * Earliest setup shown. Later setup can shorten or erase this stretch.':'')+'</span>'+
+      '<span class="show-starts">Start on any whole hour in the range, including the last. Both forecast hours score 80+.'+
+      (unknown&&low!==high?' * Earliest setup shown. Later setup can limit your options.':'')+'</span>'+
+      ' Wind can vary within an hour.</small></div>';
   }
   function updatedOutdoors(p,r,hour){
     const result=Planner.outdoorTime(p,hour,r);
-    return result?'<details class="updated-outdoors"><summary>Longest stretches · '+
-      (r.trial?.same?'Trial':'Latest')+'</summary>'+outdoorTable(result)+'</details>':'';
+    return result?'<details class="updated-outdoors"><summary>Time outside · '+
+      (r.trial?.same?'Trial':'Latest')+'</summary>'+outdoorTable(result,true)+'</details>':'';
   }
   // Sum usable hours through each local evening. A range always runs from
   // late setup to early setup. No full travel day is promised by default.
@@ -625,9 +638,7 @@ const tripPlanner=(()=>{
     const outdoors=outdoorTable(Planner.outdoorTime(p));
     return '<details class="hour-balance'+(p.kind==='move'?'':' missed')+'"><summary>'+
       '<strong>'+(p.version?'Original · ':'')+line+'</strong><span>'+title+' · Stay '+stay+' h · Move '+range(low,high)+' h</span></summary>'+
-      (outdoors?'<fieldset class="hour-switch"><legend>Compare comfortable hours</legend>'+
-        '<label><input type="radio" name="hourView" value="stretches" checked>Longest stretches</label>'+
-        '<label><input type="radio" name="hourView" value="totals">Running totals</label></fieldset>'+outdoors:'')+
+      outdoors+
       '<div class="hour-totals">'+
       '<p>'+lead+'</p><table aria-label="Comfortable hours accumulated by each evening">'+
       '<thead><tr><th scope="col">Through</th><th scope="col">Stay</th><th scope="col">Move</th><th scope="col">Gain</th></tr></thead><tbody>'+
@@ -832,8 +843,10 @@ const tripPlanner=(()=>{
     function update(){
       const choice=input?times.find(t=>t.hour===Number(input.value)):times[0];
       const extra=$('remainingOutdoors'),opened=extra.querySelector('details')?.open;
+      const showStarts=extra.querySelector('[value=starts]:checked');
       extra.innerHTML=updatedOutdoors(p,r,choice?.hour);
       if(opened&&extra.firstElementChild)extra.firstElementChild.open=true;
+      if(showStarts&&extra.firstElementChild)extra.querySelector('[value=starts]').checked=true;
       const counts=(key,stay)=>{
         const low=(choice||times.at(-1))[key],high=(choice||times[0])[key];
         return {stay,move:range(low,high),gain:range(low-stay,high-stay),lo:low-stay,hi:high-stay};
@@ -1282,7 +1295,7 @@ const tripPlanner=(()=>{
     updateDeadline();
     previewed=null;
     const keepBalanceOpen=$('verdict').querySelector('.hour-balance')?.open;
-    const keepTotals=$('verdict').querySelector('.hour-switch input[value="totals"]')?.checked;
+    const hourView=$('verdict').querySelector('.hour-switch input:checked')?.value;
     const keepScoresOpen=$('verdict').querySelector('.full-scores')?.open;
     const keepEarlierOpen=$('verdict').querySelector('.repeat-check')?.open;
     const keepHoursOpen=!!route&&$('verdict').querySelector('.day-chart')?.open;
@@ -1371,8 +1384,10 @@ const tripPlanner=(()=>{
     $('tripExtras').innerHTML=previousCheck(p)+otherDrives(initial)+comparisonDetails(p);
     if(keepEarlierOpen&&same&&result.querySelector('.repeat-check'))result.querySelector('.repeat-check').open=true;
     if(keepBalanceOpen&&same&&result.querySelector('.hour-balance'))result.querySelector('.hour-balance').open=true;
-    const totals=result.querySelector('.hour-switch input[value="totals"]');
-    if(keepTotals&&same&&totals)totals.checked=true;
+    if(same&&hourView){
+      const tab=result.querySelector('.hour-switch input[value="'+hourView+'"]');
+      if(tab)tab.checked=true;
+    }
     if(keepScoresOpen&&same&&result.querySelector('.full-scores'))result.querySelector('.full-scores').open=true;
     if(keepDrivesOpen&&$('driveList'))$('driveList').open=true;
     const chart=result.querySelector('.day-chart');

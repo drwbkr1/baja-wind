@@ -2074,3 +2074,30 @@ print("Kept the extra day and passed the drive tests", both)
 ```
 
 Expect 22 of 27, then 19, then 13. Change `setup` to `"17"`. Why does the number of moves you start with change? Check `row["swap"]` to find how often staying and moving have the same number of qualifying days on different dates. The [example trip](stretches.md) shows how extra hours can come with fewer days.
+
+## 78. Did we change our minds?
+
+Three methods each recommend five moves. Are they the same five? Imagine one method chooses Tuesday and another chooses Friday. Each recommends one move, but they disagree on two choices.
+
+In the [station experiment](two_hours.md), a move needs to add a day with two hours outside. Use the [trip table](summary/two_hours_drives.csv) from the project root. Filter to noon setup and the pooled rows for one period. The table already compares each individual choice with the raw forecast in `changed_vs_raw`.
+
+```python
+import csv
+
+period = "extension"
+with open("research/summary/two_hours_drives.csv", encoding="utf-8") as f:
+    rows = list(csv.DictReader(f))
+
+print("Method, moves, gained a day, lost days, choices changed")
+for r in rows:
+    if r["period"] != period or r["setup"] != "12":
+        continue
+    if not (r["issue"] == r["sector"] == r["donors"] == "all"):
+        continue
+    if r["method"] in ("raw", "clock", "geography"):
+        print(r["method"], r["calls"], r["met"], r["loss"], r["changed_vs_raw"])
+```
+
+Expect five moves and two gains for all three. The speed and time model (`clock`) agrees with every raw choice. Adding direction and exposure (`geography`) changes four choices. Since the total is still five moves, two moves must have dropped out and two others taken their place. The fifth geography move could have tied or lost a day because some reports are missing.
+
+Change `period` to `"development"` for the earlier weeks. Which method now catches four gains? Does the speed and time model still agree with every raw choice?

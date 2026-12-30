@@ -2,7 +2,7 @@
 
 **In 22 of 27 five-day moves, yes.** Four forecasts gave both camps the same number of days with at least two consecutive comfortable hours. One move would have gained 11 comfortable hours while losing a day with a two-hour stretch.
 
-These were simulated departures with noon setup. In the [atlas comparison](operations.md#what-is-left-after-the-drive), open the comfortable hours line to compare the longest stretch at each camp. Choose **Running totals** to see when the drive starts paying off. The two-hour example adds context without changing the recommendation.
+These were simulated departures with noon setup. In the [atlas comparison](operations.md#what-is-left-after-the-drive), open the comfortable hours line to compare the longest stretch at each camp. Choose **Totals** to see when the drive starts paying off. The two-hour example adds context without changing the recommendation.
 
 [Study design](stretches_design.md) · [Grouped counts](summary/stretches.csv) · [Python exercise](learning.md#77-would-we-gain-a-day-outside)
 

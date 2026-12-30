@@ -418,6 +418,10 @@ test('all 256 outdoor patterns preserve the earliest longest stretch after every
         slots.indexOf(b)-slots.indexOf(a)===b-a).map(b=>({start:a,end:b+1})))
         .sort((a,b)=>(b.end-b.start)-(a.end-a.start))[0]??null;
       assert.deepEqual(W.longestStretch(slots),expected);
+      const starts=slots.filter(h=>slots.includes(h+1)),groups=W.twoHourStarts(slots);
+      assert.deepEqual(groups.flatMap(({first,last})=>Array.from({length:last-first+1},(_,j)=>first+j)),starts);
+      assert(groups.every(({first,last},i)=>first>=start&&last<16&&first<=last&&
+        (!i||groups[i-1].last+1<first)));
     }
   }
 });

@@ -42,6 +42,19 @@ const Wind = (() => {
     }
     return longest;
   }
+  // Whole-hour starts, with both endpoints inclusive. Never bridge a gap
+  // or use the final slot as a start without a second hour.
+  function twoHourStarts(slots){
+    const groups=[];
+    for(let i=1;i<slots.length;i++){
+      const h=slots[i-1];
+      if(slots[i]!==h+1)continue;
+      const prior=groups.at(-1);
+      if(prior&&prior.last+1===h)prior.last=h;
+      else groups.push({first:h,last:h});
+    }
+    return groups;
+  }
   function stretches(day) {
     const slots=day.filter(h=>h.score>=comfortCutoff).map(h=>h.hour);
     return {comfortable:slots.length,longest:longestStretch(slots)};
@@ -489,7 +502,7 @@ const Wind = (() => {
     const target=hours.findIndex(h=>h.utc===focusUtc);
     pick(target>=0?target:offset===0?0:Math.max(0,hours.findIndex(h=>h.hour===12)));
   }
-  return {freshness,build,show,upwind,num,direction,local,localCutoff,defaults,settings,scoreHour,comfort,comfortCutoff,stretches,longestStretch,hourLabel,
+  return {freshness,build,show,upwind,num,direction,local,localCutoff,defaults,settings,scoreHour,comfort,comfortCutoff,stretches,longestStretch,twoHourStarts,hourLabel,
     heat,hourly,campWindow,camping,freeBeach,feeFilters,beachSummary,complete,period,scoredCamps,sharedCamps,shortlist};
 })();
 if(typeof module!=='undefined')module.exports=Wind;

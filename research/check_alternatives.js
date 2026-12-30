@@ -97,6 +97,18 @@ async function check(browser,width){
   await fit();
   await p.focus('.hour-switch input:checked');
   await p.keyboard.press('ArrowRight');
+  const startTable=await p.innerText('.outdoor-table');
+  assert.match(startTable,/When to start two hours outside/);
+  assert.equal(await p.isVisible('.hour-totals'),false);
+  assert.equal(await p.locator('.outdoor-table td .show-starts:visible').count(),10);
+  assert.equal(await p.locator('.hour-strip:visible').count(),0);
+  await fit();
+  await p.selectOption('#settledBy','9');
+  assert.doesNotMatch(await p.innerText('.outdoor-table'),/Earliest setup/);
+  await p.selectOption('#settledBy','');
+  assert.equal(await p.innerText('.outdoor-table'),startTable);
+  await p.focus('.hour-switch input:checked');
+  await p.keyboard.press('ArrowRight');
   assert(await p.isVisible('.hour-totals'));
   await p.selectOption('#settledBy','9');
   assert(await p.isVisible('.hour-totals'));
@@ -121,6 +133,9 @@ async function check(browser,width){
   await tap('#tripButton');
   await tap('#originalTrip .hour-balance summary');
   assert.equal(await p.innerText('#originalTrip .outdoor-table'),display);
+  await tap('#originalTrip .hour-switch label:nth-of-type(2)');
+  assert.equal(await p.innerText('#originalTrip .outdoor-table'),startTable);
+  await tap('#originalTrip .hour-switch label:first-of-type');
   await tap('#originalTrip .wind-test summary');
   assert.equal(await p.innerText('#originalTrip '+example),preview);
   await p.selectOption('#trialHour','9');
@@ -128,6 +143,8 @@ async function check(browser,width){
   await tap('#driveResult .updated-outdoors summary');
   assert.equal(await p.locator('#driveResult .hour-strip i').count(),80);
   assert.equal(await p.locator('#driveResult .hour-strip .away').count(),0);
+  await tap('#driveResult .hour-switch label:last-of-type');
+  assert.match(await p.innerText('#driveResult .outdoor-table'),/When to start two hours outside/);
   assert.doesNotMatch(await p.innerText('#driveResult .outdoor-table'),/Earliest setup/);
   assert.equal(await p.isVisible('#originalTrip .outdoor-table'),false);
   await tap('#originalTrip > summary');
@@ -162,7 +179,7 @@ async function check(browser,width){
   assert.deepEqual(JSON.parse(await saved()),legacy);
   assert.deepEqual(errors,[]);
   await p.close();
-  console.log(width,'road tests, wind examples, stretches, travel drafts, saved and legacy plans and offline fallback passed');
+  console.log(width,'road tests, wind examples, stretches, start times, travel drafts, saved and legacy plans and offline fallback passed');
 }
 (async()=>{
   const browser=await chromium.launch({headless:true});

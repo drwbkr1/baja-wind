@@ -72,6 +72,14 @@
 
 39. Check [consecutive comfortable hours](stretches.md) against observations at both ends of a drive. Track interruptions within an hour separately from changes between hourly forecasts. Distinguish losing a date to travel from losing it to weather. Seek actual setup times before interpreting the first afternoon.
 
+40. Check whether a camper could recognize a [better start time](two_hours.md) with information available before leaving. Preserve the first plan, alternate starts and the time of any forecast update. Score missed opportunities and false reassurance separately. Keep development weeks separate from the winter evaluation.
+
+## 2026-12-30 UTC · Stage 78 · When to start two hours outside
+
+The [comfortable hours comparison](operations.md#what-is-left-after-the-drive) now shows every two-hour start that fits around setup and elapsed time. A missed hour splits the list. The original plan and the departure check each have their own view. This leaves scores, alerts and relocation decisions unchanged.
+
+In the [station replay](two_hours.md), 30 of 47 first choices met the speed limit at all 12 scheduled reports, 12 had a higher reading and five remained uncertain. A [follow-up](two_hours_followup.md) found a later passing start in the same stretch on four of the 12 failed days. The speed and time model had the lowest probability error but made the same 16 noon decisions as the raw forecast. Adding exposure to direction raised error slightly. The [Python exercise](learning.md#78-did-we-change-our-minds) shows how to tell whether two methods chose the same trips.
+
 ## 2026-12-30 UTC · Stage 77 · Time outside at each camp
 
 The [comfortable hours comparison](operations.md#what-is-left-after-the-drive) now shows the longest stretch at both camps each day and keeps running totals a tap away. Setup and elapsed hours come out before finding the longest stretch. Original plans and later checks keep separate displays. The two-hour count has no effect on alerts, scoring or the choice to move.
