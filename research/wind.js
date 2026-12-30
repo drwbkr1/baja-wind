@@ -359,7 +359,10 @@ const Wind = (() => {
       '</tbody></table></div><div class="heat-key"><small>Arrows point toward the wind source.</small>'+
       '<span>0 '+heatColors.map(c=>'<i style="background:'+c+'"></i>').join('')+' 30+ mph</span></div>';
   }
-  function upwind(model,site,pair,h) {
+  function waterContrast(a,b){
+    return a>=.75&&b<=.25?'pin':b>=.75&&a<=.25?'model point':'';
+  }
+  function upwind(model,site,pair,h,other) {
     const fc=model.bySite[site.id];
     if(!fc||model.stale||model.warning||!pair||pair.pin?.point?.[0]!==site.lat||
        pair.pin?.point?.[1]!==site.lon||pair.cell?.point?.join(',')!==fc.cell||
@@ -368,35 +371,45 @@ const Wind = (() => {
     const rays=[pair.pin.rays?.[i],pair.cell.rays?.[i]];
     if(!rays.every(ray=>typeof ray==='string'&&/^[0-3]{40}$/.test(ray)))return null;
     const water=rays.map(ray=>[...ray].reduce((a,n)=>a+Number(n),0)/120);
-    const more=water[0]>=.75&&water[1]<=.25?'pin':water[1]>=.75&&water[0]<=.25?'model point':'';
-    return {from:compass[i],rays,water,more};
+    const more=waterContrast(...water);
+    const counts=[other?.pinCounts?.[i],other?.cellCounts?.[i]];
+    const local=counts.every(n=>Number.isInteger(n)&&n>=0&&n<=120)?counts.map(n=>n/120):null;
+    return {from:compass[i],rays,water,more,local,changed:!!local&&more!==waterContrast(...local)};
   }
-  function showUpwind(box,model,site,pair,h,label) {
+  function showUpwind(box,model,site,pair,h,label,other) {
     if(box.dataset.at===String(h.utc))return;
     box.dataset.at=h.utc;
-    const sample=upwind(model,site,pair,h);
+    const sample=upwind(model,site,pair,h,other);
     const summary=box.querySelector('summary'),body=box.querySelector('div');
     if(!sample){
       summary.textContent='Upwind at '+label+' · '+(h.speed===0?'Calm':'Direction unavailable');
       body.textContent='Select another hour to compare the shoreline along the forecast wind direction.';
       return;
     }
-    const {from,rays,water,more}=sample;
-    const hint=!pair.pin.land?'Check pin location':more?'More water at '+more:'';
+    const {from,rays,water,more,local,changed}=sample;
+    const disagree=local&&pair.pin.land!==other.localLand;
+    const hint=disagree?'Shorelines disagree':!pair.pin.land?'Check pin location':
+      changed?'Depends on shoreline':more?'More water at '+more:'';
     summary.textContent='Upwind at '+label+' · '+from+(hint?' · '+hint:'');
     const strip=(name,i)=>'<span>'+name+'</span><span class="shore-strip" aria-hidden="true">'+
       [...rays[i]].map(n=>'<i class="sea-'+n+'"></i>').join('')+'</span><b>'+Math.round(100*water[i])+'%</b>';
-    const note=!pair.pin.land?'This shoreline puts the pin in water. Check the actual parking spot.':
+    const note=disagree?'The maps put the pin on opposite sides of the shoreline. Check the parking spot.':
+      !pair.pin.land?(local?'Both maps put the pin in water.':'This shoreline puts the pin in water.')+' Check the actual parking spot.':
       site.precision==='area'?'The pin marks an area. Conditions at the parking spot may differ.':'';
+    const contrast=changed?(more&&waterContrast(...local)?'The two maps reverse which point has more water upwind.':
+      'Only '+(more?'GSHHG':'OpenStreetMap')+' shows a strong contrast.'):'';
+    const comparison=local?'<p class="shore-difference">OpenStreetMap gives '+Math.round(100*local[0])+
+      '% water at the pin and '+Math.round(100*local[1])+'% at the model point. '+contrast+'</p>':'';
     body.innerHTML='<div class="shore-profile"><small>Looking '+from+'</small><small class="shore-range"><span>0</span><span>5</span><span>10 km</span></small><small>Water</small>'+
       strip('Camp pin',0)+strip('Model point',1)+'</div>'+
       (note?'<p><strong>'+note+'</strong></p>':'')+
-      '<p>Tan is land. Deeper blue means more water. Each strip samples three lines toward '+from+
-      ' every 250 m. Percentages count ocean samples along those lines.</p>'+
+      comparison+
+      '<p>Tan is land. Deeper blue means more water. Each strip uses the GSHHG shoreline and samples three lines toward '+from+
+      ' every 250 m. Percentages count ocean samples.'+(changed?' A strong contrast means at least 75% at one point and at most 25% at the other.':'')+'</p>'+
       '<p>The model point is '+model.bySite[site.id].km.toFixed(1)+' km from the pin. These samples cannot tell us how sheltered the camp is. Scores stay the same.</p>'+
-      '<small>GSHHG 2.3.7 · Wessel and Smith · LGPL v3</small>';
+      '<small>GSHHG 2.3.7 · Wessel and Smith · LGPL v3'+(local?' · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>':'')+'</small>';
   }
-  function show(panel,model,site,offset,onDay,view='comfort',onView,focusUtc,pair) {
+  function show(panel,model,site,offset,onDay,view='comfort',onView,focusUtc,pair,other) {
     const fc=model.bySite[site.id];
     if(!fc){panel.textContent='No wind forecast saved for this location.';return}
     const days=fc.days, day=days[offset];
@@ -462,7 +475,7 @@ const Wind = (() => {
         '<circle cx="'+x+'" cy="'+y(h.speed)+'" r="4" fill="#08736b"/><circle cx="'+x+'" cy="'+y(h.gust)+'" r="3.5" fill="#b4532c"/>';
       const label=time(h.hour)+(offsets===h.offset?'':' '+h.offset);
       panel.querySelector('.readout').innerHTML='<strong>'+label+'</strong> <span>'+decimal(h.speed)+' mph from '+direction(h.direction)+'</span> <span>Gust '+decimal(h.gust)+'</span> <b>Score '+hourLabel(h.score)+'</b>';
-      if(box)showUpwind(box,model,site,pair,h,label);
+      if(box)showUpwind(box,model,site,pair,h,label,other);
       slider.value=i;slider.setAttribute('aria-valuetext',time(h.hour)+' '+h.offset);
     }
     slider.disabled=hours.length===1;

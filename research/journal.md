@@ -58,6 +58,14 @@
 
 32. Check the nine pins that the [shoreline comparison](upwind.md) places in water against independent evidence of overnight parking. Separate broad area pins and map disagreement from coordinate errors. Preserve the earlier roster and recheck forecast point assignments before accepting corrections.
 
+33. Prioritize independent parking evidence for the pin placed in water by both maps. Verify the other eight discrepancies separately. For Playas de Rosarito, check a more extensive shoreline extract before repeating the wider geometry test. Preserve the [incomplete comparison](shore_pair.md#geometry-checks-and-limits).
+
+## 2026-12-30 UTC · Stage 71 · When the shorelines disagree
+
+The first wind pick had a water warning in Upwind while its road map showed land. Added a [second shoreline](operations.md#compare-the-upwind-shoreline) on the local maps and a second set of water percentages in the hourly view. Kept the original coordinates and the existing score and relocation rules.
+
+The [paired analysis](shore_pair.md) found eight pin disagreements. At 10 km, 20 of 992 directional comparisons changed the strong contrast label. The two station models made identical decisions on the 40 noon starts. A wider geometry check confirmed the atlas profiles but left one station pair incomplete. The wider model run remains unscored. Added an [exercise on denominators](learning.md#71-how-often-do-the-maps-disagree).
+
 ## 2026-12-30 UTC · Stage 70 · Keep the view when clearing a nearby search
 
 Clearing a 50 km search after a pan returned the map to the whole peninsula. Removing the radius now redraws the results where the user left the map. The map compensates for the change in height when the search controls close, within its existing zoom limits. **Fit** and **Reset** remain explicit ways to return to a wider view.

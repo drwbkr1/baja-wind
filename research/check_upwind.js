@@ -44,6 +44,10 @@ async function check(browser,width){
   const snapshot=()=>page.evaluate(()=>JSON.stringify([outlook.bySite[detailSite.id].days.map(d=>d.comfort),
       picks.map(s=>s.id),localStorage]));
   const before=await snapshot();
+  const comparison=await page.evaluate(()=>{
+    const s=sites.find(t=>layers.shorePair?.[t.id]?.localLand&&!layers.shorePair[t.id].globalLand);
+    return s?.id;
+  });
   const verify=async()=>{
     assert.equal(await page.evaluate(()=>{
       const box=document.querySelector('#wind .upwind');
@@ -69,6 +73,45 @@ async function check(browser,width){
   await verify();
   assert.equal(await page.evaluate(()=>inspectedHour().hour),2);
   assert.equal(await snapshot(),before);
+  if(comparison){
+    await tap('#closeSite');
+    await page.evaluate(id=>seeMore('about',1,sites.find(s=>s.id===id)),comparison);
+    const host='#siteDialog .pin-map ';
+    const line=page.locator(host+'.second-shore');
+    assert(await line.isVisible());
+    assert.match(await page.innerText(host+'.shore-check'),/disagree/);
+    await tap(host+'.shore-check summary');
+    assert(!(await line.isVisible()));
+    await tap(host+'[data-width="1"]');
+    assert(!(await line.isVisible()));
+    await tap(host+'.shore-check summary');
+    assert(await line.isVisible());
+    await tap(host+'[data-width="4"]');
+    assert(await line.isVisible());
+    assert(await page.locator(host+'.pin-art').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+    await tap('#tabs [data-tab="wind"]');
+    assert.match(await page.innerText('#wind .upwind summary'),/Shorelines disagree/);
+    await page.evaluate(()=>{
+      let changed=0;
+      const panel=document.createElement('div');
+      for(const s of sites){
+        const other=layers.upwindPair?.[s.id],pair=layers.upwind[s.id],d=outlook.bySite[s.id]?.days[1];
+        if(!other||!d)continue;
+        const h=d.hours.find(t=>Wind.upwind(outlook,s,pair,t,other)?.changed);
+        if(!h)continue;
+        Wind.show(panel,outlook,s,1,()=>{},'comfort',()=>{},h.utc,pair,other);
+        if(!panel.querySelector('.shore-difference')?.textContent.includes('OpenStreetMap'))
+          throw Error('Missing contrast sensitivity');
+        changed++;
+      }
+      // This test also works on forecasts with no changed sectors.
+      const s=detailSite,entry=layers.shorePair[s.id];
+      entry.pin[0]+=.001;
+      if(LocalMap.view(s).includes('shore-check'))throw Error('Stale local shoreline');
+      entry.pin[0]=s.lat;
+      return changed;
+    });
+  }
   await page.evaluate(()=>{
     const panel=document.createElement('div'),s=detailSite,k=s.id,pair=layers.upwind[k];
     const data=forecast.data[k],bad={...data,speed:data.speed.map(()=>null)};

@@ -24,15 +24,19 @@ const LocalMap=(()=>{
     }
     return track?'track':'none';
   }
-  function artwork(s,km,selectedId){
+  function artwork(s,km,selectedId,showShore){
     const tile=layers.approaches[s.id],scale=400/(km*1000);
     const places=Places.local(s,scale,selectedId);
     const groups={paved:[],unpaved:[],unknown:[],track:[],shore:[]},labels=[],occupied=[];
     const line=pts=>'M'+pts.map(p=>p.join(',')).join('L');
+    const entry=layers.shorePair?.[s.id];
+    const shore=entry?.pin[0]===s.lat&&entry?.pin[1]===s.lon?entry:null;
+    const lines=shore?[...tile.lines,...shore.lines.map(pts=>['comparison','',pts])]:tile.lines;
+    groups.comparison=[];
     // Pick an interior label anchor even when a long segment crosses the entire view.
     const candidates=[];
     const priority={paved:0,unpaved:1,unknown:2};
-    for(const [kind,name,pts] of tile.lines){
+    for(const [kind,name,pts] of lines){
       const path=line(pts);
       let shown=false;
       for(let i=1;i<pts.length;i++){
@@ -54,6 +58,17 @@ const LocalMap=(()=>{
       if(shown)groups[kind].push(path);
     }
     const count=groups.paved.length+groups.unknown.length+groups.unpaved.length+groups.track.length;
+    const both=groups.comparison.length&&groups.shore.length;
+    const mismatch=shore&&shore.globalLand!==shore.localLand;
+    const caution=shore&&(mismatch||!shore.localLand);
+    const caption=mismatch?'Shorelines disagree at this pin':caution?'Both maps put the pin in water':'Compare shorelines';
+    const info=shore?'<details class="shore-check"'+((showShore??caution)?' open':'')+'>'+
+      '<summary>'+caption+'</summary><div><span>OpenStreetMap</span><span>Upwind (GSHHG)</span></div>'+
+      (mismatch?(shore.localLand?'OpenStreetMap shows land here. Upwind shows water. ':
+        'OpenStreetMap shows water here. Upwind shows land. '):'')+
+      (shore.near?'The pin is within 50 m of the local shoreline. ':'')+
+      (both?'Verify the parking spot before driving.':km===1?'Try 4 km to see more of the coast.':'One or both shorelines lie outside this view.')+
+      '<small>GSHHG 2.3.7 · Wessel and Smith · LGPL v3</small></details>':'';
     const used=new Set();
     for(const [,name,x,y] of candidates.sort((a,b)=>a[0]-b[0]||b[4]-a[4])){
       if(used.has(name)||used.size>=(km===1?4:5))continue;
@@ -76,7 +91,8 @@ const LocalMap=(()=>{
       stroke('shore','#669e9c',1.4)+stroke('unknown','#fffdf6',4)+stroke('unknown','#939893',1.45)+
       stroke('track','#805c49',1.7,'stroke-dasharray="'+1/scale+' '+4/scale+'"')+
       stroke('unpaved','#fffdf6',4)+stroke('unpaved','#995827',2.1,'stroke-dasharray="'+7/scale+' '+4/scale+'"')+
-      stroke('paved','#fffdf6',5)+stroke('paved','#bc632a',2.7)+'</g>'+
+      stroke('paved','#fffdf6',5)+stroke('paved','#bc632a',2.7)+
+      stroke('comparison','#7a398e',2.2,'class="second-shore" stroke-dasharray="'+6/scale+' '+4/scale+'"')+'</g>'+
       '<g pointer-events="none" font-size="12" font-weight="600" text-anchor="middle" fill="#534932" stroke="#fffaf0" stroke-width="3" stroke-linejoin="round" paint-order="stroke">'+labels.join('')+'</g>'+
       places.pins+
       (area?'<circle r="11" fill="none" stroke="#fffdf7" stroke-width="5"/>'+
@@ -91,7 +107,7 @@ const LocalMap=(()=>{
       '<text x="-135" y="116">'+(km===1?'250 m':'1 km')+'</text></g></svg>';
     const near=coverage(tile.lines);
     const note=near==='road'?'':near==='track'?'Only tracks shown':'No roads or tracks shown';
-    return '<div class="pin-caption"><b>'+esc(s.name)+'</b> · '+name+'</div><div class="place-frame">'+map+
+    return '<div class="pin-caption"><b>'+esc(s.name)+'</b> · '+name+'</div>'+info+'<div class="place-frame">'+map+
       '<div class="place-tip" hidden></div><div class="place-info" hidden role="region" aria-label="Local map details"></div></div>'+
       (note?'<div class="pin-gap">'+note+' within 250 m of this pin.</div>':'')+
       '<div class="pin-key">'+(count?
@@ -114,17 +130,20 @@ const LocalMap=(()=>{
       '<div class="pin-art" aria-live="polite">'+artwork(find(camp.id),4)+'</div></div>';
     return origin?'<details class="map-check"><summary>Local roads at both camps</summary>'+content+'</details>':content;
   }
-  function redraw(root,selectedId){
-    root.querySelector('.pin-art').innerHTML=artwork(find(root.dataset.place),Number(root.dataset.width),selectedId);
+  function redraw(root,selectedId,newPlace=false){
+    const art=root.querySelector('.pin-art');
+    const expanded=newPlace?undefined:art.querySelector('.shore-check')?.open;
+    art.innerHTML=artwork(find(root.dataset.place),Number(root.dataset.width),selectedId,expanded);
   }
   if(typeof document!=='undefined')document.addEventListener('click',event=>{
     const btn=event.target.closest('.pin-controls button');
     if(!btn)return;
     const root=btn.closest('.pin-map');
     const key=btn.dataset.place?'place':'width';
+    const newPlace=key==='place'&&root.dataset.place!==btn.dataset.place;
     root.dataset[key]=btn.dataset[key];
     for(const sibling of btn.parentNode.children)sibling.setAttribute('aria-pressed',String(sibling===btn));
-    redraw(root);
+    redraw(root,undefined,newPlace);
   });
   return {view,coverage,redraw};
 })();

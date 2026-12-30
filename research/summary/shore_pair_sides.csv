@@ -1,0 +1,3 @@
+role,total,paired,unknown,land_both,water_both,water_global_only,water_local_only,global_water_near_local,global_water_local_land_over_50m
+pin,62,62,0,53,1,8,0,5,4
+cell,51,51,0,50,1,0,0,0,0

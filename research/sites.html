@@ -751,6 +751,13 @@ body:has(dialog[open]){overflow:hidden}
  font-size:13px;font-weight:600;min-height:33px;background:transparent;border:0;border-radius:7px}
 .pin-controls button[aria-pressed=true],#tripDialog .pin-controls button[aria-pressed=true]{color:white;background:#126257}
 .pin-caption{font-size:13px;margin:8px 0 5px;overflow-wrap:anywhere}
+.second-shore{display:none}
+.shore-check[open]+.place-frame .second-shore{display:inline}
+.pin-map .shore-check{font-size:13px;color:#355653;margin:4px 0 7px}
+.pin-map .shore-check summary,#tripContent .pin-map .shore-check summary{cursor:pointer;color:#643477;font-weight:650;padding:5px 0}
+.shore-check>div{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:4px}
+.shore-check span:before{content:"";display:inline-block;width:22px;border-top:3px solid #669e9c;margin-right:5px;vertical-align:middle}
+.shore-check span+span:before{border-top:2px dashed #7a398e}
 .pin-view,.pin-view:active{background:#f6efd9;border-radius:10px;border:1px solid #b5c8b9;
  width:100%;height:auto;touch-action:auto;cursor:default}
 .pin-key{gap:4px 12px;margin-top:6px;color:#395852;font-size:12px}
@@ -1562,7 +1569,7 @@ function displayWind(focusUtc){
  Wind.show($('wind'),outlook,detailSite,inspectDay??day,inspectDate,weekView,view=>{
   weekView=view;displayWind(inspectedHour()?.utc);
   $('wind').querySelector('[data-view="'+view+'"]').focus({preventScroll:true});
- },focusUtc,layers.upwind?.[detailSite.id]);
+ },focusUtc,layers.upwind?.[detailSite.id],layers.upwindPair?.[detailSite.id]);
  const period=pickLength>1&&stayFor(detailSite.id);
  if(period)showStay(period);
  stationInfo($('wind'));

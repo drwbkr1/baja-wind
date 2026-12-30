@@ -86,8 +86,8 @@ def pixels(points):
     return line
 
 
-def water_polygons(coast, box):
-    """OSM land lies to the left. Suppress fill on broken or conflicting shores."""
+def water_faces(coast, box):
+    """OSM land lies to the left. Keep full precision until display."""
     import shapely as sh
     if not coast:
         return []
@@ -111,10 +111,18 @@ def water_polygons(coast, box):
         if len(sides) != 1:
             return []
         if True in sides:
-            for ring in [poly.exterior, *poly.interiors]:
-                pts = pixels(ring.coords)
-                if len(pts) >= 4:
-                    wet.append(pts)
+            wet.append(poly)
+    return wet
+
+
+def water_polygons(coast, box):
+    """Suppress fill on broken or conflicting shores."""
+    wet = []
+    for poly in water_faces(coast, box):
+        for ring in [poly.exterior, *poly.interiors]:
+            pts = pixels(ring.coords)
+            if len(pts) >= 4:
+                wet.append(pts)
     return wet
 
 

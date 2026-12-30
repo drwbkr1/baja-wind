@@ -1889,3 +1889,26 @@ compare(12)
 Three moves were shared, two dropped out and two were added. Four of 40 decisions changed. Each model found two definite gains of at least five equivalent hours. Equal totals can hide different advice.
 
 Try `compare(9)` and `compare(15)`. Does an earlier setup change which model finds more gains? Check the shortfalls too. The [study](upwind.md) explains why these results cannot establish the value of a move to an unmeasured beach.
+
+## 71. How often do the maps disagree?
+
+Imagine seeing a strong difference between the upwind water at your pin and at the model point. How often would a second shoreline map change that label? The answer depends on whether you count all directions or just those where either map shows a strong contrast.
+
+Run this from the project root using only the public [direction counts](summary/shore_pair_sectors.csv).
+
+```python
+import csv
+
+with open("research/summary/shore_pair_sectors.csv", newline="", encoding="utf8") as f:
+    for row in csv.DictReader(f):
+        paired = int(row["paired"])
+        either = paired - int(row["neither"])
+        changed = int(row["changed"])
+        assert either == int(row["same_strong"]) + changed
+        print(row["km"], "km", f"{changed / paired:.1%} of all paired directions",
+              f"{changed / either:.1%} of those flagged by either map")
+```
+
+At 10 km the two answers are 2.0% and 15.7%. Both count the same 20 differences. For the second fraction, you removed 865 cases where neither map raised a flag. Which fraction would you choose to describe the stability of an alert?
+
+Try the first kilometre. Then look up `changed_from_global` for `local_contrast` in the [travel table](summary/shore_pair_travel.csv). The shoreline check counts directions at camps. The travel test counts decisions between stations on specific dates. Neither percentage gives the probability of a windy day.

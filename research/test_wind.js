@@ -18,6 +18,15 @@ test('upwind uses the forecast source sector and only the matching point pair',(
   }
   assert.equal(check(11.25).from,'NNE');
   assert.equal(check(180).more,'model point');
+  const other={pinCounts:Array(16).fill(90),cellCounts:Array(16).fill(30),localLand:true};
+  const compare=direction=>Wind.upwind(model,site,pair,{direction,speed:10},other);
+  assert.equal(compare(0).changed,false);
+  assert.equal(compare(180).changed,true);
+  other.pinCounts[0]=89;
+  assert.equal(compare(0).changed,true);
+  other.pinCounts[0]=121;
+  assert.equal(compare(0).local,null);
+  assert.equal(compare(0).changed,false);
   pair.pin.rays[0]='3330'.repeat(9)+'3320';
   assert.equal(check(0).more,'');
   for(const d of [-1,361,null,undefined,NaN,Infinity])assert.equal(check(d),null);
