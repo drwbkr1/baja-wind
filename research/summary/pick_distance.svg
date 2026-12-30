@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="442" viewBox="0 0 840 442" font-family="Arial,sans-serif" role="img" aria-labelledby="title desc">
+  <title id="title">Within 100 km, when did the first wind pick match a move?</title>
+  <desc id="desc">In 512 searches, 436 unrestricted first choices were beyond 100 km. With a radius, 232 first choices were paid, 130 were home, one shared the home forecast, 127 fell short and 22 matched a recommended move.</desc>
+  <rect width="840" height="442" rx="12" fill="#f6f8f5"/>
+  <g fill="#133f39">
+    <text x="24" y="38" font-size="25" font-weight="bold">How far would the first wind pick take us?</text>
+    <text x="24" y="65" font-size="16">32 starting camps × 16 forecasts. Each search covers five days and includes all fees.</text>
+  </g>
+  <g font-size="16" fill="#163f39">
+    <text x="24" y="103" font-weight="bold">Across Baja</text>
+    <text x="24" y="135">Over 100 km away</text>
+    <rect x="246" y="117" width="512" height="23" rx="3" fill="#e1eae6"/>
+    <rect x="246" y="117" width="436" height="23" rx="3" fill="#a75a24"/>
+    <text x="811" y="135" text-anchor="end" font-weight="bold">436</text>
+    <path d="M24 162H816" stroke="#bccdc6"/>
+    <text x="24" y="193" font-weight="bold">Within 100 km</text>
+    <text x="246" y="193" fill="#455f58">The planner checks free alternatives by default.</text>
+    <text x="24" y="228">Paid alternative</text>
+    <text x="24" y="266">Current camp</text>
+    <text x="24" y="304">Same forecast as home</text>
+    <text x="24" y="342">Drive falls short</text>
+    <text x="24" y="380" fill="#006950" font-weight="bold">Recommended drive</text>
+    <path d="M246 222H758 M246 260H758 M246 298H758 M246 336H758 M246 374H758" stroke="#e1eae6" stroke-width="22"/>
+    <g fill="#52736e">
+      <rect x="246" y="211" width="232" height="22"/>
+      <rect x="246" y="249" width="130" height="22"/>
+      <rect x="246" y="287" width="1" height="22"/>
+      <rect x="246" y="325" width="127" height="22"/>
+      <rect x="246" y="363" width="22" height="22" fill="#006950"/>
+    </g>
+    <g font-weight="bold" text-anchor="end">
+      <text x="811" y="228">232</text>
+      <text x="811" y="266">130</text>
+      <text x="811" y="304">1</text>
+      <text x="811" y="342">127</text>
+      <text x="811" y="380" fill="#006950">22</text>
+    </g>
+  </g>
+  <text x="24" y="419" font-size="15" fill="#385752">December 2026 replay · Each full bar represents 512 searches · Straight-line distances · Forecasts only</text>
+</svg>

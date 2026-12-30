@@ -2693,3 +2693,26 @@ for rule, count in [("single_pass", offered), ("shared_pass", shared)]:
 The percentage rises from 91.2 to 95.1, yet the number passing falls from 747 to 725. The second rule drops 57 options. Thirty of them would still have passed. Shifting the start gains eight, leaving 22 fewer passing starts overall.
 
 Change the second `"all"` to `"1"` for tomorrow or `"5"` for day five. Which day benefits from waiting for agreement? Check the [study](hour_agreement.md) before deciding whether that difference will repeat. These are forecasts of the same weather at overlapping locations and dates.
+
+## 102. How many first picks are within reach?
+
+Your top card is 900 km away. Could one of the other two be nearby? Look for searches where the first card is beyond 100 km but at least one card is inside the radius. Run this from the repository root.
+
+```python
+import csv
+
+with open("research/summary/pick_distance.csv", encoding="utf8") as file:
+    rows = list(csv.DictReader(file))
+
+scope = "all"
+row = next(r for r in rows if r["issue"] == "all" and r["scope"] == scope)
+first_near = int(row["starts"]) - int(row["far"])
+other_near = int(row["far"]) - int(row["all_far"])
+none_near = int(row["all_far"])
+print(first_near, other_near, none_near)
+assert first_near + other_near + none_near == int(row["starts"])
+```
+
+With all fees, the first pick was nearby 76 times. Another 94 searches had a nearby second or third card. In 342 searches all three were farther away. Those 342 searches still had a local camp to show once the radius was applied. The current camp itself could win.
+
+Change `scope` to `"beach"`. Compare `none_near` with `int(row["empty"])`. How many times did the radius reveal a free beach that had missed the top three? The [comparison](pick_distance.md) explains why a new first card can still leave you better off staying.

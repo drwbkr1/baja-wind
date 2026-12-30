@@ -110,6 +110,14 @@
 
 58. Compare the [shared hours](hour_agreement.md) with simultaneous instrument readings on new weather episodes. Keep the original forecast choice, any alternative and the time the camper actually went outside. Test for lost opportunities as well as fewer failed starts. Keep these readings separate from winter evaluation.
 
+59. Compare [local wind picks](pick_distance.md) with the drives that remain practical after checking a real route and setup time. Retain searches with no eligible free alternative. Track whether the fee and radius explain a different destination before attributing the change to wind.
+
+## 2026-12-30 UTC · Stage 102 · How close are the wind picks?
+
+From a northern Gulf camp the three leading cards were all more than 950 km away. The cards now show straight-line distances. **Near my camp** applies the map's nearby search from the picks. Clearing the radius preserves the map view. On the current issue, all 96 previews across 32 origins and three fee settings kept the same verdict when applying and clearing the radius.
+
+Across 16 archived issues the [local comparison](pick_distance.md) found 22 matches between the first local card and a proposed move with all fees shown. Three other move previews led to free camps when the first card was paid. The original responses reproduced every card and the hour differences for all 1,536 searches. These are overlapping forecast comparisons. Actual travel, winter evaluation and the saved decision rules remain separate. [Python exercise](learning.md#102-how-many-first-picks-are-within-reach).
+
 ## 2026-12-30 UTC · Stage 101 · Two forecasts for the same day
 
 The listed camp forecast now shows earlier and latest daytime scores on demand. Both rows use the same settings and local times. The comparison highlights the longest shared stretch while preserving the current forecast and any saved plan.

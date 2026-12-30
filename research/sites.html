@@ -549,10 +549,18 @@ main:has(#checkUpdate[hidden]) #guide:has(#edition.warn)>summary::after{content:
 .pick-tools select,.list-bar select,nav select,nav input,.map-bar button,.map-bar label,.quick-actions button{font-size:14px;padding:7px 9px}
 #pickLength{margin-left:auto;font-weight:600;max-width:44%;width:158px}
 #pickLength.wide{width:auto;max-width:100%}
+.pick-scope{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap;min-width:0}
 #stayCaption{color:#476662;font-size:13px}
+#pickRadius{display:inline-flex;align-items:center;gap:5px;text-align:left;min-width:0;max-width:100%;
+ font-size:13px;font-weight:600;padding:5px 9px;min-height:32px;line-height:1.2;border-color:#99bfb5;color:#075e58}
+#pickRadius[hidden]{display:none}
+#pickRadius svg{width:16px;height:16px;flex:none;cursor:inherit;touch-action:auto}
+#pickRadius.active{background:#fff5df;color:#854019;border-color:#d7ac78;overflow-wrap:anywhere}
+#pickRadius.active::after{content:"×";font-size:18px;line-height:1;margin-left:2px}
+.pick-away{color:#155f56;font-weight:650;white-space:nowrap}
 .pick-score{font-size:24px;font-variant-numeric:tabular-nums}
 .pick-name small{margin-top:2px}
-.pick-name .pick-alert{font-weight:650;color:#8c460f}
+.pick-name .pick-alert{font-weight:650;color:#8c460f;white-space:nowrap}
 #backupChoice:not(:empty){margin:9px 0 13px;line-height:1.4}
 #paidBackup{display:grid;gap:3px;text-align:left;background:#eef6ed;border-color:#96b5a8;padding:10px 12px;
  width:100%;font-size:14px;white-space:normal;overflow-wrap:anywhere}
@@ -877,6 +885,7 @@ body:has(dialog[open]){overflow:hidden}
  #trip #tripButton{font-size:12px;padding:7px 8px}
  .pick-tools{gap:5px 9px}
  .pick-tools h2{font-size:22px}
+ .pick-scope:has(#pickRadius:not([hidden])){order:3;width:100%;gap:4px 6px;justify-content:space-between}
  #stayCaption{font-size:12px}
  #winners{grid-template-columns:1fr;gap:4px}
  .pick-card{padding:7px 10px;gap:10px;border-radius:8px}
@@ -907,7 +916,8 @@ body:has(dialog[open]){overflow:hidden}
  #legend{font-size:12px}
 }
 @media(max-width:540px){
- #stayCaption{order:3;width:100%}
+ .pick-scope{order:3;width:100%}
+ #pickRadius{font-size:12px;padding:5px 7px;min-height:34px}
  #trip{padding:8px}
  #home{font-size:13px;padding:7px}
  .mast #settings,#guide>summary{padding:6px}
@@ -916,6 +926,7 @@ body:has(dialog[open]){overflow:hidden}
  #tools button{padding:5px 8px}
 }
 @media(max-width:380px){
+ #pickRadius.active svg{display:none}
  main{padding:8px}
  #more,#reset{padding-inline:1px}
  .mast{gap:0}.mast h1{font-size:22px}
@@ -1080,6 +1091,7 @@ body:has(dialog[open]){overflow:hidden}
 <button id="how" aria-controls="method" aria-expanded="false">How picks work</button>
 <div id="method" hidden><span id="pickContext"></span>
 <b>Wind picks</b> rank the camps in your search for the dates shown. Each day has equal weight. A score of 100 is calmest. Daytime covers 9 AM–5 PM. General includes all hours, with extra weight on daytime.
+<p>Distances are straight lines from your current camp or the center of a nearby search. <b>Near my camp</b> narrows the map, list and picks. The highest wind score can still mean fewer comfortable hours after the drive.</p>
 <p><b>Stay or move</b> uses the selected two to seven dates. Before a later start, you stay at your current camp. With <b>All fees</b> on the map, new previews start with free camps. Choose a specific fee filter to use it in the preview too. Browsing leaves a saved plan in place.</p>
 We show up to three picks, one per forecast point. A tie favors free beach camps, then other free camps and more precise pins. Small gaps can be forecast noise. Parking stops, host arrangements and holds stay out of the picks. <b>Highest score</b> includes them, with numbered picks first at the same displayed score. Confirm overnight access and current fees before you go.</div>
 <details id="ties" hidden>
@@ -1110,7 +1122,9 @@ We show up to three picks, one per forecast point. A tie favors free beach camps
 </details>
 </section>
 <section id="recommend" aria-labelledby="pickTitle">
-<div class="pick-tools"><h2 id="pickTitle">Top wind picks</h2><span id="stayCaption"></span>
+<div class="pick-tools"><h2 id="pickTitle">Top wind picks</h2>
+<div class="pick-scope"><span id="stayCaption"></span>
+<button id="pickRadius" hidden aria-controls="winners nearBar list"><svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="10" cy="10" r="6.5"/><circle cx="10" cy="10" r="2"/><path d="M10 0v4m0 12v4M0 10h4m12 0h4"/></svg><span></span></button></div>
 <select id="pickLength" aria-label="Wind picks by length of stay or single date"></select></div>
 <div id="winners" aria-live="polite"></div><div id="why" role="status"></div>
 </section>
@@ -1663,7 +1677,27 @@ function stayChoices(next,planning=false){
  return '<optgroup label="'+(outlook.warning?'Saved window':'Starting tomorrow')+'">'+first+'</optgroup>'+
   single+'<optgroup label="Later stays">'+later+'</optgroup>';
 }
+function pickRange(){
+ const control=$('pickRadius');
+ control.hidden=!center&&!home;
+ if(control.hidden)return;
+ const km=$('nearKm').value;
+ const label=center?km+' km from '+(center===home?'camp':center.name):'Near my camp';
+ const action=center?'Clear radius · '+label:'Near my camp · Search within '+km+' km of '+home.name;
+ control.classList.toggle('active',!!center);
+ control.querySelector('span').textContent=label;
+ control.title=action;
+ control.setAttribute('aria-label',action);
+}
+function pickDistance(s){
+ const origin=center||home;
+ if(!origin)return '';
+ const km=Planner.distance(origin,s);
+ const where=s===origin?(s===home?'Current camp':'Search center'):(km<1?'&lt;1':Math.round(km))+' km direct';
+ return '<span class="pick-away">'+where+'</span> · ';
+}
 function updatePicks(){
+ pickRange();
  // Named dates stay put across local midnight. Relative "Next" windows roll.
  const reference=visible.find(s=>Planner.eligible(s)&&outlook.bySite[s.id])||
    visible.find(s=>outlook.bySite[s.id]);
@@ -1689,7 +1723,7 @@ function updatePicks(){
   const score=Wind.num(stayFor(s.id).comfort[metric]);
   return '<button class="pick-card" data-id="'+s.id+'" aria-pressed="'+(s===selected)+'">'+
    '<span class="place">'+(i+1)+'</span><span class="pick-name"><strong>'+esc(s.name)+'</strong>'+
-   '<small>'+esc(s.region)+' · '+esc(s.coast)+(home?' · '+(s.fee_status==='unknown'?'Fee unknown':
+   '<small>'+pickDistance(s)+esc(s.region)+' · '+esc(s.coast)+(home?' · '+(s.fee_status==='unknown'?'Fee unknown':
     s.fee_status==='variable'?'Variable fee':fees[s.fee_status][0]):'')+
     (s.access_alert?' · <span class="pick-alert">Check access</span>':'')+'</small></span>'+
    '<b class="pick-score '+metric+'" aria-label="'+metricLabel()+' score '+score+'">'+score+'</b></button>';
@@ -2072,13 +2106,14 @@ function showBeachInfo(b,price){
   'Beach camps · all fees ('+b.total+')',()=>$('price').value='beach_all');
  if(!b.hiddenAreas&&!b.total)message.textContent+=' Try a different area or stay type.';
 }
-function openNear(s){
+function openNear(s,fromPicks=false){
  const scale=mapScale();
  $('nearBar').hidden=false;
  $('nearby').setAttribute('aria-expanded','true');
  $('nearCenter').value=Planner.eligible(s)?s.id:'';
  if(Planner.eligible(s))$('order').value='distance';
  render($('nearCenter').value?{}:{keepScale:scale});
+ if(fromPicks)return;
  $('map').scrollIntoView({block:'nearest'});
  $('nearCenter').focus({preventScroll:true});
 }
@@ -2096,6 +2131,11 @@ function clearRadius(focus){
  $(focus).focus({preventScroll:true});
 }
 $('clearNear').onclick=()=>clearRadius('nearby');
+$('pickRadius').onclick=()=>{
+ checkClock();
+ if(center)clearRadius(home?'pickRadius':$('pickLength').disabled?'nearby':'pickLength');
+ else if(home)openNear(home,true);
+};
 $('listClear').onclick=()=>clearRadius('order');
 $('clearQuery').onclick=()=>{$('q').value='';$('q').oninput();$('nearCenter').focus()};
 $('nearby').onclick=()=>{if($('nearBar').hidden)openNear(Planner.eligible(selected)?selected:home);else $('clearNear').click()};

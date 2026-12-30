@@ -148,6 +148,12 @@ A high rank means relatively favorable forecast wind within this search. Small s
 
 ### Searching near a camp
 
+With **Current camp** set, the top cards show direct distances from that camp. Tap **Near my camp** by **Top wind picks** to narrow the cards, map and locations list to 100 km by default. You stay beside the picks. This shortcut uses your current camp even if you have a different camp open. Your dates and existing filters still apply.
+
+The orange button shows the active radius. If you change the center, the button names it and the cards measure from there. Choosing another current camp leaves an active search centered where you put it. Tap **×** on the radius to clear it without moving the map. To search around your new current camp, tap **Near my camp** again.
+
+**All fees** can put a paid camp first while the trip panel checks free alternatives. Choose **Free beach camps** to apply that filter to both the cards and a new preview. The [December replay](pick_distance.md) compares the first card with the actual preview. Run `node research/check_pick_distance.js` with the local atlas, Playwright Core and Chromium for an offline check in isolated browser profiles.
+
 Choose **Near a camp** or **Nearby** at the top of the map. The search starts around the open camp if it qualifies for planning. Otherwise it uses the current camp if set. Choose another from the north-to-south list or expand any eligible camp and choose **Search nearby**. The default radius is 100 km. Choose 25, 50, 100, 150, 200 or 300 km.
 
 When the list sits below the map, the active search appears just above the results. Use **Near** to change the center, pick a new distance to widen or narrow the search, or choose **Clear** to remove the radius. The map and top wind picks update together. Changing the center puts the closest matches first. Changing only the distance keeps your sort order. Neither action moves your current camp or replaces a saved plan.

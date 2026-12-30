@@ -6,6 +6,8 @@ The offline atlas compares Daytime and General comfort, accounts for driving and
 
 [Plan a stay](research/operations.md#stable-relocation-plans) · [Check a forecast](research/operations.md#checking-a-saved-forecast) · [Explore the evidence](research/feasibility.md) · [Learn with Python](research/learning.md)
 
+**Stage 102 · Wind picks near your camp**. Set a current camp and tap [Near my camp](research/operations.md#searching-near-a-camp) beside the top picks. All three cards were over 100 km away in 342 of 512 unrestricted searches. The radius brings local options into view while leaving saved plans alone. [Replay](research/pick_distance.md) · [Figure](research/summary/pick_distance.svg) · [Python exercise](research/learning.md#102-how-many-first-picks-are-within-reach).
+
 **Stage 101 · Would two calm hours survive another forecast?** Open [Compare forecasts](research/operations.md#comparing-daytime-hours) on a camp’s wind chart to see the hours both runs favor. Requiring agreement would have removed 30 starts that still passed at the next update and 27 that fell short. [Replay](research/hour_agreement.md) · [Figure](research/summary/hour_agreement.svg) · [Python exercise](research/learning.md#101-can-a-better-percentage-leave-fewer-options).
 
 **Stage 100 · How precise is a calm afternoon five days away?** Open circles on the chart show model steps. **≈** in the hourly table marks values between them. Changing how the gaps were filled changed three of 512 five-day decisions in the [December replay](research/steps.md). [Example](research/summary/steps.svg) · [Python exercise](research/learning.md#100-how-can-a-curve-change-a-comfort-score).
