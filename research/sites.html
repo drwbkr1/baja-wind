@@ -896,7 +896,7 @@ body:has(dialog[open]){overflow:hidden}
 <strong id="timingNote"></strong>
 <p id="weatherSource"></p>
 <div id="weatherAction" hidden>
-<p>Send all <span id="weatherCount"></span> forecast points rounded to 0.01° to Open-Meteo. Your current camp choice and plans stay here.</p>
+<p>Request up to <span id="weatherCount"></span> forecast points rounded to 0.01° from Open-Meteo. Your current camp choice and plans stay here.</p>
 <button id="getWeather">Update wind in this browser</button>
 </div>
 <details><summary>Update the file on a computer</summary>
@@ -1141,7 +1141,8 @@ function edition(){
   current:'Forecast age starts at the model run. Picks and new plans pause after 24 hours or if an update fails.',
   due:'A newer forecast may be available.',
   conflict:'Wind picks and plan checks are paused. Use the next complete run.',
-  failed:'The update failed. The last complete forecast is available for reference only.',
+  failed:forecast?.missingWind?'The new run has missing wind values. Try again later. The last full forecast is for reference only.':
+    'Picks and plan checks are paused. The last full forecast is for reference only.',
   old:'This run is '+age+' hours old. Only the dates saved with this forecast are shown.',
   expired:'All forecast hours have passed. Use the map and access notes until the next update.',
   clock:'The download appears to be in the future. Check the device date, time and time zone first.',
@@ -1153,6 +1154,7 @@ function edition(){
  $('weatherAction').hidden=!weather||status==='clock'||status==='invalid'||
     !(BrowserWeather.eligible(Date.now())>(init??0));
  $('weatherCount').textContent=layers.windPoints?.length||0;
+ $('getWeather').textContent=status==='failed'?'Retry wind update':'Update wind in this browser';
 }
 edition();
 $('getWeather').onclick=async()=>{
@@ -1169,8 +1171,9 @@ $('getWeather').onclick=async()=>{
  // Bound the wait. A timeout is a failed refresh, unlike an explicit cancellation.
  const timeout=setTimeout(()=>controller.abort('timeout'),120000);
  try{
-  await weather.update(controller.signal,(i,n)=>{
-   progress.textContent='Downloading group '+i+' of '+n+'. The forecast changes only after all groups pass their checks.';
+  await weather.update(controller.signal,(i,n,reused)=>{
+   progress.textContent=(reused?'Reused '+reused+' checked group'+(reused===1?'':'s')+'. ':'')+
+    'Downloading group '+i+' of '+n+'. The forecast changes only after all groups pass their checks.';
   });
   if(!dialog.open)return;
   forecast=weather.state.forecast;

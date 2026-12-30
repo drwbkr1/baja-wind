@@ -12,7 +12,10 @@ const BrowserWeather=(planner=>{
   const eligible=now=>Math.floor((now-6*HOUR)/cycle)*cycle;
   const utc=ms=>new Date(ms).toISOString().replace('.000Z','Z');
   const minute=ms=>utc(ms).slice(0,16);
-  const requireValid=ok=>{if(!ok)throw Error('Incomplete or inconsistent wind data')};
+  class InvalidWind extends Error{}
+  class MissingWind extends InvalidWind{}
+  class GridConflict extends InvalidWind{}
+  const requireValid=ok=>{if(!ok)throw new InvalidWind('Incomplete or inconsistent wind data')};
   const signature=g=>JSON.stringify([g.lat,g.lon,g.speed,g.direction,g.gust]);
   function same(a,b){
     return Object.keys(a.data).length===Object.keys(b.data).length&&
@@ -43,19 +46,22 @@ const BrowserWeather=(planner=>{
     }
 
     // Check both downloads and saved copies against the same run, units and point order.
-    function validate(packet){
+    function check(packet,partial){
       const {init,batches}=packet;
-      requireValid(Number.isSafeInteger(init)&&init%cycle===0&&Array.isArray(batches)&&batches.length===groups.length);
+      requireValid(Number.isSafeInteger(init)&&init%cycle===0&&Array.isArray(batches)&&
+        (partial?batches.length>0&&batches.length<groups.length:batches.length===groups.length));
       const times=Array.from({length:hours},(_,i)=>minute(init+i*HOUR));
       const grids=new Map(),data={};
       let receipt=init+6*HOUR;
-      for(const [index,group] of groups.entries()){
-        const {cells,fetched}=batches[index];
+      for(const [index,{cells,fetched}] of batches.entries()){
+        const group=groups[index];
         requireValid(Number.isSafeInteger(fetched)&&fetched>=receipt&&fetched<init+24*HOUR&&
           Array.isArray(cells)&&cells.length===group.length);
         receipt=fetched;
         for(const [i,[lat,lon,ids]] of group.entries()){
-          const c=cells[i],g={lat:c.latitude,lon:c.longitude};
+          const c=cells[i];
+          requireValid(c&&c.hourly&&c.hourly_units);
+          const g={lat:c.latitude,lon:c.longitude};
           requireValid((c.location_id===undefined?0:c.location_id)===i&&c.utc_offset_seconds===0&&
             Number.isFinite(g.lat)&&Number.isFinite(g.lon)&&Math.abs(g.lat)<=90&&Math.abs(g.lon)<=180&&
             distance({lat,lon},g)<40&&Array.isArray(c.hourly.time)&&c.hourly.time.length===hours&&
@@ -63,40 +69,66 @@ const BrowserWeather=(planner=>{
           for(const [field,name,unit,max] of fields){
             const values=c.hourly[field];
             requireValid(c.hourly_units[field]===unit&&Array.isArray(values)&&values.length===hours);
-            for(const [j,v] of values.entries())requireValid((v===null&&name==='gust'&&j===0)||
-              (Number.isFinite(v)&&v>=0&&v<=max));
+            for(const [j,v] of values.entries()){
+              if(v===null&&name==='gust'&&j===0)continue;
+              if(v===null)throw new MissingWind();
+              requireValid(Number.isFinite(v)&&v>=0&&v<=max);
+            }
             g[name]=values;
           }
           const point=g.lat+','+g.lon,values=signature(g);
-          requireValid(!grids.has(point)||grids.get(point)===values);
+          if(grids.has(point)&&grids.get(point)!==values)throw new GridConflict();
           grids.set(point,values);
           for(const id of ids)data[id]={...g,km:Math.round(distance(byId.get(id),g)*10)/10};
         }
       }
-      return {init:utc(init),fetched:utc(receipt),hours,failed:false,data};
+      if(!partial)return {init:utc(init),fetched:utc(receipt),hours,failed:false,data};
     }
-    async function download(init,signal,progress,request=fetch){
+    const validate=packet=>check(packet,false);
+    const binding=JSON.stringify(points);
+    // A pending group never supplies scores. Recheck it against the current request on every retry.
+    async function checksum(init,batches){
+      const bytes=new TextEncoder().encode(JSON.stringify([binding,init,batches]));
+      const hash=await crypto.subtle.digest('SHA-256',bytes);
+      return Array.from(new Uint8Array(hash),v=>v.toString(16).padStart(2,'0')).join('');
+    }
+    async function resume(init,pending){
+      if(pending?.init!==init)return [];
+      try{
+        check(pending,true);
+        if(pending.batches.at(-1).fetched<=Date.now()&&
+           await checksum(init,pending.batches)===pending.digest)return pending.batches.slice();
+      }catch{} // Damaged storage or an unavailable digest requires a full request.
+      return [];
+    }
+    async function download(init,signal,progress,request=fetch,pending,onPartial=()=>{}){
       requireValid(init===eligible(Date.now()));
-      const batches=[];
-      for(const group of groups){
+      const batches=await resume(init,pending);
+      const reused=batches.length;
+      if(reused)onPartial(batches.slice());
+      for(const group of groups.slice(reused)){
         signal.throwIfAborted();
-        progress(batches.length+1,groups.length);
+        progress(batches.length+1,groups.length,reused);
         const response=await request(url(init,group),{signal,credentials:'omit',referrerPolicy:'no-referrer',
           redirect:'error',mode:'cors',cache:'no-store'});
         requireValid(response.ok);
         const body=await response.json();
         signal.throwIfAborted();
         batches.push({fetched:Date.now(),cells:Array.isArray(body)?body:[body]});
+        if(batches.length<groups.length){
+          check({init,batches},true);
+          onPartial(batches.slice());
+        }
       }
       const packet={init,batches};
       validate(packet);
       return packet;
     }
-    return {validate,download,binding:JSON.stringify(points)};
+    return {validate,download,binding,checksum};
   }
 
   function open(sites,points,file,prior,storage=()=>localStorage){
-    const {validate,download,binding}=prepare(sites,points);
+    const {validate,download,binding,checksum}=prepare(sites,points);
     let state={forecast:file,previous:prior,note:''},saved={binding};
     const decoded=raw=>{
       const copy=JSON.parse(raw);
@@ -131,8 +163,14 @@ const BrowserWeather=(planner=>{
         note='Two copies disagree. Wait for the next run.';
       }
       if(copy.failedFor>start(forecast)){
-        if(forecast)forecast={...forecast,failed:true};
-        note='Download failed. No forecast was replaced. Check your connection and try again.';
+        if(forecast)forecast={...forecast,failed:true,missingWind:false};
+        note=copy.reason==='missing'?'The new run has missing wind values. Try again later.':
+          copy.reason==='conflict'?'Two groups disagree at a shared forecast point. Retry both groups.':
+          copy.reason==='invalid'?'The new wind data failed validation. Try again later.':
+          copy.reason==='timeout'?'The update timed out. Retry when connected.':
+          'Download interrupted. Check your connection and try again.';
+        if(copy.pending?.init===copy.failedFor&&copy.failedFor===eligible(Date.now()))
+          note+=' Retry will recheck saved groups first.';
       }
       if(previous&&(start(previous)!==start(forecast)-cycle||previous.failed||
           !(Date.parse(previous.fetched)<Date.parse(forecast.fetched))))previous=null;
@@ -141,8 +179,8 @@ const BrowserWeather=(planner=>{
     try{
       const record=decoded(storage().getItem(key));
       if(record)apply(record);
-    }catch{state.note='Browser weather unavailable. Using the file.'}
-    function finish(init,packet){
+    }catch{state.note='Could not read saved wind in this browser. Using the file.'}
+    function finish(init,packet,reason,pending){
       // A different tab may already have finished the update.
       let other;
       try{other=decoded(storage().getItem(key))}catch{}
@@ -156,29 +194,41 @@ const BrowserWeather=(planner=>{
         }
         return;
       }
+      if(other?.copy.failedFor>init){apply(other);return}
       if(other&&start(other.active)>start(state.forecast))apply(other);
       if(init<=start(state.forecast))return;
-      const copy=packet?{binding,current:packet}:{...saved,failedFor:init};
+      const copy=packet?{binding,current:packet}:{...saved,failedFor:init,reason,pending};
       if(packet&&saved.current?.init===init-cycle&&!state.forecast?.conflict)copy.previous=saved.current;
       if(packet&&state.forecast?.conflict)copy.conflictFor=start(state.forecast);
-      apply(decoded(JSON.stringify(copy)));
-      try{storage().setItem(key,JSON.stringify(copy))}
-      catch{
-        delete copy.previous;
-        try{storage().setItem(key,JSON.stringify(copy))}
-        catch{
-          state.note=packet?'Wind updated for this tab only. Reopening may restore older weather.':
-            'Download failed. This browser could not save the warning.';
-        }
+      // Preserve active weather and the warning ahead of optional data if space runs out.
+      for(const omit of [null,'pending','previous']){
+        if(omit&&!copy[omit])continue;
+        if(omit)delete copy[omit];
+        const raw=JSON.stringify(copy);
+        try{storage().setItem(key,raw)}
+        catch{continue}
+        apply(decoded(raw));
+        return;
       }
+      apply(decoded(JSON.stringify(copy)));
+      state.note=packet?'Wind updated for this tab only. Reopening may restore older weather.':
+        'Download failed. This browser could not save the warning.';
     }
     return {get state(){return state},async update(signal,progress,request){
       const init=eligible(Date.now());
       if(!(init>start(state.forecast)))return;
-      let packet;
-      try{packet=await download(init,signal,progress,request)}
-      catch{if(signal.aborted&&signal.reason!=='timeout')return}
-      if(!signal.aborted||signal.reason==='timeout')finish(init,packet);
+      let packet,pending,reason,prefix;
+      const retry=saved.failedFor===init?saved.pending:null;
+      try{packet=await download(init,signal,progress,request,retry,groups=>{prefix=groups})}
+      catch(e){
+        if(signal.aborted&&signal.reason!=='timeout')return;
+        reason=signal.aborted?'timeout':e instanceof GridConflict?'conflict':e instanceof MissingWind?'missing':
+          e instanceof InvalidWind||e instanceof SyntaxError?'invalid':'interrupted';
+        if(prefix&&reason!=='conflict'){
+          try{pending={init,batches:prefix,digest:await checksum(init,prefix)}}catch{}
+        }
+      }
+      if(!signal.aborted||signal.reason==='timeout')finish(init,packet,reason,pending);
     }};
   }
   return {key,eligible,prepare,open,same};

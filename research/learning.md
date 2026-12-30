@@ -2128,3 +2128,27 @@ print("Reported positions", sum(r["camp_positions"] for r in first.values()))
 ```
 
 Expect `True`, one area marker and five reported positions. Change only the GeoJSON count to six. The center is identical, but the reports disagree. Which number would you use? The [atlas](operations.md#unverified-camp-leads-and-water-points) keeps the previous import until the exports agree. Agreement checks the transfer between files. Overnight access still needs separate evidence.
+
+## 80. How much do we download again?
+
+Suppose you receive the first group of forecast points and then lose the connection. When you retry, how much smaller is the request if the first group is still usable?
+
+The [public table](summary/weather_retry.csv) has one row for each original forecast in the [replay](operations.md#how-much-did-a-retry-request). Run this from the project root. The CSV reader gives us strings, so convert the counts to integers before adding.
+
+```python
+import csv
+
+with open("research/summary/weather_retry.csv", encoding="utf-8") as f:
+    rows = list(csv.DictReader(f))
+
+for r in rows:
+    assert int(r["points"]) == int(r["reused_points"]) + int(r["retry_points"])
+
+full = sum(int(r["full_bytes"]) for r in rows)
+retry = sum(int(r["retry_bytes"]) for r in rows)
+print(len(rows), "retries")
+print(full - retry, "bytes avoided")
+print(f"{1 - retry / full:.1%} smaller on retry")
+```
+
+Expect 16 retries, 4,668,980 bytes avoided and 64.6% smaller response bodies. This counts uncompressed JSON. If the first group itself failed, what would you substitute for `retry`? Try `retry = full` before the print statements.

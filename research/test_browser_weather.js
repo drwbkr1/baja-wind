@@ -20,8 +20,8 @@ function store(){
   const data=new Map();
   return {getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v)};
 }
-function request(p){
-  let i=0;
+function request(p,start=0){
+  let i=start;
   return async(url,opts)=>{
     const u=new URL(url);
     assert.equal(u.origin+u.pathname,'https://single-runs-api.open-meteo.com/v1/forecast');
@@ -52,6 +52,118 @@ test('fixed roster, no extra precision, opted-out or missing destinations',()=>{
   const same=structuredClone(points);
   same[0][2].push(duplicate.id);
   assert.equal(Object.keys(B.prepare([...sites,duplicate],same).validate(packet()).data).length,42);
+});
+
+// Exercise retries by URL so an extra first-group request fails the test.
+async function attempt(atlas,p=packet(),abort=-1,signal=new AbortController().signal){
+  const seen=[],progress=[];
+  await atlas.update(signal,(...args)=>progress.push(args),async(url,opts)=>{
+    const i=new URL(url).searchParams.get('latitude').split(',').length===40?0:1;
+    seen.push(i);
+    if(i===abort)throw Error('Connection lost');
+    return request(p,i)(url,opts);
+  });
+  return {seen,progress};
+}
+test('a verified first group survives reload and retains its original receipt time',async t=>{
+  clock(t);
+  const data=store(),load=()=>B.open(sites,points,old,null,()=>data);
+  const partial=packet();
+  partial.batches[1].cells[0].hourly.wind_speed_10m[32]=null;
+  assert.deepEqual((await attempt(load(),partial)).seen,[0,1]);
+  const failed=load().state;
+  assert.equal(Wind.freshness(failed.forecast,Date.now()).status,'failed');
+  assert.match(failed.note,/missing wind values/);
+  assert.match(failed.note,/recheck saved/);
+  assert(B.same(failed.forecast,old));
+  assert.equal(failed.previous,null);
+  const copy=JSON.parse(data.getItem(B.key));
+  assert.equal(copy.pending.batches.length,1);
+  assert.throws(()=>engine.validate(copy.pending));
+  assert.equal(copy.current,undefined);
+  const start=Date.now();
+  Date.now=()=>start+H;
+  const retry=await attempt(load());
+  assert.deepEqual(retry,{seen:[1],progress:[[2,2,1]]});
+  const stored=JSON.parse(data.getItem(B.key));
+  assert.equal(stored.pending,undefined);
+  assert.equal(stored.failedFor,undefined);
+  assert.deepEqual(stored.current.batches.map(b=>b.fetched),[start,start+H]);
+  const complete=load().state;
+  assert.equal(complete.previous,old);
+  assert.equal(Date.parse(complete.forecast.fetched),start+H);
+  assert(B.same(complete.forecast,engine.validate(packet())));
+});
+test('invalid first group saves no weather, skips the second request and explains missing wind',async t=>{
+  clock(t);
+  for(const kind of ['gap','unit','order','length']){
+    const data=store(),a=B.open(sites,points,old,null,()=>data),q=packet();
+    const c=q.batches[0].cells.at(-1);
+    if(kind==='gap')c.hourly.wind_gusts_10m.fill(null,73);
+    if(kind==='unit')c.hourly_units.wind_gusts_10m='mph';
+    if(kind==='order')c.location_id=10;
+    if(kind==='length')c.hourly.time.pop();
+    assert.deepEqual((await attempt(a,q)).seen,[0]);
+    assert.match(a.state.note,kind==='gap'?/missing wind values/:/failed validation/);
+    assert.equal(JSON.parse(data.getItem(B.key)).pending,undefined);
+    assert(B.same(a.state.forecast,old));
+    assert.deepEqual((await attempt(a)).seen,[0,1]);
+  }
+});
+test('bad digest, damaged values, changed roster, clock rollback or issue rollover require a fresh set',async t=>{
+  clock(t);
+  const data=store(),load=()=>B.open(sites,points,old,null,()=>data);
+  await attempt(load(),packet(),1);
+  const saved=data.getItem(B.key);
+  for(const edit of [
+    p=>p.pending.digest='invalid',
+    p=>p.pending.batches[0].cells[0].hourly.wind_speed_10m[8]=9,
+    p=>p.pending.batches[0].cells[0].hourly.wind_speed_10m[2]=null,
+    p=>p.pending.batches.push(p.pending.batches[0]),
+    p=>p.pending.init+=12*H,
+    p=>p.binding='changed',
+    p=>delete p.pending
+  ]){
+    const changed=JSON.parse(saved);
+    edit(changed);data.setItem(B.key,JSON.stringify(changed));
+    assert.deepEqual((await attempt(load())).seen,[0,1]);
+    assert(B.same(load().state.forecast,engine.validate(packet())));
+  }
+  for(const [clockTime,issue] of [[init+6*H,init],[init+19*H,init+12*H]]){
+    Date.now=()=>clockTime;
+    data.setItem(B.key,saved);
+    assert.deepEqual((await attempt(load(),packet(issue))).seen,[0,1]);
+    assert.equal(Date.parse(load().state.forecast.init),issue);
+  }
+});
+test('a repeated grid disagreement clears reuse, cancellation preserves the prior warning',async t=>{
+  clock(t);
+  const data=store(),load=()=>B.open(sites,points,old,null,()=>data);
+  await attempt(load(),packet(),1);
+  const saved=data.getItem(B.key),controller=new AbortController();
+  controller.abort();
+  assert.deepEqual((await attempt(load(),packet(),-1,controller.signal)).seen,[]);
+  assert.equal(data.getItem(B.key),saved);
+  const q=packet(),c=q.batches[1].cells[0];
+  c.longitude=points[39][1];c.hourly.wind_speed_10m[22]=8;
+  assert.deepEqual((await attempt(load(),q)).seen,[1]);
+  assert.match(load().state.note,/groups disagree/);
+  assert.equal(JSON.parse(data.getItem(B.key)).pending,undefined);
+  assert.deepEqual((await attempt(load())).seen,[0,1]);
+});
+test('quota pressure preserves the warning ahead of optional groups, and an interrupted retry can resume',async t=>{
+  clock(t);
+  const data=store();
+  const storage=()=>({...data,setItem(k,v){if(JSON.parse(v).pending)throw Error();data.setItem(k,v)}});
+  const a=B.open(sites,points,old,null,storage);
+  await attempt(a,packet(),1);
+  assert.equal(JSON.parse(data.getItem(B.key)).pending,undefined);
+  assert.equal(a.state.forecast.failed,true);
+  assert.doesNotMatch(a.state.note,/recheck saved/);
+  const load=()=>B.open(sites,points,old,null,()=>data);
+  assert.deepEqual((await attempt(load(),packet(),1)).seen,[0,1]);
+  assert.deepEqual((await attempt(load(),packet(),1)).seen,[1]);
+  assert.deepEqual((await attempt(load())).seen,[1]);
 });
 test('reject partial, reordered, inconsistent or malformed packets including cross-batch conflicts',()=>{
   for(const damage of [
@@ -84,7 +196,7 @@ test('a failed update pauses checks through reload, cancellation changes nothing
   await update(new AbortController(),request(p));
   assert.equal(load().state.forecast.failed,true);
   assert(B.same(load().state.forecast,old));
-  await update(new AbortController(),request(packet()));
+  await update(new AbortController(),request(packet(),1));
   const active=load().state;
   assert.equal(active.forecast.init,'2026-12-29T12:00:00Z');
   assert.equal(active.forecast.failed,false);

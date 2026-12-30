@@ -389,6 +389,51 @@ class RefreshRecovery(unittest.TestCase):
         self.assertEqual(self.requests,[(self.init,1)])
         self.assertEqual(len(result["data"]),41)
 
+    def test_missing_wind_explanation_survives_rebuild_and_clears_on_retry(self):
+        first = outlook(self.root,self.rows,True)
+        self.time += timedelta(hours=12)
+        self.requests.clear()
+
+        def incomplete(url):
+            cells = json.loads(self.fetch(url))
+            if len(cells)==1:
+                cells[0]["hourly"]["wind_direction_10m"][73] = None
+            return json.dumps(cells).encode()
+
+        with patch("outlook.fetch",side_effect=incomplete):
+            latest = outlook(self.root,self.rows,True)
+        self.assertEqual(latest,dict(first,failed=True,missingWind=True))
+        self.assertEqual(outlook(self.root,self.rows),latest)
+        pending = json.loads(gzip.decompress(self.pending().read_bytes()))
+        self.assertEqual(len(pending["batches"]),1)
+        self.assertNotIn("missing_wind",pending["batches"][0])
+        with patch("outlook.fetch",side_effect=TimeoutError):
+            self.assertEqual(outlook(self.root,self.rows,True),dict(first,failed=True))
+        self.assertEqual(outlook(self.root,self.rows),dict(first,failed=True))
+        updated = outlook(self.root,self.rows,True)
+        self.assertFalse(updated["failed"])
+        self.assertNotIn("missingWind",updated)
+        self.assertEqual([n for _,n in self.requests],[40,1,1])
+
+    def test_missing_values_in_first_group_stop_before_second_request(self):
+        first = outlook(self.root,self.rows,True)
+        self.time += timedelta(hours=12)
+        self.requests.clear()
+
+        def trailing_gap(url):
+            cells = json.loads(self.fetch(url))
+            for c in cells:
+                for key in api.FIELDS:
+                    c["hourly"][key][73:] = [None]*(api.HOURS-73)
+            return json.dumps(cells).encode()
+
+        with patch("outlook.fetch",side_effect=trailing_gap):
+            self.assertEqual(outlook(self.root,self.rows,True),dict(first,failed=True,missingWind=True))
+        self.assertEqual([n for _,n in self.requests],[40])
+        self.assertEqual(json.loads(gzip.decompress(self.pending().read_bytes()))["batches"],[])
+        self.time += timedelta(hours=12)
+        self.assertEqual(outlook(self.root,self.rows),dict(first,failed=True))
+
     def test_corrupt_final_cache_never_displaces_known_good_fallback(self):
         first = outlook(self.root,self.rows,True)
         self.time += timedelta(hours=12)

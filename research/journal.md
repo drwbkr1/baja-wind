@@ -76,6 +76,14 @@
 
 41. Verify overnight access, a usable entrance and current fees before considering a camp lead for the scored roster. Check for overlap with an existing campsite. Keep water availability and quality separate from the location of a reported point.
 
+42. Compare [browser retry behavior](operations.md#how-much-did-a-retry-request) with a real interruption on a travel device. Check persistence after the file moves, browser storage limits and the time until a complete update. Keep the computer archive and browser copies separate.
+
+## 2026-12-30 UTC · Stage 80 · Recover an interrupted wind update
+
+The December 30 12 UTC station download was missing wind from lead 73 through 167 on the first attempt. The separate campsite refresh also failed. The last complete wind remained available for reference. The browser and computer can now identify missing wind values in a response. The browser checks each group before requesting the next and can resume after a failed attempt.
+
+We [replayed the interruption](operations.md#how-much-did-a-retry-request) after one complete group on each of 16 archived issues. On retry the browser requested only the remaining 22 points. It matched every original series and kept both receipt times. The [Python exercise](learning.md#80-how-much-do-we-download-again) measures the response sizes. This tests data recovery and leaves scores, decision rules and forecast age limits unchanged.
+
 ## 2026-12-30 UTC · Stage 79 · Places to explore
 
 Added separate [camp leads and water points](operations.md#unverified-camp-leads-and-water-points) switches to the overview and close-ups. Both start off. A dashed outline uses the reported radius around a group center. A water pin carries no assumption about access, supply or drinkability.

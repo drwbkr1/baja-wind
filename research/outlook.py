@@ -25,6 +25,10 @@ def weather_point(site):
     return round(site["lat"], 2), round(site["lon"], 2)
 
 
+class MissingWind(ValueError):
+    """A required field is explicitly null in a response with the requested clock."""
+
+
 def parse_run(raw, init, points):
     records = json.loads(raw)
     if isinstance(records, dict) and len(points) == 1:
@@ -50,6 +54,8 @@ def parse_run(raw, init, points):
             for i, x in enumerate(series):
                 if name == "gust" and i == 0 and x is None:
                     continue
+                if x is None:
+                    raise MissingWind("Missing "+key+" at lead "+str(i))
                 require(type(x) in (float, int) and 0 <= x <= upper, "Invalid "+key+" at lead "+str(i))
             result[name] = series
         results.append(result)
@@ -144,6 +150,9 @@ def download(init, points, pending):
         # A durable marker also covers interruption during the first request.
         atomic_write(pending, pack(empty))
         candidate = dict(empty, batches=[])
+    elif candidate.pop("missing_wind",None) is not None:
+        # A later attempt may fail for another reason. Do not carry the old explanation forward.
+        atomic_write(pending, pack(candidate))
     batches = candidate["batches"]
     if batches:
         print("Validated forecast batches reused:", len(batches))
@@ -154,6 +163,9 @@ def download(init, points, pending):
                             fetched=now().isoformat()+"Z"))
         try:
             decode(candidate, init, points, partial=True)
+        except MissingWind:
+            atomic_write(pending, pack(dict(candidate,batches=batches[:-1],missing_wind=True)))
+            raise
         except GridConflict:
             # Neither side of a disagreement is authoritative. Retry both.
             atomic_write(pending, pack(empty))
@@ -261,4 +273,13 @@ def outlook(folder, rows, refresh=False):
             if existing or refresh or failed or unfinished:
                 raise RuntimeError("No complete matching forecast. Run with --refresh. Previous atlas left intact.")
             return None
-    return project(rows, targets, snapshot, grids, failed)
+    result = project(rows, targets, snapshot, grids, failed)
+    if failed and pending.is_file():
+        try:
+            prefix = json.loads(gzip.decompress(pending.read_bytes()))
+            decode(prefix,current,points,partial=True)
+            if prefix.get("missing_wind") is True:
+                result["missingWind"] = True
+        except CACHE_ERRORS:
+            pass
+    return result
