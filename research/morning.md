@@ -14,7 +14,7 @@ By 10:30 AM on December 21, one of the comfortable hours at the start was past o
 
 For each of 11 evenings we checked both state clocks separately. The computer had a usable original forecast at 8 PM on six evenings in each state. Files were missing or expired on December 22–25 and 28. Of the **12 state and date combinations** with a usable evening forecast, ten had a newer usable issue at 8 AM the next day. By 10:30 AM all twelve did. In the two gaps at 8 AM the original issue had expired.
 
-**One file explains both gaps.** The December 22 00 UTC run arrived at 17:29:30 UTC. That was 9:29:30 AM in Baja California and 10:29:30 AM in Baja California Sur. In the south there were just 30 seconds left before our second cutoff. The archive records receipt of the inputs. Rebuilding, transferring and opening the atlas can take longer.
+**One file explains both gaps.** The December 22 00 UTC run arrived at 17:29:30 UTC. That was 9:29:30 AM in Baja California and 10:29:30 AM in Baja California Sur. In the south there were just 30 seconds left before our second cutoff. A [follow-up using build reports](atlas_history.md) confirmed local publication by 17:29:31.593 UTC. Transferring and opening the atlas can take longer.
 
 | Evening search | Starts | No forecast | Stay | Watch | Move | Distinct routes | Evenings with moves |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |

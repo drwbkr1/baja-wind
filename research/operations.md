@@ -645,6 +645,19 @@ Open or reload `data/sites/index.html` in a browser. The map, forecasts and deta
 
 Private downloads, site coordinates, the map, SQLite files and future trip logs stay outside Git. Only the generic tools, methods and previously published aggregate pilot results are tracked.
 
+### Checking the local build
+
+Run `python research/atlas_history.py` from the project root to check the installed file. It works offline. For a past cutoff use a complete UTC time, for example `python research/atlas_history.py --by 2026-12-30T20:24:00Z`. A past check considers records completed by the cutoff. It cannot verify what was in another browser or on another device. Times before recording began are unknown.
+
+Every `python research/sites.py` build, including `--refresh`, checks the weather embedded in the HTML before replacement and reads the installed file back to verify its digest. Separate start and finish records go in the private `data/sites/builds` directory. They hold UTC clocks, build mode, a forecast point set identifier, digests and outcome fields. They do not contain names, coordinates, URLs, personal pins or travel decisions. Leave them with the private archive. The records rely on a filesystem that supports hard links. If history storage fails, the builder warns and still attempts to deliver a working map.
+
+- **First confirmed** means the earliest verified build on record for each issue. A later cached rebuild cannot establish its first publication time. The forecast receipt clock has one-second resolution. Only a receipt stamp after the build started supports the displayed timing bound.
+- **Ready** means the recorded forecast matched the original archive for the current roster and was usable when the file was checked. The report checks its age again at the requested cutoff. A forecast expires 24 hours after initialization. A failed refresh can install an older forecast marked **fallback**. A page without weather is **map_only**.
+- **Unfinished** means the start has no completion evidence by the cutoff. Check the running process before retrying. A failure before replacement leaves the old HTML in place. An unconfirmed readback means the installed bytes could not be verified. A later successful build can restore confidence without erasing the earlier result.
+- **Other roster** and **unmatched** records cannot establish readiness for this request set. The check excludes historical recovery files. If an original was removed or the roster changed, inspect those inputs before interpreting a gap.
+
+Exit code 0 means the last confirmation has a usable matching forecast with no later unresolved attempt. For the live check the file must also match its recorded digest. Code 1 means readiness could not be established. Code 2 indicates a clock, storage or validation error. A successful check does not establish whether newer data are available online. See the [December evidence](atlas_history.md) for the distinction between download, local build and display.
+
 ### Compare the upwind shoreline
 
 Select a camp, open **See more** and choose **Wind outlook**. Under the hourly slider, open **Upwind**. Move the slider or select a column in the table to compare the same hour. Both strips look toward the direction the wind comes from. Start at the left edge of each strip and follow it out to 10 km. Tan means land. Each step gets bluer as more of the three samples fall on ocean.

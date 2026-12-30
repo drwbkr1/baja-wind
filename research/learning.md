@@ -2365,3 +2365,26 @@ You should get `1 -1`. One hour you could have spent at the starting camp is pas
 Try changing only the last pair to `gain(9, 14)`. How much of the change comes from wind? What would you miss by comparing only the first and last rows?
 
 The [December drive example](morning.md) uses these same counts. It also checks which forecast files had actually arrived by each simulated decision time.
+
+## 90. Was the file ready?
+
+The last weather response arrived 30 seconds before a simulated departure. Is that enough information to say the computer finished the map?
+
+Use the [December clocks](atlas_history.md) in UTC. The result timestamp tells us the latest time by which the builder had already replaced the HTML.
+
+```python
+from datetime import datetime
+
+received = datetime.fromisoformat("2026-12-22T17:29:30+00:00")
+reported = datetime.fromisoformat("2026-12-22T17:29:31.593+00:00")
+cutoff = datetime.fromisoformat("2026-12-22T17:30:00+00:00")
+
+assert reported >= received
+print((cutoff - received).total_seconds())
+print((cutoff - reported).total_seconds())
+print(reported <= cutoff)
+```
+
+The download left 30 seconds. By the time the success report appeared, 28.407 seconds remained. We know the local file was ready by then if both clocks agree.
+
+Change the report time to `17:30:00.001`. The last answer becomes false. We now lack proof that the file was ready by departure. The build itself could still have finished before the cutoff. What evidence would tell you when the traveler actually saw the update?

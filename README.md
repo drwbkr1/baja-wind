@@ -6,6 +6,8 @@ The offline atlas compares Daytime and General comfort, accounts for driving and
 
 [Plan a stay](research/operations.md#stable-relocation-plans) · [Check a forecast](research/operations.md#checking-a-saved-forecast) · [Explore the evidence](research/feasibility.md) · [Learn with Python](research/learning.md)
 
+**Stage 90 · Was the file ready?** The builder now verifies the installed HTML and keeps a [private build history](research/operations.md#checking-the-local-build). Check which updates reached the local file before a deadline. [December evidence](research/atlas_history.md) · [Python exercise](research/learning.md#90-was-the-file-ready).
+
 **Stage 89 · Checking a morning drive**. On the travel date, open **Check before leaving → Compare forecasts** to see [how much of the change comes from the new wind forecast](research/operations.md#why-the-gain-changed) and how much comes from hours that have passed. [Morning replay](research/morning.md) · [Python exercise](research/learning.md#89-why-did-the-gain-stay-the-same).
 
 **Stage 88 · Arriving early**. Select your destination as your current camp to see the [peak gust before saved checks begin](research/operations.md#wind-before-saved-checks). Open the plan to see when comfort first falls below 80 for two hours in a row. [December replay](research/early_wind.md) · [Python exercise](research/learning.md#88-what-happens-after-4-pm).

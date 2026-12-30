@@ -10,6 +10,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 from urllib.request import Request, urlopen
 
+from atlas_history import Build
 from atlas_map import read_layers
 from approach import attach as attach_approaches
 from camp_history import refresh_notice
@@ -92,8 +93,16 @@ def background(folder):
 
 
 def build(folder=ROOT, refresh=False):
+    with Build(folder,refresh) as run:
+        return render(folder,refresh,run)
+
+
+def render(folder,refresh,run):
     rows = read_sites(folder/"campsites.csv")
-    forecast = outlook(folder, rows, refresh)
+    targets, points, run.version = request_points(rows)
+    run.phase = "forecast"
+    run.forecast = forecast = outlook(folder, rows, refresh)
+    run.phase = "render"
     as_of, stations = overlay(folder.parent/"archive", forecast["init"] if forecast else None)
     features = []
     for r in rows:
@@ -121,7 +130,6 @@ def build(folder=ROOT, refresh=False):
     template = template.replace("/* WIND_LOG */", Path(__file__).with_name("wind_log.js").read_text(encoding="utf-8"))
     payload = dict(sites=rows, shapes=background(folder), stations=stations, asof=as_of, forecast=forecast)
     layers = read_layers(folder)
-    targets, points, _ = request_points(rows)
     layers["windPoints"] = [[*point, [key for key, target in targets.items() if target == point]]
                             for point in points]
     earlier = previous_issue(folder, rows, forecast)
@@ -142,7 +150,7 @@ def build(folder=ROOT, refresh=False):
     page = template.replace("__CATALOG__",json.dumps(payload,ensure_ascii=False).replace("<","\\u003c"))
     atomic_write(folder/"campsites.geojson", json.dumps(
         dict(type="FeatureCollection", features=features),ensure_ascii=False,indent=2).encode())
-    atomic_write(folder/"index.html", page.encode())
+    run.install(page.encode())
     print(len(rows),"locations and",len(stations),"recent stations as of",as_of)
     if forecast:
         print("IFS initialization", forecast["init"], "retrieved", forecast["fetched"],

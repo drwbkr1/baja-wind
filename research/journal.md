@@ -88,7 +88,13 @@
 
 47. Test the private wind log on the travel device. Sample at consistent local times on both calm and windy days. Record shelter at the occupied spot. Keep subjective comfort separate from any instrument readings, road time or alternative camps that were never visited.
 
-48. Follow the [morning replay](morning.md) by checking the interval from the last successful forecast download to publication of a usable local atlas. Look for actual build completion evidence, including failures. Keep an unknown publication time separate from a failed refresh and from opening the file on another device. Preserve the original forecast receipts.
+48. Check the first new issue logged during a [local build](operations.md#checking-the-local-build) against its original receipt. Keep cached rebuilds and retries separate. On a travel device, compare the visible forecast clock with the local file after transfer and reload. Keep the date of first display unknown without direct evidence.
+
+## 2026-12-30 UTC · Stage 90 · Was the atlas ready?
+
+Matched 16 original forecasts to successful local refresh results in the [December study](atlas_history.md). The nine missing issues remain gaps. Local completion evidence supported ten of twelve state and date combinations at 8 AM and twelve at 10:30 AM. On December 22 the last result arrived just 28.407 seconds before the southern cutoff. This bounds file publication. It cannot tell us whether anyone opened the file.
+
+The [builder](sites.py) checks the embedded forecast before replacing the map and verifies the installed bytes. The [history check](atlas_history.py) keeps the original download and confirmation times separate. A cached rebuild and a refresh of the 62-site atlas produced the same HTML as Stage 89. [Failure tests](test_atlas_history.py) include interrupted writes, stale forecasts, missing receipts, altered bytes and recovery. No collection schedule, scoring rule or winter protocol changed. [Python exercise](learning.md#90-was-the-file-ready).
 
 ## 2026-12-30 UTC · Stage 89 · The morning drive
 
