@@ -153,6 +153,63 @@ function scenario({a=13,b=7,dest={},run={},opts={},sameCell=false}={}) {
     data:{a:cell(origin,a),b:cell(sameCell?origin:sites[1],b)},...run};
   return [sites,W.build(fc,sites,Date.parse(fc.fetched)),options];
 }
+test('outings keep both hours on the selected date and remove travel only on day one',()=>{
+  const [sites,m]=scenario({a:(d,h)=>h===9||h===11?8:12,b:(d,h)=>h>=12&&h<=14?9:9.01});
+  const ds=m.bySite.a.days.slice(2,5).map(d=>d.date);
+  const view=(setup,start)=>P.outing(...sites,m,ds,setup,start);
+  assert.deepEqual(view().stay,{hours:6,opportunities:0});
+  assert.deepEqual(view().early,{hours:9,opportunities:3});
+  assert.deepEqual(view().late,{hours:6,opportunities:2});
+  assert.deepEqual(view(13,12).early,{hours:8,opportunities:2});
+  assert.deepEqual(view(13,13).early,{hours:8,opportunities:3});
+  assert.deepEqual(view(13,13).late,view(13,13).early);
+  assert.equal(view(13,14).early.opportunities,0);
+  assert.deepEqual(P.outing(...sites,m,ds.slice(-1),17,15).early,{hours:0,opportunities:0});
+  for(const [a,b] of [[8,15],[12,16],[18,9],[12,9.5],[null,12],['9',10]])assert.equal(view(a,b),null);
+});
+
+test('outings agree with planner totals on every setup and every two-hour start',()=>{
+  const [sites,m,opts]=scenario({a:(d,h)=>h%3?8:14,b:(d,h)=>d===2||h<11?8:11});
+  const p=P.evaluate(sites,m,{...opts,days:7,wait:2});
+  for(let h=9;h<=17;h++){
+    const plan=P.outdoorTime(p,h),dates=p.dates.slice(2);
+    const v=P.outing(...sites,m,dates,h);
+    assert.equal(v.stay.opportunities,plan.stay);
+    assert.equal(v.early.opportunities,plan.high);
+    assert.equal(v.early.hours,P.hourBalance(p,h).high);
+    for(let t=9;t<=15;t++){
+      const fixed=P.outing(...sites,m,dates,h,t);
+      const count=side=>plan.rows.filter(r=>[t,t+1].every(x=>r[side].slots.includes(x))).length;
+      assert.equal(fixed.stay.opportunities,count('stay'));
+      assert.equal(fixed.late.opportunities,count('move'));
+      assert.equal(fixed.early.hours,v.early.hours);
+    }
+  }
+});
+
+test('outing checks refuse stale, incomplete, shared, held and incompatible inputs',()=>{
+  const [s,m]=scenario(),ds=m.bySite.a.days.slice(1,6).map(d=>d.date);
+  for(const d of [[],ds.toReversed(),[ds[0],ds[0]],ds.slice(0,1).concat(ds.slice(2)),[m.bySite.a.days[0].date]])
+    assert.equal(P.outing(...s,m,d),null);
+  for(const more of [{stale:true},{warning:true},{bySite:{}}])assert.equal(P.outing(...s,{...m,...more},ds),null);
+  assert.equal(P.outing(s[0],s[0],m,ds),null);
+  assert.equal(P.outing(s[0],{...s[1],review:'hold'},m,ds),null);
+  const [,shared]=scenario({sameCell:true});
+  assert.equal(P.outing(...s,shared,ds),null);
+  m.bySite.b.days[2].hours[12].score=null;
+  assert.equal(P.outing(...s,m,ds),null);
+  assert.ok(P.outing(...s,m,ds.slice(2)));
+});
+
+test('outings pair local dates when Baja clocks straddle midnight',()=>{
+  const [s,m]=scenario({dest:{state:'BCS'},run:{fetched:'2027-01-01T07:30:00Z'}});
+  const here=m.bySite.a.days,there=m.bySite.b.days;
+  assert.notEqual(here[1].date,there[1].date);
+  assert.equal(P.outing(...s,m,[here[1].date]),null);
+  assert.ok(P.outing(...s,m,[there[1].date]));
+  assert.equal(P.outing(...s,m,[there[7].date]),null);
+});
+
 test('a paid beach is optional after vetoing the last free drive and never inherits travel inputs',()=>{
   for(const scope of ['free','beach']){
     const [sites,model,options]=scenario({opts:{scope,wait:true,days:5}});

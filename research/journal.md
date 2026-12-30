@@ -112,6 +112,14 @@
 
 59. Compare [local wind picks](pick_distance.md) with the drives that remain practical after checking a real route and setup time. Retain searches with no eligible free alternative. Track whether the fee and radius explain a different destination before attributing the change to wind.
 
+60. Test [fixed outing times](outing.md) on additional weeks with simultaneous readings at both ends. Compare each model with choosing the same direction every week using only earlier history. Count changes in that direction separately from repeated preferences. Keep the existing winter evaluation untouched.
+
+## 2026-12-30 UTC · Stage 103 · Two hours at the time we want
+
+One nearby first pick had a better average than the current camp yet offered five fewer comfortable hours after a noon setup. The expanded camp now compares hours and days with two hours together under a chosen setup time. Fix the start of the outing to check a particular part of the day. Saved decisions and travel estimates remain separate. On the current issue we checked 27,608 comparisons at noon and withheld 168 shared-point comparisons across all 28 date selections.
+
+For the [station study](outing.md), choosing destinations for noon instead of a flexible schedule gained two noon outings in 16 main comparisons using raw IFS and lost eight in 24 earlier comparisons. The strongest noon baseline repeatedly chose the same three drives. An independent reading of the original inputs and a separate enumeration of missing outcomes verified all 363 grouped rows. [Python exercise](learning.md#103-what-if-we-have-to-start-at-noon).
+
 ## 2026-12-30 UTC · Stage 102 · How close are the wind picks?
 
 From a northern Gulf camp the three leading cards were all more than 950 km away. The cards now show straight-line distances. **Near my camp** applies the map's nearby search from the picks. Clearing the radius preserves the map view. On the current issue, all 96 previews across 32 origins and three fee settings kept the same verdict when applying and clearing the radius.

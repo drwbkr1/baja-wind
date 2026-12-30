@@ -98,6 +98,41 @@ const Planner = (W => {
       evidence:evidence(s),...scoresForDays(days,start)};
   }
   const validHour=h=>Number.isInteger(h)&&h>=9&&h<=17;
+  // A comparison for the open card, even if the planner prefers a different
+  // destination. Use the requested local dates at both ends, including day one.
+  function outing(home,site,model,dates,setup,start){
+    if(!eligible(home)||!eligible(site)||home.id===site.id||!point(home)||!point(site)||
+       !model||model.stale||model.warning||!Array.isArray(dates)||!dates.length||dates.length>7||
+       new Set(dates).size!==dates.length||dates.some(d=>typeof d!=='string'||!d)||
+       (setup!==undefined&&!validHour(setup))||
+       (start!==undefined&&(!validHour(start)||start>15)))return null;
+    const a=model.bySite?.[home.id],b=model.bySite?.[site.id];
+    if(!a?.cell||!b?.cell||a.cell===b.cell)return null;
+    function slots(grid){
+      if(!Array.isArray(grid.days))return null;
+      const first=grid.days.findIndex(d=>d?.date===dates[0]);
+      if(first<1||first+dates.length>8)return null;
+      const days=grid.days.slice(first,first+dates.length);
+      if(days.length!==dates.length||!days.every((d,i)=>complete(d)&&d.date===dates[i]&&
+          (!i||d.hours[0].utc===days[i-1].hours.at(-1).utc+HOUR)&&
+          d.hours.filter(h=>h.hour>=9&&h.hour<17).every((h,j)=>h.hour===9+j)))return null;
+      return days.map(comfortableSlots);
+    }
+    const here=slots(a),there=slots(b);
+    if(!here||!there)return null;
+    function count(days,ready){
+      let hours=0,opportunities=0;
+      for(const [i,list] of days.entries()){
+        const available=i?list:list.filter(h=>h>=ready);
+        hours+=available.length;
+        if(W.twoHourStarts(available).some(r=>start===undefined||r.first<=start&&start<=r.last))
+          opportunities++;
+      }
+      return {hours,opportunities};
+    }
+    return {stay:count(here,9),early:count(there,setup??9),late:count(there,setup??17),
+      km:distance(home,site)};
+  }
   const validSlots=xs=>Array.isArray(xs)&&xs.length<=8&&
     xs.every((h,i)=>validHour(h)&&h<17&&(!i||h>xs[i-1]));
   // Each missed comfortable slot spends one hour of the margin. The first
@@ -1157,7 +1192,7 @@ const Planner = (W => {
       result.windTest=windTest(periods,grids,p.prefs,cost,by);
     return result;
   }
-  return {defaults,radii,eligible,evaluate,widen,paidBackup,issue,assess,checkGap,checkMove,destination,valid,validEntry,pin,distance,nearby,searchPoints,boundary,travel,timing,repeatDrive,
+  return {defaults,radii,eligible,evaluate,widen,paidBackup,issue,assess,checkGap,checkMove,destination,valid,validEntry,pin,distance,nearby,searchPoints,boundary,travel,timing,repeatDrive,outing,
     departure,remaining,hourBalance,departureChange,outdoorTime,setupCutoff,readableTest,driveAgreement,roadLimit,minimumRoad,detourRisk,crossingTest,roadTest,surfaceChoices,roadComparison,roadReversal,driveEstimate,daylight,windReview,savedTrip,driveClosed,canTryDrive};
 })(typeof module!=='undefined'?require('./wind.js'):Wind);
 if(typeof module!=='undefined')module.exports=Planner;

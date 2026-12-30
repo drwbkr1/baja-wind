@@ -773,6 +773,19 @@ nav select{min-width:0}
 .mini-week .mean,.mini-week .peak{font-weight:500}
 .mini-week .peak{color:#984522}
 #quick .wind-warning{padding:4px}
+#outing{margin-top:8px;font-size:13px;color:#244b46}
+#outing summary{cursor:pointer;color:#08594e;font-weight:650;padding:7px 0}
+#outing[open]{padding:0 10px 9px;background:#fffefa;border:1px solid #bccfc4;border-radius:9px}
+#outing small{display:block;font-size:12px;line-height:1.4;overflow-wrap:anywhere}
+.outing-inputs{display:flex;gap:8px;margin:8px 0}
+.outing-inputs label{flex:1;min-width:0;font-size:12px;font-weight:600}
+.outing-inputs select{display:block;margin-top:3px;width:100%;font-size:13px;min-height:34px;padding:4px}
+#outing table{table-layout:fixed;border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums;margin-bottom:6px}
+#outing :is(th,td){text-align:right;padding:4px 0}
+#outing th:first-child{text-align:left;width:43%;font-weight:500}
+#outing tbody tr{border-top:1px solid #d7e2dc}
+#outing td{font-weight:650}
+#outingChange{display:block;font-weight:650;color:#135a51;line-height:1.4;margin:5px 0}
 #peerCamps{margin-top:7px;font-size:13px;color:#345751}
 #peerCamps summary{padding:5px 0;color:#075b50;font-weight:600;cursor:pointer}
 #peerCamps button{display:block;width:100%;padding:7px 9px;margin-top:6px;text-align:left;font-size:13px;overflow-wrap:anywhere}
@@ -1753,6 +1766,7 @@ function compare(){
   order==='score'?byScore(a,b):order==='picks'?priority(a)-priority(b):0)||
   (order==='free'||order==='picks'?fee(a)-fee(b):0)||(order==='north'?a.lat-b.lat:b.lat-a.lat));
  $('count').textContent=rows.length+' location'+(rows.length===1?'':'s')+(outlook.warning&&outlook.init!=null?' · Saved':'');
+ const prior=$('outing');
  $('list').innerHTML=rows.map(s=>{
   const rank=picks.indexOf(s)+1;
   const location=center||order==='distance'?s===anchor?(center?'Search center':'Current camp'):
@@ -1769,9 +1783,69 @@ function compare(){
     (outlook.init==null?'':'<span class="grade '+metric+'" title="'+metricLabel()+' score" aria-label="'+metricLabel()+' score '+score+'">'+score+'</span>')+
     '<span class="caret" aria-hidden="true"></span></button>';
  }).join('')||'<p class="empty">No locations match. Try a wider radius or reset the filters.</p>';
- if(selected)expand(selected);
+ if(selected)expand(selected,prior);
 }
-function expand(s){
+function showOuting(quick,s,prior){
+ if(!home||home===s||outsideWindow)return;
+ const days=pickCalendar.slice(day-1,day-1+pickLength);
+ const dates=days.map(d=>d.date);
+ if(dates.length!==pickLength||dates.some((d,i)=>outlook.bySite[s.id]?.days[day+i]?.date!==d))return;
+ const initial=Planner.outing(home,s,outlook,dates);
+ if(!initial)return;
+ const key=JSON.stringify([home.id,s.id,dates]);
+ const panel=document.createElement('details');
+ panel.id='outing';
+ panel.dataset.trip=key;
+ const time=h=>(h%12||12)+(h<12?' AM':' PM');
+ const times=n=>Array.from({length:n},(_,i)=>'<option value="'+(i+9)+'">'+time(i+9)+'</option>').join('');
+ const km=initial.km<1?'&lt;1':Math.round(initial.km);
+ const span=pickDates(days.length===1?days[0]:{days});
+ panel.innerHTML='<summary>Compare with staying</summary>'+
+   '<small>'+esc(home.name)+' → <b>'+esc(s.name)+'</b><br>'+span+' · '+km+' km direct · Local times</small>'+
+   '<div class="outing-inputs"><label>Set up by<select id="outingSetup"><option value="">Unsure</option>'+times(9)+'</select></label>'+
+   '<label>2-hour start<select id="outingStart"><option value="">Any time</option>'+times(7)+'</select></label></div>'+
+   '<div aria-live="polite" aria-atomic="true"><table aria-label="Forecast time outside"><thead><tr><th scope="col">Daytime 80+</th>'+
+   '<th scope="col">Stay</th><th scope="col">After drive</th></tr></thead><tbody></tbody></table>'+
+   '<span id="outingChange"></span><small id="outingNote"></small></div>';
+ const setup=panel.querySelector('#outingSetup'),start=panel.querySelector('#outingStart');
+ if(prior?.dataset.trip===key){
+  setup.value=prior.querySelector('#outingSetup').value;
+  start.value=prior.querySelector('#outingStart').value;
+  panel.open=prior.open;
+ }
+ const read=b=>b.value?Number(b.value):undefined;
+ function update(){
+  const by=read(setup),at=read(start);
+  const result=Planner.outing(home,s,outlook,dates,by,at);
+  if(!result){panel.remove();return}
+  const {stay,late,early}=result;
+  const row=(label,k)=>'<tr><th scope="row">'+label+'</th><td>'+stay[k]+'</td><td>'+
+    (late[k]===early[k]?early[k]:late[k]+'–'+early[k])+'</td></tr>';
+  panel.querySelector('tbody').innerHTML=row('Total hours','hours')+
+    row(at===undefined?'Days with 2h together':'Days at '+time(at),'opportunities');
+  const a=late.hours-stay.hours,b=early.hours-stay.hours;
+  const change=n=>Math.abs(n)+(n<0?' fewer':' more');
+  const unit=n=>Math.abs(n)===1?' hour':' hours';
+  const diff=a===b?change(a)+unit(a):
+    a===0||b===0?'Same or '+change(a||b)+unit(a||b):
+    a<0&&b>0?change(a)+' to '+change(b)+' hours':
+    b<=0?(-b)+'–'+(-a)+' fewer hours':a+'–'+b+' more hours';
+  panel.querySelector('#outingChange').textContent=a===0&&b===0?'Same total hours as staying':diff+' than staying';
+  const first=days[0].month+' '+days[0].day;
+  const note=by===undefined?'Setup between 9 AM and 5 PM on '+first+'.':
+    at!==undefined&&by>at?'Setup misses the '+time(at)+' start on '+first+'.':
+    'Driving removes hours before '+time(by)+' on '+first+'.';
+  panel.querySelector('#outingNote').textContent=note+' Forecast only. Your plan stays unchanged.';
+ }
+ setup.onchange=start.onchange=()=>{checkClock();if(panel.isConnected)update()};
+ panel.addEventListener('toggle',()=>{
+  if(panel.open&&panel.isConnected&&panel.querySelector('summary')===document.activeElement)
+   panel.scrollIntoView({block:'nearest'});
+ });
+ update();
+ quick.querySelector('.quick-actions').before(panel);
+}
+function expand(s,prior){
  const row=rowFor(s);
  if(!row)return;
  const quick=document.createElement('div'),grid=outlook.bySite[s.id];
@@ -1790,6 +1864,7 @@ function expand(s){
    '<div class="quick-actions">'+(Planner.eligible(s)?'<button id="setCurrent">'+(s===home?'Clear current camp':'Set current camp')+'</button>'+
      (s===center?'':'<button id="findNearby">Search nearby</button>'):'')+
      '<button class="main-action" id="seeMore">See more</button></div>';
+ showOuting(quick,s,prior);
  const peers=outsideWindow?[]:Wind.sharedCamps(s,visible,outlook,day,metric,pickLength);
  if(peers.length){
   const rank=picks.findIndex(p=>peers.includes(p))+1;

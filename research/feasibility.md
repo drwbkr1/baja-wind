@@ -83,6 +83,8 @@ The [simultaneous error analysis](paired_errors.md) found that three-day wind er
 
 In the [six-week station comparison](week_match.md), raw IFS predicted the 9 mph threshold better on the correct dates for all four pairs. Correct dates also improved the travel results on two pairs. Between La Paz and Todos Santos, the speed screen favored the same direction each week and none of the six calls gained five equivalent hours. The upwind model missed all five definite northern gains. Local hourly history produced gains in the south without using the current forecast. Separate place preferences from the value of forecasting a specific week when evaluating future models. [Figure](summary/week_match.svg) · [Python exercise](learning.md#94-would-the-wrong-week-change-the-decision).
 
+The [fixed outing comparison](outing.md) tested noon to 2 PM at both stations. Including terrain and water improved fixed-time choices over the direction model in the south, with no change in the north. The strongest noon result used only October event frequencies. It suggested the same three directed trips in each of five weeks. A future test should measure changes from that usual choice on new weather as well as the total gain. Neither a usual preference nor an effect at a station establishes a reason to move between camps.
+
 ## The next experiment
 
 The [December 30 coverage check](fit_coverage.md) found that the 16 UTC hour at La Paz needs 17 of the 19 remaining training dates if current gaps persist. Losing a Monday issue could remove two of four pairs from the common comparison while leaving the transfer comparison possible. This is a conditional check on sample availability. The winter test remains sealed.

@@ -214,6 +214,16 @@ The first preview looks within 100 km in a straight line from your current camp.
 
 The destination name opens its row. If other filters hide the destination, the name opens **Campsite details** and keeps your search in place. With no current camp set, **Compare camps** opens the same planner without an origin. **Plan from here** in the details opens a separate comparison. **Daily comparison** shows the dates, scores, comfortable hours and alternatives.
 
+### Comparing an outing with staying
+
+Set **Current camp**, then expand another camp in the locations list or tap a numbered wind pick. Open **Compare with staying** below its seven-day forecast. This uses the current wind forecast, the dates above the map and your comfort settings, even when the planner suggests a different camp. The names at the top confirm the two places. Distance is straight from the current camp, including when you are searching around somewhere else.
+
+**Set up by** means the first full local hour available at the destination on the first date. **Unsure** shows the range from a 5 PM setup to a 9 AM setup. Choose 9 AM if already ready then or 5 PM if arriving later. Staying keeps the whole day. The drive assumes arrival that date and spends the time before setup on travel.
+
+**Total hours** counts daytime hours scoring 80 or higher from 9 AM to 5 PM. **2-hour start** lets you compare days with any two of those hours in a row against days with both hours at a specific time. For example, with setup at noon a 10 AM outing at the destination misses the first day. The next day can still count. Choosing a start changes only the day count. All times are local to each camp.
+
+The comparison needs two eligible camps with distinct forecast points and complete forecasts on the same selected dates. It also works on a single future date. Changing the dates or either camp starts a fresh check. It leaves the saved plan and the planner's road and setup entries alone. Check the drive, access and fees separately. The [station comparison](outing.md) uses sustained speed alone. Run `node research/check_outing.js` with a complete local atlas, Playwright Core and Chromium for the offline interface checks.
+
 ### Why can the first wind pick differ from the suggested drive?
 
 Wind picks follow the dates and filters above the map. With a current camp selected, the cards also show fee status. The preview shows its own dates and search limits. The map's nearby center, radius, text, stay type and pin filters are separate from the drive comparison. A site outside the map search can still qualify for the drive.

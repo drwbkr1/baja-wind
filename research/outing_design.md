@@ -1,0 +1,15 @@
+# Does a drive still help if our two hours have to start at noon?
+
+December 30, 2026 UTC. This is a new exploratory comparison on previously studied weeks. Write the plan before counting fixed starts. The [earlier study](two_hours.md) scored a day whenever **any** two-hour period worked. A camper arranging an outing may have no choice about the start. Compare two ways to choose a destination for that camper. Keep both choices fixed when verifying them.
+
+## Reuse the development sample
+
+Use the [two-hour design](two_hours_design.md), its frozen inputs, calendar, local clocks, October fits and eligibility. Rebuild those forecasts and reproduce the old trip choices. Preserve four pairs, both directions and five local dates Tuesday through Saturday for each Monday issue. Use November 30 and December 7 as the main two issues and show November 9, 16 and 23 separately as the earlier group. Historical downloads cannot establish availability in time. No new fitting, downloads, winter observations or personal records. Freeze both sets of calls before joining later reports.
+
+## Choice and scoring
+
+Assume setup by noon local on the first date away. **Primary comparison** uses a noon start every day at either camp. Compare the existing flexible choice to one requiring the desired two hours at the same start every day. A day counts if that window scores at least 0.5 in the [original models](two_hours.py), including the binary IFS screen of at most 9 mph for both speeds. The flexible choice uses the maximum over all available starts. Move for at least one extra predicted date out of five. Evaluate both decisions on the **same fixed window**. The question is whether using the outing time in the decision adds usable days relative to ignoring it.
+
+Keep every method in the original drive comparison with the original full donors. Include always stay, always move, raw speed, historical frequencies, speed correction, speed and clock, direction, terrain and open water, and the reversed bearings check. Compare the gains of the terrain and direction choices using the same start. As timing sensitivities try the other six whole hours from 9 AM to 3 PM. A start before noon is unavailable at the destination on the first day. Staying keeps every date. No search for an optimal time.
+
+Success requires all twelve ten-minute reports at or below 9 mph. An excess settles a failure despite other gaps. Without an excess, missing readings leave the date unresolved. Count calls, confirmed extra days, definite losses, ties, uncertain gains and missed opportunities. Report calls added and removed, and the net change in successful days across all starts, counting zero change for identical decisions. Combine signed weights on the same station, date and start **before** bounding an unknown outcome. The same report cannot help one choice and hurt an identical choice. Report both regions and individual issues at noon, with the seven starts pooled by period in separate rows. Count repeated trips as decisions, never independent evidence. Keep forecast probabilities, gust-based camper scores, distance and actual travel outside the verification claim.

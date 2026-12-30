@@ -2716,3 +2716,27 @@ assert first_near + other_near + none_near == int(row["starts"])
 With all fees, the first pick was nearby 76 times. Another 94 searches had a nearby second or third card. In 342 searches all three were farther away. Those 342 searches still had a local camp to show once the radius was applied. The current camp itself could win.
 
 Change `scope` to `"beach"`. Compare `none_near` with `int(row["empty"])`. How many times did the radius reveal a free beach that had missed the top three? The [comparison](pick_distance.md) explains why a new first card can still leave you better off staying.
+
+## 103. What if we have to start at noon?
+
+Suppose you need two hours outside at noon every day. One rule chooses a camp for any two calm hours. Another chooses for noon. To compare them fairly, count successful **noon** outings for both choices. Run this from the repository root.
+
+```python
+import csv
+
+with open("research/summary/outing.csv", encoding="utf8") as file:
+    rows = list(csv.DictReader(file))
+
+method = "raw"
+for row in rows:
+    if row["issue"] != "all" or row["sector"] != "all":
+        continue
+    if row["method"] == method and row["start"] == "12":
+        gain = int(row["change_low"])
+        assert gain == int(row["change_high"])
+        print(row["period"], row["starts"], gain, gain / int(row["starts"]))
+```
+
+The raw forecast gains 2 outings across 16 decisions in the main period and loses 8 across 24 earlier ones. Dividing by all decisions gives the average change for a camper facing the choice, including days when both rules picked the same place.
+
+Try `"direction"`, `"geography"` and `"local_rate"`. Which method had the largest noon gain in both periods? The [study](outing.md) explains how a choice that never changes with the weather can win. The assertion works at noon because all those reports were present. At other starts, print both bounds before drawing a conclusion.

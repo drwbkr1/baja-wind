@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="870" height="465" viewBox="0 0 870 465" font-family="Arial,sans-serif" role="img" aria-labelledby="heading detail">
+<title id="heading">Did changing the drive for a noon outing help?</title>
+<desc id="detail">Change in usable noon outings per decision. Positive values favor choosing the destination for noon. Raw forecasts helped in the main weeks and hurt in the earlier weeks. The local October frequency favored the same three drives every week.</desc>
+<rect width="870" height="465" fill="#f6f8f5" rx="12"/>
+<text x="24" y="37" text-anchor="start" font-size="25" fill="#143f38" font-weight="bold">Did changing the drive for a noon outing help?</text>
+<text x="24" y="64" text-anchor="start" font-size="17" fill="#143f38" font-weight="normal">Extra noon outings per decision when choosing for noon instead of any two hours</text>
+<text x="24" y="108" text-anchor="start" font-size="16" fill="#143f38" font-weight="bold">Forecast method</text>
+<text x="24" y="149" text-anchor="start" font-size="16" fill="#143f38" font-weight="normal">Raw forecast</text>
+<text x="24" y="187" text-anchor="start" font-size="16" fill="#143f38" font-weight="normal">Speed and time</text>
+<text x="24" y="225" text-anchor="start" font-size="16" fill="#143f38" font-weight="normal">Add direction</text>
+<text x="24" y="263" text-anchor="start" font-size="16" fill="#143f38" font-weight="normal">Add terrain and water</text>
+<text x="24" y="301" text-anchor="start" font-size="16" fill="#143f38" font-weight="normal">Reverse the bearings</text>
+<text x="24" y="339" text-anchor="start" font-size="16" fill="#143f38" font-weight="normal">Local speed correction</text>
+<text x="24" y="377" text-anchor="start" font-size="16" fill="#143f38" font-weight="normal">Local October frequency</text>
+<text x="367" y="108" text-anchor="middle" font-size="16" fill="#143f38" font-weight="bold">Main · 16 decisions</text>
+<path d="M367 120v271" stroke="#98aaa5" stroke-width="1.5"/>
+<rect x="367" y="134" width="16.8" height="18" fill="#10675c"/>
+<text x="390.8" y="148" text-anchor="start" font-size="15" fill="#10675c" font-weight="bold">+0.125</text>
+<circle cx="367" cy="181" r="3" fill="#45605b"/>
+<text x="374.0" y="186" text-anchor="start" font-size="15" fill="#10675c" font-weight="bold">0</text>
+<rect x="341.9" y="210" width="25.1" height="18" fill="#99491f"/>
+<text x="334.9" y="224" text-anchor="end" font-size="15" fill="#99491f" font-weight="bold">−0.188</text>
+<rect x="367" y="248" width="8.4" height="18" fill="#10675c"/>
+<text x="382.4" y="262" text-anchor="start" font-size="15" fill="#10675c" font-weight="bold">+0.062</text>
+<rect x="316.8" y="286" width="50.2" height="18" fill="#99491f"/>
+<text x="309.8" y="300" text-anchor="end" font-size="15" fill="#99491f" font-weight="bold">−0.375</text>
+<rect x="367" y="324" width="16.8" height="18" fill="#10675c"/>
+<text x="390.8" y="338" text-anchor="start" font-size="15" fill="#10675c" font-weight="bold">+0.125</text>
+<rect x="367" y="362" width="58.6" height="18" fill="#10675c"/>
+<text x="432.6" y="376" text-anchor="start" font-size="15" fill="#10675c" font-weight="bold">+0.438</text>
+<text x="674" y="108" text-anchor="middle" font-size="16" fill="#143f38" font-weight="bold">Earlier · 24 decisions</text>
+<path d="M674 120v271" stroke="#98aaa5" stroke-width="1.5"/>
+<rect x="629.3" y="134" width="44.7" height="18" fill="#99491f"/>
+<text x="622.3" y="148" text-anchor="end" font-size="15" fill="#99491f" font-weight="bold">−0.333</text>
+<rect x="584.7" y="172" width="89.3" height="18" fill="#99491f"/>
+<text x="577.7" y="186" text-anchor="end" font-size="15" fill="#99491f" font-weight="bold">−0.667</text>
+<rect x="629.3" y="210" width="44.7" height="18" fill="#99491f"/>
+<text x="622.3" y="224" text-anchor="end" font-size="15" fill="#99491f" font-weight="bold">−0.333</text>
+<rect x="674" y="248" width="27.9" height="18" fill="#10675c"/>
+<text x="708.9" y="262" text-anchor="start" font-size="15" fill="#10675c" font-weight="bold">+0.208</text>
+<rect x="629.3" y="286" width="44.7" height="18" fill="#99491f"/>
+<text x="622.3" y="300" text-anchor="end" font-size="15" fill="#99491f" font-weight="bold">−0.333</text>
+<rect x="674" y="324" width="44.7" height="18" fill="#10675c"/>
+<text x="725.7" y="338" text-anchor="start" font-size="15" fill="#10675c" font-weight="bold">+0.333</text>
+<rect x="674" y="362" width="117.2" height="18" fill="#10675c"/>
+<text x="798.2" y="376" text-anchor="start" font-size="15" fill="#10675c" font-weight="bold">+0.875</text>
+<text x="24" y="419" text-anchor="start" font-size="15" fill="#143f38" font-weight="normal">Both rules are scored on the same noon to 2 PM station readings. Setup is at noon on the first day.</text>
+<text x="24" y="444" text-anchor="start" font-size="14" fill="#143f38" font-weight="normal">Main issues · Nov 30 and Dec 7, 2026     Earlier issues · Nov 9, 16 and 23     Repeated station pairs</text>
+</svg>
