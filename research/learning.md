@@ -1960,3 +1960,32 @@ for row in rows:
 The `area` row shows one affected move out of 25. Its outcome is `watch`, meaning no comparison remained. The other 487 searches never proposed moving. Which denominator would you choose to answer a driver who already has a move in mind?
 
 Change `"beach"` to `"beach_all"` for beaches at any price. In the `either` row, seven of ten affected moves had replacements and three became stays. Compare `affected` with `drives`. How could ten selections involve only four drives? The [replay](parking.md) used overlapping dates. Summing rows across scenarios would count some of the same decisions repeatedly.
+
+## 74. Which limit did the drive exceed?
+
+A beach is 85 km away in a straight line. You expect to drive 130 km, and the forecast gain justifies up to 160 km. Would you see this camp in a 100 km search? Would the road distance alone rule it out?
+
+The atlas uses a circle to search and the expected wind gain to check a drive. In this example the beach is inside the circle. The drive is longer than the search radius and still passes the wind cutoff.
+
+Run this code from the repository root. The [public table](summary/reach.csv) separates opposite coasts from the other trips, so you can add those two groups within a single test.
+
+```python
+import csv
+
+with open("research/summary/reach.csv", encoding="utf-8") as f:
+    rows = list(csv.DictReader(f))
+
+selected = [r for r in rows if r["scope"] == "beach"
+            and r["endpoint_km"] == "1" and r["mode"] == "local"]
+
+def total(column):
+    return sum(int(r[column]) for r in selected)
+
+longer = total("over_radius") + total("over_both")
+too_far = total("over_cutoff") + total("over_both")
+unknown = total("endpoint") + total("disconnected")
+assert total("moves") == total("road_pass") + too_far + unknown
+print(total("moves"), longer, too_far, unknown)
+```
+
+Expect `25 21 2 1`. The two drives that failed the wind cutoff are already in the 21 longer selections. How many longer selections still passed? Switch the scope to `"beach_all"`. Now one selection fails the wind cutoff while still within 100 km. Why would adding up every row in the file count the same weather many times? See the [road study](reach.md).

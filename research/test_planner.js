@@ -24,6 +24,32 @@ test('opposite-coast checks separate surfaces, endpoints and missing connections
   }
 });
 
+test('national road checks cover same coast and inland drives separately from crossings',()=>{
+  const home={id:'a',coast:'Pacific'},a={id:'b',coast:'Pacific',km:65,gain:21};
+  const layers={crossings:{'a|b':[81,90,79,88]},otherRoads:{'a|b':[98,130,94,127]}};
+  const test=(b=a,m=layers)=>P.roadTest(m,home,b);
+  assert.equal(test().primary,'surface');
+  assert.equal(test({...a,coast:'Inland'}).primary,'surface');
+  assert.equal(test({...a,coast:'Gulf'}).primary,'within');
+  assert.equal(test({...a,coast:'Inland'},{crossings:layers.crossings}),null);
+  assert.equal(test({...a,coast:'Gulf'},{otherRoads:layers.otherRoads}),null);
+  assert.equal(test({...a,coast:'unknown'}),null);
+  assert.equal(test({...a,id:'a'}),null);
+  assert.equal(P.roadTest(layers,a,{...a,id:home.id}),null);
+  assert.equal(test(a,{otherRoads:{'a|b':[80,60,75,55]}}),null);
+});
+
+test('compare paid and free distance order only when both pin allowances agree',()=>{
+  const first={values:[80,110,78,109]},next={values:[90,101,88,99]};
+  assert.equal(P.roadReversal(first,next),'shorter');
+  assert.equal(P.roadReversal(next,first),'longer');
+  for(const values of [[90,101,77,99],[90,101,78,99],[90,101,88,'disconnected'],
+      [90,110,88,99],[90,115,88,113],['endpoint','endpoint',80,90]])
+    assert.equal(P.roadReversal(first,{values}),null);
+  assert.equal(P.roadReversal(null,next),null);
+  assert.equal(P.roadReversal(first,null),null);
+});
+
 test('detour cautions use the unrounded wind gain, backtracking and directed pair',()=>{
   const a={id:'b',km:31,gain:20,backtrack:false};
   const lookup={'a|b':[100,101],'b|a':[100,100]};

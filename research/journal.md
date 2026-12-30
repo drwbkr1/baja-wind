@@ -64,6 +64,16 @@
 
 35. For the [parking replay](parking.md), verify both approaches and actual one-way distances for the free and paid options in the same five-day comparison. Seek dated permission and a vehicle entrance before moving a pin. Check whether the apparent fallback survives other weather episodes and realistic arrival times.
 
+36. Verify the drive from the starting beach to the paid park against measured entrance-to-entrance kilometres. The operator describes two approaches. Check the last stretch to the dispersed free area separately. In the [road replay](reach.md), unpaved road assumptions reversed the order. One same-coast selection also failed its wind cutoff while within the chosen radius. Check that drive before evaluating a road distance filter.
+
+## 2026-12-30 UTC · Stage 74 · How far is a nearby beach?
+
+Extended the national road comparison to 194 more directed pairs. The second implementation reproduced all four scenarios for each, plus all 696 existing cross-peninsula cases. The two files fail independently. Updated one park's approach notes after checking its published directions and coordinates. Neither entrance conditions nor one-way distances have been measured.
+
+Of 25 free beach moves in the [five-day replay](reach.md), the stricter test put 21 beyond the 100 km direct search radius. Two of the 21 failed the Daytime cutoff. One more move had no matched road endpoint. The [Python exercise](learning.md#74-which-limit-did-the-drive-exceed) separates those outcomes.
+
+Added distance context in the [road table](operations.md#compare-road-surfaces) and a note when surface assumptions reverse the distance order of a free beach and its paid backup. Kept the table open across setup edits. Forecast scores, rankings, travel inputs, approval of a move and the saved plan remain independent of map estimates.
+
 ## 2026-12-30 UTC · Stage 73 · Check parking before moving
 
 Reviewed nine shoreline flags. Seven records gained updated source checks or notes. Four gained alerts, including three eligible area pins and one short stop. The evidence still leaves multiple possible parking locations. Kept coordinates, review status, fees and forecast points unchanged. Five more camps gained links to photo reports or galleries. The atlas now has 54 external links, seven licensed ground photos and 62 offline satellite views.

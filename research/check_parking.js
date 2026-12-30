@@ -47,14 +47,46 @@ async function check(browser,width){
     }
   },screened);
   assert(trial);
+  const partial=await p.evaluate(()=>{
+    for(const s of sites.filter(Planner.eligible)){
+      const plan=Planner.evaluate(sites,outlook,{origin:s.id,days:5,scope:'beach'});
+      if(plan.kind!=='move')continue;
+      const a=plan.alternatives[0],min=Planner.minimumRoad(a);
+      const km=Planner.roadTest(layers,plan.home,a)?.values.find(v=>Number.isInteger(v)&&v<min);
+      if(km!==undefined)return {origin:s.id,min,km};
+    }
+  });
+  assert(partial);
   const tap=sel=>touch?p.tap(sel):p.click(sel);
   const saved=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('baja.wind.plans.v1')));
   const fit=async()=>assert.deepEqual(await p.locator('html,#tripDialog,#tripContent,#roadBox,#paidBackup,.camp-media')
     .evaluateAll(els=>els.filter(e=>e.scrollWidth>e.clientWidth+1).map(e=>e.id||e.className)),[]);
+  const inspectRoads=async destination=>{
+    const values=await p.evaluate(k=>layers.otherRoads[k],trial.origin+'|'+destination);
+    assert(values.every(Number.isInteger)&&values[1]>100);
+    assert.equal(await p.inputValue('#roadKm'),'');
+    const panel=p.locator('.surface-test');
+    assert.ok((await panel.locator('summary').innerText()).includes(values[1]+' km'));
+    await tap('.surface-test>summary');
+    assert.match(await panel.innerText(),/straight-line distance/);
+    assert.deepEqual(await panel.locator('td b').allTextContents(),values.map(v=>v+' km'));
+    assert.deepEqual(await panel.locator('td span').allTextContents(),Array(4).fill('Fits'));
+    await fit();
+    return values;
+  };
   await p.selectOption('#home',trial.origin);
   await tap('#tripButton');
   await tap('#tripOptions summary');
   await p.selectOption('#planScope','beach');
+  await p.selectOption('#origin',partial.origin);
+  await tap('.surface-test summary');
+  assert.match(await p.innerText('.surface-test'),/below the direct distance/);
+  await p.fill('#roadKm',String(partial.km));
+  assert.equal(await p.getAttribute('#roadKm','aria-invalid'),'true');
+  assert.ok((await p.innerText('#roadError')).includes('at least '+partial.min));
+  assert.equal(await p.locator('#savePlan').count(),0);
+  await p.selectOption('#origin',trial.origin);
+  assert.equal(await p.inputValue('#roadKm'),'');
   await tap('#savePlan');
   const issued=(await saved())[0].plan;
   assert.equal(issued.target,trial.first);
@@ -68,20 +100,28 @@ async function check(browser,width){
   await tap('#replan');
   await p.selectOption('#origin',trial.origin);
   assert.equal(await p.inputValue('#planScope'),'beach');
+  const freeMap=await inspectRoads(trial.first);
+  await p.selectOption('#settledBy','11');
+  assert.equal(await p.locator('.surface-test[open]').count(),1);
   assert.ok(await p.isVisible('#roadBox .access-check'));
   await tap('#roadBox .access-check summary');
   await tap('.parking-view>summary');
   await p.locator('.parking-view img').first().evaluate(img=>img.decode());
   await fit();
   await p.fill('#roadKm',String(trial.limit));
+  assert.equal(await p.locator('.surface-test').count(),0);
   await p.selectOption('#settledBy','12');
   assert.equal(await p.locator('#paidBackup').count(),0);
   await tap('#skipDrive');
   assert.match(await p.innerText('#tripChoice h3'),/Stay/);
   assert.match(await p.innerText('#paidBackup'),/paid beach/);
+  assert.equal(await p.locator('.road-order').count(),0);
   await fit();
   await tap('#paidBackup');
   assert.equal(await p.inputValue('#planScope'),'beach_all');
+  assert.equal(await p.locator('.surface-test[open]').count(),0);
+  const paidMap=await inspectRoads(trial.paid);
+  assert(paidMap[0]>freeMap[0]&&paidMap[1]<freeMap[1]);
   assert.equal(await p.inputValue('#settledBy'),'');
   assert.equal(await p.inputValue('#roadKm'),'');
   assert.equal(await p.isChecked('#skipDrive'),false);
@@ -107,7 +147,7 @@ async function check(browser,width){
   assert.equal(paid.options.arrival.hour,10);
   assert.equal(paid.options.road.km,trial.paidLimit);
   assert.deepEqual(paid.dates,issued.dates);
-  assert(!JSON.stringify(plans).includes('base64'));
+  assert(!/base64|otherRoads|INEGI|road-order/.test(JSON.stringify(plans)));
   await p.reload();
   assert.equal(await p.getAttribute('#trip','data-state'),'held');
   assert.deepEqual((await saved())[0].plan,paid);
@@ -117,6 +157,14 @@ async function check(browser,width){
   await tap('#tripOptions summary');
   await p.selectOption('#planScope','free');
   await tap('#skipDrive');
+  const flip=await p.innerText('#paidBackup .road-order');
+  assert(flip.includes('shorter')&&flip.includes(paidMap[1]+' vs '+freeMap[1]+' km'));
+  await fit();
+  await p.evaluate(()=>{delete layers.otherRoads});
+  await tap('#skipDrive');
+  assert.equal(await p.locator('.surface-test').count(),0);
+  await tap('#skipDrive');
+  assert.equal(await p.locator('.road-order').count(),0);
   await tap('#paidBackup');
   assert.equal(await p.inputValue('#planScope'),'all');
   await p.evaluate(()=>{forecast=null;refreshScores()});

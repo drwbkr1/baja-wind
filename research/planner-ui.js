@@ -11,9 +11,9 @@ const tripPlanner=(()=>{
   const samePins=(home,a)=>[home,a].every(s=>byId(s.id)&&Planner.pin(byId(s.id))===s.pin&&byId(s.id).coast===s.coast);
   const risk=(p,a=p.alternatives[0])=>samePins(p.home,a)&&Planner.detourRisk(layers.detours,p.home.id,a,p.home.coast);
   const riskLabel={over:'Detour risk',split:'Map checks disagree',crossing:'Check the crossing'};
-  const crossing=(p,a=p.alternatives[0])=>samePins(p.home,a)&&Planner.crossingTest(layers.crossings,p.home,a);
-  function crossingLabel(p,a){
-    const test=crossing(p,a);
+  const roadTest=(p,a=p.alternatives[0])=>samePins(p.home,a)&&Planner.roadTest(layers,p.home,a);
+  function mapLabel(p,a){
+    const test=roadTest(p,a);
     if(!test)return '';
     if(test.primary==='over'||test.wider==='over')return 'Detour risk';
     if(test.primary==='surface'||test.wider==='surface')return 'Road surface matters';
@@ -190,7 +190,7 @@ const tripPlanner=(()=>{
       p.kind==='watch'?(empty[options.scope]||'No comparable camp nearby'):p.kind==='stay'?
         (p.home.daytime>=80?'Stay here · strong daytime average':'Stay here · too little gain'):'Comparison unavailable';
     const scope=scopes[options.scope].toLowerCase();
-    const caution=p.kind==='move'&&(crossingLabel(p)||riskLabel[risk(p)]);
+    const caution=p.kind==='move'&&(mapLabel(p)||riskLabel[risk(p)]);
     const target=p.kind==='move'&&byId(p.target);
     const shared=sharedDrive(p);
     const rank=shared?picks.findIndex(s=>s!==target&&outlook.bySite[s.id]?.cell===shared.cell)+1:0;
@@ -263,7 +263,7 @@ const tripPlanner=(()=>{
     const labels={worse:'Review now',due:'Review due',access:'Check access',paused:'Check paused'};
     const cutoff=Planner.setupCutoff(p);
     const caution=assessment.state==='held'&&!savedTrip.closed&&p.kind==='move'&&!p.options.road&&
-      (crossingLabel(p)||riskLabel[risk(p)]);
+      (mapLabel(p)||riskLabel[risk(p)]);
     const headline=savedTrip.closed?'Saved destination · '+target.name:cutoff?'Saved wind pick · '+target.name:p.kind==='move'?moveTitle(p,target.name):
       p.alternatives.length?'Stay at '+target.name:'Watching '+target.name;
     const changed=[p.home,p.alternatives[0]].find(s=>s&&s.id===assessment.changedId);
@@ -376,14 +376,18 @@ const tripPlanner=(()=>{
     return (across(p.home,a)?'Opposite coast · ':'')+Math.round(a.km)+' km direct · '+
       (limit===null||limit<Planner.minimumRoad(a)?'No room for a detour':'Daytime cutoff '+limit+' km by road');
   }
-  function crossingNote(test,flag,saved){
+  function surfaceNote(test,flag,saved,radius,direct){
     const {values,limit,primary,wider}=test;
+    const beyond=Number.isInteger(values[1])&&values[1]>radius;
+    const short=values.some(n=>Number.isInteger(n)&&n<Math.round(direct));
     const heading=primary!==wider?'The result depends on where the drive starts and ends.':
       primary==='over'?'Even the broader road check exceeds the cutoff.':
       primary==='surface'?'Limiting unpaved roads puts the drive over the cutoff.':
       primary==='missing'?'Check the entrances before comparing road km.':
       primary==='partial'?'The stricter surface check has no distance.':
-      flag?'Check the crossing before you leave.':'Compare road surfaces';
+      flag==='crossing'?(beyond?'Check the crossing · '+values[1]+' km in the stricter road test':'Check the crossing before you leave.'):
+      flag?'Check the road distance before you leave.':
+      beyond?'Road test · '+values[1]+' km with fewer unpaved roads':'Compare road surfaces';
     const status=n=>n==='endpoint'?'No pin match':n==='disconnected'?'No link':
       '<b>'+n+' km</b><span class="'+(n>limit?'exceeds':'')+'">'+(n>limit?'Over':'Fits')+'</span>';
     const row=(label,i)=>'<tr><th scope="row">'+label+'</th><td>'+status(values[i])+'</td><td>'+status(values[i+1])+'</td></tr>';
@@ -392,11 +396,14 @@ const tripPlanner=(()=>{
       split:'Only a test allowing paths and ignoring one-way signs fits the cutoff.'};
     return '<details class="detour-note surface-test'+(!flag&&primary==='within'?' neutral':'')+'">'+
       '<summary>'+heading+'</summary>'+
+      (beyond?'<p>The '+radius+' km search uses straight-line distance. The table tests the wind gain against a longer drive.</p>':'')+
       '<p>'+(saved?'Original':'Current')+' Daytime cutoff · <b>'+limit+' km one way</b></p>'+
       '<table aria-label="National road map compared with Daytime cutoff"><thead><tr><th scope="col">Pin radius</th>'+
       '<th scope="col">Unpaved allowed</th><th scope="col">Near camps only</th></tr></thead><tbody>'+
       row('1 km',0)+row('3 km',2)+'</tbody></table>'+
-      '<p>The last column allows unpaved rural roads only within 15 km of either camp. Each test can skip the approach inside the pin radius.</p>'+
+      '<p>The last column limits unpaved rural roads to within 15 km of either camp. The top right test also uses the tighter pin radius.</p>'+
+      (short?'<p>Some values fall below the direct distance because the test can skip the approach at both ends. Check the full drive.</p>':
+        '<p>Each test can skip the approach inside the pin radius.</p>')+
       (values.some(n=>typeof n==='string')?'<p>No pin match means a nearby road point is missing. No link means the map could not connect the two ends.</p>':'')+
       '<p>Check actual entrances, access and one-way km. The tests omit turn restrictions and cannot confirm a route.</p>'+
       '<small>Distances rounded down. Baja Wind calculations. Fuente: INEGI, Red Nacional de Caminos 2026.</small>'+
@@ -405,8 +412,8 @@ const tripPlanner=(()=>{
   function detourNote(p,saved=false){
     if(p.options.road)return '';
     const flag=risk(p);
-    const test=crossing(p);
-    if(test)return crossingNote(test,flag,saved);
+    const test=roadTest(p);
+    if(test)return surfaceNote(test,flag,saved,p.options.radius,p.alternatives[0].km);
     if(!flag)return '';
     const cutoff=(saved?'the original ':'the ')+Planner.roadLimit(p.alternatives[0])+' km cutoff';
     if(flag==='crossing'){
@@ -1076,7 +1083,7 @@ const tripPlanner=(()=>{
       result.outcome==='distance'?(km-result.limit)+' km over cutoff':
       result.outcome==='hours'?'Too few hours after setup':
       result.outcome==='conditional'?'Set up by '+clock(result.latest):
-      !km?riskLabel[risk(initial,a)]||crossingLabel(initial,a)||'Check road distance':hour?'Meets tests':'Meets tests even at 5 PM';
+      !km?riskLabel[risk(initial,a)]||mapLabel(initial,a)||'Check road distance':hour?'Meets tests':'Meets tests even at 5 PM';
     return {km,hour,result,status,invalid};
   }
   function focusChoice(){
@@ -1105,11 +1112,15 @@ const tripPlanner=(()=>{
     const declined=new Set([...drafts].filter(([,d])=>d.blocked&&d.date===leaveDay(p)).map(([id])=>id));
     const backup=Planner.paidBackup(sites,outlook,p,declined);
     if(!backup)return;
-    const a=backup.lead,{result,status}=driveDraftSummary(p,a);
+    const a=backup.lead,{result,status,km}=driveDraftSummary(p,a);
     if(!result||!['conditional','enough'].includes(result.outcome))return;
     const shared=a.cell===p.alternatives[0].cell;
+    const original=roadTest(p),paid=roadTest(p,a);
+    const change=!km&&!p.options.road.km&&Planner.roadReversal(original,paid);
     el.innerHTML='<button type="button" id="paidBackup"><strong>Compare a paid beach</strong>'+
       '<span>'+esc(a.name)+' · '+Math.round(a.km)+' km direct</span>'+
+      (change?'<small class="road-order">The stricter road test makes this drive look '+change+
+        ' ('+paid.values[1]+' vs '+original.values[1]+' km). Allowing more unpaved roads reverses the order.</small>':'')+
       '<small>'+esc(a.evidence.fee_detail)+' '+esc(status)+'.'+
       (shared?' Same forecast as the ruled-out camp.':'')+'</small>'+
       (a.evidence.access_alert?'<span class="area-warning">'+esc(a.evidence.access_alert)+'</span>':'')+'</button>';
@@ -1215,6 +1226,7 @@ const tripPlanner=(()=>{
     const keepHoursOpen=!!route&&$('verdict').querySelector('.day-chart')?.open;
     const keepTestOpen=$('verdict').querySelector('.wind-test')?.open;
     const keepDrivesOpen=!!route&&$('driveList')?.open;
+    const keepRoadsOpen=!!route&&$('roadNote')?.querySelector('.detour-note')?.open;
     const coast=byId($('origin').value)?.coast;
     const filter=coast==='Inland'?'Inland camps only':coast?coast+' coast only':'Same coast only';
     $('coastLabel').textContent=filter;
@@ -1277,6 +1289,8 @@ const tripPlanner=(()=>{
         Number(value)>limit?(Number(value)-limit)+' km over the '+limit+' km cutoff.':
         'Distance passes · Daytime cutoff '+limit+' km. '+marginText(limit,Number(value));
       $('roadNote').innerHTML=esc(note)+(!error&&!blocked&&!value?detourNote(initial):'');
+      const roads=$('roadNote').querySelector('.detour-note');
+      if(same&&keepRoadsOpen&&roads)roads.open=true;
       if(error){
         backupChoice(initial);
         $('tripChoice').innerHTML=choice(initial,true);

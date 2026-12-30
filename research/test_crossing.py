@@ -45,6 +45,33 @@ class CrossingTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 c.validate(broken,self.rows)
 
+    def test_non_crossing_measurements_are_independent(self):
+        keys = {("a","c"),("c","a"),("b","c"),("c","b")}
+        self.assertEqual(set(c.pairs(self.rows,other=True)),keys)
+        data = dict(self.data,version=c.OTHER_VERSION,
+                    links={a+"|"+b:[225000,230000,223000,229000] for a,b in keys})
+        c.validate(data,self.rows,other=True)
+        with self.assertRaises(ValueError):
+            c.validate(data,self.rows)
+        with TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            for filename,body in [(c.FILE,self.data),(c.OTHER_FILE,data)]:
+                (folder/filename).write_bytes(encode(dict(data=body,sha256=sha256(encode(body)).hexdigest())))
+            layers = {}
+            c.attach(layers,folder,self.rows)
+            self.assertEqual(layers["otherRoads"]["b|c"],[225,230,223,229])
+            self.assertEqual(len(layers["crossings"]),2)
+            (folder/c.FILE).write_bytes(b"{}")
+            layers = {}
+            c.attach(layers,folder,self.rows)
+            self.assertEqual(set(layers),{"otherRoads"})
+            self.rows[2]["lon"]+=.0001
+            layers = {}
+            c.attach(layers,folder,self.rows)
+            self.assertFalse(layers)
+        self.rows[2]["coast"] = "Gulf"
+        self.assertEqual(set(c.pairs(self.rows,other=True)),{("b","c"),("c","b")})
+
     def test_checksum_pin_or_edition_change_hides_just_this_layer(self):
         with TemporaryDirectory() as tmp:
             folder = Path(tmp)

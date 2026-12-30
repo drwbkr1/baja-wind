@@ -367,15 +367,26 @@ Choose **Rule out this drive** to stay even if the distance is unknown. Neither 
 
 ### Compare road surfaces
 
-For a proposed Gulf–Pacific drive, leave **One-way road km** blank and expand the road note. **Road surface matters** means the predicted gain can cover the broader road distance but would fall short when unpaved rural roads are restricted. **Check the approaches** means a distance is missing in the tighter endpoint test.
+For any proposed drive, leave **One-way road km** blank and expand the road note. The search radius uses direct distance. The drive can be longer by road and still pass the wind cutoff. **Road surface matters** means the predicted gain can cover the broader road distance but would fall short when unpaved rural roads are restricted. **Check the approaches** means a distance is missing in the tighter endpoint test.
 
 The table compares whole kilometres against the Daytime cutoff. **Unpaved allowed** includes unpaved rural roads. **Near camps only** allows those links only when the whole link falls within 15 km of either camp. Both tests allow some streets with unknown surface. The 1 km and 3 km rows show what happens when each endpoint can be anywhere on a qualifying road vertex within that radius of the pin. This can omit part of the drive. **Fits** and **Over** refer only to the distance test. The result may depend on rounding.
 
 **No pin match** means at least one endpoint lacks a road vertex. **No link** means both ends have candidates but the map found no connection between them. A verified entrance, actual road conditions and setup time still matter. Check those independently before deciding. The comparison omits turn restrictions. It provides no navigation or evidence of access.
 
-Entering your own road distance or ruling out the drive hides the preview. The atlas never uses a map result to fill an estimate, select a different camp or change a saved trip. A saved move with no distance can show the current map against its original cutoff when the pins still match. The map results stay out of saved plans.
+The stricter test uses the 1 km row and the last column. Where the test omits both approaches its length can fall below the direct distance. Check the full distance separately. If the order of a free drive and its paid backup reverses with road surface at both pin radii, the offer shows their stricter test values. This note requires both drives to have known map results and no entered distance.
 
-**Offline build.** With the pinned [INEGI road package](rnc.md#sources-and-checks) and the private roster, run `python research/crossing_layer.py`, then `python research/crossing_layer.py --verify` and `python research/sites.py`. Rebuild the optional layer after changes to eligible pins or coasts. The builder checks the snapshot, roster, completeness and distance relationships. Missing or inconsistent data leave the earlier OpenStreetMap cautions usable. Read the [replay](crossing.md) or run `node research/check_crossing.js` with the matching local files, Playwright Core and Chromium.
+Changing the setup hour keeps the table open. Entering your own road distance or ruling out the drive hides the preview. The atlas never uses a map result to fill an estimate, select a different camp or change a saved trip. A saved move with no distance can show the current map against its original cutoff when the pins still match. The map results stay out of saved plans.
+
+**Offline build.** With the pinned [INEGI road package](rnc.md#sources-and-checks) and private roster, use the following commands after changes to eligible pins or coasts.
+
+```text
+python research/crossing_layer.py
+python research/crossing_layer.py --verify
+python research/crossing_layer.py --other
+python research/sites.py
+```
+
+The first two commands rebuild and check opposite coasts. The third measures all remaining eligible pairs within 300 km and independently verifies them before updating the optional file. Use `--other --verify` to recheck that file alone. The builder checks the snapshot, roster, completeness and distance relationships. A missing or inconsistent file leaves the other pairs and earlier OpenStreetMap cautions usable. Read the [original crossing replay](crossing.md) and [beach comparison](reach.md). With matching local records, Playwright Core and Chromium run `node research/check_crossing.js` and `node research/check_parking.js`.
 
 ### Compare another drive
 

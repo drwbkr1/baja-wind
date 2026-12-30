@@ -179,8 +179,14 @@ const Planner = (W => {
   }
   // One-way map scenarios only. Never supply them as travel input or save them in a plan.
   function crossingTest(links,home,alt){
-    if(!home||!alt||[home.coast,alt.coast].sort().join('/')!=='Gulf/Pacific'||
+    return roadTest({crossings:links},home,alt);
+  }
+  function roadTest(layers,home,alt){
+    if(!home||!alt||!home.id||!alt.id||home.id===alt.id||
+       ![home,alt].every(s=>['Pacific','Gulf','Inland'].includes(s.coast))||
        !Number.isFinite(alt.gain)||!Number.isFinite(alt.km)||alt.km<0)return null;
+    const opposite=[home.coast,alt.coast].sort().join('/')==='Gulf/Pacific';
+    const links=opposite?layers?.crossings:layers?.otherRoads;
     const values=links?.[home.id+'|'+alt.id],limit=roadLimit(alt);
     if(!Array.isArray(values)||values.length!==4||limit===null)return null;
     const valid=n=>Number.isSafeInteger(n)&&n>=0&&n<=3000;
@@ -196,6 +202,17 @@ const Planner = (W => {
       return values[i+1]>limit?'surface':'within';
     }
     return {limit,values,primary:outcome(0),wider:outcome(2)};
+  }
+  // Compare like-for-like scenarios only. Both endpoint allowances must agree
+  // about the reversal before flagging it in a fee comparison.
+  function roadReversal(first,second){
+    if(!first||!second)return null;
+    const signs=first.values.map((n,i)=>{
+      const m=second.values[i];
+      return Number.isInteger(n)&&Number.isInteger(m)?Math.sign(m-n):0;
+    });
+    if(!signs[0]||signs[0]!==signs[2]||signs[1]!==signs[3]||signs[0]!==-signs[1])return null;
+    return signs[1]<0?'shorter':'longer';
   }
   function roadMisses(alt,road){
     const misses=road.blocked?['blocked']:[];
@@ -956,6 +973,6 @@ const Planner = (W => {
     return result;
   }
   return {defaults,radii,eligible,evaluate,widen,paidBackup,issue,assess,checkGap,checkMove,destination,valid,validEntry,pin,distance,nearby,searchPoints,boundary,travel,timing,repeatDrive,
-    departure,remaining,hourBalance,setupCutoff,readableTest,roadLimit,minimumRoad,detourRisk,crossingTest,driveEstimate,daylight,windReview,savedTrip,driveClosed,canTryDrive};
+    departure,remaining,hourBalance,setupCutoff,readableTest,roadLimit,minimumRoad,detourRisk,crossingTest,roadTest,roadReversal,driveEstimate,daylight,windReview,savedTrip,driveClosed,canTryDrive};
 })(typeof module!=='undefined'?require('./wind.js'):Wind);
 if(typeof module!=='undefined')module.exports=Planner;
