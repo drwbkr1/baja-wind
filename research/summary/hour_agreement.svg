@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 324" width="840" height="324" font-family="Arial,sans-serif" role="img" aria-labelledby="title desc">
+  <title id="title">Requiring agreement leaves fewer outings in the next forecast</title>
+  <desc id="desc">On the same 819 opportunities the latest forecast alone led to 747 passing and 72 failing starts at follow-up. Requiring both forecasts led to 725 passing, 37 failing and 57 withdrawn starts. Each bar includes all 819 opportunities.</desc>
+  <defs><pattern id="stripe" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#e4e9e6"/><path d="M0 6L6 0" stroke="#91a6a0" stroke-width="2"/></pattern></defs>
+  <rect width="840" height="324" rx="12" fill="#f6f8f5"/>
+  <g fill="#153f39">
+    <text x="25" y="36" font-size="24" font-weight="bold">Would the next forecast still offer those two hours?</text>
+    <text x="25" y="64" font-size="16">Both choices start with the same 819 opportunities. The next forecast supplies the check.</text>
+  </g>
+  <g font-size="15" fill="#294b45">
+    <rect x="26" y="87" width="15" height="15" fill="#116c60"/><text x="49" y="100">Both hours still 80+</text>
+    <rect x="255" y="87" width="15" height="15" fill="#aa461d"/><text x="278" y="100">At least one fell below 80</text>
+    <rect x="535" y="87" width="15" height="15" fill="url(#stripe)"/><text x="558" y="100">No start offered</text>
+  </g>
+  <g font-size="16" font-weight="bold">
+    <text x="25" y="153" fill="#173f39">Latest alone</text>
+    <text x="25" y="213" fill="#173f39">Require both</text>
+    <g transform="translate(150 126) scale(.8 1)">
+      <rect width="747" height="42" fill="#116c60"/><rect x="747" width="72" height="42" fill="#aa461d"/>
+      <rect y="60" width="725" height="42" fill="#116c60"/><rect x="725" y="60" width="37" height="42" fill="#aa461d"/>
+      <rect x="762" y="60" width="57" height="42" fill="url(#stripe)"/>
+    </g>
+    <g fill="#fff" text-anchor="middle">
+      <text x="449" y="153">747</text><text x="776" y="153">72</text>
+      <text x="440" y="213">725</text><text x="745" y="213">37</text>
+    </g>
+    <text x="782" y="213" fill="#153f39" text-anchor="middle">57</text>
+  </g>
+  <text x="25" y="268" fill="#153f39" font-size="18" font-weight="bold">The shared start helped 8 times. Withdrawing a start cost 30 passing options.</text>
+  <text x="25" y="299" fill="#385752" font-size="15">December forecast replay. A passing option means two forecast scores at or above 80 in the next run.</text>
+</svg>

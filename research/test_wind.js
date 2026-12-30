@@ -175,6 +175,72 @@ function campSeries() {
   g.speed=Array(216).fill(0);g.gust=Array(216).fill(0);
   return {fc,g};
 }
+function pairedForecasts(date='2026-12-14'){
+  const prev=example(date),latest=example(date);
+  prev.init=date+'T00:00:00Z';
+  prev.fetched=date+'T06:30:00Z';
+  latest.fetched=date+'T20:05:00Z';
+  for(const run of [prev,latest])for(const g of Object.values(run.data)){
+    g.gust.fill(0);g.speed.fill(0);
+  }
+  return [latest,prev];
+}
+test('compare the same daytime hours only, two complete scores and earliest longest tie',()=>{
+  const [a,b]=pairedForecasts();
+  const first=29; // Tomorrow at 9 AM in northern Baja.
+  b.data.north.speed[first+12]=9.01*1.609344;
+  b.data.north.speed[first+15]=13*1.609344;
+  b.data.north.speed[first+18]=11*1.609344;
+  const c=Wind.dayAgreement(atCapture(a),atCapture(b),sites[0],1);
+  assert.deepEqual(c.current,{start:9,end:17});
+  assert.deepEqual(c.shared,{start:10,end:12});
+  assert.equal(Wind.hourLabel(c.rows[0].before),'&lt;80');
+  assert.equal(c.rows[0].utc,Date.parse('2026-12-15T17:00Z'));
+  assert.equal(c.rows.length,8);
+  const d=Wind.dayAgreement(atCapture(a),atCapture(b),sites[1],1);
+  assert.equal(d.rows[0].utc,c.rows[0].utc-HOUR);
+  for(const h of [10,13])a.data.north.speed[first+h-9]=15*1.609344;
+  const next=Wind.dayAgreement(atCapture(a),atCapture(b),sites[0],1);
+  assert.equal(next.shared,null);
+  assert.deepEqual(next.current,{start:14,end:17});
+});
+test('apply current settings to both runs and exclude an hour already underway',()=>{
+  const [a,b]=pairedForecasts();
+  b.data.north.speed.fill(9.01*1.609344);
+  const old=atCapture(b);
+  const actual=t=>Wind.dayAgreement(Wind.build(a,sites,Date.parse(a.init)+t*HOUR,
+    {wind:7,gust:15,daytime:75}),old,sites[0],0);
+  assert.equal(Wind.dayAgreement(atCapture(a),old,sites[0],0).shared,null);
+  assert.deepEqual(actual(8.5).shared,{start:13,end:17});
+  assert.deepEqual(actual(10.5).shared,{start:15,end:17});
+  assert.equal(actual(11),null);
+});
+test('retain the seventh date and local daytime after the spring and fall clock changes',()=>{
+  for(const date of ['2026-12-31','2026-03-07','2026-10-31']){
+    const [a,b]=pairedForecasts(date);
+    for(const offset of [1,7]){
+      const c=Wind.dayAgreement(atCapture(a),atCapture(b),sites[0],offset);
+      assert.deepEqual(c.shared,{start:9,end:17});
+      assert.equal(Wind.local(c.rows[0].utc,'BC').hour,9);
+    }
+  }
+});
+test('suppress agreement across a missing run, clock or grid changes and damaged samples',()=>{
+  const [a,b]=pairedForecasts();
+  const x=atCapture(a),prev=atCapture(b);
+  const check=(y,m=x)=>Wind.dayAgreement(m,y,sites[0],1);
+  assert.equal(check(null),null);
+  for(const change of [m=>m.init-=12*HOUR,m=>m.fetched=x.fetched,m=>m.status='invalid',
+      m=>m.stale=true,m=>m.warning=true,m=>m.bySite.north.cell='other',
+      m=>m.bySite.north.days[2].hours[9].utc+=HOUR,m=>m.bySite.north.days[2].hours[10].speed=null,
+      m=>m.bySite.north.days[2].hours[10].gust=-1,m=>m.bySite.north.days[2].hours[10].direction=null]){
+    const altered=structuredClone(prev);
+    change(altered);assert.equal(check(altered),null);
+  }
+  assert.equal(check(prev,{...x,status:'superseded'}),null);
+  assert.equal(check(prev,{...x,warning:true}),null);
+  assert.equal(check(prev,{...x,stale:true}),null);
+});
 test('current camp keeps the current local hour and does not join evenings to mornings',()=>{
   const {fc,g}=campSeries();
   // In BC these lead hours are today at 1, 2 and 4 PM, then tomorrow at 9 AM.

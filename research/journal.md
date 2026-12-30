@@ -108,6 +108,14 @@
 
 57. Revisit the [timing of calm stretches](steps.md) when the same dates enter hourly coverage. Keep the original estimates, the later issue and any field observations separate. Compare changes near the threshold with changes elsewhere. A new issue changes the forecast as well as the step spacing.
 
+58. Compare the [shared hours](hour_agreement.md) with simultaneous instrument readings on new weather episodes. Keep the original forecast choice, any alternative and the time the camper actually went outside. Test for lost opportunities as well as fewer failed starts. Keep these readings separate from winter evaluation.
+
+## 2026-12-30 UTC · Stage 101 · Two forecasts for the same day
+
+The listed camp forecast now shows earlier and latest daytime scores on demand. Both rows use the same settings and local times. The comparison highlights the longest shared stretch while preserving the current forecast and any saved plan.
+
+The [December comparison](hour_agreement.md) found 22 shifts in start time among 819 choices with follow-up. Eight shifts gained a passing pair of hours in the next forecast. Requiring agreement would also have withdrawn 30 starts that still passed. We retained agreement as context. A separate reading of the original files matched all 25 rows in the two tables. The 9,216 travel scenarios on the current issue were identical before and after the display change. [Python exercise](learning.md#101-can-a-better-percentage-leave-fewer-options).
+
 ## 2026-12-30 UTC · Stage 100 · Between model steps
 
 The hourly chart gave a day-seven estimate the same visual weight as a near-term forecast step. Open circles now mark scheduled steps on dates with coarser coverage. The table and slider identify interpolated hours. The same hour can move into hourly coverage when a new forecast arrives.

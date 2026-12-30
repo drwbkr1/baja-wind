@@ -6,6 +6,8 @@ The offline atlas compares Daytime and General comfort, accounts for driving and
 
 [Plan a stay](research/operations.md#stable-relocation-plans) · [Check a forecast](research/operations.md#checking-a-saved-forecast) · [Explore the evidence](research/feasibility.md) · [Learn with Python](research/learning.md)
 
+**Stage 101 · Would two calm hours survive another forecast?** Open [Compare forecasts](research/operations.md#comparing-daytime-hours) on a camp’s wind chart to see the hours both runs favor. Requiring agreement would have removed 30 starts that still passed at the next update and 27 that fell short. [Replay](research/hour_agreement.md) · [Figure](research/summary/hour_agreement.svg) · [Python exercise](research/learning.md#101-can-a-better-percentage-leave-fewer-options).
+
 **Stage 100 · How precise is a calm afternoon five days away?** Open circles on the chart show model steps. **≈** in the hourly table marks values between them. Changing how the gaps were filled changed three of 512 five-day decisions in the [December replay](research/steps.md). [Example](research/summary/steps.svg) · [Python exercise](research/learning.md#100-how-can-a-curve-change-a-comfort-score).
 
 **Stage 99 · What does a 2 AM gust forecast mean?** The [timing check](research/gust_timing.md) found 169 of 816 overnight picks that contradicted a fixed three-hour interpretation. The atlas shows the forecast hour and indicates ties. [Diagram](research/summary/gust_clock.svg) · [Python exercise](research/learning.md#99-can-a-peak-stand-alone).

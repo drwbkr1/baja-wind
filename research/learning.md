@@ -2667,3 +2667,29 @@ with open("research/summary/step_choices.csv", encoding="utf8") as file:
 ```
 
 Changing gusts alone affected 15 daily stretches and zero drives. Including the wind vector affected 91 stretches and three decisions. The [replay](steps.md) explains why those two counts use different denominators.
+
+## 101. Can a better percentage leave fewer options?
+
+You plan two hours outside. One rule picks a start from the latest forecast. Another requires the previous forecast to support both hours too. Which rule gives you more starts that still look good when the next forecast arrives?
+
+![Two bars compare outcomes for the same 819 forecast opportunities](summary/hour_agreement.svg)
+
+Try this from the repository root. A pass means both hours still score at least 80 in the next forecast.
+
+```python
+import csv
+
+with open("research/summary/hour_agreement_choices.csv", encoding="utf8") as file:
+    row = next(r for r in csv.DictReader(file)
+               if r["current_utc"] == "all" and r["day"] == "all")
+
+offered = int(row["paired"]) - int(row["paired_none"])
+shared = offered - int(row["paired_drop"])
+for rule, count in [("single_pass", offered), ("shared_pass", shared)]:
+    passed = int(row[rule])
+    print(rule, passed, count, round(100 * passed / count, 1))
+```
+
+The percentage rises from 91.2 to 95.1, yet the number passing falls from 747 to 725. The second rule drops 57 options. Thirty of them would still have passed. Shifting the start gains eight, leaving 22 fewer passing starts overall.
+
+Change the second `"all"` to `"1"` for tomorrow or `"5"` for day five. Which day benefits from waiting for agreement? Check the [study](hour_agreement.md) before deciding whether that difference will repeat. These are forecasts of the same weather at overlapping locations and dates.

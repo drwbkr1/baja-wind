@@ -680,6 +680,14 @@ Open or reload `data/sites/index.html` in a browser. The map, forecasts and deta
 
 Private downloads, site coordinates, the map, SQLite files and future trip logs stay outside Git. Only the generic tools, methods and previously published aggregate pilot results are tracked.
 
+### Comparing daytime hours
+
+Open a listed camp’s **Wind outlook**, choose a date and expand **Compare forecasts** above the chart. Teal cells show scores of 80 or higher with your current settings. The summary gives the longest continuous stretch of at least two hours that both runs favor, taking the earlier start in a tie. If the latest forecast alone offers a stretch, it stays visible. Tap a column to inspect the latest wind and gusts at that local hour.
+
+The rows compare the same camp, model point and UTC times from two consecutive runs initialized 12 hours apart. Both run times are shown on the camp’s clock. The current day uses only full remaining hours from 9 AM through 4 PM. The comparison needs at least two such hours and a usable current forecast. Missing earlier runs, different model points or incomplete hours can hide it. Private pins retain only their own current forecast.
+
+Two runs from the same model can share errors. The [December replay](hour_agreement.md) gives a reason to look at both forecasts and keep your options open. The comparison never changes the latest scores, a saved plan or an alert. Run `node research/check_hour_agreement.js` with the complete local atlas, Playwright Core and Chromium to check the controls offline.
+
 ### Hours between model steps
 
 On days with coarser coverage, **open circles** mark scheduled model steps on both lines. **≈** beside an hour in the table means Open-Meteo estimated that value between steps. Select an hour or drag the slider to check. The filled dots follow your selection. The schedule applies to listed camps and private pins with saved forecasts.

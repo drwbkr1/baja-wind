@@ -433,6 +433,68 @@ const Wind = (() => {
     return '<svg class="plot" viewBox="0 0 414 145" role="img" aria-label="Hourly wind and gusts in mph. Daytime highlighted.">'+content+'</svg>';
   }
 
+  // Compare the same UTC hours at a single forecast point. The earlier model
+  // is evaluated as of its receipt. Both rows use the current preferences.
+  function dayAgreement(model,previous,site,offset){
+    const ready=m=>m&&!m.warning&&!m.stale&&['current','due'].includes(m.status)&&
+      m.fetched>=m.init+6*HOUR&&m.fetched<m.init+24*HOUR;
+    if(!ready(model)||!ready(previous)||model.init-previous.init!==12*HOUR||
+       previous.fetched>=model.fetched||!Object.hasOwn(zones,site?.state))return null;
+    const grid=model.bySite?.[site.id],prior=previous.bySite?.[site.id];
+    const day=grid?.days?.[offset];
+    if(!day||!prior||!grid.cell||grid.cell!==prior.cell||!Array.isArray(day.hours)||
+       !Array.isArray(prior.days))return null;
+    // A local midnight can put the selected seventh date in the previous run's eighth day.
+    const old=[...prior.days,prior.extraDate].find(d=>d?.date===day.date);
+    if(!Array.isArray(old?.hours)||!day.hours.length||
+       (offset===0&&day.hours[0]?.utc!==model.hour*HOUR))return null;
+    const first=offset===0?Math.max(9,day.hours[0]?.hour+1):9;
+    if(!(first<=15))return null;
+    const rows=[];
+    for(let hour=first;hour<17;hour++){
+      const latest=day.hours.find(h=>h?.hour===hour);
+      const earlier=old.hours.find(h=>h?.utc===latest?.utc);
+      if(!earlier||!latest||!Number.isInteger(latest.lead)||
+         latest.utc!==model.init+latest.lead*HOUR||earlier.lead!==latest.lead+12||
+         latest.utc<=model.hour*HOUR||earlier.hour!==hour||latest.date!==day.date||
+         earlier.date!==day.date||earlier.offset!==latest.offset||
+         (rows.length&&latest.utc!==rows.at(-1).utc+HOUR))return null;
+      const before=scoreHour(earlier,model.prefs),now=scoreHour(latest,model.prefs);
+      if(before===null||now===null||now!==latest.score||
+         ![earlier,latest].every(h=>Number.isFinite(h.direction)&&h.direction>=0&&h.direction<=360))return null;
+      rows.push({hour,utc:latest.utc,before,now});
+    }
+    const stretch=test=>{
+      const span=longestStretch(rows.filter(test).map(r=>r.hour));
+      return span&&span.end-span.start>=2?span:null;
+    };
+    const current=stretch(r=>r.now>=comfortCutoff);
+    const shared=stretch(r=>Math.min(r.now,r.before)>=comfortCutoff);
+    return {rows,current,shared,state:site.state,earlier:previous.init,latest:model.init};
+  }
+
+  function comparisonPanel(info,open){
+    if(!info)return '';
+    const {rows,current,shared,earlier,latest}=info;
+    const span=s=>time(s.start)+'–'+time(s.end);
+    const title=shared?span(shared)+' in both':'No shared 2h stretch';
+    const label=v=>v<comfortCutoff&&num(v)===comfortCutoff?'below 80':num(v);
+    const score=v=>'<b class="'+(v>=comfortCutoff?'pass':'low')+'">'+hourLabel(v)+'</b>';
+    const stamp=ms=>{
+      const h=local(ms,info.state);
+      return h.month+' '+h.day+' at '+time(h.hour);
+    };
+    return '<details class="hour-match"'+(open?' open':'')+'><summary>Compare forecasts'+
+      '<small>'+title+'</small></summary><div class="match-grid">'+
+      '<div><b>Start</b><b>Earlier</b><b>Latest</b></div>'+
+      rows.map(r=>'<button type="button" data-match="'+r.utc+'" aria-label="'+time(r.hour)+
+        ', earlier score '+label(r.before)+', latest score '+label(r.now)+'. Show latest wind">'+
+        '<b>'+(r.hour%12||12)+'</b>'+score(r.before)+score(r.now)+'</button>').join('')+
+      '</div><p>Teal means 80 or higher. '+(shared?'Longest shared stretch shown. ':
+        current?'Latest alone offers '+span(current)+'. ':'')+'Tap an hour for the latest wind.</p>'+
+      '<small>Runs began '+stamp(earlier)+' and '+stamp(latest)+' local time. Both use your current settings.</small></details>';
+  }
+
   function breakdown(day,partial) {
     const c=day.comfort;
     if(partial)return '<div class="score-note">Partial day · hourly scores only.</div>';
@@ -526,7 +588,7 @@ const Wind = (() => {
       '<p>The model point is '+model.bySite[site.id].km.toFixed(1)+' km from the pin. These samples cannot tell us how sheltered the camp is. Scores stay the same.</p>'+
       '<small>GSHHG 2.3.7 · Wessel and Smith · LGPL v3'+(local?' · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>':'')+'</small>';
   }
-  function show(panel,model,site,offset,onDay,view='comfort',onView,focusUtc,pair,other) {
+  function show(panel,model,site,offset,onDay,view='comfort',onView,focusUtc,pair,other,previous) {
     const fc=model.bySite[site.id];
     if(!fc){panel.textContent='No wind forecast saved for this location.';return}
     const days=fc.days, day=days[offset];
@@ -545,6 +607,8 @@ const Wind = (() => {
     const prior=model.stale?'Saved hours':'Rest of today';
     const peak=summary(hours).peak;
     const expanded=panel.querySelector('.upwind')?.open;
+    const match=axes&&dayAgreement(model,previous,site,offset);
+    const comparing=panel.querySelector('.hour-match')?.open;
     const shoreline=axes&&pair&&!model.stale&&!model.warning&&hours.some(h=>upwind(model,site,pair,h));
     panel.innerHTML='<div class="forecast-title"><strong>Seven-day outlook</strong><div class="switch" role="group" aria-label="Week display">'+
       '<button data-view="comfort" aria-pressed="'+scores+'">Comfort</button><button data-view="wind" aria-pressed="'+!scores+'">Wind</button></div></div>'+
@@ -555,6 +619,7 @@ const Wind = (() => {
       '<div class="week '+(scores?'scores':'')+'">'+cards+'</div>'+
       '<div class="day-label"><strong>'+day.weekday+', '+(model.stale?day.date:day.month+' '+day.day)+'</strong><small>'+(offset?'Full day':model.stale?'Saved hours':'Remaining hours')+' · peak gust '+num(peak)+' mph</small></div>'+
       ((offset===0&&campLinks(campRemainder(model,site)))||breakdown(day,offset===0))+
+      comparisonPanel(match,comparing)+
       '<div class="forecast-key"><span>Wind</span><span>Gust</span>'+
       (coarse&&axes?'<b class="step-key">○ Model step</b>':'')+
       '<small>mph · '+offsets+' · '+hours.length+(hours.length===1?' hour':' hours')+'</small></div>'+
@@ -581,6 +646,11 @@ const Wind = (() => {
     }
     const slider=panel.querySelector('.scrub'),plot=panel.querySelector('.plot');
     const box=panel.querySelector('.upwind');
+    const comparisons=panel.querySelectorAll('[data-match]');
+    for(const button of comparisons)button.onclick=()=>{
+      const i=hours.findIndex(h=>h.utc===Number(button.dataset.match));
+      if(i>=0)pick(i);
+    };
     const scroller=panel.querySelector('.hour-scroll'),table=scroller.querySelector('table');
     table.onclick=e=>{
       const cell=e.target.closest('th,td');
@@ -596,6 +666,7 @@ const Wind = (() => {
       if(left<scroller.scrollLeft||right>scroller.scrollLeft+scroller.clientWidth)
         scroller.scrollLeft=column.offsetLeft-(scroller.clientWidth-column.offsetWidth)/2;
       const h=hours[i], x=axes.x(i), y=axes.y;
+      for(const button of comparisons)button.setAttribute('aria-pressed',String(Number(button.dataset.match)===h.utc));
       plot.querySelector('#cursor').innerHTML='<path stroke="#748c87" d="M'+x+' 8V117"/>'+
         '<circle cx="'+x+'" cy="'+y(h.speed)+'" r="4" fill="#08736b"/><circle cx="'+x+'" cy="'+y(h.gust)+'" r="3.5" fill="#b4532c"/>';
       const label=time(h.hour)+(offsets===h.offset?'':' '+h.offset);
@@ -616,6 +687,6 @@ const Wind = (() => {
     pick(target>=0?target:offset===0?0:Math.max(0,hours.findIndex(h=>h.hour===12)));
   }
   return {freshness,build,show,upwind,num,direction,local,localCutoff,defaults,settings,scoreHour,comfort,comfortCutoff,stretches,longestStretch,twoHourStarts,hourLabel,
-    heat,hourly,modelStep,campWindow,campRemainder,campLinks,bindCampLinks,camping,freeBeach,feeFilters,beachSummary,complete,period,scoredCamps,sharedCamps,shortlist};
+    heat,hourly,modelStep,dayAgreement,campWindow,campRemainder,campLinks,bindCampLinks,camping,freeBeach,feeFilters,beachSummary,complete,period,scoredCamps,sharedCamps,shortlist};
 })();
 if(typeof module!=='undefined')module.exports=Wind;
