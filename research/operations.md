@@ -148,7 +148,7 @@ A high rank means relatively favorable forecast wind within this search. Small s
 
 ### Searching near a camp
 
-Choose **Near a camp** at the top of the map. The search starts around the open camp if it qualifies for planning. Otherwise it uses the current camp if set. Choose another from the north-to-south list or expand any eligible camp and choose **Search nearby**. The default radius is 100 km. Choose 25, 50, 100, 150, 200 or 300 km.
+Choose **Near a camp** or **Nearby** at the top of the map. The search starts around the open camp if it qualifies for planning. Otherwise it uses the current camp if set. Choose another from the north-to-south list or expand any eligible camp and choose **Search nearby**. The default radius is 100 km. Choose 25, 50, 100, 150, 200 or 300 km.
 
 When the list sits below the map, the active search appears just above the results. Use **Near** to change the center, pick a new distance to widen or narrow the search, or choose **Clear** to remove the radius. The map and top wind picks update together. Changing the center puts the closest matches first. Changing only the distance keeps your sort order. Neither action moves your current camp or replaces a saved plan.
 
@@ -322,6 +322,10 @@ Name the camp. You can add setting, fee, cost, access and notes. **Auto** uses B
 
 **Save & get wind** or **Get wind** requests the selected point, rounded to 0.01° in each direction, from [Open-Meteo](https://open-meteo.com/en/docs/single-runs-api). The provider sees the approximate location and connection details. Pin names, notes, photos and identifiers stay out of the request. Each pin has its own saved forecast. Open the pin and use **Update wind** when a new run is eligible. The normal atlas refresh only updates the catalog. The pin uses the same hourly checks, Daytime and General preferences, seven full local dates, gust display and freshness warnings as listed camps. Neighboring sites can share a forecast cell. Private pins stay out of wind rankings, travel recommendations and study data.
 
+An open pin keeps the selected date, hour and **Wind** or **Comfort** view when the clock advances or a new forecast arrives. If the hour has passed, a current forecast opens at the first remaining hour. An old run shows **Saved hours** for reference. These clock checks make no network requests.
+
+Tabs that share browser storage can pick up a wind download for the same pin. In browsers that support tab notifications, changing or deleting that camp in another tab returns the open forecast to **My pins**. Reopen the pin to check its position. [Follow the same hour across midnight in Python](learning.md#96-which-column-is-saturday).
+
 Use **Verify camp** on a saved camp or **Verify stop** on a water marker. Choose a photo of the actual spot, confirm the visit date and optionally add notes. New verifications require a decodable photo. The atlas makes a JPEG copy up to 1,280 pixels on the long edge without the original file metadata. A satellite view cannot verify a visit. You are confirming the location yourself. The app does not authenticate what the photo depicts or establish overnight permission, availability or water quality.
 
 A green check marks a verified water stop. The matching point keeps its date, photo and notes when the import order changes. Verified private camps use a purple check. Use **Photo & notes** or **Review photo** to update the record or **Undo verification** to remove its evidence. The camp or water point remains. An imported water stop that moves needs a fresh verification.
@@ -385,7 +389,9 @@ Shorelines from GSHHG 2.3.7 by Paul Wessel and Walter H. F. Smith, LGPL v3, and 
 
 ### Birding and regional guide picks
 
-Tap **★ Starred only** beside **Pins** on the main map. On narrow screens the control is a single star. It shows starred camps within the current search plus centers in starred dive areas and starred birding trips. Tap again to restore your layers at the same zoom. The locations list, wind scores and plan stay unchanged.
+Tap **★ Starred only** beside **Pins** on the main map. Smaller screens show **★ Starred**. The button turns gold and the map shows only starred camps within your search, centers in starred dive areas and starred birding trips. Stars reflect independent guide recommendations. The numbers on camps show wind rank.
+
+If the current view contains no stars, the map suggests zooming out or tapping the button again. Turning the filter off restores your layers at the current center and zoom. The locations list, wind scores and saved plan stay unchanged.
 
 In **Layers**, turn on **Birding trips** or choose a trip under **Find a place**. A green bird indicates the reference town. Open the marker for a short description, the provider and a link to confirm access, dates and meeting point. A town reference may be far from the actual outing.
 

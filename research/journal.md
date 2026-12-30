@@ -98,6 +98,14 @@
 
 52. Compare the [shared travel limits](agreement.md) with measured road distances and setup times when available. Check how often a drive near either limit still works in a later forecast and at the destination. Keep unavailable and late updates separate.
 
+53. Check [starred picks](operations.md#birding-and-regional-guide-picks) on the travel phone in sunlight. After a night with the device asleep, check the selected local hour and the saved wind warning on a private pin. Browser simulations cover the clock change and shared storage. They cannot establish how the phone handles a suspended tab.
+
+## 2026-12-30 UTC · Stage 96 · Starred picks and private camp forecasts
+
+The star beside **Pins** had no visible label at common phone widths. [★ Starred](operations.md#birding-and-regional-guide-picks) now fits on the same row at 320 pixels. An empty view offers a way back without changing the map position. The filter leaves the list, scores and saved plan alone.
+
+An hourly refresh moved a [private forecast](operations.md#private-pins-and-verification-photos) from Saturday at 3 PM to Thursday at noon. The view now follows the selected timestamp while it remains available. Simulated wind and isolated browser tabs reproduced the original reset and checked local midnight, failed and successful updates, a moved pin and deletion. No private location went to a weather service during these checks. [Python exercise](learning.md#96-which-column-is-saturday).
+
 ## 2026-12-30 UTC · Stage 95 · How far and how late?
 
 An unsaved move comparison counted every first-day hour when setup was unknown. The [two-forecast preview](operations.md#did-the-previous-forecast-agree) now shows the late and early gains in each run, the shorter road limit and the earlier setup deadline. It explains which of the travel inputs would have changed the earlier answer. The current forecast still decides the preview. Saved plans stay unchanged.

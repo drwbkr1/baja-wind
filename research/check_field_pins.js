@@ -6,6 +6,25 @@ const {pathToFileURL}=require('node:url');
 const {resolve}=require('node:path');
 const {readFileSync}=require('node:fs');
 const file=pathToFileURL(resolve(__dirname,'../data/sites/index.html')).href;
+const mockWeather=p=>p.evaluate(()=>{
+  window.realNow=Date.now;
+  window.pinClock=Date.parse('2026-12-30T21:30Z');
+  Date.now=()=>window.pinClock;
+  window.requests=[];
+  window.fetch=async(url,opts)=>{
+    const params=new URL(url).searchParams;
+    requests.push({url,credentials:opts.credentials,referrer:opts.referrerPolicy});
+    const t=Date.parse(params.get('run')+'Z');
+    const hours=v=>Array.from({length:216},(_,i)=>v(i));
+    const cell={latitude:+params.get('latitude'),longitude:+params.get('longitude'),utc_offset_seconds:0,
+      hourly_units:{wind_speed_10m:'km/h',wind_direction_10m:'°',wind_gusts_10m:'km/h'},
+      hourly:{time:hours(i=>new Date(t+i*3600000).toISOString().slice(0,16)),wind_speed_10m:hours(()=>10),
+        wind_direction_10m:hours(()=>140),wind_gusts_10m:hours(()=>15)}};
+    if(requests.length===1)throw Error('Offline');
+    return new Response(JSON.stringify(cell));
+  };
+});
+
 async function check(browser,width){
   const p=await browser.newPage({offline:true,viewport:{width,height:width===320?640:850},hasTouch:width<741});
   p.setDefaultTimeout(5000);
@@ -69,8 +88,23 @@ async function check(browser,width){
     return !$('geo').querySelector('[data-water],[data-explore],[data-personal]')&&
       $('starsOnly').getAttribute('aria-pressed')==='true';
   }));
+  assert.match(await p.innerText('#starsOnly'),/★ Starred/);
+  assert.equal(await p.isVisible('#starEmpty'),false);
+  assert.deepEqual(await choices(),before);
+  // A zoomed-in empty map keeps its position and offers a way out.
+  await p.evaluate(()=>{cx=70;cy=310;zoom=80;draw()});
+  const local=await view();
+  assert.ok(await p.isVisible('#starEmpty'));
+  await tap('#starsOnly');
+  assert.deepEqual(await view(),local);
+  assert.equal(await p.isVisible('#starEmpty'),false);
+  await tap('#starsOnly');
+  assert.deepEqual(await view(),local);
+  await tap('#fit');
+  assert.equal(await p.isVisible('#starEmpty'),false);
   await tap('#starsOnly');
   assert.deepEqual(await view(),start);
+  assert.deepEqual(await choices(),before);
   assert.ok(await p.locator('#geo [data-water]').count());
   assert.ok(await p.locator('#geo [data-explore]').count());
   assert.equal(await p.locator('#geo [data-dives]').count(),0);
@@ -94,21 +128,7 @@ async function check(browser,width){
   await tap('#pinMap');await tap('#geo [data-personal]');
   await tap('#pinEdit');
   await p.fill('#pinBody [name=lat]','26.113');await p.fill('#pinBody [name=lon]','-112.259');
-  await p.evaluate(()=>{
-    window.requests=[];
-    window.fetch=async(url,opts)=>{
-      const params=new URL(url).searchParams;
-      requests.push({url,credentials:opts.credentials,referrer:opts.referrerPolicy});
-      const t=Date.parse(params.get('run')+'Z');
-      const hours=v=>Array.from({length:216},(_,i)=>v(i));
-      const cell={latitude:+params.get('latitude'),longitude:+params.get('longitude'),utc_offset_seconds:0,
-        hourly_units:{wind_speed_10m:'km/h',wind_direction_10m:'°',wind_gusts_10m:'km/h'},
-        hourly:{time:hours(i=>new Date(t+i*3600000).toISOString().slice(0,16)),wind_speed_10m:hours(()=>10),
-          wind_direction_10m:hours(()=>140),wind_gusts_10m:hours(()=>15)}};
-      if(requests.length===1)throw Error('Offline');
-      return new Response(JSON.stringify(cell));
-    };
-  });
+  await mockWeather(p);
   await tap('#pinForecast');await p.waitForFunction(()=>$('pinRun')?.textContent.includes('interrupted'));
   assert.equal(await count(),n);
   assert.equal(await p.locator('#geo [data-confirmed]').count(),0);
@@ -124,6 +144,42 @@ async function check(browser,width){
   await tap('#pinWind [data-view=wind]');await tap('#pinWind [data-day="3"]');
   assert.equal(await p.getAttribute('#pinWind [data-day="3"]','aria-pressed'),'true');
   assert.ok(await p.isVisible('#pinWind table'));
+  // Keep the same instant when tomorrow becomes today and the hourly columns change.
+  const tick=iso=>p.evaluate(value=>{window.pinClock=Date.parse(value);checkClock()},iso);
+  const focus=()=>p.evaluate(()=>{
+    const box=$('pinWind');
+    return [box.querySelector('[data-day][aria-pressed=true]').dataset.day,
+      box.querySelector('.day-label strong').innerText,box.querySelector('.readout strong').innerText,
+      box.querySelector('[data-view][aria-pressed=true]').dataset.view];
+  });
+  await p.evaluate(()=>{const s=$('pinWind').querySelector('.scrub');s.value=15;s.oninput()});
+  const chosen=await focus();
+  assert.deepEqual(chosen,['3','Sat, Jan 2','3 PM','wind']);
+  await tap('#pinWind [data-view=comfort]');
+  assert.deepEqual(await focus(),[...chosen.slice(0,3),'comfort']);
+  await tap('#pinWind [data-view=wind]');
+  await tick('2026-12-30T21:24Z');
+  assert.match(await p.innerText('#pinRun'),/Check device time/);
+  await tick('2026-12-30T21:35Z');
+  assert.doesNotMatch(await p.innerText('#pinRun'),/Check device time/);
+  await tick('2026-12-30T22:00Z');
+  assert.deepEqual(await focus(),chosen);
+  await tick('2026-12-31T08:00Z');
+  const shifted=['2',...chosen.slice(1)];
+  assert.deepEqual(await focus(),shifted);
+  assert.equal(await p.innerText('#pinUpdate'),'Update wind');
+  await tap('#pinUpdate');
+  await p.waitForSelector('#pinUpdate:disabled');
+  await p.waitForFunction(()=>$('pinRun').textContent.includes('2026-12-31 00:00 UTC'));
+  assert.deepEqual(await focus(),shifted);
+  await tap('#pinWind [data-day="0"]');
+  await tick('2026-12-31T09:00Z');
+  assert.deepEqual(await focus(),['0','Thu, Dec 31','1 AM','wind']);
+  await tick('2027-01-01T00:01Z');
+  assert.match(await p.innerText('#pinRun'),/Old forecast.*Reference only/);
+  assert.match(await p.innerText('#pinWind .today'),/Saved hours/);
+  assert.equal(await p.evaluate(()=>requests.length),3);
+  await p.evaluate(()=>{Date.now=window.realNow;checkClock()});
   assert.ok(await p.evaluate(()=>$('pinDialog').scrollWidth<=$('pinDialog').clientWidth+1));
   await tap('#pinClose');
   await go('water');const waterView=await view();
@@ -192,6 +248,28 @@ async function persistence(browser){
   await another.waitForFunction(()=>$('pinNotice').textContent.includes('Reopen it'));
   await p.reload();await p.evaluate(()=>Pins.ready());
   assert.equal(await p.evaluate(()=>Pins.list()[0].name),'First change');
+  await another.click('#pinBack');
+  await p.click('#myPins');await p.click('[data-saved]');
+  for(const page of [p,another])await mockWeather(page);
+  await p.click('#pinUpdate');
+  await another.waitForFunction(()=>$('pinRun').textContent.includes('interrupted'));
+  await p.click('#pinUpdate');
+  await another.waitForSelector('#pinWind .week button');
+  assert.equal(await another.evaluate(()=>requests.length),0);
+  await p.click('#pinEdit');await p.fill('#pinBody [name=lat]','27');
+  await p.click('#pinSave');
+  await another.waitForSelector('#pinMenu',{state:'detached'});
+  assert.match(await another.innerText('#pinNotice'),/pin changed/);
+  assert.equal(await another.locator('#pinWind').count(),0);
+  await another.click('[data-saved]');
+  assert.equal(await another.innerText('#pinUpdate'),'Get wind');
+  await p.click('#pinUpdate');
+  await another.waitForSelector('#pinWind .week button');
+  p.once('dialog',d=>d.accept());
+  await p.click('#pinDelete');
+  await another.waitForSelector('#pinExport:disabled');
+  assert.equal(await another.locator('#pinWind').count(),0);
+  assert.equal(await another.evaluate(()=>requests.length),0);
   await context.close();
   const temp=await browser.newPage({offline:true});
   temp.setDefaultTimeout(4000);
@@ -201,7 +279,7 @@ async function persistence(browser){
   await temp.click('#pinMenu');
   assert.ok(await temp.isEnabled('#pinExport'));
   await temp.close();
-  console.log('Typed coordinates, concurrent edits and storage fallback passed');
+  console.log('Typed coordinates, concurrent edits, shared wind updates, pin moves, deletion and storage fallback passed');
 }
 (async()=>{
   const browser=await chromium.launch({headless:true});

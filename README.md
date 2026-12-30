@@ -6,6 +6,8 @@ The offline atlas compares Daytime and General comfort, accounts for driving and
 
 [Plan a stay](research/operations.md#stable-relocation-plans) · [Check a forecast](research/operations.md#checking-a-saved-forecast) · [Explore the evidence](research/feasibility.md) · [Learn with Python](research/learning.md)
 
+**Stage 96 · Starred picks on the map**. Tap [★ Starred](research/operations.md#birding-and-regional-guide-picks) beside **Pins** on a phone or **★ Starred only** on a wide screen. The map keeps its position. Open [private forecasts](research/operations.md#private-pins-and-verification-photos) now keep the selected hour across updates and local midnight. [Python exercise](research/learning.md#96-which-column-is-saturday).
+
 **Stage 95 · How far and how late?** A move preview now shows the one-way road limit and setup time that [both forecasts support](research/operations.md#did-the-previous-forecast-agree). With setup unknown, compare the early and late gains side by side. [December replay](research/agreement.md) · [Python exercise](research/learning.md#95-how-late-can-we-set-up).
 
 **Stage 94 · Does the forecast week matter?** Matching each forecast to the right week improved hourly predictions for four station pairs. The [five-day travel comparison](research/week_match.md) improved for two, got worse for one and stayed the same for one. [Figure](research/summary/week_match.svg) · [Python exercise](research/learning.md#94-would-the-wrong-week-change-the-decision).

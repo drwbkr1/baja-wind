@@ -2518,3 +2518,30 @@ print(max(works))
 The last shared setup time is 11 AM. Being ready at 11 keeps the hour starting at 11. Noon gives the earlier forecast only four extra hours.
 
 Now remove 10 from `starts`. Imagine one fewer comfortable hour at **both** camps, so the gains of seven and twelve before travel stay the same. Does the shared deadline change? Compare your reasoning with the [December travel check](agreement.md).
+
+## 96. Which column is Saturday?
+
+On Wednesday, open a private camp forecast and select Saturday at 3 PM. Leave the atlas open until Thursday. If the first card is today and has index zero, which card should the atlas select now?
+
+This example uses the winter offset at Tijuana for these dates. The atlas uses the camp’s time zone so it can also handle a change of offset.
+
+```python
+from datetime import datetime, timedelta, timezone
+
+winter = timezone(timedelta(hours=-8))
+selected = datetime(2027, 1, 2, 23, tzinfo=timezone.utc)
+target = selected.astimezone(winter)
+print(target.strftime("%a %b %d, %H:%M"))
+
+def column(now):
+    today = now.astimezone(winter).date()
+    return (target.date() - today).days
+
+before = datetime(2026, 12, 31, 7, 59, tzinfo=timezone.utc)
+after = before + timedelta(minutes=1)
+print(column(before), column(after))
+```
+
+The index changes from 3 to 2. The two checks have the same UTC date, but local midnight falls between them. Try subtracting the UTC dates instead. Why would keeping index 3 send you to Sunday?
+
+A second problem appears when you inspect today. Each time an hour passes, the atlas drops that column. It looks for the selected hour by its UTC timestamp. If that hour has passed in a current forecast, the selection moves to the first remaining hour. [Try it with a private pin](operations.md#private-pins-and-verification-photos).

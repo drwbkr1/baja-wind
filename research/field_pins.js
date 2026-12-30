@@ -45,13 +45,13 @@ const Pins=typeof document==='undefined'?null:(()=>{
   const cacheKey=id=>'baja.wind.private-weather.v1.'+id;
   const list=()=>[...records.values()].filter(p=>p.id.startsWith('camp-'));
   const verified=point=>records.get(key(point))?.verification;
-  let db,ready,tabOnly=false,channel,aim,active,revision=0;
+  let db,ready,tabOnly=false,channel,aim,active,openWind,revision=0;
   const guard=(ok,message)=>{if(!ok)throw Error(message)};
   const notice=message=>{
     $('pinNotice').textContent=[message,tabOnly?'Storage unavailable. Changes last only in this tab. Export a backup before closing.':''].filter(Boolean).join(' ');
     $('pinNotice').hidden=!$('pinNotice').textContent;
   };
-  function stop(){active?.abort();active=null}
+  function stop(){active?.abort();active=null;openWind=null}
   function display(title,html){
     stop();revision++;
     $('pinHeading').textContent=title;
@@ -68,7 +68,6 @@ const Pins=typeof document==='undefined'?null:(()=>{
     for(const p of list()){
       if(next.has(p.id)&&samePoint(p,next.get(p.id)))continue;
       cache.delete(p.id);
-      try{localStorage.removeItem(cacheKey(p.id))}catch{}
     }
     records.clear();
     for(const [id,r] of next)records.set(id,r);
@@ -119,7 +118,14 @@ const Pins=typeof document==='undefined'?null:(()=>{
   }
   async function save(changes,reveal=false){
     await ready;
-    install(await transact(changes),reveal);
+    const rows=await transact(changes);
+    // Only clear wind for moves and deletions committed here. A peer may have new weather.
+    for(const [before,after] of changes){
+      if(before?.id.startsWith('camp-')&&(!after||!samePoint(before,after))&&!tabOnly){
+        try{localStorage.removeItem(cacheKey(before.id))}catch{}
+      }
+    }
+    install(rows,reveal);
     channel?.postMessage('changed');
   }
   async function init(){
@@ -134,7 +140,13 @@ const Pins=typeof document==='undefined'?null:(()=>{
       channel.onmessage=async()=>{
         try{
           await reload();
-          if(dialog.open){stop();notice('Points changed in another tab. Reopen this view for the latest details.')}
+          if(!dialog.open)return;
+          if(openWind){
+            const {pin}=openWind;
+            if(JSON.stringify(records.get(pin.id))===JSON.stringify(pin))return;
+            menu();
+            notice('This pin changed in another tab. Check the updated list before requesting wind.');
+          }else notice('Points changed in another tab. Reopen this view for the latest details.');
         }catch{notice('Reopen the atlas to check saved points.')}
       };
     }
@@ -311,21 +323,37 @@ const Pins=typeof document==='undefined'?null:(()=>{
     return cache.get(p.id);
   }
   function wind(p,fetchNow){
-    const engine=controller(p);
-    engine.sync();
-    const {forecast,note}=engine.state,button=$('pinUpdate'),panel=$('pinWind');
-    const model=Wind.build(forecast,[p],Date.now(),prefs);
-    const current=forecast&&Date.parse(forecast.init)>=BrowserWeather.eligible(Date.now());
-    button.textContent=current?'Latest run saved':forecast?'Update wind':'Get wind';
-    button.disabled=!!current;
-    $('pinRun').textContent=(forecast?model.message+' · '+forecast.init.slice(0,16).replace('T',' ')+' UTC'+
-      (model.warning?' · Reference only':''):'No saved forecast.')+
-      (note&&!note.startsWith('Wind saved')?' '+note.replace(' Using the file.',''):'');
-    $('pinRun').className=forecast&&model.warning?'lead-hold':'';
-    if(forecast){
-      let day=1,view='comfort';
-      const drawWind=()=>Wind.show(panel,model,p,day,d=>{day=d;drawWind()},view,v=>{view=v;drawWind()});
-      drawWind();
+    const engine=controller(p),button=$('pinUpdate'),panel=$('pinWind');
+    let day=1,view='comfort',model,lastState,profile;
+    const selected=()=>model?.bySite[p.id]?.days[day]?.hours[panel.querySelector('.scrub')?.valueAsNumber];
+    function drawWind(utc){
+      Wind.show(panel,model,p,day,d=>{day=d;drawWind()},view,v=>{
+        view=v;drawWind(selected()?.utc);
+      },utc);
+    }
+    function refresh(now=Date.now()){
+      if(!dialog.open||active)return;
+      engine.sync();
+      const {forecast,note}=engine.state;
+      // A pin's receipt and eligibility can differ from those of the catalog.
+      if(lastState===engine.state&&profile===prefs){
+        const timing=Wind.freshness(forecast,now);
+        if(timing.hour===model.hour&&timing.status===model.status)return;
+      }
+      const hour=selected();
+      lastState=engine.state;profile=prefs;
+      model=Wind.build(forecast,[p],now,prefs);
+      const current=forecast&&Date.parse(forecast.init)>=BrowserWeather.eligible(now);
+      button.textContent=current?'Latest run':forecast?'Update wind':'Get wind';
+      button.disabled=!!current;
+      $('pinRun').textContent=(forecast?model.message+' · '+forecast.init.slice(0,16).replace('T',' ')+' UTC'+
+        (model.warning?' · Reference only':''):'No saved forecast.')+
+        (note&&!note.startsWith('Wind saved')?' '+note.replace(' Using the file.',''):'');
+      $('pinRun').className=forecast&&model.warning?'lead-hold':'';
+      if(!forecast){panel.replaceChildren();return}
+      // The same local date moves a column at midnight. UTC distinguishes repeated hours.
+      if(hour)day=Math.max(0,model.bySite[p.id].days.findIndex(d=>d.date===hour.date));
+      drawWind(hour?.utc);
     }
     button.onclick=async()=>{
       const request=active=new AbortController();
@@ -335,10 +363,12 @@ const Pins=typeof document==='undefined'?null:(()=>{
       try{await engine.update(request.signal,()=>{})}
       finally{
         clearTimeout(timer);
-        if(active===request){active=null;wind(p,false)}
+        if(active===request){active=null;lastState=null;refresh()}
       }
     };
-    if(fetchNow&&!current)button.click();
+    openWind={pin:p,refresh};
+    refresh();
+    if(fetchNow&&!button.disabled)button.click();
   }
   const status=v=>v?'<span class="pin-good">✓ Verified · '+v.date+'</span>':'<span class="lead-intro">Unverified</span>';
   const evidence=v=>v?'<p class="pin-text">'+esc(v.notes)+'</p><img class="pin-proof" alt="My verification photo" src="'+v.photo+'">':'';
@@ -361,7 +391,6 @@ const Pins=typeof document==='undefined'?null:(()=>{
       if(!confirm('Delete this private pin, its saved forecast and any verification photo?'))return;
       try{await save([[p,null]]);menu()}catch(error){notice(error.message)}
     });
-    body.dataset.pin=id;
     wind(p,fetchNow);
   }
   function water(s){
@@ -419,6 +448,9 @@ const Pins=typeof document==='undefined'?null:(()=>{
   function bind(){
     ready=init().catch(()=>{tabOnly=true;db=null});
     on('myPins',async()=>{await ready;endAim(false);menu()});
+    window.addEventListener('storage',e=>{
+      if(openWind&&e.key===cacheKey(openWind.pin.id))openWind.refresh();
+    });
     on('pinClose',()=>dialog.close());
     dialog.onclose=()=>{stop();revision++};
     on('pinCancel',()=>endAim(true));
@@ -431,10 +463,5 @@ const Pins=typeof document==='undefined'?null:(()=>{
     });
   }
   return {bind,position,placing:()=>!!aim,list,verified,place,show,water,
-    ready:()=>ready,refresh:()=>{
-      if(dialog.open&&$('pinWind')&&!active){
-        const p=list().find(r=>r.id===body.dataset.pin);
-        if(p)wind(p,false);
-      }
-    }};
+    ready:()=>ready,refresh:now=>openWind?.refresh(now)};
 })();
