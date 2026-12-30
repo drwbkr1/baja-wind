@@ -172,7 +172,7 @@ const tripPlanner=(()=>{
     $('pickContext').textContent='';
     if(invalid||outlook.warning)return;
     // A saved decision takes precedence until explicitly replaced, even on a new run.
-    if(last&&(!home||last.plan.home.id===home.id))return;
+    if(last&&(!home||last.plan.home.id===home.id||last.plan.target===home.id))return;
     if(!last){
       $('tripTitle').textContent='';
       $('tripStatus').textContent=home?'':'See whether a move is worth the drive.';
@@ -265,20 +265,29 @@ const tripPlanner=(()=>{
     assessment=Planner.assess(last,sites,outlook);
     if(assessment.entry!==last){history[0]=assessment.entry;save()}
     review=Planner.windReview(assessment.entry,sites,outlook);
-    savedTrip=Planner.savedTrip(assessment,outlook);
+    savedTrip=Planner.savedTrip(assessment,outlook,Date.now(),home);
     const p=last.plan,target=Planner.destination(p);
     const labels={worse:'Review now',due:'Review due',access:'Check access',paused:'Check paused'};
     const cutoff=Planner.setupCutoff(p);
     const caution=assessment.state==='held'&&!savedTrip.closed&&p.kind==='move'&&!p.options.road&&
       (mapLabel(p)||riskLabel[risk(p)]);
-    const headline=savedTrip.closed?'Saved destination · '+target.name:cutoff?'Saved wind pick · '+target.name:p.kind==='move'?moveTitle(p,target.name):
+    const here=savedTrip.location==='destination';
+    const headline=here?'At saved destination · '+home.name:
+      savedTrip.away?(p.kind==='move'?'Saved destination · ':'Saved camp · ')+target.name:
+      savedTrip.closed?'Saved destination · '+target.name:cutoff?'Saved wind pick · '+target.name:p.kind==='move'?moveTitle(p,target.name):
       p.alternatives.length?'Stay at '+target.name:'Watching '+target.name;
     const changed=[p.home,p.alternatives[0]].find(s=>s&&s.id===assessment.changedId);
     const flagged=assessment.state==='worse'&&assessment.entry.flag;
     const subject=assessment.changes?.length>1?'Both camps':(changed||affected(p,flagged)).name;
     title.textContent=assessment.state==='held'?headline:labels[assessment.state]+' · '+subject;
     $('trip').dataset.state=assessment.state;
-    status.textContent=(assessment.state==='held'?
+    const locationNote=here?(assessment.state==='held'?'':'Current camp matches the saved destination. '):
+      savedTrip.location==='changed'?'The saved pin changed. ':
+      savedTrip.away?'Saved plan starts at '+p.home.name+'. ':'';
+    const reviewDate=p.dates.at(-1).split(',')[0];
+    const stayDates=leaveDay(p).split(',')[0]+' – '+reviewDate;
+    status.textContent=locationNote+(assessment.state==='held'?
+      savedTrip.away?'Saved dates · '+stayDates+' · Review at 5 PM on '+reviewDate+' local time.':
       (savedTrip.closed?'Travel window passed · ':p.kind==='move'?
         feeNotice(target)+(p.options.wait?'At '+p.home.name+' through '+p.dates[Planner.departure(p)-1].split(',')[0]:'From '+p.home.name)+' · '+
         (caution?caution+' · ':reportFor(p)?reportFor(p).title+' · ':'')+
@@ -286,7 +295,7 @@ const tripPlanner=(()=>{
         p.options.arrival?'Set up by '+clock(p.options.arrival.hour)+' · ':'Check drive and access · '):
         (noComfort(p)?'No daytime hours at 80+ on the compared dates. ':'')+(p.alternatives.length?'':'No comparable alternative · '))+
       (p.kind==='move'&&p.options.wait&&!savedTrip.closed?'':p.dates[0].split(',')[0]+' – '+p.dates.at(-1).split(',')[0]+' · ')+
-      'Review at 5 PM on '+p.dates.at(-1).split(',')[0]+' local time.'
+      'Review at 5 PM on '+reviewDate+' local time.'
       :assessment.state==='worse'&&review?
         interval(review)+(review.state==='past'?(review.rest?.window?' · First warning passed. Check additional hours.':
           review.restPaused?' · First warning passed. Forecast check paused.':' · Flagged hours have passed.'):' · Review the wind change.'):
@@ -777,7 +786,7 @@ const tripPlanner=(()=>{
       ' points'+(alt.backtrack?' including the 5-point backtracking cost':'')+'. Forecast gain is '+alt.gain.toFixed(1)+'.':'';
     return '<details><summary>Daily comparison · '+p.alternatives.length+' alternative'+(p.alternatives.length===1?'':'s')+'</summary>'+
       '<p>Daytime, General and daytime hours at 80+ for each date. Values are rounded for display.</p>'+
-      '<table><thead><tr><th></th><th colspan="3">Current</th>'+(alt?'<th colspan="3">Alternative</th>':'')+
+      '<table><thead><tr><th></th><th colspan="3">'+(p.version?'Start':'Current')+'</th>'+(alt?'<th colspan="3">Alternative</th>':'')+
       '</tr><tr><th>Date</th>'+columns+(alt?columns:'')+'</tr></thead><tbody>'+lines+'</tbody></table>'+
       '<p>'+diff+'</p>'+(alt?'<table><thead><tr><th>Alternatives</th><th>Direct km</th>'+columns+'</tr></thead><tbody>'+results+'</tbody></table>':'')+'</details>';
   }
@@ -1036,6 +1045,21 @@ const tripPlanner=(()=>{
       (savedTrip.closed&&outlook.status!=='clock'?'<p>The travel window has passed.</p>':'')+
       '<small>Checked against IFS <span>'+utc(checked)+'</span></small></section>';
   }
+  function locationCard(p){
+    const target=byId(p.target),here=savedTrip.location==='destination';
+    const canSet=p.kind==='move'&&!here&&Planner.eligible(target)&&
+      Planner.pin(target)===Planner.destination(p).pin;
+    if(!canSet&&!savedTrip.away)return '';
+    const note=here?(p.options.wait?'Saved schedule · '+esc(p.home.name)+' through '+short(p.dates[Planner.departure(p)-1])+
+      '. Destination from '+short(leaveDay(p))+'.':'Destination dates · '+span(p)):
+      savedTrip.location==='changed'?'This pin differs from the one you saved. Check the current location before comparing again.':
+      savedTrip.away?'This comparison starts at '+esc(p.home.name)+'. Your current camp is '+esc(home.name)+'.':'';
+    return '<section id="planLocation"><div class="trip-row"><div><small>'+
+      (here?'Current camp · Saved destination':canSet?'Saved destination':'Current camp')+'</small><strong>'+
+      esc(canSet?target.name:home.name)+'</strong></div>'+
+      (canSet?'<button id="setDestination">Set as current camp</button>':'')+'</div>'+
+      (note?'<p>'+note+'</p>':'')+'</section>';
+  }
   function gapNote(entry){
     const gap=Planner.checkGap(entry);
     if(!gap)return '';
@@ -1054,6 +1078,8 @@ const tripPlanner=(()=>{
     const target=Planner.destination(p);
     const warning=assessment.state!=='held';
     const {reference,compare}=savedTrip;
+    const here=savedTrip.location==='destination';
+    const compact=here&&!warning&&compare;
     const alert=flag?'<section id="windReview">'+warningDetail(history[0],review)+'</section>':'';
     const paused=!compare&&assessment.state==='paused';
     const message=paused?'Forecast check paused. Original plan shown below.':assessment.message;
@@ -1061,16 +1087,18 @@ const tripPlanner=(()=>{
       '<button class="main-action" id="recoverForecast">Forecast details</button>';
     const original=reference||p.kind==='move'?
       '<details '+(reference?'':'open ')+'id="originalTrip"><summary>Original comparison'+
-        (reference?' <span>IFS '+utc(p.init)+'</span>':'')+'</summary>'+verdict(p)+'</details>':
+        (reference?' <span>IFS '+utc(p.init)+'</span>':'')+'</summary>'+(compact?record(p,checked):'')+verdict(p)+'</details>':
       '<div class="kicker">ORIGINAL COMPARISON</div>'+verdict(p);
     display(warning?'Review your plan':'Your saved plan',
       '<div class="'+(warning?'trip-msg':'trip-reason')+'">'+esc(message)+alert+recovery+'</div>'+gapNote(history[0])+
-      changedCamps(p,assessment.changes)+(reference?record(p,checked):'')+
-      (p.kind==='move'&&!savedTrip.closed?roadReport(p):'')+driveCheck(p)+original+
+      changedCamps(p,assessment.changes)+locationCard(p)+(reference&&!compact?record(p,checked):'')+
+      (p.kind==='move'&&!savedTrip.closed&&!savedTrip.away?roadReport(p):'')+driveCheck(p)+original+
       '<p>'+(assessment.state==='due'?'Review was due':'Review')+' at 5 PM on '+esc(p.dates.at(-1))+
         ' at the planned camp. A change in the daily rankings won’t replace this decision.</p>'+
-      '<div class="trip-actions">'+(byId(p.target)?'<button id="showTarget">View planned camp</button>':'')+
-      (compare?'<button id="replan" class="main-action">New comparison</button>':'')+'</div>'+
+      '<div class="trip-actions">'+(byId(p.target)?'<button id="showTarget"'+(compact?' class="main-action"':'')+'>'+
+        (here?'View camp forecast':'View planned camp')+'</button>':'')+
+      (compare?'<button id="replan"'+(here?'':' class="main-action"')+'>'+
+        (savedTrip.away?'Compare from here':'New comparison')+'</button>':'')+'</div>'+
       '<p><small>'+esc(scopes[o.scope])+' · '+o.radius+' km radius · '+esc(directions[o.direction])+(o.sameCoast?' · Same coast':'')+
       '<br>Wind '+p.prefs.wind+' mph · Gusts '+p.prefs.gust+' mph · Daytime weight '+p.prefs.daytime+'%'+
       '<br>Issued '+utc(p.issued)+' · IFS '+utc(p.init)+(reference?'':'<br>Last checked against IFS '+utc(checked))+'</small></p>'+
@@ -1115,7 +1143,7 @@ const tripPlanner=(()=>{
         $('trialKm').focus();
         return;
       }
-      const result=Planner.checkMove(history[0],sites,model,now,trial);
+      const result=Planner.checkMove(history[0],sites,model,now,trial,home);
       $('driveResult').hidden=false;
       if(result.setups)showRemaining(p,result);
       else $('driveResult').innerHTML=driveResult(p,result);
@@ -1124,7 +1152,18 @@ const tripPlanner=(()=>{
       $('originalTrip').open=!!result.message&&!result.changes;
       $('beforeDrive').textContent=trial?'Test again':'Check again';
     };
-    if($('showTarget'))$('showTarget').onclick=()=>showCamp(target.id);
+    if($('setDestination'))$('setDestination').onclick=event=>{
+      checkClock();
+      if(!event.currentTarget.isConnected)return;
+      if(read()){view();return}
+      setHome(target.id);
+      $('planLocation')?.scrollIntoView({block:'nearest'});
+    };
+    if($('showTarget'))$('showTarget').onclick=()=>{
+      if(!here){showCamp(target.id);return}
+      modal.close();
+      seeMore('wind',0,byId(target.id));
+    };
     if($('replan'))$('replan').onclick=()=>edit();
     if($('recoverForecast'))$('recoverForecast').onclick=forecastDetails;
   }
@@ -1278,7 +1317,7 @@ const tripPlanner=(()=>{
     $('recoverForecast').onclick=forecastDetails;
     result.dataset.paused='true';
   }
-  function refresh(){
+  function refresh(campChanged=false){
     // A peer can save a plan and new weather before either notification arrives.
     // Never check or write the old plan over that replacement.
     if(read()&&modal.open){view();return}
@@ -1289,7 +1328,7 @@ const tripPlanner=(()=>{
       const trial=!!savedTrip?.checkDrive&&assessment.state==='held'&&Planner.canTryDrive(history[0].plan);
       const live=s=>s==='current'||s==='due';
       const changed=modal.dataset.timing!==outlook.status&&!(live(modal.dataset.timing)&&live(outlook.status));
-      if(state!==assessment?.state||closed!==savedTrip?.closed||changed||modal.dataset.issue!==String(outlook.init)||
+      if(campChanged||state!==assessment?.state||closed!==savedTrip?.closed||changed||modal.dataset.issue!==String(outlook.init)||
          trial!==!!$('trialKm'))view();
       else if($('windReview'))$('windReview').innerHTML=warningDetail(history[0],review);
       return;
@@ -1482,7 +1521,7 @@ const tripPlanner=(()=>{
       '<div id="verdict" aria-live="polite"></div>'+details+
       '<p><small>Only campgrounds and dispersed camps without a hold are available. This comparison uses its own filters. Distances are straight lines. New wind downloads check the saved plan when opened here.</small></p>'+
       privacy()+(saved?'<div class="trip-actions"><button id="cancelEdit">Back to saved plan</button></div>':''));
-    $('origin').value=id||'';
+    $('origin').value=id||(savedTrip?.away&&home?home.id:'');
     dateMenu(selection,true);$('radius').value=o.radius;$('direction').value=o.direction;
     $('planScope').value=o.scope;$('sameCoast').checked=o.sameCoast;
     let previousStart=stayWindow($('duration').value).start;
@@ -1502,7 +1541,7 @@ const tripPlanner=(()=>{
     };
     if(saved)$('cancelEdit').onclick=view;
     preview();
-    if(!id)$('origin').focus({preventScroll:true});
+    if(!$('origin').value)$('origin').focus({preventScroll:true});
     else if(!selection)$('duration').focus({preventScroll:true});
   }
   body.addEventListener('click',event=>{
@@ -1520,6 +1559,7 @@ const tripPlanner=(()=>{
   });
   $('closeTrip').onclick=()=>modal.close();
   $('tripButton').onclick=()=>{
+    checkClock();
     if(!invalid&&!history.length&&outlook.warning)forecastDetails();
     else if(!invalid&&!history.length&&home)edit(home.id,true);
     else view();

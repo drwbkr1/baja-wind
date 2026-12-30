@@ -2293,3 +2293,26 @@ print(remaining(listed + [(800, 0)]))
 Expect A and B, then no circles, then A alone. The first private pin is exactly on the edge of A and inside B. Move it 200 m east and only B still contains it. C stays covered by the listed camp.
 
 Try changing the boundary test to `<`. Which result changes? The [atlas](field_pins.js) uses straight-line distances over the globe for latitude and longitude. It repeats the check against all camps even when a search has hidden some of them. This tells us where a pin exists. [Visit photos](operations.md#private-pins-and-verification-photos) answer a different question.
+
+## 87. Are we at the saved destination?
+
+Two camps can share a wind forecast. Does setting either one as the current camp mean you reached the saved destination?
+
+Try this example with fictional campsite records. Each tuple contains a camp identifier, a pin label and a weather cell. The labels stand in for the state and coordinates checked by the [planner](planner.js).
+
+```python
+start = ("A", "gate", 1)
+target = ("B", "beach", 2)
+other = ("C", "bay", 2)
+revised = ("B", "new entrance", 2)
+
+def at_destination(current):
+    return current is not None and current[:2] == target[:2]
+
+for camp in (None, start, target, other, revised):
+    print(at_destination(camp))
+```
+
+Only the third line should be true. The slice `[:2]` takes the identifier and pin. Try using only the identifier, then only the weather cell. Which record would fool each test?
+
+Now consider a traveler who selected the destination a day early. Knowing which camp is selected tells us whether to show the drive check. It cannot tell us when the van arrived. The [arrival view](operations.md#after-a-move) keeps the forecast checks tied to the original schedule and provides the current camp forecast separately.

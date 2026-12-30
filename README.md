@@ -6,6 +6,8 @@ The offline atlas compares Daytime and General comfort, accounts for driving and
 
 [Plan a stay](research/operations.md#stable-relocation-plans) · [Check a forecast](research/operations.md#checking-a-saved-forecast) · [Explore the evidence](research/feasibility.md) · [Learn with Python](research/learning.md)
 
+**Stage 87 · At the saved destination**. Open a saved move and choose **Set as current camp**. The [arrival view](research/operations.md#after-a-move) drops the drive check, keeps the original comparison and warnings, and opens today's forecast at that camp. [Try matching a camp in Python](research/learning.md#87-are-we-at-the-saved-destination).
+
 **Stage 86 · Field pins and photos**. Use [Pins](research/operations.md#private-pins-and-verification-photos) to save a private campsite and request wind. A visit photo is required to verify a private camp or water stop. [Camp leads](research/operations.md#area-check) now show satellite views and disappear when a camp falls inside their radius. Select **★ Starred only** on the map for regional camping, diving and birding picks.
 
 **Stage 85 · How does the wind feel?** Use [Wind check-in](research/operations.md#wind-check-ins) to record comfort and shelter at camp. The private log pairs a report with a forecast that arrived before the hour when possible. [Replay December coverage](research/checkin_coverage.md) or [try the timing rule in Python](research/learning.md#85-which-forecast-came-first).

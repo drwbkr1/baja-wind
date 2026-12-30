@@ -88,7 +88,15 @@
 
 47. Test the private wind log on the travel device. Sample at consistent local times on both calm and windy days. Record shelter at the occupied spot. Keep subjective comfort separate from any instrument readings, road time or alternative camps that were never visited.
 
-48. Check the saved drive advice after arrival. When the current camp already matches the saved destination, preserve the original decision and stop suggesting the completed drive. Test a further change in weather and a subsequent camp change.
+48. Follow up the [arrival view](operations.md#after-a-move) by checking the hours between an early arrival and the first saved destination hour. Examine how much wind coverage a camper would miss by reading only the original review. Keep the plan and its first warning intact. Do not infer an actual arrival time from a camp selection.
+
+## 2026-12-30 UTC · Stage 87 · At the saved destination
+
+Reproduced a saved move still offering **Check before leaving** after the traveler selected the destination. The [planner](planner.js) now checks the current camp against the saved identifiers and pins. The [arrival view](operations.md#after-a-move) keeps the issued comparison and original alert schedule, even if the traveler selects the destination early. A third location also suppresses the old drive controls.
+
+Replayed the Dec 30 12 UTC atlas at its receipt across 32 eligible starts, 21 windows, three directions and three scopes (free, free beach and all fees). At 100 km the 6,048 issued comparisons matched the preceding release exactly. There were 4,411 stays, 1,071 watches and 566 moves covering 32 distinct ordered pairs. All 566 retained a drive check at the start. None offered the old drive at the destination or a third camp. The [roster check](check_arrival.js) can repeat the location tests on another complete issue. These are overlapping software scenarios. They give no estimate of how much moving would help in the field.
+
+Offline checks covered delayed moves, separate warnings at both ends, a changed destination pin, stale and conflicting wind, review time, two tabs and returning to the original camp. Both December training issues passed the receipt cutoff for the [winter protocol](protocol.md). No held-out outcomes were examined. [Python exercise](learning.md#87-are-we-at-the-saved-destination).
 
 ## 2026-12-30 UTC · Stage 86 · Private camp pins and field photos
 

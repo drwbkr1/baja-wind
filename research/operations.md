@@ -203,7 +203,7 @@ Wind picks follow the dates and filters above the map. With a current camp selec
 
 Before saving, open **Menu → How picks work** for the first pick's role in the preview. If it falls short, the explanation gives the first applicable reason, such as a shared forecast point or too little benefit for the distance. A qualifying drive can also finish behind another after accounting for distance. The explanation clears when a saved decision takes priority or a current preview is unavailable.
 
-A saved decision and its alerts take priority over the preview. Choosing a different current camp can show a separate preview underneath. Only an explicit save or replacement changes the decision.
+A saved decision and its alerts take priority over the preview. Choosing a third camp can show a separate preview underneath. Selecting the [saved destination](#after-a-move) keeps attention on the stay there. Only an explicit save or replacement changes the decision.
 
 **Compare dates** follows the two to seven days you chose in the wind picks. **Plan from here** uses that same stay. Selecting a single date lets you browse the wind. Use **Plan a stay** to choose at least two dates before saving a comparison. Starting **New comparison** from a saved plan keeps the length of the original comparison and starts it tomorrow. Choose a later range if you plan to wait again.
 
@@ -552,6 +552,18 @@ A check never dismisses a wind warning or changes the saved decision. Expand **O
 
 The optional [departure check](check_departure.js) uses synthetic forecasts in fresh, offline browser contexts. Run `node research/check_departure.js` with a local atlas, Playwright Core and Chromium available.
 
+### After a move
+
+When you reach the destination, open **View plan** and select **Set as current camp** beside its name. You can also use the current camp selector above the map. **At saved destination** replaces the drive advice once the identifier, state and coordinates match the saved destination. The atlas uses your selection. It has no GPS track, arrival time or record of the drive.
+
+Open **Camp forecast** on the home screen or **View camp forecast** in the saved plan to see conditions where you are. The latter opens today's chart without clearing the map search. **Original comparison** keeps the original camps, dates, estimates and scores. **Compare from here** starts a fresh comparison with this camp as the origin, retaining the saved duration and search settings. Review the dates and enter any new trip estimates. Only **Replace saved plan** records another decision.
+
+**If you get there early**, read the camp name on each warning. The saved wind checks still follow the original dates and setup hour. For a delayed move they can still flag the starting camp. Use the current camp forecast for the hours before the saved destination checks begin. Worsening wind, access changes, a forecast outage and the scheduled review still take priority.
+
+Choosing another camp also hides the old drive check. A shared weather point, nearby pin or changed coordinates cannot establish a match. Selecting the starting camp again or clearing **Current camp** restores the original drive check when its travel window and forecast still allow it. A second tab sharing browser storage picks up the change.
+
+With a complete private build, Node, Playwright Core and Chromium, run `node research/check_arrival.js` for the [offline scenarios](check_arrival.js). Add `--roster` to replay the current forecast at its actual receipt across all eligible origins, 21 stay windows, three directions and three fee scopes at 100 km. Each move is checked at the starting camp, destination and a third site. Counts depend on the local issue and roster. The [Python example](learning.md#87-are-we-at-the-saved-destination) illustrates the location check.
+
 ### Reading a saved plan offline
 
 If an update fails, choose **Review plan**. The summary shows the original local dates and the model issue used for the last check. The issue time can precede the download by several hours.
@@ -562,7 +574,7 @@ If an update fails, choose **Review plan**. The summary shows the original local
 
 Wind warnings and access changes appear above the summary. **Forecast details** opens the [forecast timing and recovery instructions](#checking-a-saved-forecast) when new comparisons are paused. Browser updates apply immediately. After a computer refresh, reload the same file in the same browser. A newer issue can prompt a review. It cannot choose a new destination for you.
 
-The summary also appears during a review with a usable forecast, or after the saved travel window closes. The drive check ends after your planned setup time or at 5 PM on the travel date at either camp, whichever comes first. The atlas still checks the planned camp through the review period. Only a new save changes the plan.
+The summary also appears during a review with a usable forecast, or after the saved travel window closes. The drive check ends after your planned setup time or at 5 PM on the travel date at either camp, whichever comes first. It also disappears when your current camp differs from the saved starting pin. The atlas still checks the planned camp through the review period. Only a new save changes the plan.
 
 ### When to review
 
@@ -573,7 +585,7 @@ Each newer model cycle checks the camp planned for each date. It uses the origin
 - On any one date with at least three daytime hours left, the remaining Daytime mean falls by at least 20 points to below 60.
 - Two consecutive hours, day or night, each fall by at least 30 points to below 40.
 
-An early review stays flagged until the regular review or a replacement. A better competitor never triggers a review. No check automatically substitutes a different camp. For a move with a setup time, destination monitoring begins at that hour. A delayed move checks the first local date at the current camp through 11 PM, then the destination from setup or 9 AM local time if unknown. The intervening travel period is unmonitored. A streak of worsening hours cannot span different camps. Missing matching hours, conflicting comfort scores for the same model run, older runs, a changed model point or a failed or stale forecast pause verification.
+An early review stays flagged until the regular review or a replacement. A better competitor never triggers a review. No check automatically substitutes a different camp. For a move with a setup time, destination monitoring begins at that hour. A delayed move checks the saved starting camp through 11 PM on the last date before departure, then the destination from setup or 9 AM local time if unknown. The intervening travel period is unmonitored. A streak of worsening hours cannot span different camps. Missing matching hours, conflicting comfort scores for the same model run, older runs, a changed model point or a failed or stale forecast pause verification.
 
 Changes to the planned pin, precision, coast, eligibility, fee status, applicable beach restriction or saved access, fee or overnight notes prompt an access check. Delayed moves and comparisons with an arrival time or road details watch both endpoints, including when travel led to staying. **Check before leaving** always checks both camps. Updating only a source link or check date leaves the plan in place.
 

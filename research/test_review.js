@@ -357,6 +357,73 @@ function early(options={},sites=camps,wind={}){
 }
 const byNoon={origin:'a',destination:'b',date:'Jan 1, 2027',hour:12};
 
+test('only a matching destination ID and pin identify the current camp as the saved destination',()=>{
+  const entry=early({arrival:byNoon}),copy=structuredClone(entry);
+  const model=build(0,issued),review=P.assess(entry,camps,model,issued);
+  const [start,target,other]=camps;
+  assert.equal(entry.plan.kind,'move');
+  for(const [home,location,drive] of [
+    [null,'unset',true],[start,'origin',true],[target,'destination',false],
+    [{...target,name:'New label'},'destination',false],
+    [{...target,id:other.id},'elsewhere',false],[other,'elsewhere',false],
+    [{...target,lat:target.lat+.001},'changed',false],
+    [{...target,state:'BCS'},'changed',false],[{...start,lon:start.lon+.001},'changed',false]
+  ]){
+    const trip=P.savedTrip(review,model,issued,home);
+    assert.equal(trip.location,location);
+    assert.equal(trip.closed,false);
+    assert.equal(trip.checkDrive,drive);
+    assert.equal(trip.reference,!drive);
+    assert.equal(trip.compare,true);
+    const check=P.checkMove(entry,camps,model,issued,undefined,home);
+    assert.equal(check.state,drive?'full':'unavailable');
+    if(location==='destination')assert.match(check.message,/current camp is the saved destination/);
+  }
+  assert.deepEqual(entry,copy);
+});
+
+test('arrival keeps scheduled warnings, review dates, access changes and outage states intact',()=>{
+  const original=start({a:11},{wait:true}),now=issued+12*HOUR;
+  const current=build(1,now,{a:26}),target=camps[1];
+  const warning=P.assess(original,camps,current,now);
+  assert.equal(warning.state,'worse');
+  assert.equal(P.windReview(warning.entry,camps,current,now).camp.id,camps[0].id);
+  const entry=warning.entry,copy=structuredClone(entry);
+  for(const [input,roster,model,t,state] of [
+    [entry,camps,current,now,'worse'],
+    [entry,camps,null,now,'worse'],
+    [original,camps,null,now,'paused'],
+    [entry,[camps[0],{...target,fee_status:'paid'}],current,now,'access'],
+    [entry,camps,null,entry.plan.reviewAt,'due']
+  ]){
+    const review=P.assess(input,roster,model,t);
+    const result=P.savedTrip(review,model,t,target);
+    assert.equal(review.state,state);
+    assert.equal(result.location,'destination');
+    assert.equal(result.checkDrive,false);
+    assert.equal(result.reference,true);
+    assert.equal(result.compare,!!model);
+    assert.deepEqual(result.stops,P.savedTrip(review,model,t).stops);
+    assert.deepEqual(review.entry,input);
+  }
+  assert.deepEqual(entry,copy);
+});
+
+test('a stay or watch never turns into an arrival at a rejected alternative',()=>{
+  for(const entry of [start({a:5}),start({},{radius:10})]){
+    const model=build(0,issued,entry.plan.kind==='stay'?{a:5}:{});
+    assert.notEqual(entry.plan.kind,'move');
+    const review=P.assess(entry,camps,model,issued);
+    const current=P.savedTrip(review,model,issued,camps[0]);
+    assert.equal(current.location,'origin');
+    assert.equal(current.checkDrive,false);
+    const other=P.savedTrip(review,model,issued,camps[1]);
+    assert.equal(other.location,'elsewhere');
+    assert.equal(other.reference,true);
+    assert.equal(other.checkDrive,false);
+  }
+});
+
 test('an offline summary uses the saved dates and camps, including a veto or a watch',()=>{
   const veto={origin:'a',destination:'b',date:'Jan 2, 2027',km:50,blocked:true};
   const cases=[

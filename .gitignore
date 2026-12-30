@@ -9,6 +9,7 @@
 !/research/field_pins.js
 !/research/test_field_pins.js
 !/research/check_field_pins.js
+!/research/check_arrival.js
 !/research/test_wind_log.js
 !/research/check_wind_log.js
 !/research/checkin_coverage.js

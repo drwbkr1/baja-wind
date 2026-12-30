@@ -877,18 +877,27 @@ const Planner = (W => {
     });
   }
 
-  // A saved comparison records intentions. Never infer that the van moved.
-  function savedTrip(assessment,model,now=Date.now()){
+  // The selected camp describes the current location only. Never infer a
+  // completed journey from dates, scores, proximity or a shared model cell.
+  function tripLocation(p,current){
+    if(!current)return 'unset';
+    if(current.id===p.home.id)return pin(current)===p.home.pin?'origin':'changed';
+    if(p.kind!=='move'||current.id!==p.target)return 'elsewhere';
+    return pin(current)===destination(p).pin?'destination':'changed';
+  }
+  function savedTrip(assessment,model,now=Date.now(),current=null){
     const {entry:{plan:p},state}=assessment;
     const start=departure(p),move=p.kind==='move';
     const closed=driveClosed(p,now);
+    const location=tripLocation(p,current);
+    const away=location!=='unset'&&location!=='origin';
     const compare=!!model&&!model.warning&&!model.stale;
     const stops=move?[
       {camp:p.home,first:start?p.dates[0]:null,last:start?p.dates[start-1]:null},
       {camp:destination(p),first:p.dates[start],last:p.dates.at(-1)}
     ]:[{camp:p.home,first:p.dates[0],last:p.dates.at(-1)}];
-    return {stops,closed,compare,reference:state!=='held'||closed||!compare,
-      checkDrive:move&&compare&&!closed&&['held','worse'].includes(state)};
+    return {stops,closed,compare,location,away,reference:away||state!=='held'||closed||!compare,
+      checkDrive:move&&compare&&!closed&&!away&&['held','worse'].includes(state)};
   }
 
   // Full-day trip tests end at the first local midnight of the departure date.
@@ -902,10 +911,14 @@ const Planner = (W => {
   }
   // Read-only. A trial changes only the cost and setup in the second column.
   // Save, monitoring and the original comparison always use the issued options.
-  function checkMove(entry,sites,model,now=Date.now(),trial){
+  function checkMove(entry,sites,model,now=Date.now(),trial,currentCamp=null){
     const stop=message=>({state:'unavailable',message});
     if(!validEntry(entry)||entry.plan.kind!=='move')return stop('Choose a saved move to check a trip.');
     const p=entry.plan,best=p.alternatives[0],pair=[p.home,best];
+    const location=tripLocation(p,currentCamp);
+    if(location==='destination')return stop('Your current camp is the saved destination.');
+    if(location!=='unset'&&location!=='origin')
+      return stop('The saved drive starts at a different pin. Compare from your current camp.');
     if(pair.some(s=>!s.evidence||!validSlots(s.firstComfort)))
       return stop('This older plan lacks the original trip details. Start a new comparison.');
     const dates=p.dates.slice(departure(p)),savedHour=p.options.arrival?.hour;

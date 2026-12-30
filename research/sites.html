@@ -354,6 +354,12 @@ button.from-here{padding:4px 8px;color:#116458;background:#edf4ee;margin:6px 0 0
 #savedTrip span{display:inline-block}
 #savedTrip strong{display:block;font-size:16px;line-height:1.3;margin-top:3px}
 #tripContent #savedTrip p{font-size:13px;margin:6px 0}
+#planLocation{border:1px solid #b9d4c9;background:#eef7f1;border-radius:10px;padding:11px 12px;margin:12px 0;overflow-wrap:anywhere}
+#planLocation .trip-row{justify-content:space-between;align-items:center}
+#planLocation .trip-row>div{min-width:0;flex:1 1 190px}
+#planLocation strong{display:block;font-size:16px;line-height:1.35}
+#planLocation small{display:block;line-height:1.4;color:#365b54}
+#tripContent #planLocation p{font-size:13px;margin:6px 0 0}
 #recoverForecast{display:block;margin-top:8px}
 .wait-note{font-size:13px;color:#385a55}
 .timing{font-size:14px;margin:14px 0}
@@ -1255,8 +1261,9 @@ try{home=findHome(localStorage.getItem(homeKey))}catch{}
 $('home').value=home?.id||'';
 function setHome(id,save=true){
  stationFocus=null;
- if(home?.id!==id)$('campWind').open=false;
+ const previous=home;
  home=findHome(id);
+ if(previous!==home)$('campWind').open=false;
  $('home').value=home?.id||'';
  if(save)try{
   if(home)localStorage.setItem(homeKey,home.id);
@@ -1264,9 +1271,18 @@ function setHome(id,save=true){
   $('homeNote').hidden=true;
  }catch{$('homeNote').hidden=false}
  compare();draw();
+ if(previous!==home)tripPlanner.refresh(true);
+}
+function syncHome(){
+ // A click or a returning tab can precede the storage event. Keep a tab-only
+ // selection if the last write failed, and ignore out-of-order event values.
+ if(!$('homeNote').hidden)return;
+ let current;
+ try{current=findHome(localStorage.getItem(homeKey))}catch{return}
+ if(current!==home)setHome(current?.id,false);
 }
 $('home').onchange=()=>setHome($('home').value);
-window.addEventListener('storage',e=>{if(e.key===homeKey||e.key===null)setHome(e.newValue,false)});
+window.addEventListener('storage',e=>{if(e.key===homeKey||e.key===null)syncHome()});
 document.addEventListener('pointerdown',e=>{if(!$('guide').contains(e.target))$('guide').open=false});
 document.addEventListener('keydown',e=>{
  if(e.key==='Escape'&&$('guide').open){$('guide').open=false;$('guide').querySelector('summary').focus()}
@@ -2145,6 +2161,7 @@ window.addEventListener('resize',draw);
 function checkClock(){
  const now=Date.now();
  stationAge(now);
+ syncHome();
  if(weather?.sync()){showWeather();return}
  const current=Wind.freshness(forecast,now);
  if(current.hour!==outlook.hour||current.status!==outlook.status)refreshScores(now);
