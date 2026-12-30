@@ -295,11 +295,23 @@ Dragging on the map leaves its labels unselected. Click or tap a camp to see its
 
 ### Resupply towns and dive centers
 
-Open **Layers** beside **Near a camp**. Roads, resupply towns and dive centers each have a switch. The amber town outlines start on. Hover over an outline or tap inside it to read the town name. The blue dive masks start off. A number groups nearby listings at the current scale. Select a group and choose a name to isolate its pin.
+Open **Layers** beside **Near a camp**. Roads, resupply towns, dive centers and birding trips each have a switch. The amber town outlines start on. Hover over an outline or tap inside it to read the town name. The blue dive masks and green bird markers start off. A number groups nearby listings at the current scale. Select a group and choose a name to isolate its pin.
 
 **Find a place** turns on the relevant layer and centers the map without changing the camp list, scores or saved plan. **Fit** returns to the current search. The town and dive switches also work on the 1 km and 4 km close-ups and stay in sync on the page. **Reset** restores the defaults.
 
 The layers work offline. **View pin** opens an external map when online. The outlines cover selected localities with grocery leads. Check supplies and contact the dive operator to confirm its current meeting point. See [place sources and offline rebuilds](places.md).
+
+### Birding and regional guide picks
+
+In **Layers**, turn on **Birding trips** or choose a trip under **Find a place**. A green bird indicates the reference town. Open the marker for a short description, the provider and a link to confirm access, dates and meeting point. A town reference may be far from the actual outing.
+
+Choose **★ Regional guide picks** in Layers or the map legend. Select a region and open any starred name to inspect the camp, dive area or birding trip. The source links show which guides recommended it. A star on a group includes a featured area. Zoom or open the group to see which one. An area's star makes no claim about a particular operator.
+
+The guide covers the whole region even when your camp search is narrower. You can inspect a camp outside your current filters. Opening the guide leaves the saved plan, eligibility and wind scores alone. See the [counting rule and limitations](outings.md).
+
+### Campsite images
+
+Choose **See more → Campsite details**. The satellite ring marks the saved pin. On camps with a ground photo, expand **Satellite view of the pin** beneath the credit. Both image types work offline. The 2021 composite shows a historical landscape. Check the location notes and confirm access independently. External galleries require internet.
 
 ### Roads near a camp
 

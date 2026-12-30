@@ -60,6 +60,14 @@
 
 33. Prioritize independent parking evidence for the pin placed in water by both maps. Verify the other eight discrepancies separately. For Playas de Rosarito, check a more extensive shoreline extract before repeating the wider geometry test. Preserve the [incomplete comparison](shore_pair.md#geometry-checks-and-limits).
 
+34. Expand the guide sample where regional leads have only two sources. Verify more reusable ground photos against specific camps and compare landmark changes against field reports. Continue the parking review independently of the guide stars.
+
+## 2026-12-30 UTC · Stage 72 · Explore a region
+
+Added 10 birding outings to the offline maps. A [regional guide](outings.md) links 19 activity picks to their evidence. Removing one publisher at a time left nine picks that always retained a star. The atlas keeps shared leads and shows the number of guides behind each one. The [Python exercise](learning.md#72-when-does-a-regional-star-depend-on-one-guide) illustrates why repeat articles matter.
+
+Reviewed all 62 pin views, seven reusable ground images and links for 49 camps. Satellite crops stay private and work offline. Photos identify named beaches or properties, with parking and access checked separately. The 62 rounded requests still resolve to 51 distinct model points. No coordinates, overnight status, forecast scores or relocation settings changed.
+
 ## 2026-12-30 UTC · Stage 71 · When the shorelines disagree
 
 The first wind pick had a water warning in Upwind while its road map showed land. Added a [second shoreline](operations.md#compare-the-upwind-shoreline) on the local maps and a second set of water percentages in the hourly view. Kept the original coordinates and the existing score and relocation rules.

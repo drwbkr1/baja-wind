@@ -1912,3 +1912,27 @@ with open("research/summary/shore_pair_sectors.csv", newline="", encoding="utf8"
 At 10 km the two answers are 2.0% and 15.7%. Both count the same 20 differences. For the second fraction, you removed 865 cases where neither map raised a flag. Which fraction would you choose to describe the stability of an alert?
 
 Try the first kilometre. Then look up `changed_from_global` for `local_contrast` in the [travel table](summary/shore_pair_travel.csv). The shoreline check counts directions at camps. The travel test counts decisions between stations on specific dates. Neither percentage gives the probability of a windy day.
+
+## 72. When does a regional star depend on one guide?
+
+Imagine two nearby camps. A publisher recommends one of them in two articles. Should that count twice? Run this small example in Python from the repository root.
+
+```python
+import sys
+sys.path.insert(0, "research")
+from outings import favorites
+
+places = {("camp", "a"): ("A", 28), ("camp", "b"): ("B", 28)}
+articles = [("Bay", ["a"]), ("Bay", ["a"]), ("Coast", ["a", "b"]), ("Trail", ["b"])]
+guides = [
+    dict(activity="camp", publisher=pub, url=f"https://{pub}.example/{i}", picks=picks)
+    for i, (pub, picks) in enumerate(articles)
+]
+for omit in [None, "Bay", "Coast", "Trail"]:
+    sample = [g for g in guides if g["publisher"] != omit]
+    print(omit, [(r["name"], len(r["sources"])) for r in favorites(places, sample)])
+```
+
+The first result is a tie. Removing Coast takes both camps below the two-publisher minimum. Try adding a new independent guide for A. Does A keep a star when you drop any single publisher? Count a shared lead as keeping the star.
+
+In the [regional review](outings.md), nine of 19 picks kept a star through every omission. This tests sensitivity to the guide sample. To learn how many people actually visit, you would need different data.

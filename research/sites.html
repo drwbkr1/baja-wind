@@ -505,6 +505,47 @@ nav select{min-width:0}
 #layerMenu input,.place-options input{width:16px;height:16px;flex:none;margin:0}
 #layerMenu small{margin-left:auto;font-variant-numeric:tabular-nums}
 #placeFinder{width:100%;font-size:14px;margin-top:6px;padding:7px}
+#layerMenu{max-height:min(64dvh,400px);overflow:auto;overscroll-behavior:contain}
+.guide-button,#showPicks{font-size:13px;color:#704206;background:#fff5dc;border:1px solid #e4c88a;font-weight:650;padding:6px 9px}
+#showPicks{width:100%;margin-top:9px}
+#guidePicks{width:min(540px,96vw);max-height:90dvh;border:1px solid #c4d1ca;border-radius:15px;padding:0;color:inherit;background:#fffefa;overscroll-behavior:contain}
+#guidePicks::backdrop{background:#123c3966}
+#guidePicks .site-head h2{font-size:20px}
+.guide-body{padding:13px 16px 18px;font-size:14px;line-height:1.45}
+#guideRegion{width:100%;font-size:16px;padding:8px}
+.guide-body p{font-size:13px;margin:9px 0}
+#guideList h3{margin:14px 0 4px;font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:#536965}
+.guide-item{padding:7px 0;border-bottom:1px solid #dbe2dc;font-size:12px}
+.guide-item button{display:flex;gap:3px 8px;justify-content:space-between;flex-wrap:wrap;text-align:left;width:100%;background:none;color:#704206;
+ padding:3px 0 5px;font-size:16px;border:none;font-weight:670;align-items:baseline}
+.guide-item button:hover{text-decoration:underline}
+.guide-item small{font-size:12px;color:#5d5c4a;font-weight:500}
+.guide-item a{display:inline-block}
+.guide-note{font-size:13px;line-height:1.45;margin:7px 0}
+.guide-note summary,.camp-media summary{cursor:pointer;color:#775014;font-weight:650;padding:4px 0}
+.guide-note a,.camp-media a{overflow-wrap:anywhere}
+.place-info .guide-note{margin:0;padding:2px 9px;background:#fff8e7}
+.place-info .outing{padding:8px 10px}
+.place-info .outing .guide-note{margin:3px -10px -8px}
+.guide-mark{color:#a35a00}
+.camp-media{min-width:0;max-width:540px;font-size:13px;margin:10px 0;line-height:1.45}
+.camp-media figure{margin:0}
+.camp-media figure>div{position:relative}
+.camp-media img{display:block;width:100%;height:auto;border-radius:11px}
+.camp-media figcaption{color:#3e5855;margin:5px 0}
+.camp-media figcaption b{margin-right:5px;color:#193e39}
+.camp-media .satellite span,.camp-media .satellite i{position:absolute;color:white;background:#142b2acc;font-size:11px;text-align:center;
+ border-radius:4px;padding:2px 4px;font-weight:650;font-style:normal}
+.camp-media .satellite span{top:8px;right:8px}
+.camp-media .satellite i{left:8px;bottom:8px;width:17.86%;border-bottom:3px solid white;border-radius:3px 3px 0 0}
+.camp-media .satellite b[aria-hidden]{position:absolute;top:50%;left:50%;width:16px;height:16px;transform:translate(-50%,-50%);
+ border-radius:50%;border:3px solid #f53;box-shadow:0 0 0 2px white,0 0 0 3px #0009,inset 0 0 0 1px #fff}
+.camp-media summary{color:#1a665a;font-size:13px}
+.gallery-link{margin-top:5px}
+#about .site-notes{min-width:0}
+@media(max-width:809px){
+ #about .camp-media,#about .guide-note{order:-1}
+}
 #layerMenu p{font-size:12px;line-height:1.35;color:#486762;margin:5px 0 0}
 .place-options{display:flex;gap:5px 16px;flex-wrap:wrap;font-size:13px;color:#17574f;margin-top:5px}
 .supply-key{width:13px;height:12px;display:inline-block;background:#ebc06a70;border:1.7px solid #94591b;
@@ -518,7 +559,7 @@ nav select{min-width:0}
  box-shadow:0 3px 10px #213f3928}
 .place-tip{background:#173d3a;color:white;border-radius:7px;padding:6px 9px;font-weight:600;
  max-width:min(245px,95%);pointer-events:none}
-.place-info{bottom:24px;right:9px;max-height:46%;width:min(290px,calc(100% - 18px));border-radius:10px;
+.place-info{bottom:24px;right:9px;max-height:40%;width:min(290px,calc(100% - 18px));border-radius:10px;
  background:#fffefa;border:1px solid #aebfba;overflow:auto;overscroll-behavior:contain}
 .place-info>div{display:flex;align-items:center;gap:6px;background:#fffefa;position:sticky;top:0;
  justify-content:space-between;padding:5px 6px 6px 12px}
@@ -531,7 +572,9 @@ nav select{min-width:0}
 .supply-shape{fill:#e5a935;fill-opacity:.25;stroke:#98591a;stroke-width:1.45;stroke-linejoin:round;
  vector-effect:non-scaling-stroke;fill-rule:evenodd;cursor:help}
 [data-town]:is(:hover,:focus,.highlight) .supply-shape{fill-opacity:.48;stroke:#814308;stroke-width:2.5}
-[data-dives]{cursor:pointer}
+.dive-key.bird-key{background:#2c6948}
+[data-dives],[data-birds]{cursor:pointer}
+[data-birds]:is(:hover,:focus,.highlight) .dive-pin{fill:#1d4b32;stroke:#f9bc55;stroke-width:2.4}
 [data-dives]:is(:hover,:focus,.highlight) .dive-pin{fill:#0a3564;stroke:#f9bc55;stroke-width:2.4}
 @media(max-width:1000px){
  #mapLayers{position:static}
@@ -868,7 +911,8 @@ We show up to three picks, one per forecast point. A tie favors free beach camps
 <div id="layerMenu">
 <label id="roadToggle"><input type="checkbox" id="roads" checked> Roads</label>
 <div id="placeOptions"></div>
-<select id="placeFinder" aria-label="Find a resupply town or dive center" hidden></select>
+<select id="placeFinder" aria-label="Find a town, dive center or birding trip" hidden></select>
+<button id="showPicks" hidden>★ Regional guide picks</button>
 <p id="placeHint" hidden>Hover or tap a town for its name. Select a blue marker to see dive centers.</p>
 </div></details>
 <div id="tools"><button id="minus" aria-label="Zoom out">−</button><button id="plus" aria-label="Zoom in">+</button><button id="fit">Fit</button></div>
@@ -896,6 +940,19 @@ We show up to three picks, one per forecast point. A tie favors free beach camps
 </div>
 <div id="legend" class="row"></div>
 </main>
+<dialog id="guidePicks" aria-labelledby="picksHeading">
+<div class="site-head"><h2 id="picksHeading">Regional guide picks</h2><button id="closeGuide">Close</button></div>
+<div class="guide-body">
+<select id="guideRegion" aria-label="Travel region"></select>
+<p>Stars mark the most recommended locations in the guides reviewed for each activity. Diving and birding stars belong to areas. Choose a name to explore it.</p>
+<div id="guideList"></div>
+<details class="guide-note"><summary>How stars work</summary>
+Each independent publisher counts once per place. Leaders need two or more recommendations. Ties share the star.
+The sample covers <span id="guideCounts"></span>, including expert itineraries. Coverage varies by region.
+Two-guide picks depend on both sources. Stars stay separate from wind scores and overnight checks.
+Regions divide the peninsula at 29.5°, 26.5°, 24.8° and 23.6° N. Reviewed <span id="guideDate"></span>.
+</details></div>
+</dialog>
 <dialog id="siteDialog" aria-labelledby="siteName">
 <div class="site-head"><h2 id="siteName"></h2><button id="closeSite">Close</button></div>
 <article id="detail"></article>
@@ -1200,7 +1257,8 @@ function draw(){
  for(const s of [...visible].sort((a,b)=>priority(a)-priority(b))){
   const [x,y]=xy(s), c=fees[s.fee_status][1],active=selected===s;
   const rank=picks.indexOf(s)+1;
-  pins+='<g data-id="'+s.id+'" transform="translate('+x+' '+y+') scale('+1/zoom+')"><title>'+esc(s.name)+'</title>';
+  const featured=FieldGuide.find('camp',s.id);
+  pins+='<g data-id="'+s.id+'" transform="translate('+x+' '+y+') scale('+1/zoom+')"><title>'+esc(s.name)+(featured?' · ★ Regional guide pick':'')+'</title>';
   if(home===s)pins+='<circle r="20" stroke="#16625b" stroke-width="2" fill="none" stroke-dasharray="5 3"/>';
   if(rank){
    const [dx,dy]=offsets.get(s);
@@ -1210,6 +1268,10 @@ function draw(){
   }else pins+=
     (active?'<circle r="12" fill="#fff" stroke="#1b3937" stroke-width="2.5"/>':'')+
     '<circle r="7.5" fill="white"/><circle r="5" fill="'+(s.precision==='area'?'white':c)+'" stroke="'+c+'" stroke-width="3"/>';
+  if(featured){
+   const [dx,dy]=rank?offsets.get(s):[0,0];
+   pins+=FieldGuide.badge(dx+(rank?15:9),dy-(rank?14:9));
+  }
   pins+='</g>';
  }
  $('marker').innerHTML=pins;
@@ -1367,7 +1429,8 @@ function compare(){
   const value=grade(s),score=value<0?'—':value;
   return '<button class="stop" data-id="'+s.id+'" aria-expanded="'+(s===selected)+'">'+
     (rank?'<span class="place">'+rank+'</span>':dot(fees[s.fee_status][1]))+
-    '<span class="name"><strong>'+esc(s.name)+'</strong><small>'+note+'</small></span>'+
+    '<span class="name">'+(FieldGuide.find('camp',s.id)?'<span class="guide-mark" role="img" aria-label="Regional guide pick" title="Regional guide pick">★ </span>':'')+
+    '<strong>'+esc(s.name)+'</strong><small>'+note+'</small></span>'+
     (outlook.init==null?'':'<span class="grade '+metric+'" title="'+metricLabel()+' score" aria-label="'+metricLabel()+' score '+score+'">'+score+'</span>')+
     '<span class="caret" aria-hidden="true"></span></button>';
  }).join('')||'<p class="empty">No locations match. Try a wider radius or reset the filters.</p>';
@@ -1653,6 +1716,7 @@ function seeMore(which,offset=day,s=selected,focusUtc){
  '<div id="wind"></div><div id="about">'+
  LocalMap.view(s)+'<div class="site-notes">'+
  (s.review==='hold'?'':'<div class="before-going"><h3>Before going</h3>'+alert+'<p>'+esc(s.access_notes)+'</p></div>')+
+ FieldGuide.evidence('camp',s.id)+FieldGuide.photos(s)+
  '<div><h3>'+(s.precision==='site'?'Site pin':'Approximate area')+'</h3>'+
  (s.precision==='area'?'<p class="area-warning">Confirm the van entrance and overnight parking separately.</p>':'')+
  s.lat.toFixed(5)+', '+s.lon.toFixed(5)+' · '+link('https://www.google.com/maps/search/?api=1&query='+s.lat+','+s.lon,s.precision==='area'?'View area':'View map')+

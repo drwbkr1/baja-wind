@@ -23,7 +23,8 @@ async function check(browser,width){
   assert.equal(await page.locator('#resupplyAreas [data-town]').count(),towns);
   assert.equal(await page.locator('#diveCenters [data-dives]').count(),0);
   await tap('#mapLayers summary');
-  assert.equal(await page.locator('#placeFinder optgroup option').count(),towns+dives);
+  const birds=await page.evaluate(()=>layers.outings?.birding.length||0);
+  assert.equal(await page.locator('#placeFinder optgroup option').count(),towns+dives+birds);
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
   const menu=await page.locator('#layerMenu').boundingBox();
   assert.ok(menu.x>=0&&menu.x+menu.width<=width);
