@@ -95,7 +95,9 @@ async function check(browser,width){
         }
         const expected=sites.filter(s=>Planner.distance({lat:row.point[1],lon:row.point[0]},s)<=row.radius_km);
         const shore=layers.leadShore?.[index];
-        if(!!button!==!!(expected.length||shore))throw Error('Unexpected area action');
+        const report=layers.leadEvidence?.[index];
+        if(!!button!==!!(expected.length||shore||report)||
+           opt.textContent.includes('Access note')!==!!report)throw Error('Unexpected area action');
         if(!button)continue;
         if(button.getBoundingClientRect().bottom>node.getBoundingClientRect().bottom+1)
           throw Error('Hidden area check');
@@ -103,6 +105,19 @@ async function check(browser,width){
         const dialog=$('leadCheck'),listed=[...dialog.querySelectorAll('.listed-pin')];
         if(!dialog.open||$('leadHeading').textContent!==node.querySelector('b').textContent||
            listed.length!==expected.length)throw Error('Wrong area or listings');
+        const note=dialog.querySelector('.access-note');
+        if(!!note!==!!report)throw Error('Wrong access note');
+        if(report){
+          if(!button.textContent.includes('Access note')||note.querySelector('b').textContent!==report.place||
+             !note.textContent.includes(report.note)||!note.textContent.includes(report.checked)||
+             report.km>row.radius_km)throw Error('Incorrect report');
+          note.querySelector('summary').click();
+          const links=[...note.querySelectorAll('a')];
+          if(!note.querySelector('details').open||links.length!==report.sources.length||
+             links.some((a,i)=>a.protocol!=='https:'||!a.relList.contains('noreferrer')||
+               a.getAttribute('href')!==report.sources[i].url||a.textContent!==report.sources[i].title))
+            throw Error('Check access sources');
+        }
         for(const site of expected){
           const el=listed.find(d=>d.querySelector('b').textContent===site.name);
           if(!el||!el.textContent.includes(site.access_notes)||!el.textContent.includes(site.fee_detail)||
@@ -163,7 +178,7 @@ async function check(browser,width){
   assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   assert.deepEqual(errors,[]);
   await p.close();
-  console.log(width,'offline groups, exact positions, listings, area compass, toggles and close-ups passed');
+  console.log(width,'offline groups, exact positions, listings, access notes, compass, toggles and close-ups passed');
 }
 
 (async()=>{

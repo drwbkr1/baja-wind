@@ -108,6 +108,7 @@ const Places=(()=>{
       const extra={};
       if(kind==='camp_group'){
         extra.shore=layers.leadShore?.[i];
+        extra.report=layers.leadEvidence?.[i];
         // Check all pins, even if a fee filter or a hold hides one from the planner.
         extra.inside=sites.map(site=>({site,km:Planner.distance({lat,lon},site)}))
           .filter(p=>p.km<=s.radius_km).sort((a,b)=>a.km-b.km);
@@ -165,7 +166,7 @@ const Places=(()=>{
       group.label=title+' · Unverified';
       group.dataset.leads=kind;
       for(const s of [...items].sort(byArea)){
-        group.append(new Option(s.area+' · '+s.name,kind+'-'+centers.indexOf(s)));
+        group.append(new Option(s.area+(s.report?' · Access note':'')+' · '+s.name,kind+'-'+centers.indexOf(s)));
       }
       finder.append(group);
     }
@@ -395,12 +396,25 @@ const Places=(()=>{
     if(shore.globalLand!==shore.localLand)return 'Shorelines disagree at the center.';
     return shore.localLand?'':'Both maps put the center in water.';
   }
+  const rangeText=km=>km<1?Math.round(km*1000)+' m':km.toFixed(1)+' km';
+  function accessNote(r){
+    if(!r)return '';
+    const [status,point]={
+      paid_park:['Paid camping reported','Park listing'],
+      locality:['Overnight access unclear','Locality marker'],
+      boundary:['Check the boundary','Mapped boundary point']
+    }[r.kind];
+    return '<section class="access-note"><strong>'+status+'</strong><b>'+esc(r.place)+'</b>'+
+      '<small>'+point+' · '+rangeText(r.km)+' from center</small>'+
+      '<p>'+esc(r.note)+'</p>'+
+      '<details><summary>Sources · Checked '+esc(r.checked)+'</summary>'+
+      r.sources.map(s=>link(s.url,s.title)).join('')+'</details></section>';
+  }
   function listedPin({site,km}){
-    const distance=km<1?Math.round(km*1000)+' m':km.toFixed(1)+' km';
     const label=site.precision==='area'?'Area pin':'Site pin';
     const held=site.review==='hold'?' class="lead-hold"':'';
     return '<details class="listed-pin"><summary><b>'+esc(site.name)+'</b><small>'+
-      label+' · '+distance+' from center</small><small><strong'+held+'>'+esc(review[site.review])+
+      label+' · '+rangeText(km)+' from center</small><small><strong'+held+'>'+esc(review[site.review])+
       '</strong> · '+esc(fees[site.fee_status][0])+'</small></summary>'+
       (site.access_alert?'<p class="lead-hold">'+esc(site.access_alert)+'</p>':'')+
       '<p>'+esc(site.access_notes)+'</p><p><b>Overnight</b> '+esc(site.overnight_evidence)+'</p>'+
@@ -428,11 +442,11 @@ const Places=(()=>{
     const side=land=>land==null?'unknown':land?'land':'water';
     const warning=shoreWarning(shore);
     const pins=s.inside.length?'<h3>Listed inside the circle</h3><p>Fees and access apply only to the named listing.</p>'+
-      s.inside.map(listedPin).join(''):'<p>No listed pin inside the circle.</p>';
+      s.inside.map(listedPin).join(''):'<p>No camps from the main list in this circle.</p>';
     const usable=shore?.landCount>=2;
     body.innerHTML='<div class="lead-intro">Unverified · ~'+s.radius_km+' km radius</div>'+
       '<p>'+esc(s.area)+' · Check where you can park overnight.</p>'+
-      (warning?'<p class="lead-hold">'+warning+'</p>':'')+pins+
+      (warning?'<p class="lead-hold">'+warning+'</p>':'')+accessNote(s.report)+pins+
       (shore?'<section class="lead-exposure"><h3>What’s upwind?</h3>'+
         (usable?'<div role="group" aria-label="Distance upwind"><button data-range="1">First 1 km</button>'+
           '<button data-range="10">Full 10 km</button></div><div class="lead-compass" aria-live="polite"></div>':
@@ -466,8 +480,8 @@ const Places=(()=>{
     const spread=camp?'<small>'+s.camp_positions+' reported positions · ~'+s.radius_km+' km radius</small>':'';
     const warning=shoreWarning(s.shore);
     const count=s.inside?.length;
-    const check=camp&&(count||s.shore)?'<button type="button" data-check-lead="'+id+'">Area check'+
-      (count?' · '+count+' listed pin'+(count===1?'':'s'):'')+' ›</button>':'';
+    const check=camp&&(count||s.shore||s.report)?'<button type="button" data-check-lead="'+id+'">Area check'+
+      (s.report?' · Access note':count?' · '+count+' listed pin'+(count===1?'':'s'):'')+' ›</button>':'';
     const zoomIn=main&&zoom<(camp?100:400)?'<button type="button" data-center="'+id+'">'+
       (check?'Zoom':camp?'Zoom to area':'Zoom to point')+'</button>':'';
     const actions=check?'<div class="lead-actions">'+check+zoomIn+'</div>':'';

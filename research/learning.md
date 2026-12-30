@@ -2227,3 +2227,23 @@ print(contrast({"A": (10, 9), "B": (1, 2)}))
 Expect `False` followed by `True`. In the first example the maps disagree about which spot faces water. In the second they both put at least nine of twelve samples over water at A and at most three at B.
 
 Change the second example to `"A": (10, 8)`. That single sample removes the highlight. This tells us how sensitive the rule is near a cutoff. It does not tell us how fast the wind blows.
+
+## 84. What does a nearby pin tell us?
+
+A park advertises paid stays. Its map pin is inside a circle of anonymous camping reports. Does that explain the reports? Try these invented distances in kilometres.
+
+```python
+radius = 0.8
+reports = [
+    ("Park listing", 0.35, "paid stays"),
+    ("Surf gate", 0.77, "day access"),
+    ("Campground", 0.84, "free stays"),
+]
+inside = [row for row in reports if row[1] <= radius]
+print([name for name, km, evidence in inside])
+print([name for name, km, evidence in inside if evidence == "free stays"])
+```
+
+Expect the park and gate in the first list and an empty second list. Change the radius to `0.9`. The third place now appears in both lists. Did anyone change their fees?
+
+A larger circle changes which places we should check. A report about one place still applies only there. The [area check](operations.md#area-check) keeps these notes separate from recommendations. To see how the real distances are calculated, follow the call to `distance` in [lead_evidence.py](lead_evidence.py). GeoJSON gives longitude first. The distance function takes latitude first.

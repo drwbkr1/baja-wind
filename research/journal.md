@@ -84,6 +84,14 @@
 
 45. Follow the private area review with an independent check for free overnight van access. Prioritize a named vehicle entrance, current fees, evidence of beachside camping and possible duplicates. Keep reported group centers out of forecast requests. Compare the mapped exposure at actual permitted parking spots when available.
 
+46. Confirm a specific vehicle entrance and current overnight price with the operator or a dated stay. Keep the locations of gates, beach parking and actual overnight pitches separate. Carry a camp into the roster only after checking its identity, access evidence and weather coverage.
+
+## 2026-12-30 UTC · Stage 84 · Overnight access notes
+
+The [area check](operations.md#area-check) now carries dated source notes alongside the shoreline comparison. We matched independent reference points to the priority circles and checked them against the existing roster. The review found evidence of paid stays and unresolved access questions. None of the reviewed areas established free overnight van camping. All remain outside scoring and route selection. The [Python exercise](learning.md#84-what-does-a-nearby-pin-tell-us) shows how changing a radius can change the apparent evidence.
+
+Checked the source exports against every embedded reference. Recomputed distances independently. Exercised the finder, notes, source links and map controls offline at four widths. Changed group geometry, an outlying point and invalid sources all kept the notes out of the build. The group and water layers still worked without the notes. The private file retains the evidence, review dates and source links.
+
 ## 2026-12-30 UTC · Stage 83 · Check a reported area
 
 The [area check](operations.md#area-check) connects a reported circle to nearby listing evidence without treating the group as a campground. An optional compass compares the first kilometre with the full 10 km upwind. It requires agreement on both positions across two maps. It leaves scores and alerts unchanged.
