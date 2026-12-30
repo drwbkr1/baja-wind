@@ -64,12 +64,22 @@ async function check(browser,width){
   assert.match(await p.innerText('#remainingOutdoors'),/12 PM–3 PM\*/);
   await p.click('#remainingOutdoors .hour-switch label:last-of-type');
   const firstChoice='#remainingOutdoors tbody tr:first-child td:last-child';
-  assert.equal(await p.innerText(firstChoice),'12 or 1 PM*');
+  assert.equal(await p.innerText(firstChoice+' .start-now'),'12 or 1 PM*');
+  // At 9:30 AM the earliest whole hour left in either forecast is 10 AM.
+  assert.equal(await p.innerText(firstChoice+' .prior-starts'),'Saved 10 AM–3 PM*');
+  assert.equal(await p.locator('#remainingOutdoors td:nth-child(2) .prior-starts').count(),0);
+  assert.match(await p.innerText('#remainingOutdoors'),/same hours after setup/);
   for(const hour of [10,12,13,14,15,17]){
     await p.selectOption('#readyTime',String(hour));
-    assert.equal(await p.innerText(firstChoice),hour<=12?'12 or 1 PM':hour===13?'1 PM':'None');
+    assert.equal(await p.innerText(firstChoice+' .start-now'),hour<=12?'12 or 1 PM':hour===13?'1 PM':'None');
+    const old=p.locator(firstChoice+' .prior-starts');
+    if(hour===17)assert.equal(await old.count(),0);
+    else assert.equal(await old.innerText(),({10:'Saved 10 AM–3 PM',12:'Saved 12–3 PM',13:'Saved 1–3 PM',
+      14:'Saved 2 or 3 PM',15:'Saved 3 PM'})[hour]);
+    await fit();
   }
   await p.click('#remainingOutdoors .hour-switch label:first-of-type');
+  assert.equal(await p.locator('#remainingOutdoors .prior-starts:visible').count(),0);
   for(const hour of [10,11,12,13,14,15,16,17]){
     await p.selectOption('#readyTime',String(hour));
     const row=await p.locator('#remainingTable tbody tr').nth(1).locator('td').allTextContents();
@@ -94,6 +104,10 @@ async function check(browser,width){
   assert.equal(await p.locator('#readyTime').count(),0);
   await p.click('#beforeDrive');
   assert.equal(await p.locator('#readyTime option').count(),8);
+  await p.click('#driveResult > details > summary');
+  await p.click('#remainingOutdoors summary');
+  await p.click('#remainingOutdoors .hour-switch label:last-of-type');
+  assert.equal(await p.innerText(firstChoice+' .prior-starts'),'Saved 11 AM–3 PM*');
   await advance(24);
   assert.equal(await p.locator('#readyTime').count(),0);
   await p.click('#closeTrip');
@@ -101,6 +115,12 @@ async function check(browser,width){
   await p.click('#tripButton');
   await p.click('#beforeDrive');
   assert.equal(await p.inputValue('#readyTime'),'12');
+  await p.click('#driveResult > details > summary');
+  await p.click('#remainingOutdoors summary');
+  await p.click('#remainingOutdoors .hour-switch label:last-of-type');
+  assert.equal(await p.innerText(firstChoice+' .prior-starts'),'Saved 12–3 PM');
+  await p.selectOption('#readyTime','11');
+  assert.equal(await p.innerText(firstChoice+' .prior-starts'),'Saved 11 AM–3 PM');
   await p.selectOption('#readyTime','15');
   await advance(20.01);
   assert.equal(await p.locator('#beforeDrive').count(),0);

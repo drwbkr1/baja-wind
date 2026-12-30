@@ -78,6 +78,16 @@
 
 42. Compare [browser retry behavior](operations.md#how-much-did-a-retry-request) with a real interruption on a travel device. Check persistence after the file moves, browser storage limits and the time until a complete update. Keep the computer archive and browser copies separate.
 
+43. Measure how often [updated start times](start_update.md) reach the atlas before a camper would leave. Track the traveler's local cutoff, setup and campsite forecast receipt separately. Look for repeated gains across weather episodes before considering any change to the saved plan.
+
+## 2026-12-30 UTC · Stage 81 · Check for a change of time
+
+The [departure check](operations.md#what-is-left-after-the-drive) now compares two-hour starts from the saved and latest forecasts when they differ. We apply the same setup and local clock to both. The comparison is optional and leaves the original plan intact.
+
+In the [two main weeks](start_update.md), keeping a time while it still qualified and otherwise using an updated choice gave three extra successful outings with 9 AM setup. All three came from one week. At noon, two gains and two losses canceled out. The [Python example](learning.md#81-would-we-keep-the-time) separates those changes.
+
+In a separate five-day check, the station archive had a usable evening forecast and a newer one by 8 AM on nine of 30 station days. None of the choices changed under that rule. We still need to measure how often a campsite forecast reaches a traveler in time.
+
 ## 2026-12-30 UTC · Stage 80 · Recover an interrupted wind update
 
 The December 30 12 UTC station download was missing wind from lead 73 through 167 on the first attempt. The separate campsite refresh also failed. The last complete wind remained available for reference. The browser and computer can now identify missing wind values in a response. The browser checks each group before requesting the next and can resume after a failed attempt.

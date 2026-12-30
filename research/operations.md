@@ -437,6 +437,8 @@ When a drive qualifies on wind, select the comfortable hours line to compare **S
 
 **2h starts** lists every whole-hour start when both forecast hours score at least 80. If the stretch runs from 9 AM to 1 PM, **9–11 AM** means you can start at 9, 10 or 11 and finish by 1. Separate lines show separate stretches. **None** means two consecutive hours are unavailable. Wind can still vary within an hour, as the [station comparison](two_hours.md) illustrates.
 
+Under **Check before leaving → Time outside · Latest → 2h starts**, look for **Saved** below a time. It shows where the earlier forecast offered different starts. Both forecasts use the same setup time and exclude any hour already underway. If the latest line says **None** above **Saved 3 PM**, the newer forecast has lost that last two-hour opportunity. Plans without saved hourly detail skip this comparison. [What happened when the times changed?](start_update.md)
+
 With setup unknown the asterisk marks times assuming the earliest possible setup on the first date. A range such as **Move · 4–5 days** means later setup could cost a day. Enter the first full hour you expect to have free to see the revised options. A different stretch may become the longest.
 
 **Totals** shows **Stay**, **Move** and **Gain** through each evening. A lasting lead starts on the first evening when moving is ahead and remains ahead at the end of every later day. A tie resets it.

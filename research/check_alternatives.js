@@ -145,6 +145,7 @@ async function check(browser,width){
   assert.equal(await p.locator('#driveResult .hour-strip .away').count(),0);
   await tap('#driveResult .hour-switch label:last-of-type');
   assert.match(await p.innerText('#driveResult .outdoor-table'),/When to start two hours outside/);
+  assert.equal(await p.locator('#driveResult .prior-starts').count(),0);
   assert.doesNotMatch(await p.innerText('#driveResult .outdoor-table'),/Earliest setup/);
   assert.equal(await p.isVisible('#originalTrip .outdoor-table'),false);
   await tap('#originalTrip > summary');

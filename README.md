@@ -6,6 +6,8 @@ The offline atlas compares Daytime and General comfort, accounts for driving and
 
 [Plan a stay](research/operations.md#stable-relocation-plans) · [Check a forecast](research/operations.md#checking-a-saved-forecast) · [Explore the evidence](research/feasibility.md) · [Learn with Python](research/learning.md)
 
+**Stage 81 · Has our time outside changed?** [Check before leaving](research/operations.md#what-is-left-after-the-drive) to compare saved and updated start times after setup. A [station replay](research/start_update.md) found two better times among five failed first choices with another time available. [Count gains and losses in Python](research/learning.md#81-would-we-keep-the-time).
+
 **Stage 80 · Retry an interrupted wind update**. [Reopen the atlas and retry](research/operations.md#updating-wind-on-the-road) after a connection drop. The browser can reuse checked groups from the same run. In [16 offline replays](research/operations.md#how-much-did-a-retry-request) it recovered every forecast after a simulated interruption. [Measure the retry in Python](research/learning.md#80-how-much-do-we-download-again).
 
 **Stage 79 · Places to explore**. [Camp leads and water points](research/operations.md#unverified-camp-leads-and-water-points) are optional offline layers. Explore a group or inspect its reported radius without changing your saved plan. [Check the two exports in Python](research/learning.md#79-are-these-the-same-points).

@@ -2152,3 +2152,33 @@ print(f"{1 - retry / full:.1%} smaller on retry")
 ```
 
 Expect 16 retries, 4,668,980 bytes avoided and 64.6% smaller response bodies. This counts uncompressed JSON. If the first group itself failed, what would you substitute for `retry`? Try `retry = full` before the print statements.
+
+## 81. Would we keep the time?
+
+Imagine we chose 9 AM for two hours outside. A new forecast favors the afternoon, but 9 AM still qualifies. The [Retain rule](start_update.md) keeps 9 AM. If it no longer qualifies, we look for another start. How often did the changes help?
+
+Run this from the repository root. A gain can come from switching out of a windy time (`helped`) or adding an outing that worked (`added_good`). Count the opposite changes too. The file contains totals and smaller groups, so choose just the totals for each setup hour.
+
+```python
+import csv
+
+period = "extension"
+with open("research/summary/start_update.csv", encoding="utf-8") as f:
+    rows = list(csv.DictReader(f))
+
+for r in rows:
+    if r["period"] != period or r["method"] != "retain":
+        continue
+    if r["issue"] != "all" or r["sector"] != "all":
+        continue
+
+    gains = int(r["helped"]) + int(r["added_good"])
+    losses = int(r["hurt"]) + int(r["lost_good"])
+    net = gains - losses
+    assert int(r["gain_low"]) == net == int(r["gain_high"])
+    print(r["setup"], gains, losses, net)
+```
+
+Expect `9 3 0 3` and `12 2 2 0`. At noon, zero hides two gains and two losses. The assertion works because the unresolved outings in these rows kept the same time. A missing observation at a changed time could leave a range of possible answers.
+
+Try `period = "development"` for the three earlier weeks. Which setup time gained more then?

@@ -573,7 +573,7 @@ const tripPlanner=(()=>{
       '<span class="stretch">Longest at 80+</span></div>'+rows.map(row).join('')+
       '<small>Bold scores reach 80. Times show the longest stretch at 80+ each day. '+travel+'</small></details>';
   }
-  function outdoorTable(result,updated=false){
+  function outdoorTable(result,updated=false,original=null){
     if(!result)return '';
     const {rows,stay,low,high,unknown}=result;
     const count=(n,max=n)=>(n===max?n:n+'–'+max)+(n===max&&n===1?' day':' days');
@@ -581,38 +581,52 @@ const tripPlanner=(()=>{
       '" value="'+value+'"'+(value==='stretches'?' checked':'')+'>'+label+'</label>';
     const controls='<fieldset class="hour-switch"><legend>Compare comfortable hours</legend>'+
       option('stretches','Stretches')+option('starts','2h starts')+(updated?'':option('totals','Totals'))+'</fieldset>';
-    const cell=({from,slots,longest},early)=>{
+    const starts=slots=>Wind.twoHourStarts(slots).map(({first,last})=>{
+      const left=first<12&&last>=12?clock(first):String(first%12||12);
+      return (first===last?'':left+(last===first+1?' or ':'–'))+clock(last);
+    }).join('<br>');
+    let changed=false,earliest=false;
+    const cell=({from,slots,longest},early,prior)=>{
       const text=longest?clock(longest.start)+'–'+clock(longest.end)+(early?'*':''):
         from>=17?'No time left':'None at 80+';
-      const starts=Wind.twoHourStarts(slots);
-      const times=starts.map(({first,last})=>{
-        const left=first<12&&last>=12?clock(first):String(first%12||12);
-        return (first===last?'':left+(last===first+1?' or ':'–'))+clock(last);
-      }).join('<br>');
+      const times=starts(slots);
+      // Compare like hours even when setup has changed or departure day is underway.
+      const old=prior?starts(prior.slots.filter(h=>h>=from)):times;
+      const label=value=>value?value+(early?'*':''):'None';
+      const saved=old!==times?'<span class="prior-starts">Saved <span>'+label(old)+'</span></span>':'';
+      if(saved)changed=true;
+      if(early&&(times||old))earliest=true;
       const bars=Array.from({length:8},(_,i)=>{
         const h=i+9,good=slots.includes(h),away=h<from;
         return '<i class="'+(away?'away':good?'good':'')+'" title="'+clock(h)+' · '+
           (away?'Unavailable':good?'Comfortable':'Below 80')+'"></i>';
       }).join('');
       return '<td><span class="show-stretch">'+text+'<span class="hour-strip" aria-hidden="true">'+bars+'</span></span>'+
-        '<span class="show-starts'+(times?'':' no-start')+'">'+(times?times+(early?'*':''):'None')+'</span></td>';
+        '<span class="show-starts'+(times?'':' no-start')+'"><span class="start-now">'+label(times)+'</span>'+saved+'</span></td>';
     };
+    const body=rows.map((r,i)=>{
+      const before=original?.rows[i];
+      return '<tr><th scope="row">'+short(r.date)+'</th>'+cell(r.stay,false,before?.stay)+
+        cell(r.move,i===0&&unknown,before?.move)+'</tr>';
+    }).join('');
     return controls+'<div class="outdoor-table"><strong><span class="show-stretch">Days with 2+ hours in a row</span>'+
       '<span class="show-starts">When to start two hours outside</span></strong>'+
       '<table aria-label="Forecast time outside by local date"><thead><tr><th scope="col">Local</th>'+
       '<th scope="col">Stay · '+count(stay)+'</th><th scope="col">Move · '+count(low,high)+'</th></tr></thead><tbody>'+
-      rows.map((r,i)=>'<tr><th scope="row">'+short(r.date)+'</th>'+cell(r.stay,false)+cell(r.move,i===0&&unknown)+'</tr>').join('')+
+      body+
       '</tbody></table><small><span class="show-stretch">Each bar is one hour from 9 AM to 5 PM local time. Teal hours score 80+. Times show the longest stretch.'+
       (rows[0].stay.from>9||rows[0].move.from>9?' Dashes mark elapsed or travel time.':'')+
       (unknown&&rows[0].move.longest?' * Earliest setup shown. Later setup can shorten or erase this stretch.':'')+'</span>'+
-      '<span class="show-starts">Start on any whole hour in the range, including the last. Both forecast hours score 80+.'+
-      (unknown&&low!==high?' * Earliest setup shown. Later setup can limit your options.':'')+'</span>'+
+      '<span class="show-starts">Start on any whole hour through the last shown. Both hours score 80+.'+
+      (changed?' Changes use the same hours after setup in both forecasts.':'')+
+      (earliest?' * Earliest setup shown. Later setup can limit your options.':'')+'</span>'+
       ' Wind can vary within an hour.</small></div>';
   }
   function updatedOutdoors(p,r,hour){
     const result=Planner.outdoorTime(p,hour,r);
+    const original=result&&r.init>p.init?Planner.outdoorTime(p,hour):null;
     return result?'<details class="updated-outdoors"><summary>Time outside · '+
-      (r.trial?.same?'Trial':'Latest')+'</summary>'+outdoorTable(result,true)+'</details>':'';
+      (r.trial?.same?'Trial':'Latest')+'</summary>'+outdoorTable(result,true,original)+'</details>':'';
   }
   // Sum usable hours through each local evening. A range always runs from
   // late setup to early setup. No full travel day is promised by default.
