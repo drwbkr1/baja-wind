@@ -6,6 +6,8 @@ The offline atlas compares Daytime and General comfort, accounts for driving and
 
 [Plan a stay](research/operations.md#stable-relocation-plans) · [Check a forecast](research/operations.md#checking-a-saved-forecast) · [Explore the evidence](research/feasibility.md) · [Learn with Python](research/learning.md)
 
+**Stage 79 · Places to explore**. [Camp leads and water points](research/operations.md#unverified-camp-leads-and-water-points) are optional offline layers. Explore a group or inspect its reported radius without changing your saved plan. [Check the two exports in Python](research/learning.md#79-are-these-the-same-points).
+
 **Stage 78 · When to start**. Open [**2h starts**](research/operations.md#what-is-left-after-the-drive) to see every whole hour when you could start two comfortable hours outside. In a [station comparison](research/two_hours.md), four days with a windy first choice had a better time later in the same forecast stretch. [Check which moves changed in Python](research/learning.md#78-did-we-change-our-minds).
 
 **Stage 77 · Time outside**. Compare [the longest comfortable stretch at each camp](research/operations.md#what-is-left-after-the-drive) after setup. One [five-day forecast](research/stretches.md) offered 11 extra hours by moving but one fewer day with two hours in a row. [Check the next forecast in Python](research/learning.md#77-would-we-gain-a-day-outside).

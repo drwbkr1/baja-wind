@@ -301,6 +301,27 @@ Open **Layers** beside **Near a camp**. Roads, resupply towns, dive centers and 
 
 The layers work offline. **View pin** opens an external map when online. The outlines cover selected localities with grocery leads. Check supplies and contact the dive operator to confirm its current meeting point. See [place sources and offline rebuilds](places.md).
 
+### Unverified camp leads and water points
+
+Open **Layers** and look under **Unverified**. Switch on **Camp leads** for orange tents or **Water points** for blue drops. Both start off. The same switches appear in local road views. Turning a layer on adds its entries to **Find a place**, grouped by the nearest mapped resupply town and straight-line distance when available. A town name gives you a reference even when the point lies well outside town.
+
+Tap a numbered marker to choose an entry or **Zoom to group**. The number counts map entries. Each camp entry is itself a group of reported positions. Select one and zoom in to see its approximate radius in dashes. The center may be inaccessible or offshore. The outline shows the spread of reports and gives no indication of permission to camp. A water point gives no evidence of access, current supply or drinkability. Coordinates appear in latitude, longitude order.
+
+These switches leave scored camps, nearby searches, guide stars and travel decisions alone. **Reset** switches both off. The references stay in the private atlas and work offline.
+
+#### Rebuild the private layers
+
+Use matching CSV and GeoJSON exports of unverified WGS84 points. From the repository root, substitute your own local paths.
+
+```sh
+python research/map_leads.py points.csv points.geojson
+python research/sites.py
+```
+
+The [importer](map_leads.py) checks kind, status, coordinates and group statistics. It rejects duplicate entries and disagreements before replacing the local copy. The CSV has `kind,latitude,longitude,status,camp_positions,radius_km,span_km`. GeoJSON uses longitude then latitude with the remaining fields in properties. Use `unverified` throughout. For `camp_group` supply a count, radius and span. For `water` leave those three CSV fields blank and omit them in GeoJSON.
+
+The private file `data/sites/map-leads.json` holds one copy of the records, source hashes and an integrity check. Later rebuilds use this file automatically. If it is absent or corrupt the atlas still works without the references. Keep the exports, local copy and generated HTML private.
+
 ### Birding and regional guide picks
 
 In **Layers**, turn on **Birding trips** or choose a trip under **Find a place**. A green bird indicates the reference town. Open the marker for a short description, the provider and a link to confirm access, dates and meeting point. A town reference may be far from the actual outing.

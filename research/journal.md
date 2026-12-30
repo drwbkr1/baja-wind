@@ -74,6 +74,14 @@
 
 40. Check whether a camper could recognize a [better start time](two_hours.md) with information available before leaving. Preserve the first plan, alternate starts and the time of any forecast update. Score missed opportunities and false reassurance separately. Keep development weeks separate from the winter evaluation.
 
+41. Verify overnight access, a usable entrance and current fees before considering a camp lead for the scored roster. Check for overlap with an existing campsite. Keep water availability and quality separate from the location of a reported point.
+
+## 2026-12-30 UTC · Stage 79 · Places to explore
+
+Added separate [camp leads and water points](operations.md#unverified-camp-leads-and-water-points) switches to the overview and close-ups. Both start off. A dashed outline uses the reported radius around a group center. A water pin carries no assumption about access, supply or drinkability.
+
+The [importer](map_leads.py) checks the CSV against the GeoJSON and keeps one private set of matching references. No lead enters the forecast requests, recommendation pool, guide stars or research sample. The [Python exercise](learning.md#79-are-these-the-same-points) checks coordinates and group sizes with a small invented example.
+
 ## 2026-12-30 UTC · Stage 78 · When to start two hours outside
 
 The [comfortable hours comparison](operations.md#what-is-left-after-the-drive) now shows every two-hour start that fits around setup and elapsed time. A missed hour splits the list. The original plan and the departure check each have their own view. This leaves scores, alerts and relocation decisions unchanged.

@@ -2101,3 +2101,30 @@ for r in rows:
 Expect five moves and two gains for all three. The speed and time model (`clock`) agrees with every raw choice. Adding direction and exposure (`geography`) changes four choices. Since the total is still five moves, two moves must have dropped out and two others taken their place. The fifth geography move could have tied or lost a day because some reports are missing.
 
 Change `period` to `"development"` for the earlier weeks. Which method now catches four gains? Does the speed and time model still agree with every raw choice?
+
+## 79. Are these the same points?
+
+A CSV and a GeoJSON file might show the same places in different orders. Counting all their rows together could double the apparent number of leads. Try this invented example from the repository root. The [importer](map_leads.py) puts the CSV latitude and longitude into GeoJSON order before comparing.
+
+```python
+import sys
+sys.path.insert(0, "research")
+from map_leads import from_csv, from_geo, indexed
+
+csv_data = b"""kind,latitude,longitude,status,camp_positions,radius_km,span_km
+camp_group,28,-114,unverified,5,0.9,1.4
+"""
+geo_data = b"""{"type":"FeatureCollection","features":[
+  {"type":"Feature","geometry":{"type":"Point","coordinates":[-114,28]},
+   "properties":{"kind":"camp_group","status":"unverified",
+                 "camp_positions":5,"radius_km":0.9,"span_km":1.4}}
+]}"""
+
+first = indexed(from_csv(csv_data))
+second = indexed(from_geo(geo_data))
+print("Same places and details", first == second)
+print("Area markers", len(first))
+print("Reported positions", sum(r["camp_positions"] for r in first.values()))
+```
+
+Expect `True`, one area marker and five reported positions. Change only the GeoJSON count to six. The center is identical, but the reports disagree. Which number would you use? The [atlas](operations.md#unverified-camp-leads-and-water-points) keeps the previous import until the exports agree. Agreement checks the transfer between files. Overnight access still needs separate evidence.
