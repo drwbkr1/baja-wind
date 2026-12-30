@@ -94,6 +94,14 @@
 
 50. On a future drive with independently confirmed entrances, compare the [mapped surface distances](surfaces.md) with the actual approach and any observed unpaved stretches. Keep the trip private and separate from the forecast replay.
 
+51. Seek independent five-day measurements at both ends of another northern pair. Compare the usual local pattern with weather-specific predictions. Check whether the [regional split](week_match.md) persists on new weeks and locations before changing the atlas. Keep this separate from the fixed winter benchmark.
+
+## 2026-12-30 UTC · Stage 94 · Did we need this week's forecast?
+
+The [week comparison](week_match.md) found better hourly predictions with correct timing for all four station pairs. The travel result improved for two pairs. The raw wind screen always picked the same direction between La Paz and Todos Santos. All six calls fell short. [Figure](summary/week_match.svg) · [Pair table](summary/week_match_pairs.csv) · [Python exercise](learning.md#94-would-the-wrong-week-change-the-decision).
+
+We reproduced the earlier five weeks and added a forecast received before the first target. The final week lacked three days at San Felipe. Omitting it left the northern advantage at 6.62 equivalent hours per start. A second calculation checked all 300 grouped comparisons. These are exploratory station results. The study leaves scoring, collection and the winter evaluation unchanged.
+
 ## 2026-12-30 UTC · Stage 93 · A shorter stretch of dirt?
 
 A five-day preview raised a practical question. Could a little more driving avoid much of the unpaved road? The [new comparison](operations.md#compare-road-surfaces) shows the total, marked unpaved and unknown kilometres side by side. In the [earlier beach replay](surfaces.md), 21 of 24 matched free-beach previews cut combined unpaved and unknown distance by at least 1 km. All three exceptions came from one drive. [Grouped counts](summary/surfaces.csv) · [Python exercise](learning.md#93-does-less-unpaved-road-mean-more-pavement).

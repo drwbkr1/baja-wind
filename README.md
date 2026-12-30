@@ -6,6 +6,8 @@ The offline atlas compares Daytime and General comfort, accounts for driving and
 
 [Plan a stay](research/operations.md#stable-relocation-plans) · [Check a forecast](research/operations.md#checking-a-saved-forecast) · [Explore the evidence](research/feasibility.md) · [Learn with Python](research/learning.md)
 
+**Stage 94 · Does the forecast week matter?** Matching each forecast to the right week improved hourly predictions for four station pairs. The [five-day travel comparison](research/week_match.md) improved for two, got worse for one and stayed the same for one. [Figure](research/summary/week_match.svg) · [Python exercise](research/learning.md#94-would-the-wrong-week-change-the-decision).
+
 **Stage 93 · How much of the drive is unpaved?** Open the [road comparison](research/operations.md#compare-road-surfaces) to see the shortest option beside one with less marked unpaved road. In 15 of 24 free-beach comparisons, the second option added at least 1 km of unknown surface. [December results](research/surfaces.md) · [Python exercise](research/learning.md#93-does-less-unpaved-road-mean-more-pavement).
 
 **Stage 92 · Winter training coverage**. The [station check](research/fit_coverage.md) found 420 matches in 432 elapsed hours. At La Paz, just three of nine days matched at 16 UTC. [Coverage chart](research/summary/fit_hours.svg) · [Python exercise](research/learning.md#92-can-one-missing-hour-cost-a-station).

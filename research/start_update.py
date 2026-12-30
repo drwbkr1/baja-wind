@@ -213,6 +213,11 @@ def recent_reports(db,index,panel,rows):
     for r in rows:
         if r["period"]=="receipt" and "choices" in r:
             targets[r["station"]].update(r["first"]+timedelta(minutes=h*10) for h in range(48))
+    return scheduled_reports(db,index,panel,targets)
+
+
+def scheduled_reports(db,index,panel,targets):
+    """Resolve the requested pre-winter minutes from the pinned December receipts."""
     values = {}
     for k,times in targets.items():
         require(k in SECTORS and k not in collect.holds(db) and max(times)<LOCK,"Excluded station or date")

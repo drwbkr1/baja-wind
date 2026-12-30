@@ -2466,3 +2466,28 @@ Python compares tuples from left to right. The first `min` starts with total dis
 The 84 km option cuts marked unpaved distance by 6 km while adding 7 km of unknown surface. If all the unknown roads are unpaved, the combined distance goes from 17 to 18 km.
 
 Raise the cutoff to 95. Which option wins now? How many kilometres could be unpaved if every unknown stretch is dirt? Compare this example with the [December beach results](surfaces.md).
+
+## 94. Would the wrong week change the decision?
+
+Imagine two forecasts. One predicts a gain of five calm hours and the other predicts twenty. If both recommend the same drive, swapping their dates changes the hourly predictions but leaves your travel plans alone.
+
+Try this on the [station pairs](summary/week_match_pairs.csv). Start in the project root. Each pair has six forecast weeks, with a possible drive in each direction every week. Which pair made the same call six times?
+
+```python
+import csv
+
+with open("research/summary/week_match_pairs.csv", encoding="utf8") as stream:
+    pairs = [row for row in csv.DictReader(stream)
+             if row["method"] == "raw" and row["omitted"] == "none"]
+
+for row in pairs:
+    forward = int(row["a_to_b"])
+    back = int(row["b_to_a"])
+    low = float(row["difference_low"])
+    high = float(row["difference_high"])
+    print(row["a"], row["b"], forward, back, round(low, 2), round(high, 2))
+```
+
+The La Paz and Todos Santos row shows `6 0 0.0 0.0`. Always making the same move leaves no room for the dates to matter. Look up `met` for this row. Did any of those six calls actually gain five equivalent hours?
+
+Next change `"none"` to `"2026-12-14"` to remove the final week. For San Quintín and San Felipe, why do the two bounds now agree? Inspect `missing_reports` and check the [week comparison](week_match.md) after you try it.

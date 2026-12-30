@@ -79,6 +79,10 @@ Estimate an additive station offset and a separate station-by-hour mean on Octob
 
 The [simultaneous error analysis](paired_errors.md) found that three-day wind errors at Cabo Pulmo and Todos Santos partly canceled in all six complete November comparisons. At San Quintín and San Felipe they added up in five of six. Preserving same-week errors helped describe the northern wind differences but hurt in the south compared with mixing weeks. An October station pattern alone chose correctly in 15 of 16 complete comparisons. These are familiar instruments over three later forecast weeks. Test whether their usual order ever changes before treating frequent correct choices as evidence of weather prediction skill.
 
+### How much does the forecast date matter?
+
+In the [six-week station comparison](week_match.md), raw IFS predicted the 9 mph threshold better on the correct dates for all four pairs. Correct dates also improved the travel results on two pairs. Between La Paz and Todos Santos, the speed screen favored the same direction each week and none of the six calls gained five equivalent hours. The upwind model missed all five definite northern gains. Local hourly history produced gains in the south without using the current forecast. Separate place preferences from the value of forecasting a specific week when evaluating future models. [Figure](summary/week_match.svg) · [Python exercise](learning.md#94-would-the-wrong-week-change-the-decision).
+
 ## The next experiment
 
 The [December 30 coverage check](fit_coverage.md) found that the 16 UTC hour at La Paz needs 17 of the 19 remaining training dates if current gaps persist. Losing a Monday issue could remove two of four pairs from the common comparison while leaving the transfer comparison possible. This is a conditional check on sample availability. The winter test remains sealed.

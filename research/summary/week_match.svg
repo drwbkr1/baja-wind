@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1060" height="556" viewBox="0 0 1060 556" font-family="Arial, sans-serif" role="img" aria-labelledby="title desc">
+<title id="title">The value of matching each raw forecast to its week</title>
+<desc id="desc">San Quintín and San Felipe, hourly error down 0.222, change in hours +5.29 to +7.49. Cabo Pulmo and Todos Santos, hourly error down 0.084, change in hours +0.44 to +0.47. La Paz and Todos Santos, hourly error down 0.029, change in hours 0.00. Cabo Pulmo and La Paz, hourly error down 0.108, change in hours −1.86 to −0.99.</desc>
+<rect width="1060" height="556" fill="#fbfcfa"/>
+<text x="28" y="31" text-anchor="start" font-size="13" font-weight="700" fill="#06796f">BAJA WIND   /   SIX FORECAST WEEKS   /   NOV–DEC 2026</text>
+<text x="28" y="72" text-anchor="start" font-size="31" font-weight="700" fill="#143746">What did matching each forecast to the right week add?</text>
+<text x="28" y="104" text-anchor="start" font-size="20" font-weight="400" fill="#456473">Raw IFS predicted the 9 mph threshold better for every pair. The value of moving varied.</text>
+<text x="28" y="156" text-anchor="start" font-size="17" font-weight="700" fill="#143746">Station pair</text>
+<text x="295" y="156" text-anchor="start" font-size="17" font-weight="700" fill="#143746">Lower hourly error</text>
+<text x="572" y="156" text-anchor="start" font-size="17" font-weight="700" fill="#143746">Change in equivalent hours per start</text>
+<text x="28" y="180" text-anchor="start" font-size="15" font-weight="400" fill="#456473">12 starts per pair</text>
+<text x="295" y="180" text-anchor="start" font-size="15" font-weight="400" fill="#456473">Decrease in Brier score</text>
+<text x="572" y="180" text-anchor="start" font-size="15" font-weight="400" fill="#456473">Matched minus other weeks, with gaps bounded</text>
+<rect x="16" y="197" width="1028" height="54" rx="6" fill="#eff4f1"/>
+<rect x="16" y="305" width="1028" height="54" rx="6" fill="#eff4f1"/>
+<line x1="573" y1="197" x2="573" y2="413" stroke="#d4dedc" stroke-width="1" stroke-linecap="round"/>
+<text x="573" y="434" text-anchor="middle" font-size="14" font-weight="400" fill="#456473">−2</text>
+<line x1="633" y1="197" x2="633" y2="413" stroke="#607d85" stroke-width="2" stroke-linecap="round"/>
+<text x="633" y="434" text-anchor="middle" font-size="14" font-weight="400" fill="#456473">0</text>
+<line x1="693" y1="197" x2="693" y2="413" stroke="#d4dedc" stroke-width="1" stroke-linecap="round"/>
+<text x="693" y="434" text-anchor="middle" font-size="14" font-weight="400" fill="#456473">2</text>
+<line x1="753" y1="197" x2="753" y2="413" stroke="#d4dedc" stroke-width="1" stroke-linecap="round"/>
+<text x="753" y="434" text-anchor="middle" font-size="14" font-weight="400" fill="#456473">4</text>
+<line x1="813" y1="197" x2="813" y2="413" stroke="#d4dedc" stroke-width="1" stroke-linecap="round"/>
+<text x="813" y="434" text-anchor="middle" font-size="14" font-weight="400" fill="#456473">6</text>
+<line x1="873" y1="197" x2="873" y2="413" stroke="#d4dedc" stroke-width="1" stroke-linecap="round"/>
+<text x="873" y="434" text-anchor="middle" font-size="14" font-weight="400" fill="#456473">8</text>
+<line x1="295" y1="197" x2="295" y2="413" stroke="#d4dedc" stroke-width="1" stroke-linecap="round"/>
+<text x="295" y="434" text-anchor="middle" font-size="14" font-weight="400" fill="#456473">0.0</text>
+<line x1="370.0" y1="197" x2="370.0" y2="413" stroke="#d4dedc" stroke-width="1" stroke-linecap="round"/>
+<text x="370.0" y="434" text-anchor="middle" font-size="14" font-weight="400" fill="#456473">0.1</text>
+<line x1="445.0" y1="197" x2="445.0" y2="413" stroke="#d4dedc" stroke-width="1" stroke-linecap="round"/>
+<text x="445.0" y="434" text-anchor="middle" font-size="14" font-weight="400" fill="#456473">0.2</text>
+<text x="28" y="230" text-anchor="start" font-size="16" font-weight="600" fill="#143746">San Quintín and San Felipe</text>
+<rect x="295" y="217" width="166.59" height="14" rx="3" fill="#39759a"/>
+<text x="528" y="230" text-anchor="end" font-size="16" font-weight="600" fill="#143746">0.222</text>
+<line x1="791.5833299999999" y1="224" x2="857.83332" y2="224" stroke="#06796f" stroke-width="8" stroke-linecap="round"/>
+<line x1="791.5833299999999" y1="216" x2="791.5833299999999" y2="232" stroke="#06796f" stroke-width="2" stroke-linecap="round"/>
+<line x1="857.83332" y1="216" x2="857.83332" y2="232" stroke="#06796f" stroke-width="2" stroke-linecap="round"/>
+<text x="1030" y="230" text-anchor="end" font-size="17" font-weight="700" fill="#06796f">+5.29 to +7.49</text>
+<text x="28" y="284" text-anchor="start" font-size="16" font-weight="600" fill="#143746">Cabo Pulmo and Todos Santos</text>
+<rect x="295" y="271" width="62.68" height="14" rx="3" fill="#39759a"/>
+<text x="528" y="284" text-anchor="end" font-size="16" font-weight="600" fill="#143746">0.084</text>
+<line x1="646.25001" y1="278" x2="647.00001" y2="278" stroke="#06796f" stroke-width="8" stroke-linecap="round"/>
+<line x1="646.25001" y1="270" x2="646.25001" y2="286" stroke="#06796f" stroke-width="2" stroke-linecap="round"/>
+<line x1="647.00001" y1="270" x2="647.00001" y2="286" stroke="#06796f" stroke-width="2" stroke-linecap="round"/>
+<text x="1030" y="284" text-anchor="end" font-size="17" font-weight="700" fill="#06796f">+0.44 to +0.47</text>
+<text x="28" y="338" text-anchor="start" font-size="16" font-weight="600" fill="#143746">La Paz and Todos Santos</text>
+<rect x="295" y="325" width="22.04" height="14" rx="3" fill="#39759a"/>
+<text x="528" y="338" text-anchor="end" font-size="16" font-weight="600" fill="#143746">0.029</text>
+<line x1="633.0" y1="332" x2="633.0" y2="332" stroke="#143746" stroke-width="8" stroke-linecap="round"/>
+<line x1="633.0" y1="324" x2="633.0" y2="340" stroke="#143746" stroke-width="2" stroke-linecap="round"/>
+<text x="1030" y="338" text-anchor="end" font-size="17" font-weight="700" fill="#143746">0.00</text>
+<text x="28" y="392" text-anchor="start" font-size="16" font-weight="600" fill="#143746">Cabo Pulmo and La Paz</text>
+<rect x="295" y="379" width="81.37" height="14" rx="3" fill="#39759a"/>
+<text x="528" y="392" text-anchor="end" font-size="16" font-weight="600" fill="#143746">0.108</text>
+<line x1="577.16667" y1="386" x2="603.16668" y2="386" stroke="#a94c20" stroke-width="8" stroke-linecap="round"/>
+<line x1="577.16667" y1="378" x2="577.16667" y2="394" stroke="#a94c20" stroke-width="2" stroke-linecap="round"/>
+<line x1="603.16668" y1="378" x2="603.16668" y2="394" stroke="#a94c20" stroke-width="2" stroke-linecap="round"/>
+<text x="1030" y="392" text-anchor="end" font-size="17" font-weight="700" fill="#a94c20">−1.86 to −0.99</text>
+<line x1="28" y1="450" x2="1030" y2="450" stroke="#cddbd9" stroke-width="1" stroke-linecap="round"/>
+<text x="28" y="476" text-anchor="start" font-size="16" font-weight="400" fill="#456473">The control swaps whole forecast weeks. Ranges allow missing readings to fall on either side of 9 mph.</text>
+<text x="28" y="502" text-anchor="start" font-size="16" font-weight="400" fill="#456473">Six passing reports count as one equivalent hour. The screen allows for noon setup and excludes gusts.</text>
+<text x="28" y="534" text-anchor="start" font-size="14" font-weight="400" fill="#456473">Baja Wind calculations   ·   Modified ECMWF IFS via Open-Meteo   ·   SMN, CONAGUA station reports</text>
+</svg>
