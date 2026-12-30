@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="780" height="390" viewBox="0 0 780 390" font-family="Arial,sans-serif" role="img" aria-labelledby="title desc">
+  <title id="title">Two ways to estimate the gust at 1 PM</title>
+  <desc id="desc">Illustration. Both model steps have an 18 mph gust. A smooth curve between them reaches 19 mph at 1 PM while a straight line gives 18 mph. With 8.3 mph wind the default scores are 79.5 and 80.5.</desc>
+  <rect width="780" height="390" rx="12" fill="#f5f8f5"/>
+  <g fill="#193e39">
+    <text x="27" y="38" font-size="24" font-weight="bold">Would 1 PM count as a comfortable hour?</text>
+    <text x="27" y="66" font-size="16">Illustration with 8.3 mph wind and two forecast steps six hours apart.</text>
+  </g>
+  <rect x="90" y="98" width="432" height="108" fill="#f7e6db"/>
+  <rect x="90" y="206" width="432" height="78" fill="#dceee7"/>
+  <g fill="#385752" font-size="15" text-anchor="end">
+    <text x="78" y="94">Gust</text>
+    <text x="78" y="157">19 mph</text>
+    <text x="78" y="211">18.5</text>
+    <text x="78" y="265">18 mph</text>
+  </g>
+  <path d="M90 206H522 M306 98V284" fill="none" stroke="#526c62" stroke-dasharray="4 4"/>
+  <text x="102" y="198" fill="#3c594f" font-size="14">Score 80</text>
+  <path d="M90 260Q306 44 522 260" fill="none" stroke="#a24522" stroke-width="3"/>
+  <path d="M90 260H522" fill="none" stroke="#12685c" stroke-width="3"/>
+  <g stroke="#143a35" fill="#fff" stroke-width="2.5">
+    <circle cx="90" cy="260" r="6"/><circle cx="522" cy="260" r="6"/>
+  </g>
+  <circle cx="306" cy="152" r="5.5" fill="#a24522"/>
+  <circle cx="306" cy="260" r="5.5" fill="#12685c"/>
+  <g font-size="16" font-weight="bold" text-anchor="middle" fill="#193e39">
+    <text x="90" y="308">10 AM</text><text x="306" y="308">1 PM</text><text x="522" y="308">4 PM</text>
+  </g>
+  <g font-size="16" fill="#963b17">
+    <text x="554" y="130" font-weight="bold">Smooth curve</text>
+    <text x="554" y="154">19 mph at 1 PM</text>
+    <text x="554" y="178">Score 79.5</text>
+  </g>
+  <g font-size="16" fill="#125d51">
+    <text x="554" y="229" font-weight="bold">Straight line</text>
+    <text x="554" y="253">18 mph at 1 PM</text>
+    <text x="554" y="277">Score 80.5</text>
+  </g>
+  <g fill="#385752" font-size="15">
+    <text x="27" y="349">The model steps at 10 AM and 4 PM both give 18 mph. The curve also uses 10 mph at 4 AM</text>
+    <text x="27" y="371">and 10 PM. Only the straight line gives a score of 80 or more at 1 PM.</text>
+  </g>
+</svg>

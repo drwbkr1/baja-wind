@@ -680,6 +680,14 @@ Open or reload `data/sites/index.html` in a browser. The map, forecasts and deta
 
 Private downloads, site coordinates, the map, SQLite files and future trip logs stay outside Git. Only the generic tools, methods and previously published aggregate pilot results are tracked.
 
+### Hours between model steps
+
+On days with coarser coverage, **open circles** mark scheduled model steps on both lines. **≈** beside an hour in the table means Open-Meteo estimated that value between steps. Select an hour or drag the slider to check. The filled dots follow your selection. The schedule applies to listed camps and private pins with saved forecasts.
+
+The clock starts when the model run begins. It gives hourly steps through hour 90, three-hour steps through hour 144 and six-hour steps afterward. A new forecast can change the spacing at the selected hour. Wind and gust values between steps still count toward the score. Treat a precise start or end time on later days as tentative. [See how much the choices changed](steps.md) with a different interpolation.
+
+With a complete local atlas, Node, Playwright Core and Chromium, run `node research/check_steps.js` to check seven dates in both Baja time zones offline. `node research/check_field_pins.js` checks the change from three-hour to hourly coverage on a synthetic private pin.
+
 ### Checking the local build
 
 Run `python research/atlas_history.py` from the project root to check the installed file. It works offline. For a past cutoff use a complete UTC time, for example `python research/atlas_history.py --by 2026-12-30T20:24:00Z`. A past check considers records completed by the cutoff. It cannot verify what was in another browser or on another device. Times before recording began are unknown.

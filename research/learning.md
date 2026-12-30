@@ -2628,3 +2628,42 @@ print(len(runs), peaks, nights, round(100 * peaks / nights, 1))
 ```
 
 The 16 available runs give 169 of 816, or 20.7%. Replace `night_peaks` with `night_margin` to count peaks at least 1 mph above both neighbors. Why would even one example matter for a claim about **every** hour? See the [timing check](gust_timing.md) for what this tells us about the chart.
+
+## 100. How can a curve change a comfort score?
+
+Imagine the forecast gives gusts of 18 mph at both 10 AM and 4 PM. A straight line stays at 18 mph. A smooth curve also uses the earlier and later values, both 10 mph here. Would 1 PM count as a comfortable hour if the wind were 8.3 mph?
+
+![Example showing a 1 PM score of 79.5 on a smooth curve and 80.5 on a straight line](summary/steps.svg)
+
+Try this from the repository root. The formula for `smooth` is the midpoint of a cubic Hermite curve with centered slopes. The term divided by 16 adjusts the midpoint using the two outer values.
+
+```python
+a, b, c, d = 10, 18, 18, 10  # 4 AM, 10 AM, 4 PM, 10 PM
+wind = 8.3
+line = (b + c) / 2
+smooth = line + (b + c - a - d) / 16
+
+def score(gust):
+    wind_loss = min(75, 5 * max(0, wind - 5))
+    gust_loss = min(25, max(0, gust - 15))
+    return 100 - wind_loss - gust_loss
+
+for gust in [line, smooth]:
+    print(gust, round(score(gust), 1), score(gust) >= 80)
+```
+
+The estimates differ by 1 mph. The score changes from 80.5 to 79.5. Try `wind = 8`. Does the same difference still change which hours count?
+
+Now check whether a lost hour necessarily changes a drive. The public table holds both methods, two lengths of stay and a row for each available forecast. Read only the five-day totals.
+
+```python
+import csv
+
+with open("research/summary/step_choices.csv", encoding="utf8") as file:
+    for row in csv.DictReader(file):
+        if row["init"] == "all" and row["days"] == "5":
+            changed = sum(int(row[k]) for k in ["added", "dropped", "switched"])
+            print(row["method"], row["stretch"], changed)
+```
+
+Changing gusts alone affected 15 daily stretches and zero drives. Including the wind vector affected 91 stretches and three decisions. The [replay](steps.md) explains why those two counts use different denominators.

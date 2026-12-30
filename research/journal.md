@@ -106,6 +106,14 @@
 
 56. Verify the forecast processing interval for the [single-run gust field](gust_timing.md) at short leads and across the 90 and 144 hour transitions. Distinguish the native field from processing at the API. Verify station timing separately. Preserve the speed-only winter benchmark.
 
+57. Revisit the [timing of calm stretches](steps.md) when the same dates enter hourly coverage. Keep the original estimates, the later issue and any field observations separate. Compare changes near the threshold with changes elsewhere. A new issue changes the forecast as well as the step spacing.
+
+## 2026-12-30 UTC · Stage 100 · Between model steps
+
+The hourly chart gave a day-seven estimate the same visual weight as a near-term forecast step. Open circles now mark scheduled steps on dates with coarser coverage. The table and slider identify interpolated hours. The same hour can move into hourly coverage when a new forecast arrives.
+
+In the [replay](steps.md), linear interpolation of gusts alone changed some calm stretches and no move decisions. Including the wind vector changed three five-day decisions and five seven-day decisions, all on three directed drives. Both alternatives are experimental. The original forecast, scoring and saved decisions remain in use. A second reading of the original files caught a half-km/h tolerance error in the reconstruction check. Correcting it with exact fractions left the decision results unchanged. [Python exercise](learning.md#100-how-can-a-curve-change-a-comfort-score).
+
 ## 2026-12-30 UTC · Stage 99 · Correcting the overnight gust label
 
 The previous release inferred a three-hour window from the ECMWF documentation. A strict peak in the hourly series conflicts with that interpretation. We [tested the earlier archive](gust_timing.md) after seeing such peaks on December 30. At 169 of 816 overnight selections the chosen gust exceeded both neighbors. At 18 it exceeded both by at least 1 mph. An independent read of the original responses reproduced every row of the [table](summary/gust_timing.csv).

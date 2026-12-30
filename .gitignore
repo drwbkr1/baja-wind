@@ -11,6 +11,8 @@
 !/research/check_field_pins.js
 !/research/check_arrival.js
 !/research/check_camp_hours.js
+!/research/step_study.js
+!/research/check_steps.js
 !/research/check_file_update.js
 !/research/early_wind.js
 !/research/morning.js

@@ -87,6 +87,32 @@ test('hourly table keeps repeated local hours and bearings in forecast order',()
   assert.equal(table.match(/background:#/g).length,9); // two values and seven legend swatches
   assert.doesNotMatch(table,/null|NaN|undefined/);
 });
+test('forecast steps follow UTC lead, including both changes in spacing',()=>{
+  for(const h of [null,undefined,NaN,1.2,-1])assert.equal(Wind.modelStep(h),null);
+  for(const [lead,hours,between] of [[0,1,false],[90,1,false],[91,3,true],[92,3,true],
+    [93,3,false],[144,3,false],[145,6,true],[147,6,true],[150,6,false],[215,6,true]]){
+    assert.deepEqual(Wind.modelStep(lead),{hours,between});
+  }
+  const h={hour:1,lead:143,offset:'GMT-7',speed:1,direction:0,gust:3,score:100};
+  const table=Wind.hourly([h,{...h,lead:144,offset:'GMT-8'}]);
+  assert.match(table,/aria-label="1 AM GMT-7, interpolated">≈1 AM/);
+  assert.match(table,/data-hour="1">1 AM<br>GMT-8/);
+  assert.doesNotMatch(Wind.hourly([{...h,lead:90}]),/≈/);
+});
+test('linear sensitivity preserves the supplied steps and handles opposing winds',()=>{
+  const {linear}=require('./step_study.js');
+  const g={speed:Array(216).fill(10),gust:Array(216).fill(2),direction:Array(216).fill(0)};
+  g.gust[90]=21;g.gust[93]=33;
+  g.direction[144]=180;g.direction[150]=0;
+  g.direction[156]=350;g.direction[162]=10;
+  const alt=linear(g,true);
+  assert.deepEqual(alt.gust.slice(90,94),[21,25,29,33]);
+  assert.equal(alt.gust[211],2);
+  assert.ok(alt.speed[147]<1e-12&&alt.speed[159]>9.8);
+  assert.deepEqual(linear(g,false).speed,g.speed);
+  assert.equal(g.gust[91],2);
+  assert.equal(g.speed[147],10);
+});
 const HOUR = 3600000;
 const sites = [
   {id:'north',name:'A',state:'BC'},

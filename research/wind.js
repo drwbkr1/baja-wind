@@ -394,6 +394,20 @@ const Wind = (() => {
     const y=v=>117-v*105/top;
     return {top,x,y};
   }
+  // The IFS schedule uses elapsed UTC hours from initialization, even across
+  // a change of local date, UTC offset, or the time the file was downloaded.
+  function modelStep(lead){
+    if(!Number.isInteger(lead)||lead<0)return null;
+    const hours=lead<=90?1:lead<=144?3:6;
+    return {hours,between:lead%hours!==0};
+  }
+  const coarseDay=hours=>hours.some(h=>modelStep(h.lead)?.hours>1);
+  function stepNote(lead){
+    const step=modelStep(lead);
+    if(!step)return '';
+    if(step.hours===1)return 'Hourly model step';
+    return step.between?'Interpolated between '+step.hours+'-hour model steps':step.hours+'-hour model step';
+  }
   function chart(hours,{top,x,y}) {
     const path=k=>hours.map((h,i)=>(i?'L':'M')+x(i).toFixed(1)+' '+y(h[k]).toFixed(1)).join(' ');
     let content='';
@@ -406,6 +420,11 @@ const Wind = (() => {
       content+='<path d="'+path('speed')+' L385 117 L30 117Z" fill="#08736b" opacity=".12"/>';
       content+='<path d="'+path('gust')+'" stroke="#b4532c" stroke-dasharray="5 3" stroke-width="2.1" fill="none"/>';
       content+='<path d="'+path('speed')+'" stroke="#0c7166" stroke-width="2.5" fill="none"/>';
+      if(coarseDay(hours))hours.forEach((h,i)=>{
+        if(modelStep(h.lead)?.between!==false)return;
+        for(const [k,color] of [['speed','#0c7166'],['gust','#b4532c']])
+          content+='<circle class="step-dot" cx="'+x(i)+'" cy="'+y(h[k])+'" r="2.6" stroke="'+color+'" stroke-width="1.6" fill="#fff"/>';
+      });
     }
     const ticks=new Set([0,Math.round((hours.length-1)*.25),Math.round((hours.length-1)*.5),
       Math.round((hours.length-1)*.75),hours.length-1]);
@@ -445,11 +464,16 @@ const Wind = (() => {
     return '<div class="hour-title"><strong>Hourly forecast</strong><small>Local time · mph</small></div>'+
       '<div class="hour-scroll" tabindex="0" role="region" aria-label="Scroll through hourly wind">'+
       '<table aria-label="Hourly forecast"><thead><tr><th scope="col">Local</th>'+
-      hours.map((h,i)=>'<th scope="col"><button type="button" data-hour="'+i+'">'+time(h.hour)+
-        (repeated?'<br>'+h.offset:'')+'</button></th>').join('')+'</tr></thead><tbody>'+
+      hours.map((h,i)=>{
+        const estimate=modelStep(h.lead)?.between;
+        const label=time(h.hour)+(repeated?' '+h.offset:'');
+        return '<th scope="col"><button type="button" data-hour="'+i+'"'+
+          (estimate?' aria-label="'+label+', interpolated">≈':'>')+time(h.hour)+
+          (repeated?'<br>'+h.offset:'')+'</button></th>';
+      }).join('')+'</tr></thead><tbody>'+
       row('Score',h=>'<td><b>'+hourLabel(h.score)+'</b></td>')+
       row('From',h=>'<td>'+bearing(h)+'</td>')+row('Wind',wind('speed'))+row('Gust',wind('gust'))+
-      '</tbody></table></div><div class="heat-key"><small>Arrows point toward the wind source.</small>'+
+      '</tbody></table></div><div class="heat-key"><small>'+(coarseDay(hours)?'≈ Interpolated. ':'')+'Arrows point toward the wind source.</small>'+
       '<span>0 '+heatColors.map(c=>'<i style="background:'+c+'"></i>').join('')+' 30+ mph</span></div>';
   }
   function waterContrast(a,b){
@@ -509,6 +533,7 @@ const Wind = (() => {
     if(!day){panel.textContent='No outlook available for that day.';return}
     const today=days[0], hours=day.hours;
     const axes=hours.every(h=>h.score!==null)?scale(hours):null;
+    const coarse=coarseDay(hours);
     const offsets=[...new Set(hours.map(h=>h.offset))].join(' → ');
     const scores=view==='comfort';
     const cards=days.slice(1).map((d,i)=>{
@@ -530,7 +555,9 @@ const Wind = (() => {
       '<div class="week '+(scores?'scores':'')+'">'+cards+'</div>'+
       '<div class="day-label"><strong>'+day.weekday+', '+(model.stale?day.date:day.month+' '+day.day)+'</strong><small>'+(offset?'Full day':model.stale?'Saved hours':'Remaining hours')+' · peak gust '+num(peak)+' mph</small></div>'+
       ((offset===0&&campLinks(campRemainder(model,site)))||breakdown(day,offset===0))+
-      '<div class="forecast-key"><span>Wind</span><span>Gust</span><small>mph · '+offsets+' · '+hours.length+(hours.length===1?' hour':' hours')+'</small></div>'+
+      '<div class="forecast-key"><span>Wind</span><span>Gust</span>'+
+      (coarse&&axes?'<b class="step-key">○ Model step</b>':'')+
+      '<small>mph · '+offsets+' · '+hours.length+(hours.length===1?' hour':' hours')+'</small></div>'+
       (axes?chart(hours,axes)+'<div class="readout" aria-live="polite"></div>'+
       '<input class="scrub" type="range" min="0" max="'+(hours.length-1)+'" aria-label="Hourly wind time">':'<p>Incomplete hourly forecast. See available hours below.</p>')+
       (shoreline?'<details class="upwind"'+(expanded?' open':'')+'><summary></summary><div></div></details>':'')+
@@ -539,7 +566,7 @@ const Wind = (() => {
       '<details class="method"><summary>Forecast source and limits</summary>'+
       '<p>10 m wind from <a href="https://open-meteo.com/en/docs/ecmwf-api" target="_blank" rel="noopener">ECMWF IFS via Open-Meteo</a>. Saved '+new Date(model.fetched).toISOString().slice(0,16).replace('T',' ')+' UTC.</p>'+
       '<p>Daytime uses eight hourly samples from 9 AM through 4 PM. General also includes the other hours of the same date. The first button starts at the '+(model.stale?'hour the forecast was saved':'current local hour')+'. Each gust time identifies a forecast sample. The exact interval is uncertain. Direction is where the wind comes from.</p>'+
-      '<p>Times beyond model hour 90 include interpolation. The model uses 3-hour steps, then 6-hour steps beyond hour 144. Regional guidance may miss local shelter.</p>'+
+      '<p>From the start of the model run, IFS gives hourly steps through hour 90, then 3-hour steps through hour 144 and 6-hour steps after that. Open-Meteo estimates the hours between steps. Treat the start and end of a calm stretch as approximate. Regional guidance may miss local shelter.</p>'+
       '<p>Modified ECMWF data · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></p></details>';
     bindCampLinks(panel,model,site,(d,utc)=>{
       onDay(d,utc);
@@ -572,9 +599,11 @@ const Wind = (() => {
       plot.querySelector('#cursor').innerHTML='<path stroke="#748c87" d="M'+x+' 8V117"/>'+
         '<circle cx="'+x+'" cy="'+y(h.speed)+'" r="4" fill="#08736b"/><circle cx="'+x+'" cy="'+y(h.gust)+'" r="3.5" fill="#b4532c"/>';
       const label=time(h.hour)+(offsets===h.offset?'':' '+h.offset);
-      panel.querySelector('.readout').innerHTML='<strong>'+label+'</strong> <span>'+decimal(h.speed)+' mph from '+direction(h.direction)+'</span> <span>Gust '+decimal(h.gust)+'</span> <b>Score '+hourLabel(h.score)+'</b>';
+      const note=coarse?stepNote(h.lead):'';
+      panel.querySelector('.readout').innerHTML='<strong>'+label+'</strong> <span>'+decimal(h.speed)+' mph from '+direction(h.direction)+'</span> <span>Gust '+decimal(h.gust)+'</span> <b>Score '+hourLabel(h.score)+'</b>'+
+        (note?'<small class="step-note">'+note+'</small>':'');
       if(box)showUpwind(box,model,site,pair,h,label,other);
-      slider.value=i;slider.setAttribute('aria-valuetext',time(h.hour)+' '+h.offset);
+      slider.value=i;slider.setAttribute('aria-valuetext',time(h.hour)+' '+h.offset+(note?', '+note:''));
     }
     slider.disabled=hours.length===1;
     slider.oninput=()=>pick(Number(slider.value));
@@ -587,6 +616,6 @@ const Wind = (() => {
     pick(target>=0?target:offset===0?0:Math.max(0,hours.findIndex(h=>h.hour===12)));
   }
   return {freshness,build,show,upwind,num,direction,local,localCutoff,defaults,settings,scoreHour,comfort,comfortCutoff,stretches,longestStretch,twoHourStarts,hourLabel,
-    heat,hourly,campWindow,campRemainder,campLinks,bindCampLinks,camping,freeBeach,feeFilters,beachSummary,complete,period,scoredCamps,sharedCamps,shortlist};
+    heat,hourly,modelStep,campWindow,campRemainder,campLinks,bindCampLinks,camping,freeBeach,feeFilters,beachSummary,complete,period,scoredCamps,sharedCamps,shortlist};
 })();
 if(typeof module!=='undefined')module.exports=Wind;

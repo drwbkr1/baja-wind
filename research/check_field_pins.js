@@ -176,10 +176,17 @@ async function check(browser,width){
   const shifted=['2',...chosen.slice(1)];
   assert.deepEqual(await focus(),shifted);
   assert.equal(await p.innerText('#pinUpdate'),'Update wind');
+  // The same hour moves into the hourly part of the new run.
+  await tap('#pinWind [data-day="3"]');
+  await p.evaluate(()=>{const s=$('pinWind').querySelector('.scrub');s.value=6;s.oninput()});
+  const later=await focus();
+  assert.match(await p.innerText('#pinWind .step-note'),/Interpolated between 3-hour/);
   await tap('#pinUpdate');
   await p.waitForSelector('#pinUpdate:disabled');
   await p.waitForFunction(()=>$('pinRun').textContent.includes('2026-12-31 00:00 UTC'));
-  assert.deepEqual(await focus(),shifted);
+  assert.deepEqual(await focus(),later);
+  assert.equal(await p.locator('#pinWind .chosen [aria-label*="interpolated"]').count(),0);
+  assert.match(await p.innerText('#pinWind .step-note'),/Hourly model step/);
   await tap('#pinWind [data-day="0"]');
   await tick('2026-12-31T09:00Z');
   assert.deepEqual(await focus(),['0','Thu, Dec 31','1 AM','wind']);
