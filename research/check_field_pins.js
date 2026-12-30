@@ -142,7 +142,7 @@ async function check(browser,width){
       !/Example|Gated|camp-|26\.113|112\.259|photo/i.test(r.url)&&r.credentials==='omit'&&r.referrer==='no-referrer';
   })));
   await tap('#pinWind [data-day="0"]');
-  assert.match(await p.innerText('#pinWind [data-camp-hour=gust]'),/Gusts to 30 mph/);
+  assert.match(await p.innerText('#pinWind [data-camp-hour=gust]'),/Gusts to 30 mph.*forecast/s);
   await tap('#pinWind [data-camp-hour=day]');
   assert.equal(await p.inputValue('#pinWind .scrub'),'1');
   await tap('#pinWind [data-camp-hour=gust]');

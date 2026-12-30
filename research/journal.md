@@ -102,7 +102,15 @@
 
 54. Test [departure-day changes](drive_update.md) on new weather with forecasts received before both decisions and simultaneous readings away from Cabo Pulmo. Record issues that missed the deadline. Compare a station correction with a transfer model at a place without fitting history. Preserve the winter study’s fixed windows and methods.
 
-55. Compare the [full hours left](operations.md#wind-at-the-current-camp) with the times someone actually starts and ends an outing. Keep wind check-ins separate from measurements of duration. Check the overnight gust window against instrument reports only after verifying the gust sampling period and clock.
+55. Compare the [full hours left](operations.md#wind-at-the-current-camp) with the times someone actually starts and ends an outing. Keep wind check-ins separate from measurements of duration. Check the overnight forecast against instrument reports only after verifying the gust sampling period and clock.
+
+56. Verify the forecast processing interval for the [single-run gust field](gust_timing.md) at short leads and across the 90 and 144 hour transitions. Distinguish the native field from processing at the API. Verify station timing separately. Preserve the speed-only winter benchmark.
+
+## 2026-12-30 UTC · Stage 99 · Correcting the overnight gust label
+
+The previous release inferred a three-hour window from the ECMWF documentation. A strict peak in the hourly series conflicts with that interpretation. We [tested the earlier archive](gust_timing.md) after seeing such peaks on December 30. At 169 of 816 overnight selections the chosen gust exceeded both neighbors. At 18 it exceeded both by at least 1 mph. An independent read of the original responses reproduced every row of the [table](summary/gust_timing.csv).
+
+The atlas now links to the forecast hour and notes when several hours share the maximum. Compared with the previous release, the selected hour and speed stayed the same at all 62 locations. All 9,216 travel comparisons matched, including 1,020 move recommendations. These checks establish continuity. They cannot establish a different gust interval or validate wind at camp. [Python exercise](learning.md#99-can-a-peak-stand-alone).
 
 ## 2026-12-30 UTC · Stage 98 · Today and tonight at camp
 

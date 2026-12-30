@@ -5,14 +5,28 @@ const {readFileSync}=require('node:fs');
 const {resolve}=require('node:path');
 const W=require('./wind.js');
 const file=resolve(__dirname,'../data/sites/index.html');
-const source=readFileSync(file,'utf8');
-const start=source.indexOf('{"sites":'),end=source.indexOf('\n',start);
-assert.ok(start>0&&end>start);
-const {sites,forecast}=JSON.parse(source.slice(start,end).trim().replace(/;$/,''));
 const H=3600000;
+
+// Private archive replay. Only the calling script sees these per-location results.
+function replay(){
+  const {sites,runs}=JSON.parse(readFileSync(0,'utf8'));
+  const rows=runs.map(fc=>{
+    if(!fc)return null;
+    const model=W.build(fc,sites,Date.parse(fc.fetched));
+    return sites.map(s=>{
+      const {peak,night,peakCount}=W.campRemainder(model,s);
+      return [peak.utc,peak.gust,night.length,peakCount];
+    });
+  });
+  process.stdout.write(JSON.stringify(rows));
+}
 
 // Recount from the input series instead of the atlas's local day buckets.
 function roster(){
+  const source=readFileSync(file,'utf8');
+  const start=source.indexOf('{"sites":'),end=source.indexOf('\n',start);
+  assert.ok(start>0&&end>start);
+  const {sites,forecast}=JSON.parse(source.slice(start,end).trim().replace(/;$/,''));
   const init=Date.parse(forecast.init),receipt=Date.parse(forecast.fetched);
   assert.ok(receipt>=init&&receipt<init+24*H);
   const clocks={};
@@ -36,6 +50,7 @@ function roster(){
       const peak=start+1+overnight.indexOf(Math.max(...overnight));
       assert.equal(result.peak.utc,init+peak*H);
       assert.equal(result.night.length,overnight.length);
+      assert.equal(result.peakCount,overnight.filter(v=>v===g.gust[peak]).length);
       const cell=g.lat+','+g.lon;
       if(at===receipt&&now>=9&&hours[peak]<=9){morningCount++;afterMidnight.add(cell)}
       const left=Array.from({length:Math.max(0,17-Math.max(9,now+1))},(_,i)=>
@@ -108,10 +123,13 @@ async function check(browser,width){
   assert.ok(await fits());
   assert.equal(await p.locator('.here-day .underway').count(),1);
   assert.match(await p.innerText(day),/2 of 2 full hours at 80\+/);
-  assert.match(await p.innerText(gust),/34 mph\s*11 PM–2 AM/);
+  assert.match(await p.innerText(gust),/34 mph\s*2 AM forecast/);
+  assert.doesNotMatch(await p.innerText('#campHours'),/11 PM–2 AM|3-hour gust|tied for peak/);
   await tap(day);
   assert.equal(await p.inputValue('#wind .scrub'),'1');
   assert.match(await p.innerText('#wind .readout'),/3 PM/);
+  assert.match(await p.innerText('#wind [data-camp-hour=gust]'),/2 AM forecast/);
+  assert.match(await p.textContent('#wind .method'),/exact interval is uncertain/);
   assert.ok(await fits());
   await tap('#wind [data-camp-hour=gust]');
   assert.equal(await p.getAttribute('#wind [data-day="1"]','aria-pressed'),'true');
@@ -133,6 +151,13 @@ async function check(browser,width){
   assert.match(await p.innerText(day),/8 of 8/);
   await p.evaluate(()=>jump(22.5));
   assert.match(await p.innerText(gust),/27 mph/);
+  await p.evaluate(()=>{
+    forecast.data[home.id].gust[23]=27*1.609344;
+    refreshScores();
+  });
+  assert.match(await p.innerText(gust),/3 AM forecast/);
+  assert.match(await p.innerText('#campHours'),/first of 2 hours tied for peak gust/);
+  assert.ok(await fits());
   await p.selectOption('#home',south);
   await tap('#campWind summary');
   await p.evaluate(()=>jump(10.5));
@@ -152,7 +177,7 @@ async function check(browser,width){
     refreshScores();
   });
   await tap('#campWind summary');
-  assert.match(await p.innerText(gust),/11 PM GMT-7–1 AM GMT-8/);
+  assert.match(await p.innerText(gust),/1 AM GMT-8 forecast/);
   await tap(gust);
   assert.match(await p.innerText('#wind .readout'),/1 AM GMT-8.*Gust 65/s);
   assert.equal(await p.inputValue('#wind .scrub'),'2');
@@ -164,6 +189,7 @@ async function check(browser,width){
 }
 
 (async()=>{
+  if(process.argv.includes('--replay'))return replay();
   if(process.argv.includes('--roster'))return roster();
   const browser=await require('playwright-core').chromium.launch({headless:true});
   try{for(const width of [320,390,768,1366])await check(browser,width)}

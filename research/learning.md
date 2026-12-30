@@ -2597,4 +2597,34 @@ print(shown, remaining)
 
 The grid contains a pair starting at 14, but that hour has already begun. The second list is empty. The 4 PM score stays below 80 even though rounding to a whole number would produce 80. Change 79.9 to 80 and try again. The 3 PM start should now work. Why does the loop stop before 16?
 
-The [current camp display](operations.md#wind-at-the-current-camp) keeps the hour underway visible and counts full hours separately. The overnight gust uses a different clock. A gust value for 2 AM covers the three hours ending then, which can start on the previous date.
+The [current camp display](operations.md#wind-at-the-current-camp) keeps the hour underway visible and counts full hours separately. The overnight gust uses forecast timestamps. The next exercise explains why we dropped the assumed three-hour interval.
+
+## 99. Can a peak stand alone?
+
+Suppose a weather app says that each hourly value is the highest gust in the previous three hours. At 1 AM the interval starts at 10 PM. At 3 AM it starts at midnight. Together those intervals cover the entire 11 PM–2 AM interval. Could the middle value be higher than both neighbors?
+
+![Overlapping three-hour intervals with invented speeds](summary/gust_clock.svg)
+
+```python
+gusts = [18, 26, 22]  # mph at 1 AM, 2 AM and 3 AM
+before, middle, after = gusts
+gap = middle - max(before, after)
+print(gap, gap > 0)
+```
+
+The result is `4 True`. We found a contradiction. Change 22 to 26. Now the example is compatible with three-hour maxima. Could a series of one-hour maxima also give those same three numbers?
+
+Try the [public table](summary/gust_timing.csv) from the repository root. The table includes a total and nine missing issues. Skip those rows when calculating the fraction from individual runs.
+
+```python
+import csv
+
+with open("research/summary/gust_timing.csv", encoding="utf8") as file:
+    runs = [r for r in csv.DictReader(file)
+            if r["init_utc"] != "all" and r["available"] == "1"]
+peaks = sum(int(r["night_peaks"]) for r in runs)
+nights = sum(int(r["nights"]) for r in runs)
+print(len(runs), peaks, nights, round(100 * peaks / nights, 1))
+```
+
+The 16 available runs give 169 of 816, or 20.7%. Replace `night_peaks` with `night_margin` to count peaks at least 1 mph above both neighbors. Why would even one example matter for a claim about **every** hour? See the [timing check](gust_timing.md) for what this tells us about the chart.

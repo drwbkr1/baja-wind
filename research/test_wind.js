@@ -664,18 +664,33 @@ test('today ends at 5 PM on each camp clock, even across the year boundary',()=>
   assert.deepEqual(morning.night.map(h=>h.hour),[5,6,7,8,9]);
 });
 
-test('only upcoming gust windows ending after 5 PM through 9 AM count, with earliest ties',()=>{
+test('night uses forecast timestamps after 5 PM through 9 AM and explains ties',()=>{
   const {fc,g}=campSeries();
   for(const h of [13,30])g.gust[h]=60; // 5 PM and 10 AM
   g.gust[14]=g.gust[29]=40;
   const r=Wind.campRemainder(atCapture(fc),sites[0]);
   assert.deepEqual(r.night.map(h=>h.hour),[18,19,20,21,22,23,0,1,2,3,4,5,6,7,8,9]);
   assert.equal(r.peak.hour,18);
-  assert.equal(r.range,'3 PM–6 PM');
+  assert.equal(r.peakTime,'6 PM');
+  assert.equal(r.peakCount,2);
+  assert.match(Wind.campLinks(r),/6 PM forecast.*first of 2 hours tied for peak gust/);
+  assert.doesNotMatch(Wind.campLinks(r),/3 PM–6 PM|3-hour gust/);
   const after=Wind.campRemainder(Wind.build(fc,sites,Date.parse(fc.init)+14*HOUR),sites[0]);
   assert.equal(after.peak.hour,9);
-  assert.equal(after.range,'6 AM–9 AM');
+  assert.equal(after.peakTime,'9 AM');
+  assert.equal(after.peakCount,1);
+  assert.doesNotMatch(Wind.campLinks(after),/tied/);
   assert.equal(after.night[0].hour,19);
+});
+
+test('gust values that round to the same mph remain distinct',()=>{
+  const {fc,g}=campSeries();
+  g.gust[14]=22.1*1.609344;
+  g.gust[23]=22.3*1.609344;
+  const r=Wind.campRemainder(atCapture(fc),sites[0]);
+  assert.equal(r.peakCount,1);
+  assert.equal(r.peak.lead,23);
+  assert.match(Wind.campLinks(r),/Gusts to 22 mph.*3 AM forecast/);
 });
 
 test('the last check before 9 AM includes the 9 AM gust, then rolls to tonight',()=>{
@@ -690,17 +705,17 @@ test('the last check before 9 AM includes the 9 AM gust, then rolls to tonight',
   assert.equal(at(17).peak.date,'Dec 15, 2026');
 });
 
-test('overnight gust windows follow elapsed time through both clock changes',()=>{
+test('overnight gust timestamps distinguish both occurrences of the repeated hour',()=>{
   for(const [date,count,lead,label] of [
-    ['2026-03-07',15,22,'11 PM GMT-8–3 AM GMT-7'],
-    ['2026-10-31',17,20,'10 PM GMT-7–1 AM GMT-7'],
-    ['2026-10-31',17,21,'11 PM GMT-7–1 AM GMT-8']]){
+    ['2026-03-07',15,22,'3 AM'],
+    ['2026-10-31',17,20,'1 AM GMT-7'],
+    ['2026-10-31',17,21,'1 AM GMT-8']]){
     const fc=example(date),g=fc.data.north;
     g.gust.fill(0);g.gust[lead]=40;
     const r=Wind.campRemainder(atCapture(fc),sites[0]);
     assert.equal(r.night.length,count);
     assert.equal(r.peak.lead,lead);
-    assert.equal(r.range,label);
+    assert.equal(r.peakTime,label);
     assert.equal(Wind.campRemainder(atCapture(fc),sites[1]).night.length,16);
   }
 });

@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 790 362" width="790" height="362" role="img" aria-labelledby="title desc" font-family="Arial, sans-serif">
+  <title id="title">Can a 2 AM gust peak stand alone?</title>
+  <desc id="desc">Illustration with invented speeds. The intervals ending at 1 AM and 3 AM cover the entire three-hour interval ending at 2 AM. A 26 mph maximum in the middle would require at least one of the two neighboring maxima to reach 26 mph.</desc>
+  <rect width="790" height="362" rx="14" fill="#f5f8f5"/>
+  <g fill="#163f3a">
+    <text x="26" y="38" font-size="25" font-weight="bold">Could these be rolling three-hour maxima?</text>
+    <text x="26" y="65" font-size="16">Example with invented speeds. Each bar ends at the labeled forecast hour.</text>
+  </g>
+  <path d="M309 112H624V286H309Z" fill="#fbe7d8"/>
+  <g font-size="15" fill="#385752" text-anchor="middle">
+    <text x="204" y="103">10 PM</text><text x="309" y="103">11 PM</text>
+    <text x="414" y="103">Midnight</text><text x="519" y="103">1 AM</text>
+    <text x="624" y="103">2 AM</text><text x="729" y="103">3 AM</text>
+  </g>
+  <path d="M204 112v174M309 112v174M414 112v174M519 112v174M624 112v174M729 112v174" fill="none" stroke="#9cb6b1" stroke-dasharray="4 4"/>
+  <g font-size="17" font-weight="bold">
+    <text x="26" y="147" fill="#125b55">1 AM forecast</text>
+    <text x="26" y="205" fill="#963c16">2 AM forecast</text>
+    <text x="26" y="263" fill="#125b55">3 AM forecast</text>
+    <rect x="204" y="122" width="315" height="38" rx="4" fill="#126862"/>
+    <rect x="309" y="180" width="315" height="38" rx="4" fill="#aa441c"/>
+    <rect x="414" y="238" width="315" height="38" rx="4" fill="#126862"/>
+    <g fill="white" text-anchor="middle">
+      <text x="361.5" y="147">18 mph</text><text x="466.5" y="205">26 mph</text><text x="571.5" y="263">22 mph</text>
+    </g>
+  </g>
+  <g fill="#163f3a" font-size="17">
+    <text x="26" y="318" font-weight="bold">No. The two green bars together cover the entire orange bar.</text>
+    <text x="26" y="342">A 26 mph gust anywhere in orange would also push a green maximum to at least 26 mph.</text>
+  </g>
+</svg>

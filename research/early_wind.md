@@ -9,7 +9,7 @@ In the all-fee search, **7 of 12** distinct windows had two consecutive scores b
 | Free | 5 | 2 | 3 | 1 | 1 |
 | All fees | 12 | 7 | 9 | 2 | 3 |
 
-The columns describe overlapping events. A higher gust need not produce a pair of low scores. Each gust is a maximum over the preceding three hours, so the time shown identifies a forecast sample. It cannot tell us the exact minute of a gust.
+The columns describe overlapping events. A higher gust need not produce a pair of low scores. The time shown identifies a forecast sample. A [later check](gust_timing.md) overturned the three-hour interpretation in the original design. The counts use the same forecast samples and are unchanged.
 
 ## Which comparisons contributed?
 

@@ -114,8 +114,8 @@ const Wind = (() => {
            clock.offset!==h.offset)return null;
         if(!Number.isFinite(h.score)||h.score!==scoreHour(h,model.prefs))return null;
         if(!index&&isDay(h)&&h.utc>first.utc)daytime.push(h);
-        // Gust timestamps END a three-hour window. Exclude windows ending at
-        // 5 PM or already over. The 9 AM value still contains overnight wind.
+        // Compare forecast labels after 5 PM through 9 AM. The archived series
+        // cannot be interpreted as exact rolling three-hour maxima.
         if(h.utc>first.utc&&((early||index===1)?h.hour<=9:h.hour>17)){
           night.push(h);
           if(!peak||h.gust>peak.gust)peak=h;
@@ -132,24 +132,23 @@ const Wind = (() => {
       d.hours.some(h=>!Number.isFinite(h?.score))))return null;
     const {comfortable,longest}=stretches(daytime);
     const start=daytime.find(h=>h.hour===longest?.start)??daytime[0];
-    const from=local(peak.utc-3*HOUR,site.state);
-    const offsets=from.offset!==peak.offset||[peak.utc-3*HOUR,peak.utc].some(t=>
-      [-HOUR,HOUR].some(delta=>{
-        const other=local(t+delta,site.state),here=local(t,site.state);
-        return other.date===here.date&&other.hour===here.hour;
-      }));
-    const label=h=>time(h.hour)+(offsets?' '+h.offset:'');
-    return {first,daytime,comfortable,longest,start,night,peak,range:label(from)+'–'+label(peak)};
+    const repeated=[-HOUR,HOUR].some(delta=>{
+      const other=local(peak.utc+delta,site.state);
+      return other.date===peak.date&&other.hour===peak.hour;
+    });
+    const peakTime=time(peak.hour)+(repeated?' '+peak.offset:'');
+    const peakCount=night.filter(h=>h.gust===peak.gust).length;
+    return {first,daytime,comfortable,longest,start,night,peak,peakTime,peakCount};
   }
 
   function campLinks(info){
     if(!info)return '';
-    const {first,daytime,comfortable,longest,start,peak,range}=info;
+    const {first,daytime,comfortable,longest,start,peak,peakTime,peakCount}=info;
     const button=(kind,h,title,value)=>
       '<button type="button" data-camp-hour="'+kind+'" data-utc="'+h.utc+'"><span>'+title+'</span>'+
       '<b>'+value+' <span aria-hidden="true">›</span></b></button>';
     const period=isDay(first)?'Tonight':'Until 9 AM';
-    const gust=button('gust',peak,period+' · Gusts to '+num(peak.gust)+' mph',range);
+    const gust=button('gust',peak,period+' · Gusts to '+num(peak.gust)+' mph',peakTime+' forecast');
     let day='';
     if(start){
       const n=daytime.length;
@@ -162,7 +161,9 @@ const Wind = (() => {
     }
     const note=(start&&isDay(first)?'Full hours start next hour. ':'')+
       (longest&&comfortable>longest.end-longest.start?'Longest stretch shown. ':'')+
-      (isDay(first)?'Night check · 5 PM–9 AM. ':'')+'The 3-hour gust window can include earlier wind.';
+      (isDay(first)?'Night check · 5 PM–9 AM. ':'')+
+      (peakCount>1?'Showing the first of '+peakCount+' hours tied for peak gust. ':'')+
+      'Gusts can arrive earlier.';
     return '<div class="camp-next">'+(first.hour<9?gust+day:day+gust)+'<small>'+note+'</small></div>';
   }
   function bindCampLinks(panel,model,site,open){
@@ -537,7 +538,7 @@ const Wind = (() => {
       (fc.shares.length>1?' · Shared by '+fc.shares.length+' locations':'')+'</div>'+
       '<details class="method"><summary>Forecast source and limits</summary>'+
       '<p>10 m wind from <a href="https://open-meteo.com/en/docs/ecmwf-api" target="_blank" rel="noopener">ECMWF IFS via Open-Meteo</a>. Saved '+new Date(model.fetched).toISOString().slice(0,16).replace('T',' ')+' UTC.</p>'+
-      '<p>Daytime uses eight hourly samples from 9 AM through 4 PM. General also includes the other hours of the same date. The first button starts at the '+(model.stale?'hour the forecast was saved':'current local hour')+'. Gust values cover the preceding three hours. Direction is where the wind comes from.</p>'+
+      '<p>Daytime uses eight hourly samples from 9 AM through 4 PM. General also includes the other hours of the same date. The first button starts at the '+(model.stale?'hour the forecast was saved':'current local hour')+'. Each gust time identifies a forecast sample. The exact interval is uncertain. Direction is where the wind comes from.</p>'+
       '<p>Times beyond model hour 90 include interpolation. The model uses 3-hour steps, then 6-hour steps beyond hour 144. Regional guidance may miss local shelter.</p>'+
       '<p>Modified ECMWF data · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></p></details>';
     bindCampLinks(panel,model,site,(d,utc)=>{

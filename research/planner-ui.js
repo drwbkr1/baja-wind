@@ -1134,7 +1134,7 @@ const tripPlanner=(()=>{
     return start+'<small>From this hour until then, in local time</small>'+button('peak',peakLabel(peak))+
       (low?button('low','First two scores below 80 in a row · '+localLabel(low)):
        '<small>'+(count===1?'Only this hour remains.':'No two consecutive hours score below 80.')+'</small>')+
-      '<small>Current comfort settings. Each gust covers the preceding three hours. These hours don’t trigger saved alerts.</small>';
+      '<small>Current comfort settings. Gust times mark forecast samples. These hours don’t trigger saved alerts.</small>';
   }
   function openEarly(event){
     const link=event.target.closest('[data-early]');
