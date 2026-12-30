@@ -11,7 +11,7 @@ import sys
 HOUR = timedelta(hours=1)
 FEEL = ("comfortable", "tolerable", "too_windy")
 COVER = ("open", "partial", "sheltered", "unknown")
-GAPS = ("missing", "invalid", "late", "clock", "old", "expired", "failed", "conflict")
+GAPS = ("missing", "invalid", "late", "clock", "old", "expired", "failed", "conflict", "superseded")
 
 
 def check(ok):

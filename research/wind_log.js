@@ -5,6 +5,7 @@ const WindLog=(W=>{
   const feelings={comfortable:'Comfortable',tolerable:'Tolerable',too_windy:'Too windy'};
   const shelter={unknown:'Shelter unknown',open:'Open',partial:'Some shelter',sheltered:'Well sheltered'};
   const missing={late:'No usable forecast from before that hour.',invalid:'Incomplete forecast.',
+    superseded:'A newer atlas had already opened in this browser.',
     conflict:'Forecasts disagree.',clock:'Check the device clock.',missing:'No forecast available.',
     failed:'Wind update failed.',old:'Forecast was too old.',expired:'Forecast had expired.'};
   const validDate=s=>typeof s==='string'&&Number.isFinite(Date.parse(s))&&

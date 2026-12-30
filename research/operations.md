@@ -711,6 +711,16 @@ If you had a comparison open, choose **Compare again** after a wind update. Chec
 
 Tabs need the same weather points and access to the same browser storage. Separate devices, browsers and some local file viewers keep independent copies. Check the run time in each. Reload the file after a computer refresh.
 
+### Opening a newer atlas file
+
+Open the updated file after transferring it. If an older tab says **Newer atlas opened**, switch to the newer tab or reopen the updated file. **Forecast details** shows the time of the newer model run in UTC. An older comparison pauses even if you click **Save** before the notice appears. You can still use the map, read a saved plan and log how the wind feels. A check-in from the paused tab records the reason it lacks a forecast match.
+
+The notice leaves the map position, ★ filter and saved destination alone. The newer tab checks an existing plan for major wind changes. For the latest access notes, use the updated file. If you choose **Update wind in this browser** from the older tab, a complete update can restore comparisons there. Check the dates and enter drive assumptions again before saving.
+
+Both tabs need this feature, matching rounded forecast points and shared local storage. A small local record holds the model and download times under a key derived from those points. The atlas checks coverage, timing and agreement at shared cells before announcing a run. It ignores the notice after the run reaches 24 hours. Opening another copy of the same run leaves picks available. A file copied in the background cannot announce itself. Check the run on each device and reload older copies when first upgrading. The notice sends no requests and records no opening time.
+
+The [offline transfer check](check_file_update.js) uses isolated browser storage and a temporary copy of the local HTML. See the [replay and limitations](shared_wind.md#opening-a-replacement-file).
+
 ### How much did a retry request?
 
 The [offline replay](check_browser_weather.js) uses all 16 original downloads in the [fixed December archive](cache.md). For each issue it supplies the first group, interrupts the second before the response arrives, reopens the browser storage and retries. It checks the request sequence, forecast initialization, both batch receipt times and the location, speed, direction and gust arrays for every site against a full Python decode. It uses archived timestamps to test preservation. No travel decision or elapsed download time is inferred.

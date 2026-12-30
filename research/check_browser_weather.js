@@ -303,7 +303,8 @@ async function check(browser,width){
   await page.close();
   console.log(width,'offline opening, cancel, missing wind, resumed group, saved plan, conflict and missing forecast passed');
 }
-(async()=>{
+module.exports={before,after,batches,snapshot};
+if(require.main===module)(async()=>{
   const audit=await retryAudit();
   if(process.argv.includes('--table')){process.stdout.write(audit);return}
   assert.equal(audit,readFileSync(resolve(__dirname,'summary/weather_retry.csv'),'utf8').replaceAll('\r\n','\n'));

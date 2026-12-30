@@ -130,6 +130,7 @@ def render(folder,refresh,run):
     template = template.replace("/* WIND_LOG */", Path(__file__).with_name("wind_log.js").read_text(encoding="utf-8"))
     payload = dict(sites=rows, shapes=background(folder), stations=stations, asof=as_of, forecast=forecast)
     layers = read_layers(folder)
+    layers["windVersion"] = run.version
     layers["windPoints"] = [[*point, [key for key, target in targets.items() if target == point]]
                             for point in points]
     earlier = previous_issue(folder, rows, forecast)

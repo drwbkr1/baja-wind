@@ -35,6 +35,73 @@ function request(p,start=0){
   };
 }
 const old=engine.validate(packet(init-12*H));
+const version='a'.repeat(20),now=init+7*H+1;
+const openFile=(file,data,roster=version)=>B.open(sites,points,file,null,()=>data,roster);
+test('only run and receipt travel between open files using the same weather points',()=>{
+  const data=store(),current=engine.validate(packet());
+  const a=openFile(old,data),b=openFile(current,data);
+  assert.equal(a.newerFile(now),undefined);
+  assert.equal(b.newerFile(now),undefined);
+  assert.equal(a.newerFile(now),init);
+  assert.equal(a.state.forecast,old);
+  assert.equal(openFile(old,data).newerFile(now),init);
+  assert.equal(openFile(old,data,'b'.repeat(20)).newerFile(now),undefined);
+  assert.equal(openFile(old,data,'').newerFile(now),undefined);
+  assert.equal(b.newerFile(now),undefined);
+  assert.deepEqual(JSON.parse(data.getItem(a.fileKey)),{init,fetched:now});
+  assert.equal(data.getItem(B.key),null);
+  data.setItem(a.fileKey,'broken');
+  assert.equal(a.newerFile(now),init);
+  b.newerFile(now);
+  assert.deepEqual(JSON.parse(data.getItem(a.fileKey)),{init,fetched:now});
+  const paused={...old,newerFile:init};
+  assert.equal(Wind.freshness(paused,now).status,'superseded');
+  assert.equal(Wind.freshness({...paused,failed:true},now).status,'failed');
+  assert.equal(Wind.freshness({...paused,conflict:true},now).status,'conflict');
+  assert.equal(Wind.freshness(paused,init+12*H).status,'old');
+  assert.equal(a.newerFile(init+24*H),undefined);
+  data.setItem(B.key,JSON.stringify({binding:engine.binding,current:packet()}));
+  assert(a.sync());
+  assert.equal(a.newerFile(now),undefined);
+  assert.equal(Wind.freshness(a.state.forecast,now).status,'current');
+});
+test('an incomplete, conflicting, early or expired file cannot pause another tab',()=>{
+  for(const change of [
+    f=>{f.failed=true}, f=>{f.conflict=true}, f=>{f.hours--}, f=>{delete f.data.s3},
+    f=>{f.data.extra=f.data.s0}, f=>{f.data.s0.gust[60]=null}, f=>{f.data.s0.lon=90},
+    f=>{f.data.s0.lon=f.data.s1.lon;f.data.s1.speed[1]++},
+    f=>{f.fetched=new Date(init+5*H).toISOString()}, f=>{f.init='invalid'},
+    f=>{f.init=f.init.replace('Z','+00:00')}
+  ]){
+    const data=store(),current=engine.validate(packet());
+    change(current);
+    const b=openFile(current,data);
+    b.newerFile(now);
+    assert.equal(data.getItem(b.fileKey),null);
+    assert.equal(openFile(old,data).newerFile(now),undefined);
+  }
+  const data=store(),b=openFile(engine.validate(packet()),data);
+  for(const time of [now-1,init+24*H,NaN]){
+    b.newerFile(time);
+    assert.equal(data.getItem(b.fileKey),null);
+  }
+  b.newerFile(now);
+  assert.equal(openFile(old,data).newerFile(now),init);
+});
+test('file notice tolerates broken or unavailable local storage',()=>{
+  const data=store(),a=openFile(old,data);
+  for(const raw of ['bad','{}','null',JSON.stringify({init,fetched:now+1}),
+      JSON.stringify({init:init+1,fetched:now}),JSON.stringify({init,fetched:init+H})]){
+    data.setItem(a.fileKey,raw);
+    assert.equal(a.newerFile(now),undefined);
+  }
+  const deny=()=>{throw Error('blocked')};
+  for(const local of [{getItem:deny},{getItem:()=>null,setItem:deny}]){
+    const b=openFile(old,local);
+    assert.equal(b.newerFile(now),undefined);
+    assert.equal(Wind.freshness(b.state.forecast,now).status,'due');
+  }
+});
 function clock(t){
   const now=Date.now;
   t.after(()=>{Date.now=now});

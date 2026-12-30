@@ -4,7 +4,7 @@ const assert=require('node:assert/strict');
 const B=require('./browser_weather.js'),W=require('./wind.js'),P=require('./planner.js');
 
 const candidates=p=>[p.home,...p.alternatives].map(c=>[c.id,c.cell]).sort();
-function preview(sites,origin,stale,latest,peer,now){
+function preview(sites,origin,stale,latest,peer,paused,now){
   const options={origin,days:5,scope:'free',radius:100,direction:'either',sameCoast:false};
   const issue=model=>P.issue(sites,model,options,now);
   const a=issue(stale),b=issue(latest);
@@ -13,6 +13,10 @@ function preview(sites,origin,stale,latest,peer,now){
   assert.deepEqual(candidates(a),candidates(b));
   assert.deepEqual(a.dates,b.dates);
   const entry={plan:a,checked:a.init},original=JSON.stringify(a);
+  assert.equal(issue(paused).kind,'unavailable');
+  const pending=P.assess(entry,sites,paused,now);
+  assert.equal(pending.state,'paused');
+  assert.deepEqual(pending.entry,{plan:JSON.parse(original),checked:a.init});
   const review=P.assess(entry,sites,latest,now);
   assert(['held','worse'].includes(review.state)&&review.entry.checked===b.init);
   assert.equal(JSON.stringify(review.entry.plan),original);
@@ -23,10 +27,21 @@ function preview(sites,origin,stale,latest,peer,now){
     warning:review.entry.flag?.type||''};
 }
 
-async function pair(sites,points,{before,after,batches,index}){
+async function pair(sites,points,version,{before,after,batches,index}){
   const memory=new Map(),storage=()=>({getItem:k=>memory.get(k)??null,setItem:(k,v)=>memory.set(k,v)});
-  const open=()=>B.open(sites,points,before,null,storage);
+  const open=()=>B.open(sites,points,before,null,storage,version);
   const one=open(),two=open(),sent=[];
+  const receiptTime=Date.parse(after.fetched);
+  // A second file only signals availability. The old tab has no new series yet.
+  assert.equal(one.newerFile(receiptTime),undefined);
+  const updated=B.open(sites,points,after,before,storage,version);
+  assert.equal(updated.newerFile(receiptTime),undefined);
+  const newerFile=two.newerFile(receiptTime);
+  assert.equal(newerFile,Date.parse(after.init));
+  const paused=W.build({...before,newerFile},sites,receiptTime);
+  assert.equal(paused.status,'superseded');
+  // Reset storage before replaying the original download and retry timeline.
+  memory.clear();
   let missing=true,clock=Date.parse(batches[0].fetched);
   Date.now=()=>clock;
   const update=()=>one.update(new AbortController().signal,()=>{},async url=>{
@@ -58,13 +73,13 @@ async function pair(sites,points,{before,after,batches,index}){
   }
   const models=[before,one.state.forecast,two.state.forecast].map(f=>W.build(f,sites,clock));
   assert.deepEqual(models.map(m=>m.status),['due','current','current']);
-  return sites.filter(P.eligible).map(s=>({index,...preview(sites,s.id,...models,clock)}));
+  return sites.filter(P.eligible).map(s=>({index,...preview(sites,s.id,...models,paused,clock)}));
 }
 
-async function main({sites,points,pairs}){
+async function main({sites,points,version,pairs}){
   const old=Date.now,rows=[];
   try{
-    for(const p of pairs)rows.push(...await pair(sites,points,p));
+    for(const p of pairs)rows.push(...await pair(sites,points,version,p));
   }finally{Date.now=old}
   process.stdout.write(JSON.stringify(rows));
 }

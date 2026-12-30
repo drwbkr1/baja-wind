@@ -30,6 +30,14 @@ Some searches monitor the same forecast point. As a follow-up, we counted each c
 
 These are simulated previews using the original computer receipt times. They tell us what could differ between forecasts. We did not observe browser use, actual travel, weather at the camps or whether a warning would have helped. The comparison leaves the alert thresholds and the winter evaluation unchanged.
 
+## Opening a replacement file
+
+Opening a newer offline file exposed a second way to save an outdated preview. The new file had fresh wind embedded in the page, so there was no browser download to alert an older tab. We reproduced the late save in two offline Chromium tabs pointing to the same local filename.
+
+For an exploratory check we selected the December 30, 2026 files after observing the problem. We set both clocks to 19:03:58 UTC, when the 12 UTC run finished downloading. The midnight run was still usable. With the same five-day search rules, the older run suggested three moves across 32 starts. The new run withdrew two moves and pointed the third to a different destination. Four **other** searches kept the same destination but triggered a wind warning. The 32 searches covered 27 distinct original forecast windows. [December 30 counts](summary/file_update.csv) are separate from the 288 comparisons above.
+
+For each of the nine original pairs and this additional pair, we also simulated opening both files at the newer receipt time. The older tab paused all 320 attempts to issue a plan and left existing decisions intact. These are software checks. They do not measure how often someone has two files open, when a traveler first saw an update or which forecast proved more accurate.
+
 ## Reproduce
 
 From the project root, run the public checks with Python and Node.
@@ -42,5 +50,7 @@ node --test research/test_browser_weather.js
 With the private original files, run `python research/shared_wind.py --verify --save`. The [replay](shared_wind.js) simulates a missing wind value and a successful retry for each pair. It tests two clients sharing storage against the full forecast, both batch timestamps and all hourly series. It checks agreement on each issued plan. [Python](shared_wind.py) independently reconstructs calendar dates, alternatives, drive choices, comfortable hours and warnings. The detailed record stays private. The public table counts each pair under the newer initialization. Use the first row for totals or sum the overlapping pairs once.
 
 With a matching atlas and Playwright Core, `node research/check_browser_weather.js` also opens isolated offline tabs of the local file. It tests delayed notification at Save, a failed download, successful recovery, a saved plan with a warning and direct updates. All requests receive local test responses.
+
+Run `python research/shared_wind.py --transfer --verify` for the separate December 30 example. Add `--save` to preserve the detailed rows and input digests privately. Run `node research/check_file_update.js` to replace a temporary local HTML file using two archived runs and test a delayed Save, a saved plan, reopening an older file, the map view and recovery through a simulated download. This checks Chromium with shared file storage at four viewport widths. Other file viewers and the travel device still need direct checks.
 
 Modified ECMWF IFS via [Open-Meteo Single Runs](https://open-meteo.com/en/docs/single-runs-api), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We converted units, calculated comfort scores and compared simulated travel decisions.

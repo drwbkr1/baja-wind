@@ -45,6 +45,7 @@ test('strict cutoff, same-hour update, adjacent predecessor and no backfill',()=
 test('warning states and bad series leave a usable report with no model value',()=>{
   const a=issue(),before=issue(t-12*H);
   for(const [status,fc] of Object.entries({missing:null,expired:issue(t-240*H),old:before,
+      superseded:{...a,newerFile:t+12*H},
       failed:{...a,failed:true},conflict:{...a,conflict:true},clock:issue(t,t+19.5*H+1),
       invalid:{...a,hours:72}})){
     const r=capture(fc,before);

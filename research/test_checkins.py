@@ -22,6 +22,12 @@ def export(*rows):
 
 
 class CheckIns(unittest.TestCase):
+    def test_newer_file_leaves_the_report_unmatched(self):
+        report = dict(sample(), match="superseded", wind=None)
+        _, counts, matches = checkins.summarize([export(report)])
+        self.assertEqual(matches, {"superseded": 1})
+        self.assertEqual(counts["day", "unmatched", "tolerable"], 1)
+
     def test_overlapping_exports_and_same_hour(self):
         early = dict(sample(1, 5), match="late", wind=None)
         later = sample(2)

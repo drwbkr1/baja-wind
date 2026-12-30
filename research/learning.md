@@ -2388,3 +2388,31 @@ print(reported <= cutoff)
 The download left 30 seconds. By the time the success report appeared, 28.407 seconds remained. We know the local file was ready by then if both clocks agree.
 
 Change the report time to `17:30:00.001`. The last answer becomes false. We now lack proof that the file was ready by departure. The build itself could still have finished before the cutoff. What evidence would tell you when the traveler actually saw the update?
+
+## 91. Which tab has newer wind?
+
+An older atlas downloaded the midnight forecast at 15:30 UTC. A replacement file has the noon forecast. Both runs are under 24 hours old. Should you still be able to save the earlier preview?
+
+Use UTC for every time. Assume both files have already passed the checks on their weather points and wind values. The two tabs can read the same local notice.
+
+```python
+from datetime import datetime, timedelta
+
+def utc(time):
+    return datetime.fromisoformat(f"2026-12-30T{time}+00:00")
+
+def pause_preview(active_run, other_run, received, now):
+    usable = received <= now < other_run + timedelta(hours=24)
+    return usable and other_run > active_run
+
+old = utc("00:00")
+new = utc("12:00")
+received = utc("19:03:58")
+now = utc("19:04")
+print(pause_preview(old, new, received, now))
+print(pause_preview(new, new, received, now))
+```
+
+The old tab pauses. A second copy of the noon run leaves the comparison available. Try changing `now` to `19:03`. Why would using the noon forecast then give a simulated traveler an advantage they did not have?
+
+The [file transfer check](shared_wind.md#opening-a-replacement-file) uses actual receipt times. The atlas can notice another file only after it opens. A receipt alone tells us nothing about when someone read the forecast.

@@ -1226,10 +1226,17 @@ const layers=__LAYERS__;
 const {sites,shapes,stations,asof,forecast:fileForecast}=__CATALOG__;
 let weather,forecast=fileForecast;
 try{
- weather=BrowserWeather.open(sites,layers.windPoints,fileForecast,layers.previousIssue);
+ weather=BrowserWeather.open(sites,layers.windPoints,fileForecast,layers.previousIssue,undefined,layers.windVersion);
  forecast=weather.state.forecast;
  layers.previousIssue=weather.state.previous;
 }catch{} // A missing or invalid request list must leave the offline atlas usable.
+function checkFile(now=Date.now()){
+ const newerFile=weather?.newerFile(now);
+ if(!forecast||forecast.newerFile===newerFile)return false;
+ forecast=newerFile?{...forecast,newerFile}:weather.state.forecast;
+ return true;
+}
+checkFile();
 const $=id=>document.getElementById(id),svg=$('geo');
 const fees={free_verified:['Host lists free','#006657'],free_reported:['Reported free','#147b86'],paid:['Paid','#6d568d'],variable:['Variable','#af5526'],unknown:['Unknown','#606864']};
 const kind={campground:'Campground',dispersed:'Informal camping',host:'Host arrangement',overnight:'Short stop'};
@@ -1329,6 +1336,7 @@ function edition(){
  $('timingNote').textContent={
   current:'Forecast age starts at the model run. Picks and new plans pause after 24 hours or if an update fails.',
   due:'A newer forecast may be available.',
+  superseded:status==='superseded'?'This browser opened an atlas with newer wind ('+stamp(forecast.newerFile)+'). Switch to that tab or reopen the updated file.':'',
   conflict:'Wind picks and plan checks are paused. Use the next complete run.',
   failed:forecast?.missingWind?'The new run has missing wind values. Try again later. The last full forecast is for reference only.':
     'Picks and plan checks are paused. The last full forecast is for reference only.',
@@ -1338,7 +1346,8 @@ function edition(){
   missing:'This file has no forecast. The map and campsite notes still work.',
   invalid:'The forecast timing or coverage is incomplete. Rebuild from a complete run.'
  }[status];
- $('weatherSource').textContent=weather?.state.note||(init==null?'':'Showing wind from this file.');
+ $('weatherSource').textContent=status==='superseded'?'These scores are for reference only. Updating wind here leaves campsite notes unchanged.':
+   weather?.state.note||(init==null?'':'Showing wind from this file.');
  $('weatherSource').hidden=!$('weatherSource').textContent;
  $('weatherAction').hidden=!weather||status==='clock'||status==='invalid'||
     !(BrowserWeather.eligible(Date.now())>(init??0));
@@ -2163,6 +2172,7 @@ function refreshScores(now=Date.now()){
 function showWeather(){
  forecast=weather.state.forecast;
  layers.previousIssue=weather.state.previous;
+ checkFile();
  refreshScores();
  if(!$('weatherDialog').open)return;
  $('weatherHeading').textContent=outlook.warning?'Check the forecast':'Wind updated';
@@ -2176,11 +2186,14 @@ function checkClock(){
  stationAge(now);
  syncHome();
  if(weather?.sync()){showWeather();return}
+ if(checkFile(now)){refreshScores(now);return}
  const current=Wind.freshness(forecast,now);
  if(current.hour!==outlook.hour||current.status!==outlook.status)refreshScores(now);
  else tripPlanner.checkTravelClock(now);
 }
-window.addEventListener('storage',e=>{if(e.key===BrowserWeather.key)checkClock()});
+window.addEventListener('storage',e=>{
+ if(e.key===BrowserWeather.key||e.key===weather?.fileKey||e.key===null)checkClock();
+});
 setInterval(checkClock,60000);
 window.addEventListener('pageshow',checkClock);
 window.addEventListener('focus',checkClock);

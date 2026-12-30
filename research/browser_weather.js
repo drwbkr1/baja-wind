@@ -22,6 +22,67 @@ const BrowserWeather=(planner=>{
       Object.entries(a.data).every(([id,g])=>b.data[id]&&signature(g)===signature(b.data[id]));
   }
 
+  function checkGrid(g,lat,lon,grids){
+    requireValid(g&&Number.isFinite(g.lat)&&Number.isFinite(g.lon)&&Math.abs(g.lat)<=90&&
+      Math.abs(g.lon)<=180&&distance({lat,lon},g)<40);
+    for(const [,name,,max] of fields){
+      const values=g[name];
+      requireValid(Array.isArray(values)&&values.length===hours);
+      for(const [j,v] of values.entries()){
+        if(v===null&&name==='gust'&&j===0)continue;
+        if(v===null)throw new MissingWind();
+        requireValid(Number.isFinite(v)&&v>=0&&v<=max);
+      }
+    }
+    const point=g.lat+','+g.lon,values=signature(g);
+    if(grids.has(point)&&grids.get(point)!==values)throw new GridConflict();
+    grids.set(point,values);
+    return point;
+  }
+
+  // A new file does not replace this tab's catalog or its downloaded weather.
+  // Share only the run and receipt, scoped to the builder's fixed weather points.
+  function fileNotice(points,version,file,storage){
+    if(typeof version!=='string'||!/^[a-f0-9]{20}$/.test(version))return {};
+    const fileKey='baja.wind.opened.v1.'+version;
+    const valid=s=>s&&Number.isSafeInteger(s.init)&&s.init>0&&s.init%cycle===0&&
+      Number.isSafeInteger(s.fetched)&&s.fetched>=s.init+6*HOUR&&s.fetched<s.init+24*HOUR;
+    const stamp={init:Date.parse(file?.init),fetched:Date.parse(file?.fetched)};
+    const matches=(ms,raw)=>utc(ms)===raw||new Date(ms).toISOString()===raw;
+    let complete=false,latest;
+    try{
+      requireValid(valid(stamp)&&matches(stamp.init,file.init)&&matches(stamp.fetched,file.fetched)&&
+        !file.failed&&!file.conflict&&file.hours===hours);
+      const grids=new Map();
+      let count=0;
+      for(const [lat,lon,ids] of points){
+        const cells=new Set(ids.map(id=>checkGrid(file.data[id],lat,lon,grids)));
+        requireValid(cells.size===1);
+        count+=ids.length;
+      }
+      complete=count===Object.keys(file.data).length;
+    }catch{} // An incomplete file must never pause another tab.
+    return {fileKey,newerFile(active,now=Date.now()){
+      const here=Date.parse(active?.init);
+      if(!Number.isFinite(here)||!Number.isFinite(now))return;
+      const usable=s=>valid(s)&&s.fetched<=now&&now<s.init+24*HOUR;
+      // A damaged or older write cannot reopen a preview we already paused.
+      let local,raw,seen;
+      try{
+        local=storage();
+        raw=local.getItem(fileKey);
+      }catch{local=null}
+      try{seen=JSON.parse(raw)}catch{}
+      if(usable(seen)&&(!usable(latest)||seen.init>latest.init))latest=seen;
+      if(usable(latest)&&latest.init>here)return latest.init;
+      if(!complete||here!==stamp.init||active.failed||active.conflict||!usable(stamp))return;
+      if(usable(seen)&&seen.init>=here)return;
+      try{
+        local?.setItem(fileKey,JSON.stringify(stamp));
+      }catch{} // File storage can be unavailable or read-only.
+    }};
+  }
+
   function prepare(sites,points){
     const byId=new Map(sites.filter(s=>s.forecast_point==='rounded').map(s=>[s.id,s]));
     const seen=new Set(),groups=[];
@@ -63,22 +124,13 @@ const BrowserWeather=(planner=>{
           requireValid(c&&c.hourly&&c.hourly_units);
           const g={lat:c.latitude,lon:c.longitude};
           requireValid((c.location_id===undefined?0:c.location_id)===i&&c.utc_offset_seconds===0&&
-            Number.isFinite(g.lat)&&Number.isFinite(g.lon)&&Math.abs(g.lat)<=90&&Math.abs(g.lon)<=180&&
-            distance({lat,lon},g)<40&&Array.isArray(c.hourly.time)&&c.hourly.time.length===hours&&
+            Array.isArray(c.hourly.time)&&c.hourly.time.length===hours&&
             times.every((time,j)=>time===c.hourly.time[j]));
-          for(const [field,name,unit,max] of fields){
-            const values=c.hourly[field];
-            requireValid(c.hourly_units[field]===unit&&Array.isArray(values)&&values.length===hours);
-            for(const [j,v] of values.entries()){
-              if(v===null&&name==='gust'&&j===0)continue;
-              if(v===null)throw new MissingWind();
-              requireValid(Number.isFinite(v)&&v>=0&&v<=max);
-            }
-            g[name]=values;
+          for(const [field,name,unit] of fields){
+            requireValid(c.hourly_units[field]===unit);
+            g[name]=c.hourly[field];
           }
-          const point=g.lat+','+g.lon,values=signature(g);
-          if(grids.has(point)&&grids.get(point)!==values)throw new GridConflict();
-          grids.set(point,values);
+          checkGrid(g,lat,lon,grids);
           for(const id of ids)data[id]={...g,km:Math.round(distance(byId.get(id),g)*10)/10};
         }
       }
@@ -127,8 +179,9 @@ const BrowserWeather=(planner=>{
     return {validate,download,binding,checksum};
   }
 
-  function open(sites,points,file,prior,storage=()=>localStorage){
+  function open(sites,points,file,prior,storage=()=>localStorage,version){
     const {validate,download,binding,checksum}=prepare(sites,points);
+    const notice=fileNotice(points,version,file,storage);
     let state={forecast:file,previous:prior,note:''},saved={binding},lastRead;
     const decoded=raw=>{
       const copy=JSON.parse(raw);
@@ -243,7 +296,9 @@ const BrowserWeather=(planner=>{
       state.note=packet?'Wind updated for this tab only. Reopening may restore older weather.':
         'Download failed. This browser could not save the warning.';
     }
-    return {get state(){return state},sync,async update(signal,progress,request){
+    return {get state(){return state},sync,fileKey:notice.fileKey,
+      newerFile:now=>notice.newerFile?.(state.forecast,now),
+      async update(signal,progress,request){
       sync();
       const init=eligible(Date.now());
       if(!(init>start(state.forecast)))return;

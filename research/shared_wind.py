@@ -8,7 +8,7 @@ import subprocess
 from collect import require
 from evaluate import distance
 from offer_study import compare
-from outlook import digest, request_points
+from outlook import cached_issue, digest, request_points
 from paired_errors import table
 import repeat_study as r
 from stability import save
@@ -116,36 +116,48 @@ def counts(rows,windows):
                 distinct_windows=len(unique),distinct_warnings=sum(bool(event[0]) for event in unique.values()))
 
 
-def run():
+def run(transfer=False):
     require(digest((HERE/"shared_wind_design.md").read_text(encoding="utf8").encode())==DESIGN,
             "Check study design")
     data,files = r.inputs()
     sites,runs = data["sites"],data["runs"]
     targets,points,version = request_points(sites)
     groups = [[*p,[k for k,v in targets.items() if v==p]] for p in points]
+    slots = r.SLOTS
+    if transfer:
+        # Separate regression example selected after seeing the stale preview.
+        # Never add these outcomes to the fixed 25-slot December study.
+        slots = [datetime(2026,12,30,hour) for hour in (0,12)]
+        runs,files = [],{}
+        for init in slots:
+            path = r.sites.ROOT/"forecasts"/f"{init:%Y%m%d_%H}_{version}.json.gz"
+            files[path.name] = digest(path.read_bytes())
+            runs.append(cached_issue(r.sites.ROOT,sites,init))
+        require(overlap(*runs)=="overlap","Expected two usable local files")
     status = {i:overlap(runs[i-1],runs[i]) for i in range(1,len(runs))}
     pairs = []
     for i,kind in status.items():
         if kind!="overlap":
             continue
-        name = r.SLOTS[i].strftime("%Y%m%d_%H_")+version+".json.gz"
+        name = slots[i].strftime("%Y%m%d_%H_")+version+".json.gz"
         raw = (r.sites.ROOT/"forecasts"/name).read_bytes()
         require(digest(raw)==files[name],"Changed group file")
         batches = json.loads(gzip.decompress(raw))["batches"]
         pairs.append(dict(index=i,before=runs[i-1],after=runs[i],batches=batches))
-    source = dict(sites=sites,points=groups,pairs=pairs)
+    source = dict(sites=sites,points=groups,version=version,pairs=pairs)
     proc = subprocess.run(["node","shared_wind.js"],cwd=HERE,input=json.dumps(source).encode(),
                           stdout=subprocess.PIPE,check=True,timeout=120)
     rows = json.loads(proc.stdout)
     windows = verify(rows,sites,runs,[p["index"] for p in pairs])
-    summary = [dict(later_init_utc="all",status="overlap",**counts(rows,windows))]
+    summary = [] if transfer else [dict(later_init_utc="all",status="overlap",**counts(rows,windows))]
     for i,kind in status.items():
-        summary.append(dict(later_init_utc=r.SLOTS[i].isoformat()+"Z",status=kind,
+        summary.append(dict(later_init_utc=slots[i].isoformat()+"Z",status=kind,
                             **counts([q for q in rows if q["index"]==i],windows)))
     tools = ["shared_wind.py","shared_wind.js","browser_weather.js","wind.js","planner.js",
              "repeat_study.py","offer_study.py","outlook.py","evaluate.py"]
     receipts = [None if not f else [f["init"],f["fetched"]] for f in runs]
-    return table(summary),dict(design=DESIGN,roster=r.gulf.NEW[0],files=files,receipts=receipts,
+    return table(summary),dict(design="exploratory file transfer" if transfer else DESIGN,
+                               roster=r.gulf.NEW[0],files=files,receipts=receipts,
                                code={k:digest((HERE/k).read_bytes()) for k in tools},rows=rows)
 
 
@@ -153,16 +165,17 @@ if __name__=="__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--verify",action="store_true")
     parser.add_argument("--save",action="store_true")
+    parser.add_argument("--transfer",action="store_true",help="Separate December 30 file transfer example")
     args = parser.parse_args()
-    text,record = run()
-    path = HERE/"summary"/"shared_wind.csv"
+    text,record = run(args.transfer)
+    path = HERE/"summary"/("file_update.csv" if args.transfer else "shared_wind.csv")
     if args.verify or (args.save and path.exists()):
         require(path.read_text(encoding="utf8")==text,"Different shared wind table")
     if args.save:
         if not path.exists():
             with path.open("x",encoding="utf8",newline="") as f:
                 f.write(text)
-        root = r.sites.DATA/"experiments"/"shared-wind-v1"
+        root = r.sites.DATA/"experiments"/("file-update-v1" if args.transfer else "shared-wind-v1")
         root.mkdir(exist_ok=True,parents=True)
         print("Private report",save(root,record).name)
     print(text,end="")

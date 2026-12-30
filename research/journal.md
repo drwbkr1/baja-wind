@@ -88,7 +88,13 @@
 
 47. Test the private wind log on the travel device. Sample at consistent local times on both calm and windy days. Record shelter at the occupied spot. Keep subjective comfort separate from any instrument readings, road time or alternative camps that were never visited.
 
-48. Check the first new issue logged during a [local build](operations.md#checking-the-local-build) against its original receipt. Keep cached rebuilds and retries separate. On a travel device, compare the visible forecast clock with the local file after transfer and reload. Keep the date of first display unknown without direct evidence.
+48. Check the next distinct issue logged during a [local build](operations.md#checking-the-local-build) against its original receipt. Keep cached rebuilds and retries separate. On the travel device, open the updated copy, check both forecast clocks and see whether the old tab [pauses](operations.md#opening-a-newer-atlas-file). Keep the date of first display unknown without direct evidence.
+
+## 2026-12-30 UTC · Stage 91 · Which tab has newer wind?
+
+The older of two local files accepted a late save after the updated atlas opened. Tabs with matching weather points now check a local notice before saving. An older tab keeps the map, filters and any saved plan available for review. [Offline browser tests](check_file_update.js) covered a delayed notification, reopening the older copy, catching up through a wind update and preserving a saved trip through a warning.
+
+The [separate December 30 example](shared_wind.md#opening-a-replacement-file) changed three destinations and triggered four warnings at unchanged destinations. The original study table reproduced unchanged. All 6,048 current-run previews matched the previous release, including 566 moves. The change leaves weather collection, wind scores, relocation rules and winter evaluation intact. [Python exercise](learning.md#91-which-tab-has-newer-wind).
 
 ## 2026-12-30 UTC · Stage 90 · Was the atlas ready?
 

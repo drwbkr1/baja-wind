@@ -249,8 +249,9 @@ const tripPlanner=(()=>{
       savedTrip=null;
       if(!invalid&&outlook.warning){
         $('trip').dataset.state='paused';
-        title.textContent='New plans paused';
+        title.textContent=outlook.status==='superseded'?'Newer atlas opened':'New plans paused';
         status.textContent=outlook.status==='clock'?'Check the device clock before comparing camps.':
+          outlook.status==='superseded'?'Use the newer tab or reopen the updated file to compare camps.':
           'The map and access notes still work. Check forecast details for update options.';
         open.textContent='Forecast details';
         assessment=review=null;
@@ -309,7 +310,9 @@ const tripPlanner=(()=>{
       :assessment.state==='worse'&&review?
         interval(review)+(review.state==='past'?(review.rest?.window?' · First warning passed. Check additional hours.':
           review.restPaused?' · First warning passed. Forecast check paused.':' · Flagged hours have passed.'):' · Review the wind change.'):
-        assessment.message)+(persistent?'':' Browser storage is unavailable. This tab only.');
+        assessment.state==='paused'&&outlook.status==='superseded'?
+          'Newer atlas opened. Check your saved plan in that tab or reopen the updated file.':
+          assessment.message)+(persistent?'':' Browser storage is unavailable. This tab only.');
     open.textContent=assessment.state==='held'?'View plan':'Review plan';
     showHome();
   }

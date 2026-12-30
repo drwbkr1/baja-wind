@@ -133,7 +133,7 @@ const Wind = (() => {
     return {rows,dip,calmer,isolated,current:isDay(first)?first:null};
   }
   // Match outlook.eligible_run. A newer full run becomes eligible after 12 + 6 hours.
-  // This file cannot tell whether another download actually succeeded.
+  // Eligibility alone cannot tell whether another download succeeded.
   function freshness(fc,clock) {
     const hour=Math.floor(clock/HOUR);
     if(!fc)return {hour,status:'missing',message:'No saved forecast',warning:true};
@@ -151,9 +151,10 @@ const Wind = (() => {
     const badClock=!Number.isFinite(clock)||clock<fetched-300000;
     const age=badClock?null:Math.floor((clock-init)/HOUR);
     const status=badClock?'clock':age>=fc.hours?'expired':clock>=pause?'old':
-      fc.conflict?'conflict':fc.failed?'failed':clock>=next?'due':'current';
+      fc.conflict?'conflict':fc.failed?'failed':fc.newerFile>init?'superseded':clock>=next?'due':'current';
     const message={clock:'Check device time',expired:'Expired forecast',old:'Old forecast',
-      conflict:'Forecasts disagree',failed:'Refresh failed',due:'Check for update',current:'IFS 9 km'}[status];
+      conflict:'Forecasts disagree',failed:'Refresh failed',superseded:'Newer atlas opened',
+      due:'Check for update',current:'IFS 9 km'}[status];
     return {hour,status,message,age,init,fetched,next,pause,warning:status!=='current'&&status!=='due',
       stale:badClock||clock>=pause};
   }
@@ -242,7 +243,8 @@ const Wind = (() => {
   // The map's forecast counts and the ranked cards need the same dates and scores.
   function scoredCamps(sites,model,day,metric,length=1) {
     if(model.stale||model.warning)return {reason:'Top picks paused. '+(model.status==='clock'?
-      'Check your device date and time.':model.init!=null?'Scores are for saved dates only.':'Browse campsite details until a forecast is available.')};
+      'Check your device date and time.':model.status==='superseded'?'Use the newer atlas for picks.':
+      model.init!=null?'Scores are for saved dates only.':'Browse campsite details until a forecast is available.')};
     if(!day)return {reason:'Choose a full day to compare comfort. Today has hourly scores only.'};
     if(day+length>8)return {reason:'This stay goes past the seven-day outlook. Choose an earlier start or a shorter stay.'};
     const eligible=sites.filter(s=>camping(s)&&s.review==='check_local');
