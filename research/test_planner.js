@@ -63,6 +63,55 @@ function scenario({a=13,b=7,dest={},run={},opts={},sameCell=false}={}) {
     data:{a:cell(origin,a),b:cell(sameCell?origin:sites[1],b)},...run};
   return [sites,W.build(fc,sites,Date.parse(fc.fetched)),options];
 }
+const earlierModel=opts=>scenario({...opts,run:{init:'2026-12-31T00:00:00Z',fetched:'2026-12-31T07:00:00Z'}})[1];
+test('previous run checks the exact dates across midnight, with current distance and no reranking',()=>{
+  const args=scenario(),model=args[1],p=P.evaluate(...args);
+  const other=earlierModel({a:11});
+  assert.notEqual(model.bySite.a.days[0].date,other.bySite.a.days[0].date);
+  assert.deepEqual(P.repeatDrive(p,model,other),{pass:true,miss:null,net:24,gain:20});
+  const road={origin:'a',destination:'b',date:p.dates[0],blocked:false,km:101};
+  const q=P.evaluate(args[0],model,{...args[2],road});
+  const before=JSON.stringify(q);
+  assert.equal(q.kind,'move');
+  assert.deepEqual(P.repeatDrive(q,model,other),{pass:false,miss:'daytime',net:24,gain:20});
+  assert.equal(JSON.stringify(q),before);
+  assert.equal(P.repeatDrive(q,model,earlierModel({a:7})).miss,'already-comfortable');
+  assert(P.repeatDrive(P.issue(...args,model.fetched),model,other).unavailable);
+});
+test('previous forecast uses departure day, setup time and comfortable hours for the same destination',()=>{
+  const args=scenario({opts:{wait:true,days:4}}),model=args[1],p=P.evaluate(...args);
+  const other=earlierModel({a:(_,h)=>{
+    const local=(h+12)%24;
+    return local>=9&&local<14?5:local>=14&&local<17?23:13;
+  }});
+  assert.equal(P.repeatDrive(p,model,other).net,9);
+  const arrival={origin:'a',destination:'b',date:p.dates[1],hour:17};
+  const q=P.evaluate(args[0],model,{...args[2],arrival});
+  assert.equal(q.kind,'move');
+  const check=P.repeatDrive(q,model,other);
+  assert.equal(check.net,1);
+  assert.equal(check.miss,'travel');
+  assert.equal(check.pass,false);
+});
+test('never compare incompatible runs, points, settings, hours or incomplete days',()=>{
+  const args=scenario(),model=args[1],p=P.evaluate(...args);
+  for(const change of [
+    m=>m.init-=12*3600000,m=>m.fetched=model.fetched,m=>m.warning=true,m=>m.stale=true,
+    m=>m.prefs.wind++,m=>delete m.bySite.a,m=>m.bySite.b.cell='shifted',
+    m=>m.bySite.b.days[2].hours.pop(),m=>m.bySite.a.days[2].hours.forEach(h=>h.utc+=3600000),
+    m=>m.bySite.b.days[2].hours[0].score=null
+  ]){
+    const other=earlierModel();
+    change(other);
+    assert(P.repeatDrive(p,model,other).unavailable);
+  }
+  const next=scenario({run:{init:'2027-01-01T00:00:00Z',fetched:'2027-01-01T08:00:00Z'}})[1];
+  assert.equal(P.repeatDrive(p,model,next,1).unavailable,'late');
+  assert(P.repeatDrive(p,{...model,warning:true},earlierModel()).unavailable);
+  assert(P.repeatDrive(p,model,null).unavailable);
+  assert(P.repeatDrive(P.evaluate(...scenario({a:5})),model,earlierModel()).unavailable);
+});
+
 test('an explicit fee choice limits destinations, never the current camp',()=>{
   const cases={
     free_reported:['free','free_reported','beach'],free_verified:['free','free_verified','beach'],

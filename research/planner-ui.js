@@ -431,6 +431,35 @@ const tripPlanner=(()=>{
       '<small>'+(p.options.arrival?'Trips assume setup by '+clock(p.options.arrival.hour)+'.':
         'Ranges cover setup from 9 AM to 5 PM.')+' Earlier days count at your current camp. Each trip must also pass the wind tests.</small></div>';
   }
+  function previousCheck(p){
+    const earlier=layers.previousIssue;
+    if(p.kind!=='move'||!earlier||outlook.warning||Date.parse(earlier.init)!==outlook.init-12*3600000)return '';
+    const ends=[byId(p.home.id),byId(p.target)];
+    const model=Wind.build(earlier,ends,Date.parse(earlier.fetched),outlook.prefs);
+    const prior=Planner.repeatDrive(p,outlook,model);
+    if(prior.unavailable)return '';
+    const alt=p.alternatives[0],by=p.options.arrival?.hour;
+    const net=Planner.travel(alt,Planner.remaining(p),by??9).net;
+    const hours=n=>(n>0?'+':'')+n+' h';
+    const row=(label,gain,n)=>'<tr><th scope="row">'+label+'</th><td>'+
+      (gain>0?'+':'')+gain.toFixed(1)+'</td><td>'+hours(n)+'</td></tr>';
+    const stamp=t=>new Date(t).toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'})+
+      ' '+new Date(t).toISOString().slice(11,16);
+    const run=(label,m)=>'<tr><th scope="row">'+label+'</th><td>'+stamp(m.init)+'</td><td>'+stamp(m.fetched)+'</td></tr>';
+    return '<details class="repeat-check"><summary>'+(prior.pass?'This drive qualified in both forecasts':
+      'This drive fell short in the previous forecast')+'</summary>'+
+      '<p>'+esc(alt.name)+' versus staying · '+span(p)+' · '+
+      (p.options.road?.km?p.options.road.km+' km by road':'direct distance')+' · '+
+      (by?'setup by '+clock(by):'before travel time')+'</p>'+
+      '<table aria-label="Gains over staying for the same drive"><thead><tr><th>IFS run</th>'+
+      '<th>Daytime gain</th><th>Extra hours</th></tr></thead><tbody>'+
+      row('Previous',prior.gain,prior.net)+row('Current',alt.gain,net)+'</tbody></table>'+
+      (prior.pass?'':'<p>Earlier result · '+esc(reasons[prior.miss])+'</p>')+
+      '<small>Hours count daytime scores of 80 or more. '+(by?'':'Choose “Set up by” to subtract hours lost to travel. ')+
+      'Both runs use the same model. Only the current run decides this preview.</small>'+
+      '<table aria-label="Forecast times in UTC"><thead><tr><th>UTC</th><th>Model start</th><th>Retrieved</th></tr></thead>'+
+      '<tbody>'+run('Previous',model)+run('Current',outlook)+'</tbody></table></details>';
+  }
   function windTest(p,t,latest=false,by=p.options.arrival?.hour){
     if(!Planner.readableTest(p,t))return '';
     const labels={passes:'Meets tests',conditional:'Depends on arrival',travel:'Too few hours after travel',
@@ -1084,6 +1113,7 @@ const tripPlanner=(()=>{
     previewed=null;
     const keepBalanceOpen=$('verdict').querySelector('.hour-balance')?.open;
     const keepScoresOpen=$('verdict').querySelector('.full-scores')?.open;
+    const keepEarlierOpen=$('verdict').querySelector('.repeat-check')?.open;
     const keepHoursOpen=!!route&&$('verdict').querySelector('.day-chart')?.open;
     const keepTestOpen=$('verdict').querySelector('.wind-test')?.open;
     const keepDrivesOpen=!!route&&$('driveList')?.open;
@@ -1162,7 +1192,8 @@ const tripPlanner=(()=>{
     if(p.kind==='unavailable'){$('tripChoice').textContent='';$('tripExtras').textContent='';$('tripDetail').textContent=p.reason;return}
     previewed=fingerprint(p,outlook);
     $('tripChoice').innerHTML=choice(p);
-    $('tripExtras').innerHTML=otherDrives(initial)+comparisonDetails(p);
+    $('tripExtras').innerHTML=previousCheck(p)+otherDrives(initial)+comparisonDetails(p);
+    if(keepEarlierOpen&&same&&result.querySelector('.repeat-check'))result.querySelector('.repeat-check').open=true;
     if(keepBalanceOpen&&same&&result.querySelector('.hour-balance'))result.querySelector('.hour-balance').open=true;
     if(keepScoresOpen&&same&&result.querySelector('.full-scores'))result.querySelector('.full-scores').open=true;
     if(keepDrivesOpen&&$('driveList'))$('driveList').open=true;

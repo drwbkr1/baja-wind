@@ -275,6 +275,14 @@ These are provisional preferences. Scores use unrounded values and give each dat
 
 For example, a camp 80 km away must improve Daytime by at least 19 points, or 24 if it involves backtracking. Backtracking means more than 0.1° of latitude opposite the selected travel direction. **Either way** removes that penalty. Rank passing camps by mean Daytime after subtracting distance and direction penalties. Ties at the nearest whole point favor free, then nearer camps, then stable IDs. Road distances can be much longer, especially between coasts. Check travel time, access, overnight permission and fees independently.
 
+### Did the previous forecast agree?
+
+When the current forecast favors a move, open **Review & save**. Look just below the road and setup fields for **This drive qualified in both forecasts** or **This drive fell short in the previous forecast**. Expand the line to see how much the move gains over staying in each run. The lower table separates the model start and retrieval times in UTC.
+
+The check holds the departure date, destination, duration, direction, road estimate and score settings fixed. It uses all the move tests, including General comfort and consistency across dates. It asks whether this drive qualified even if another camp ranked higher. **Extra hours** counts the difference in comfortable daytime hours over the trip. With **Set up by** blank, the comparison includes every daytime hour. Select a time to exclude earlier hours at the destination on the travel date.
+
+Both runs use the same model. Agreement gives context, with no change to ranking, alerts or the saved plan. The comparison is available only in a new move preview. If the immediately preceding 12-hour issue was never collected, failed validation, changed model points or lacks the same full dates, the line stays hidden. The offline build never fetches an earlier forecast. See the [December replay](repeat.md) for the limitations. With the matching private archive, Playwright Core and Chromium, run `node research/check_repeat.js` to test the preview offline.
+
 ### Resupply towns and dive centers
 
 Open **Layers** beside **Near a camp**. Roads, resupply towns and dive centers each have a switch. The amber town outlines start on. Hover over an outline or tap inside it to read the town name. The blue dive masks start off. A number groups nearby listings at the current scale. Select a group and choose a name to isolate its pin.

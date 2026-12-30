@@ -6,6 +6,8 @@ The offline atlas compares Daytime and General comfort, accounts for driving and
 
 [Plan a stay](research/operations.md#stable-relocation-plans) · [Check a forecast](research/operations.md#checking-a-saved-forecast) · [Explore the evidence](research/feasibility.md) · [Learn with Python](research/learning.md)
 
+**Stage 64 · Did the previous forecast agree?** Open [Review & save](research/operations.md#did-the-previous-forecast-agree) to compare two forecasts for the same drive and dates. In the [five-day replay](research/repeat.md), requiring agreement would have discarded two moves that still qualified a forecast later. [Explore the trade-off in Python](research/learning.md#64-what-would-we-miss-by-waiting-for-agreement).
+
 **Stage 63 · How much longer could the drive be?** Set your current camp and expand another camp to see any [dated road report](research/operations.md#check-the-road-distance) for that drive. Enter a one-way estimate to see how many kilometres you have to spare. In [one forecast replay](research/road_margin.md), 25 extra kilometres changed two of 21 wind picks to stays. [Count the affected drives in Python](research/learning.md#63-how-many-drives-would-a-detour-change).
 
 **Stage 62 · Resupply towns and dive centers**. The [offline map](research/operations.md#resupply-towns-and-dive-centers) has two optional layers. Hover or tap for a town name, open a group of dive centers or find one by name. Read the [coverage notes](research/places.md) or [count places in Python](research/learning.md#62-how-many-places-does-a-marker-represent).

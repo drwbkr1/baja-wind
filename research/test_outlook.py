@@ -56,6 +56,30 @@ class ForecastResponse(unittest.TestCase):
     def parse(self, cells):
         return parse_run(json.dumps(cells).encode("utf-8"), self.init, self.points)
 
+    def test_previous_issue_is_optional_exact_and_read_only(self):
+        lat,lon = self.points[0]
+        rows = [dict(id="bc-a",lat=lat,lon=lon,forecast_point="rounded")]
+        with TemporaryDirectory() as tmp, patch("outlook.fetch") as fetch, patch("outlook.now") as clock:
+            folder = Path(tmp)
+            clock.return_value = self.init+timedelta(hours=7)
+            fetch.return_value = json.dumps(self.sample()[0]).encode()
+            first = outlook(folder, rows, True)
+            path, = (folder/"forecasts").glob("*.json.gz")
+            current = dict(first,init="2027-01-01T00:00:00Z",fetched="2027-01-01T07:00:00Z")
+            clock.return_value += timedelta(hours=12)
+            self.assertEqual(api.previous_issue(folder,rows,current),first)
+            for other in (None,dict(current,failed=True),dict(current,init="2027-01-01T12:00:00Z"),
+                          dict(current,fetched=first["fetched"])):
+                self.assertIsNone(api.previous_issue(folder,rows,other))
+            self.assertIsNone(api.previous_issue(folder,[dict(rows[0],lat=28)],current))
+            data = json.loads(gzip.decompress(path.read_bytes()))
+            data["batches"][0]["sha256"] = "bad"
+            for raw in (api.pack(data),b"truncated"):
+                path.write_bytes(raw)
+                self.assertIsNone(api.previous_issue(folder,rows,current))
+                self.assertEqual(path.read_bytes(),raw)
+            fetch.assert_called_once()
+
     def test_private_cache_reuse_and_recovery(self):
         rows = [dict(id="bc-a", lat=27.123456, lon=-113.567891, forecast_point="rounded"),
                 dict(id="bc-b", lat=27.123457, lon=-113.567891, forecast_point="rounded"),

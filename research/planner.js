@@ -218,6 +218,33 @@ const Planner = (W => {
     const cost=costFor(km,backtrack);
     return {...away,km,backtrack,cost,...tests(home,away,cost,delay(options))};
   }
+  // Recheck this drive only. Adjacent runs may start on different local calendar dates.
+  // The forward comparison is for archived research, never a source for an atlas preview.
+  function repeatDrive(p,model,other,step=-1){
+    const missing={unavailable:'incomparable'};
+    if(p?.kind!=='move'||p.version||!other||!model||![-1,1].includes(step)||
+       model.warning||model.stale||other.warning||other.stale||
+       other.init-model.init!==step*12*HOUR||!((other.fetched-model.fetched)*step>0)||
+       !Object.keys(W.defaults).every(k=>other.prefs?.[k]===model.prefs?.[k]))return missing;
+    const alt=p.alternatives[0],dates=p.dates.slice(departure(p));
+    const periods=[];
+    for(const camp of [p.home,alt]){
+      const grid=model.bySite[camp.id],adjacent=other.bySite[camp.id];
+      if(!grid||!adjacent||!camp.cell||grid.cell!==camp.cell||adjacent.cell!==camp.cell)return missing;
+      const current=matching(grid,dates);
+      if(!current.every(complete))return missing;
+      if(other.fetched>=current[0].hours[0].utc)return {unavailable:'late'};
+      const days=matching(adjacent,dates);
+      if(!days.every((d,i)=>complete(d)&&d.hours.length===current[i].hours.length&&
+         d.hours.every((h,j)=>h.utc===current[i].hours[j].utc&&h.hour===current[i].hours[j].hour)))return missing;
+      periods.push(scoresForDays(days,0));
+    }
+    const [home,away]=periods,by=p.options.arrival?.hour;
+    const r=tests(home,away,alt.cost,0);
+    const net=r.hoursGained-away.firstComfort.filter(h=>h<(by??9)).length;
+    const miss=r.misses[0]||(net<dates.length?'travel':null);
+    return {pass:!miss,miss,net,gain:r.gain};
+  }
   // Two separate what-ifs for the same proposed move. Never rank another camp
   // or feed either case into a decision, the hourly baseline or a review.
   const shiftMph=2;
@@ -880,7 +907,7 @@ const Planner = (W => {
       result.windTest=windTest(periods,grids,p.prefs,cost,by);
     return result;
   }
-  return {defaults,radii,eligible,evaluate,widen,issue,assess,checkMove,destination,valid,validEntry,pin,distance,nearby,searchPoints,boundary,travel,timing,
+  return {defaults,radii,eligible,evaluate,widen,issue,assess,checkMove,destination,valid,validEntry,pin,distance,nearby,searchPoints,boundary,travel,timing,repeatDrive,
     departure,remaining,hourBalance,setupCutoff,readableTest,roadLimit,minimumRoad,detourRisk,driveEstimate,daylight,windReview,savedTrip,driveClosed,canTryDrive};
 })(typeof module!=='undefined'?require('./wind.js'):Wind);
 if(typeof module!=='undefined')module.exports=Planner;

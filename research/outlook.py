@@ -155,13 +155,53 @@ def download(init, points, pending):
     return candidate
 
 
-def outlook(folder, rows, refresh=False):
-    """Fetch only opted-in, rounded sites. Never substitute another site's cached forecast."""
+def request_points(rows):
     targets = {r["id"]: weather_point(r) for r in rows if r.get("forecast_point") == "rounded"}
-    if not targets:
-        return None
     points = sorted(set(targets.values()))
     version = digest(json.dumps(points).encode())[:20]
+    return targets, points, version
+
+
+def project(rows, targets, snapshot, grids, failed=False):
+    data = {}
+    for r in rows:
+        if r["id"] in targets:
+            grid = grids[targets[r["id"]]]
+            km = distance((r["lat"], r["lon"]), (grid["lat"], grid["lon"]))
+            data[r["id"]] = dict(**grid, km=round(km, 1))
+    return dict(init=snapshot["init"], fetched=snapshot["batches"][-1]["fetched"],
+                failed=failed, hours=HOURS, data=data)
+
+
+def cached_issue(folder, rows, init):
+    """Read exactly one full issue, with the same validation as an operational build."""
+    targets, points, version = request_points(rows)
+    name = init.strftime("%Y%m%d_%H")+"_"+version+".json.gz"
+    snapshot = json.loads(gzip.decompress((folder/"forecasts"/name).read_bytes()))
+    return project(rows, targets, snapshot, decode(snapshot, init, points))
+
+
+def previous_issue(folder, rows, current):
+    """Optional comparison evidence. Do not fetch, backfill gaps or replace today's forecast."""
+    if not current or current.get("failed"):
+        return None
+    try:
+        init = datetime.strptime(current["init"], "%Y-%m-%dT%H:%M:%SZ")
+        earlier = cached_issue(folder, rows, init-timedelta(hours=12))
+        if earlier["fetched"] < current["fetched"]:
+            return earlier
+    except FileNotFoundError:
+        return None
+    except CACHE_ERRORS + (RecursionError, IndexError):
+        print("Previous issue failed validation. Skipping the comparison.")
+    return None
+
+
+def outlook(folder, rows, refresh=False):
+    """Fetch only opted-in, rounded sites. Never substitute another site's cached forecast."""
+    targets, points, version = request_points(rows)
+    if not targets:
+        return None
     cache = folder/"forecasts"
     cache.mkdir(exist_ok=True)
     current = eligible_run(now())
@@ -214,11 +254,4 @@ def outlook(folder, rows, refresh=False):
             if existing or refresh or failed or unfinished:
                 raise RuntimeError("No complete matching forecast. Run with --refresh. Previous atlas left intact.")
             return None
-    data = {}
-    for r in rows:
-        if r["id"] in targets:
-            grid = grids[targets[r["id"]]]
-            km = distance((r["lat"], r["lon"]), (grid["lat"], grid["lon"]))
-            data[r["id"]] = dict(**grid, km=round(km, 1))
-    return dict(init=snapshot["init"], fetched=snapshot["batches"][-1]["fetched"],
-                failed=failed, hours=HOURS, data=data)
+    return project(rows, targets, snapshot, grids, failed)

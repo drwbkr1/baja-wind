@@ -14,7 +14,7 @@ from atlas_map import read_layers
 from approach import attach as attach_approaches
 from detour_layer import attach as attach_detours
 from evaluate import distance
-from outlook import atomic_write, outlook
+from outlook import atomic_write, outlook, previous_issue
 from road_notes import attach as attach_road_notes
 from station_context import overlay
 
@@ -108,6 +108,9 @@ def build(folder=ROOT, refresh=False):
     template = template.replace("/* PLANNER_UI */", Path(__file__).with_name("planner-ui.js").read_text(encoding="utf-8"))
     payload = dict(sites=rows, shapes=background(folder), stations=stations, asof=as_of, forecast=forecast)
     layers = read_layers(folder)
+    earlier = previous_issue(folder, rows, forecast)
+    if earlier:
+        layers["previousIssue"] = earlier
     attach_detours(layers, folder, rows)
     attach_approaches(layers, folder, rows)
     attach_road_notes(layers, folder, rows)

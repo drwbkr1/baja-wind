@@ -1767,3 +1767,26 @@ for row in rows:
 Both **either** and **south** lose two picks. They cover two drives for either direction and one drive for southbound travel. The same drive can still qualify for other dates.
 
 Now change `"local"` to `"paved"`. Four either-way picks have no usable endpoint under that rule. Why would subtracting `within_25` from `calls` make the detour seem more important than it was? [Check the explanation](road_margin.md#why-the-distance-source-matters).
+
+## 64. What would we miss by waiting for agreement?
+
+A drive qualifies today. The last forecast fell short for the same dates. If we insist on two consecutive passes, how often will we give up a move that still qualifies at the next update?
+
+Read the public [forecast comparison](summary/repeat.csv) from the project root. The `repeat` group passed on the previous and current runs. The `new` group only just qualified. Both groups require a follow-up before either camp reaches midnight on the first travel date.
+
+```python
+import csv
+
+with open("research/summary/repeat.csv", encoding="utf8", newline="") as f:
+    rows = list(csv.DictReader(f))
+
+row, = [r for r in rows if r["scope"] == "free"
+        and r["first_day"] == "1" and r["middle_utc"] == "all"]
+counts = {k: int(v) for k, v in row.items() if v.isdigit()}
+assert counts["moves"] == counts["repeat"] + counts["new"] + counts["unavailable"]
+print("No answer in time", counts["unavailable"])
+print("Next-run losses filtered out", counts["new_lost"])
+print("Next-run passes also filtered out", counts["new_retained"])
+```
+
+Eight moves have no timely follow-up. A two-run rule removes two moves that soon fall short and two that still pass. Change `"1"` to `"2"` to start a day later. How does the trade-off change? Those searches cover different travel dates. [Read the comparison](repeat.md) before deciding what agreement can tell you about wind at a campsite.

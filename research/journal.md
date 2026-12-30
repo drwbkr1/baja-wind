@@ -48,6 +48,16 @@
 
 27. Prioritize verified entrances and one-way distances on the two [drives sensitive to 25 extra km](road_margin.md). Record when a road condition was observed separately from when the source was reviewed. Test the measured distances and actual setup times on new forecast issues before changing the travel rule.
 
+28. Check [forecast persistence](repeat.md) across more distinct weather episodes and more routes. Track gaps in the twice-daily campsite cache separately from the station archive. Preserve actual retrieval times and count late updates. Seek independent observations at both ends before using agreement to decide whether to move.
+
+## 2026-12-30 UTC · Stage 64 · Would the same drive have qualified earlier?
+
+Added a [previous forecast comparison](operations.md#did-the-previous-forecast-agree) in the unsaved move preview. It holds the drive and local dates fixed, uses the current travel and score settings, and disappears if the prior issue cannot support the comparison. No new network requests or changes to saved decisions.
+
+The [December replay](repeat.md) found ten complete sequences of three consecutive issues. Python independently checked 1,280 searches. Of 16 moves in the default five-day search, eight had follow-up before departure day. Requiring agreement would have excluded two that soon fell short and two that persisted. Kept the comparison optional. The [Python lesson](learning.md#64-what-would-we-miss-by-waiting-for-agreement) recovers that trade-off from public counts.
+
+Checked both prior outcomes at four widths, changing distance and arrival, removing the previous issue, saving and reopening. Tested stale, incomplete and failed forecasts and a device clock error. No station outcomes entered this comparison.
+
 ## 2026-12-30 UTC · Stage 63 · Room for a detour
 
 The [road check](operations.md#check-the-road-distance) shows a dated report for a reviewed pair, including when a camper expands a destination without a wind recommendation. A one-way estimate now shows the remaining distance to the Daytime cutoff. Reports never enter a saved decision. The archived issue let us exercise both reported and unreported moves when the current forecast lacked that combination.
