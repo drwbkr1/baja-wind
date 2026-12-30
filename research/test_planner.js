@@ -4,6 +4,26 @@ const assert = require('node:assert/strict');
 const W = require('./wind.js');
 const P = require('./planner.js');
 
+test('opposite-coast checks separate surfaces, endpoints and missing connections',()=>{
+  const home={id:'a',coast:'Gulf'},alt={id:'b',km:55,gain:20,coast:'Pacific'};
+  const links={'a|b':[90,102,86,98],'b|a':['endpoint','endpoint',90,'disconnected']};
+  const check=(fields={})=>P.crossingTest(links,home,{...alt,...fields});
+  const preview=check();
+  assert.deepEqual([preview.limit,preview.primary,preview.wider],[100,'surface','within']);
+  assert.equal(check({gain:19.5}).primary,'surface');
+  assert.equal(check({gain:19.499}).primary,'over');
+  assert.equal(check({backtrack:true,gain:24}).primary,'over');
+  assert.equal(check({backtrack:true}),null);
+  assert.equal(check({coast:'Gulf'}),null);
+  const rev=P.crossingTest(links,alt,{...alt,...home});
+  assert.deepEqual([rev.primary,rev.wider],['missing','partial']);
+  assert.equal(P.crossingTest({},home,alt),null);
+  for(const x of [[98,99,95],[98,99,95,100],[92,91,90,94],[null,null,91,100],
+      [99,101,102,103],['endpoint',110,90,100],[91,99,-1,97],[91,99,86,91.5]]){
+    assert.equal(P.crossingTest({'a|b':x},home,alt),null);
+  }
+});
+
 test('detour cautions use the unrounded wind gain, backtracking and directed pair',()=>{
   const a={id:'b',km:31,gain:20,backtrack:false};
   const lookup={'a|b':[100,101],'b|a':[100,100]};

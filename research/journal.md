@@ -54,6 +54,14 @@
 
 30. Check browser storage and network access on a physical travel device. Test reopening the same local file after a computer refresh. Track future intervals of missing coverage separately from the December sample. Check whether the earlier timing difference persists before adjusting the collection schedule.
 
+31. Check the approach roads and actual one-way distances on the drive that produced both [surface-sensitive picks](crossing.md) within 100 km. Compare against a second crossing where both road assumptions fit. Recheck any access or timing evidence before treating either drive as feasible.
+
+## 2026-12-30 UTC · Stage 67 · When road surface changes the decision
+
+The only five-day move in the live default preview crossed the peninsula. Added an optional [road comparison](operations.md#compare-road-surfaces) against the Daytime cutoff for each opposite-coast wind pick. The modest change in endpoint radius left this pick sensitive to unpaved road coverage. The driver still supplies the road distance. A saved decision retains its original cutoff.
+
+The [December replay](crossing.md) covered 16 original receipts. Of 25 proposed moves at 100 km, 20 crossed coasts. All 20 had a shortcut caution, but only two exceeded the cutoff when we limited unpaved roads. Both came from one drive. Verified 696 map cases on a wider reversed graph and ran 576 planner distance trials. Tested the preview, alternative drives, missing data, changed pins and saved trials at four browser widths. The [Python exercise](learning.md#67-when-does-road-surface-change-the-answer) separates repeated decisions from distinct drives.
+
 ## 2026-12-30 UTC · Stage 66 · Wind updates from the road
 
 Added [manual browser updates](operations.md#updating-wind-on-the-road) for a newer eligible forecast or an empty atlas. A live two-group download from a local Chromium file matched the computer's hourly wind, gust and direction series across 62 locations and 216 hours, model points, distances and five-day decisions. Reloading offline retained the new weather. An offline replay at four widths checked cancellation, a failed second group, retry, a saved trip, conflicting copies and an empty forecast. No changes to station collection, campsite archive writes, comfort rules or relocation thresholds.

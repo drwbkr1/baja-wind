@@ -86,7 +86,11 @@ async function check(browser,width,all){
     return {sample:drive||sample,hasDrive:!!drive,totals};
   },all);
   const {sample:s,hasDrive}=results;
-  const set=(id,value)=>page.selectOption('#'+id,String(value));
+  const set=async(id,value)=>{
+    // A local fee offer can win instead of the wider-radius offer.
+    if(id==='planScope'&&!await page.isVisible('#planScope'))await page.click('#tripOptions summary');
+    await page.selectOption('#'+id,String(value));
+  };
   const get=id=>page.inputValue('#'+id);
   const saved=()=>page.evaluate(()=>localStorage.getItem('baja.wind.plans.v1'));
   const offer='#widen'+s.index;

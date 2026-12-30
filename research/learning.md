@@ -1835,3 +1835,28 @@ for state in ("BC", "BCS"):
 ```
 
 The 9 AM scenario restores 27.7 hours in BC and 33.4 hours in BCS if every attempt succeeds. Try `"12"` and `"16"`. Why does the morning option still leave gaps on six dates in BC? Hint — convert midnight UTC to local time. Then [check the explanation](daylight_gap.md#would-a-manual-check-have-helped).
+
+## 67. When does road surface change the answer?
+
+Imagine a wind pick across the peninsula. Would the gain cover a longer journey if you limited unpaved rural roads to the approaches? Read the [public counts](summary/crossing.csv) from the project root. Select one radius for the camp search and one for matching each pin to a road.
+
+```python
+import csv
+
+with open("research/summary/crossing.csv", encoding="utf8", newline="") as f:
+    rows = list(csv.DictReader(f))
+
+def counts(search, pin):
+    row = next(r for r in rows if int(r["radius_km"]) == search and int(r["endpoint_km"]) == pin)
+    outcomes = ["within", "surface", "over", "partial", "missing"]
+    assert sum(int(row[k]) for k in outcomes) == int(row["crossings"])
+    print(row["crossings"], "opposite-coast picks across", row["drives"], "drives")
+    print(row["surface"], "picks depend on surface. Distinct drives affected", row["surface_drives"])
+    print(row["missing"], "without a broader distance")
+
+counts(100, 1)
+counts(300, 1)
+counts(300, 3)
+```
+
+At 100 km, two picks depended on the surface rule. They involved one drive. At 300 km, six picks lacked a distance in the first test. Where did those six go when the pin radius increased? The [comparison](crossing.md#why-the-search-radius-matters) explains why adding the rows would count some trips more than once.

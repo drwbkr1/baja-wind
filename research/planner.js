@@ -177,6 +177,26 @@ const Planner = (W => {
     // A shortcut alone cannot support a cross-peninsula comparison.
     return [originCoast,alt.coast].sort().join('/')==='Gulf/Pacific'?'crossing':null;
   }
+  // One-way map scenarios only. Never supply them as travel input or save them in a plan.
+  function crossingTest(links,home,alt){
+    if(!home||!alt||[home.coast,alt.coast].sort().join('/')!=='Gulf/Pacific'||
+       !Number.isFinite(alt.gain)||!Number.isFinite(alt.km)||alt.km<0)return null;
+    const values=links?.[home.id+'|'+alt.id],limit=roadLimit(alt);
+    if(!Array.isArray(values)||values.length!==4||limit===null)return null;
+    const valid=n=>Number.isSafeInteger(n)&&n>=0&&n<=3000;
+    for(const v of values)if(!valid(v)&&v!=='endpoint'&&v!=='disconnected')return null;
+    for(const [i,j] of [[0,1],[2,3],[2,0],[3,1]]){
+      if(valid(values[j])&&(!valid(values[i])||values[i]>values[j]))return null;
+      if(values[i]==='endpoint'&&values[j]!=='endpoint')return null;
+    }
+    function outcome(i){
+      if(!valid(values[i]))return 'missing';
+      if(values[i]>limit)return 'over';
+      if(!valid(values[i+1]))return 'partial';
+      return values[i+1]>limit?'surface':'within';
+    }
+    return {limit,values,primary:outcome(0),wider:outcome(2)};
+  }
   function roadMisses(alt,road){
     const misses=road.blocked?['blocked']:[];
     if(alt.gain<15+roadCost(alt,road))misses.push('road');
@@ -920,6 +940,6 @@ const Planner = (W => {
     return result;
   }
   return {defaults,radii,eligible,evaluate,widen,issue,assess,checkGap,checkMove,destination,valid,validEntry,pin,distance,nearby,searchPoints,boundary,travel,timing,repeatDrive,
-    departure,remaining,hourBalance,setupCutoff,readableTest,roadLimit,minimumRoad,detourRisk,driveEstimate,daylight,windReview,savedTrip,driveClosed,canTryDrive};
+    departure,remaining,hourBalance,setupCutoff,readableTest,roadLimit,minimumRoad,detourRisk,crossingTest,driveEstimate,daylight,windReview,savedTrip,driveClosed,canTryDrive};
 })(typeof module!=='undefined'?require('./wind.js'):Wind);
 if(typeof module!=='undefined')module.exports=Planner;

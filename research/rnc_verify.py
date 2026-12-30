@@ -21,9 +21,9 @@ WHERE CIRCULA IN ('Un sentido','Dos sentidos') AND ESTATUS='Habilitado'
 """
 
 
-def in_box(blob):
+def in_box(blob,area=INNER):
     x0,x1,y0,y1 = struct.unpack("<dddd",blob)
-    return int(x1>=INNER[0] and x0<=INNER[1] and y1>=INNER[2] and y0<=INNER[3])
+    return int(x1>=area[0] and x0<=area[1] and y1>=area[2] and y0<=area[3])
 
 
 def vector(lat,lon):
@@ -35,9 +35,9 @@ def metres(a,b):
     return 12742000*asin(dist(a,b)*.5)
 
 
-def reverse(conn,pins):
-    """Retain every shape vertex. Reverse each edge, including one-way arcs."""
-    conn.create_function("in_box",1,in_box,deterministic=True)
+def reverse(conn,pins,area=INNER,*,compact=False):
+    """Reverse each arc. Optionally collapse whole links outside endpoint neighborhoods."""
+    conn.create_function("in_box",1,lambda blob:in_box(blob,area),deterministic=True)
     coords = {k:vector(*p) for k,p in pins.items()}
     graph = defaultdict(list)
     ends = defaultdict(list)
@@ -51,8 +51,16 @@ def reverse(conn,pins):
         require(length>0 and m>0,"No line length")
         written+=m
         measured+=length
+        candidates = coords
+        if compact:
+            # A quarter degree covers the 15 km surface exception throughout Baja.
+            west,east,south,north = struct.unpack_from("<dddd",geo,8)
+            candidates = {k:coords[k] for k,(y,x) in pins.items()
+                          if west-.25<=x<=east+.25 and south-.25<=y<=north+.25}
+        distances = {k:[metres(p,q) for p in points] for k,q in candidates.items()}
+        if compact and not any(min(ds)<=3000 for ds in distances.values()):
+            n,lengths = 2,[length]
         nodes = [a]+[(fid,i) for i in range(1,n-1)]+[b]
-        distances = {k:[metres(p,q) for p in points] for k,q in coords.items()}
         local = frozenset(k for k,ds in distances.items() if max(ds)<=15000) if unpaved else None
         for key,ds in distances.items():
             for idx,d in enumerate(ds):
@@ -65,7 +73,7 @@ def reverse(conn,pins):
             if traffic=="Dos sentidos":
                 graph[u].append((v,w,local))
         num+=1
-        vertex+=n
+        vertex+=len(points)
     require(written and .985<measured/written<1.015,"Check source length units")
     print("Reverse check",num,"links,",vertex,"vertices, spherical/source length",round(measured/written,7))
     return graph,ends

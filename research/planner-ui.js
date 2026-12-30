@@ -8,8 +8,18 @@ const tripPlanner=(()=>{
   const leaveDay=p=>p.dates[Planner.departure(p)];
   const span=p=>short(leaveDay(p))+' – '+short(p.dates.at(-1));
   const clock=h=>(h%12||12)+(h<12?' AM':' PM');
-  const risk=(p,a=p.alternatives[0])=>Planner.detourRisk(layers.detours,p.home.id,a,p.home.coast);
+  const samePins=(home,a)=>[home,a].every(s=>byId(s.id)&&Planner.pin(byId(s.id))===s.pin&&byId(s.id).coast===s.coast);
+  const risk=(p,a=p.alternatives[0])=>samePins(p.home,a)&&Planner.detourRisk(layers.detours,p.home.id,a,p.home.coast);
   const riskLabel={over:'Detour risk',split:'Map checks disagree',crossing:'Check the crossing'};
+  const crossing=(p,a=p.alternatives[0])=>samePins(p.home,a)&&Planner.crossingTest(layers.crossings,p.home,a);
+  function crossingLabel(p,a){
+    const test=crossing(p,a);
+    if(!test)return '';
+    if(test.primary==='over'||test.wider==='over')return 'Detour risk';
+    if(test.primary==='surface'||test.wider==='surface')return 'Road surface matters';
+    if(test.primary==='missing'||test.primary==='partial')return 'Check the approaches';
+    return '';
+  }
   // Reports describe this atlas's reviewed pins. Never attach one to a changed saved endpoint.
   const currentReport=(from,to)=>from&&to&&layers.roadNotes?.[from.id+'|'+to.id];
   function reportFor(p,a=p.alternatives[0]){
@@ -180,7 +190,7 @@ const tripPlanner=(()=>{
       p.kind==='watch'?(empty[options.scope]||'No comparable camp nearby'):p.kind==='stay'?
         (p.home.daytime>=80?'Stay here · strong daytime average':'Stay here · too little gain'):'Comparison unavailable';
     const scope=scopes[options.scope].toLowerCase();
-    const caution=p.kind==='move'&&risk(p);
+    const caution=p.kind==='move'&&(crossingLabel(p)||riskLabel[risk(p)]);
     const target=p.kind==='move'&&byId(p.target);
     const shared=sharedDrive(p);
     const rank=shared?picks.findIndex(s=>s!==target&&outlook.bySite[s.id]?.cell===shared.cell)+1:0;
@@ -188,7 +198,7 @@ const tripPlanner=(()=>{
     const dates=p.dates?pickDates({days:forecastDays(home.id).slice(Planner.departure(p),options.days)}):'';
     const note=p.reason||((target?feeNotice(p.alternatives[0]):'')+dates+' · '+scope+' within '+options.radius+' km direct'+
       (hidden?' · Hidden by filters':'')+
-      (caution?' · '+riskLabel[caution]+' · Check road km':
+      (caution?' · '+caution+' · Check road km':
        shared?(rank?' · Shares forecast with pick '+rank:' · Shared forecast')+' · Compare access':
        p.kind==='move'?' · '+(reportFor(p)?.title||'Check drive and access'):noComfort(p)?' · No calm daytime hours at 80+':''));
     if(last){
@@ -252,7 +262,8 @@ const tripPlanner=(()=>{
     const p=last.plan,target=Planner.destination(p);
     const labels={worse:'Review now',due:'Review due',access:'Check access',paused:'Check paused'};
     const cutoff=Planner.setupCutoff(p);
-    const caution=assessment.state==='held'&&!savedTrip.closed&&p.kind==='move'&&!p.options.road&&risk(p);
+    const caution=assessment.state==='held'&&!savedTrip.closed&&p.kind==='move'&&!p.options.road&&
+      (crossingLabel(p)||riskLabel[risk(p)]);
     const headline=savedTrip.closed?'Saved destination · '+target.name:cutoff?'Saved wind pick · '+target.name:p.kind==='move'?moveTitle(p,target.name):
       p.alternatives.length?'Stay at '+target.name:'Watching '+target.name;
     const changed=[p.home,p.alternatives[0]].find(s=>s&&s.id===assessment.changedId);
@@ -263,7 +274,7 @@ const tripPlanner=(()=>{
     status.textContent=(assessment.state==='held'?
       (savedTrip.closed?'Travel window passed · ':p.kind==='move'?
         feeNotice(target)+(p.options.wait?'At '+p.home.name+' through '+p.dates[Planner.departure(p)-1].split(',')[0]:'From '+p.home.name)+' · '+
-        (caution?riskLabel[caution]+' · ':reportFor(p)?reportFor(p).title+' · ':'')+
+        (caution?caution+' · ':reportFor(p)?reportFor(p).title+' · ':'')+
         (cutoff?'Original setup cutoff '+clock(cutoff)+' on '+leaveDay(p).split(',')[0]+' at destination · Check before leaving · ':
         p.options.arrival?'Set up by '+clock(p.options.arrival.hour)+' · ':'Check drive and access · '):
         (noComfort(p)?'No daytime hours at 80+ on the compared dates. ':'')+(p.alternatives.length?'':'No comparable alternative · '))+
@@ -359,9 +370,38 @@ const tripPlanner=(()=>{
     return (across(p.home,a)?'Opposite coast · ':'')+Math.round(a.km)+' km direct · '+
       (limit===null||limit<Planner.minimumRoad(a)?'No room for a detour':'Daytime cutoff '+limit+' km by road');
   }
+  function crossingNote(test,flag,saved){
+    const {values,limit,primary,wider}=test;
+    const heading=primary!==wider?'The result depends on where the drive starts and ends.':
+      primary==='over'?'Even the broader road check exceeds the cutoff.':
+      primary==='surface'?'Limiting unpaved roads puts the drive over the cutoff.':
+      primary==='missing'?'Check the entrances before comparing road km.':
+      primary==='partial'?'The stricter surface check has no distance.':
+      flag?'Check the crossing before you leave.':'Compare road surfaces';
+    const status=n=>n==='endpoint'?'No pin match':n==='disconnected'?'No link':
+      '<b>'+n+' km</b><span class="'+(n>limit?'exceeds':'')+'">'+(n>limit?'Over':'Fits')+'</span>';
+    const row=(label,i)=>'<tr><th scope="row">'+label+'</th><td>'+status(values[i])+'</td><td>'+status(values[i+1])+'</td></tr>';
+    const osm={crossing:'Only the shortcut test found a connection. It allows paths and ignores one-way signs.',
+      over:'Even a test allowing paths and ignoring one-way signs exceeds the cutoff.',
+      split:'Only a test allowing paths and ignoring one-way signs fits the cutoff.'};
+    return '<details class="detour-note surface-test'+(!flag&&primary==='within'?' neutral':'')+'">'+
+      '<summary>'+heading+'</summary>'+
+      '<p>'+(saved?'Original':'Current')+' Daytime cutoff · <b>'+limit+' km one way</b></p>'+
+      '<table aria-label="National road map compared with Daytime cutoff"><thead><tr><th scope="col">Pin radius</th>'+
+      '<th scope="col">Unpaved allowed</th><th scope="col">Near camps only</th></tr></thead><tbody>'+
+      row('1 km',0)+row('3 km',2)+'</tbody></table>'+
+      '<p>The last column allows unpaved rural roads only within 15 km of either camp. Each test can skip the approach inside the pin radius.</p>'+
+      (values.some(n=>typeof n==='string')?'<p>No pin match means a nearby road point is missing. No link means the map could not connect the two ends.</p>':'')+
+      '<p>Check actual entrances, access and one-way km. The tests omit turn restrictions and cannot confirm a route.</p>'+
+      '<small>Distances rounded down. Baja Wind calculations. Fuente: INEGI, Red Nacional de Caminos 2026.</small>'+
+      (flag?'<small>Separate OpenStreetMap check · '+osm[flag]+'</small>':'')+'</details>';
+  }
   function detourNote(p,saved=false){
+    if(p.options.road)return '';
     const flag=risk(p);
-    if(!flag||p.options.road)return '';
+    const test=crossing(p);
+    if(test)return crossingNote(test,flag,saved);
+    if(!flag)return '';
     const cutoff=(saved?'the original ':'the ')+Planner.roadLimit(p.alternatives[0])+' km cutoff';
     if(flag==='crossing'){
       return '<details class="detour-note"><summary>'+riskLabel[flag]+' · Only the shortcut test found a link.</summary>'+
@@ -1030,7 +1070,7 @@ const tripPlanner=(()=>{
       result.outcome==='distance'?(km-result.limit)+' km over cutoff':
       result.outcome==='hours'?'Too few hours after setup':
       result.outcome==='conditional'?'Set up by '+clock(result.latest):
-      !km?riskLabel[risk(initial,a)]||'Check road distance':hour?'Meets tests':'Meets tests even at 5 PM';
+      !km?riskLabel[risk(initial,a)]||crossingLabel(initial,a)||'Check road distance':hour?'Meets tests':'Meets tests even at 5 PM';
     return {km,hour,result,status,invalid};
   }
   function otherDrives(initial){

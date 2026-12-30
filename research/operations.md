@@ -317,9 +317,9 @@ The same reports appear beside the relevant drive in **Review & save** and when 
 
 For a private build, the optional `data/sites/road-notes.json` contains a list of reports with `title`, `note`, `reported` and `checked` dates (YYYY-MM-DD), `sources` (one to four HTTPS URLs) and `ends`. Each of the two endpoint groups in `ends` contains one or more `[id, latitude, longitude]` entries matching the roster exactly. Only cross-group pairs are covered, in both directions. A changed pin, duplicate pair or malformed record disables the reports for that build. Review the [validator](road_notes.py) before adding records. Keep the file private.
 
-When wind favors a move, look for **Detour risk**, **Map checks disagree** or **Check the crossing** beside the home preview. In **Review & save**, expand the caution below **One-way road km**. A detour risk means even the optimistic test is over the cutoff. Disagreement means the stricter test goes over but the optimistic one fits. Each alternative has its own check. A saved move with no estimate can show the comparison against its original cutoff under **Still worth the drive?**
+When wind favors a move, look for a road caution beside the home preview. In **Review & save**, expand the note below **One-way road km**. **Detour risk** means even a broad network test is over the cutoff. **Map checks disagree** means the stricter OpenStreetMap test goes over but the optimistic one fits. Each alternative has its own check. A saved move with no estimate can show the comparison against its original cutoff under **Still worth the drive?**
 
-**Check the crossing** applies to a Gulf–Pacific move when only the optimistic shortcut check found a link and that length fits the cutoff. The stricter check may miss a real road. Enter the actual one-way distance between entrances to test this drive. A detour warning still takes precedence if the optimistic length already exceeds the cutoff. The [national network comparison](rnc.md) is a separate experiment. It supplies no distance to the planner.
+**Check the crossing** applies to a Gulf–Pacific move when only the optimistic OpenStreetMap shortcut check found a link and that length fits the cutoff. The stricter check may miss a real road. The separate [national road comparison](#compare-road-surfaces) can add a more specific caution beside the home preview.
 
 Both [map checks](shortcuts.md) are approximate. The optimistic one permits impossible shortcuts. The stricter one can miss roads. No caution can also mean the area has no comparable map data. Neither check supplies a road distance, changes wind order, triggers an alert or revises a saved decision. Enter your own one-way estimate to test the drive. The field shows how far over the cutoff you are when the estimate is too long.
 
@@ -334,6 +334,18 @@ For a 100 km cutoff, an estimate of 95 km leaves **5 km to spare**. At 100 km th
 Choose **Rule out this drive** to stay even if the distance is unknown. Neither a long drive nor ruling it out triggers a switch to a third camp. The departure rows use the same road details to compare dates.
 
 **Save plan** keeps the road details with the decision and includes them in the private JSON export. Before the travel date, **Check before leaving** compares the saved distance with the latest cutoff for a saved move. The result leaves the original decision and alert rules alone. Plans saved without road details still use direct distance.
+
+### Compare road surfaces
+
+For a proposed Gulf–Pacific drive, leave **One-way road km** blank and expand the road note. **Road surface matters** means the predicted gain can cover the broader road distance but would fall short when unpaved rural roads are restricted. **Check the approaches** means a distance is missing in the tighter endpoint test.
+
+The table compares whole kilometres against the Daytime cutoff. **Unpaved allowed** includes unpaved rural roads. **Near camps only** allows those links only when the whole link falls within 15 km of either camp. Both tests allow some streets with unknown surface. The 1 km and 3 km rows show what happens when each endpoint can be anywhere on a qualifying road vertex within that radius of the pin. This can omit part of the drive. **Fits** and **Over** refer only to the distance test. The result may depend on rounding.
+
+**No pin match** means at least one endpoint lacks a road vertex. **No link** means both ends have candidates but the map found no connection between them. A verified entrance, actual road conditions and setup time still matter. Check those independently before deciding. The comparison omits turn restrictions. It provides no navigation or evidence of access.
+
+Entering your own road distance or ruling out the drive hides the preview. The atlas never uses a map result to fill an estimate, select a different camp or change a saved trip. A saved move with no distance can show the current map against its original cutoff when the pins still match. The map results stay out of saved plans.
+
+**Offline build.** With the pinned [INEGI road package](rnc.md#sources-and-checks) and the private roster, run `python research/crossing_layer.py`, then `python research/crossing_layer.py --verify` and `python research/sites.py`. Rebuild the optional layer after changes to eligible pins or coasts. The builder checks the snapshot, roster, completeness and distance relationships. Missing or inconsistent data leave the earlier OpenStreetMap cautions usable. Read the [replay](crossing.md) or run `node research/check_crossing.js` with the matching local files, Playwright Core and Chromium.
 
 ### Compare another drive
 
