@@ -6,6 +6,8 @@ The offline atlas compares Daytime and General comfort, accounts for driving and
 
 [Plan a stay](research/operations.md#stable-relocation-plans) · [Check a forecast](research/operations.md#checking-a-saved-forecast) · [Explore the evidence](research/feasibility.md) · [Learn with Python](research/learning.md)
 
+**Stage 73 · Check parking before moving**. Open the destination images in a drive comparison. After you rule out the last qualifying free drive, you can [compare a paid beach](research/operations.md#a-paid-beach-backup) when one qualifies. The saved plan stays in place. [What changed in 512 free beach searches?](research/parking.md)
+
 **Stage 72 · Explore a region**. Find [birding trips and regional guide picks](research/operations.md#birding-and-regional-guide-picks) on the map. Open campsite details for a dated satellite view, ground photos where verified and links to local galleries. [How the stars work](research/outings.md) · [Count independent recommendations in Python](research/learning.md#72-when-does-a-regional-star-depend-on-one-guide).
 
 **Stage 71 · When the maps disagree**. [Compare shorelines](research/operations.md#compare-the-upwind-shoreline) on the local road map and see when the ocean estimate depends on the map. Eight pins switched sides. The [autumn station comparison](research/shore_pair.md) found no change to the 40 noon decisions. [Explore the counts in Python](research/learning.md#71-how-often-do-the-maps-disagree).

@@ -62,11 +62,15 @@ async function check(browser,width){
   }
   await tap('#reset');
   const counts=await p.evaluate(async()=>{
-    let photos=0,satellites=0,galleries=0;
+    let photos=0,satellites=0,galleries=0,satelliteOnly=0;
     for(const s of sites){
       seeMore('about',1,s);
       const box=$('about'),sat=box.querySelector('.satellite img'),ground=box.querySelector('.ground-photo img');
-      if(!sat||!sat.alt.includes(s.name))throw Error('Missing or misplaced image');
+      const expected=layers.campViews[s.id];
+      if(!sat||!sat.alt.includes(s.name)||sat.src!=='data:image/jpeg;base64,'+expected.satellite.jpeg)
+        throw Error('Missing or misplaced satellite image');
+      if(Boolean(ground)!==Boolean(expected.photo)||ground&&ground.src!=='data:image/jpeg;base64,'+expected.photo.jpeg)
+        throw Error('Missing or misplaced ground photo');
       if(ground){
         photos++;
         if(!box.querySelector('.ground-photo a[href^="https://creativecommons.org/"]'))throw Error('Missing credit');
@@ -77,11 +81,17 @@ async function check(browser,width){
         if(!image.naturalWidth||!image.src.startsWith('data:image/jpeg;base64,'))throw Error('Broken image');
       }
       satellites++;
-      if(box.querySelector('.gallery-link a[href^="https://"]'))galleries++;
+      const gallery=box.querySelector('.gallery-link a');
+      if(gallery?.getAttribute('href')!==expected.gallery?.url)throw Error('Wrong photo report');
+      if(gallery){
+        if(gallery.protocol!=='https:'||gallery.target!=='_blank'||!gallery.relList.contains('noreferrer'))
+          throw Error('Unexpected gallery link');
+        galleries++;
+      }else if(!ground)satelliteOnly++;
       if($('siteDialog').scrollWidth>$('siteDialog').clientWidth+1)throw Error('Dialog overflow');
       $('siteDialog').close();
     }
-    return {photos,satellites,galleries};
+    return {photos,satellites,galleries,satelliteOnly};
   });
   assert.equal(counts.satellites,camps);
   assert.ok(counts.photos>0&&counts.galleries>0);

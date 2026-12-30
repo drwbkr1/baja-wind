@@ -477,6 +477,14 @@ main:has(#checkUpdate[hidden]) #guide:has(#edition.warn)>summary::after{content:
 #stayCaption{color:#476662;font-size:13px}
 .pick-score{font-size:24px;font-variant-numeric:tabular-nums}
 .pick-name small{margin-top:2px}
+.pick-name .pick-alert{font-weight:650;color:#8c460f}
+#backupChoice:not(:empty){margin:9px 0 13px;line-height:1.4}
+#paidBackup{display:grid;gap:3px;text-align:left;background:#eef6ed;border-color:#96b5a8;padding:10px 12px;
+ width:100%;font-size:14px;white-space:normal;overflow-wrap:anywhere}
+#paidBackup strong{color:#126358;text-decoration:underline;text-underline-offset:3px}
+#paidBackup small,#backupChoice>small{display:block;font-size:13px;color:#445d56}
+#backupChoice>small{margin-top:4px}
+#tripContent .camp-notes .camp-media details{border:0;margin-top:3px}
 .pick-card{padding:10px 13px}
 nav{margin:13px 0;gap:9px}
 nav input[type=search]{width:0;min-width:0;padding-left:12px}
@@ -1390,7 +1398,8 @@ function updatePicks(){
   return '<button class="pick-card" data-id="'+s.id+'" aria-pressed="'+(s===selected)+'">'+
    '<span class="place">'+(i+1)+'</span><span class="pick-name"><strong>'+esc(s.name)+'</strong>'+
    '<small>'+esc(s.region)+' · '+esc(s.coast)+(home?' · '+(s.fee_status==='unknown'?'Fee unknown':
-    s.fee_status==='variable'?'Variable fee':fees[s.fee_status][0]):'')+'</small></span>'+
+    s.fee_status==='variable'?'Variable fee':fees[s.fee_status][0]):'')+
+    (s.access_alert?' · <span class="pick-alert">Check access</span>':'')+'</small></span>'+
    '<b class="pick-score '+metric+'" aria-label="'+metricLabel()+' score '+score+'">'+score+'</b></button>';
  }).join('');
 }

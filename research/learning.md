@@ -1936,3 +1936,27 @@ for omit in [None, "Bay", "Coast", "Trail"]:
 The first result is a tie. Removing Coast takes both camps below the two-publisher minimum. Try adding a new independent guide for A. Does A keep a star when you drop any single publisher? Count a shared lead as keeping the star.
 
 In the [regional review](outings.md), nine of 19 picks kept a star through every omission. This tests sensitivity to the guide sample. To learn how many people actually visit, you would need different data.
+
+## 73. What changes when a beach is unavailable?
+
+Suppose a driver rules out an uncertain parking area. How many proposed moves would lose their destination, and how many would have a replacement? Start Python in the project root. This example uses the public [grouped results](summary/parking.csv).
+
+```python
+import csv
+
+with open("research/summary/parking.csv", encoding="utf-8") as f:
+    rows = list(csv.DictReader(f))
+
+for row in rows:
+    if row["issue"] != "all" or row["scope"] != "beach":
+        continue
+    moves = int(row["moves"])
+    affected = int(row["affected"])
+    outcomes = [int(row[key]) for key in ("replacements", "stay", "watch")]
+    assert sum(outcomes) == affected
+    print(row["screen"], f"{affected} of {moves} moves", outcomes)
+```
+
+The `area` row shows one affected move out of 25. Its outcome is `watch`, meaning no comparison remained. The other 487 searches never proposed moving. Which denominator would you choose to answer a driver who already has a move in mind?
+
+Change `"beach"` to `"beach_all"` for beaches at any price. In the `either` row, seven of ten affected moves had replacements and three became stays. Compare `affected` with `drives`. How could ten selections involve only four drives? The [replay](parking.md) used overlapping dates. Summing rows across scenarios would count some of the same decisions repeatedly.

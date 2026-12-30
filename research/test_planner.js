@@ -83,6 +83,54 @@ function scenario({a=13,b=7,dest={},run={},opts={},sameCell=false}={}) {
     data:{a:cell(origin,a),b:cell(sameCell?origin:sites[1],b)},...run};
   return [sites,W.build(fc,sites,Date.parse(fc.fetched)),options];
 }
+test('a paid beach is optional after vetoing the last free drive and never inherits travel inputs',()=>{
+  for(const scope of ['free','beach']){
+    const [sites,model,options]=scenario({opts:{scope,wait:true,days:5}});
+    const paid={...sites[1],id:'c',name:'C',fee_status:'paid',lat:30.4};
+    sites.push(paid);
+    model.bySite.c={...model.bySite.b,cell:'other'};
+    const initial=P.evaluate(sites,model,options);
+    const trip={origin:'a',destination:'b',date:initial.dates[1]};
+    const road={...trip,blocked:true,km:92};
+    const veto=P.evaluate(sites,model,{...options,road,drive:trip,arrival:{...trip,hour:14}});
+    assert.equal(veto.kind,'stay');
+    const copy=structuredClone(veto);
+    const find=(p=veto)=>P.paidBackup(sites,model,p);
+    assert.equal(find(initial),null);
+    assert.equal(find({...veto,version:1}),null);
+    assert.equal(find({...veto,options:{...veto.options,road:{...road,blocked:false}}}),null);
+    assert.equal(P.paidBackup(sites,model,veto,new Set(['c'])),null);
+    const backup=find();
+    assert.equal(backup.lead.id,'c');
+    assert.equal(backup.scope,scope==='free'?'all':'beach_all');
+    assert.deepEqual(veto,copy);
+    const next=P.evaluate(sites,model,{...options,scope:backup.scope,drive:{...trip,destination:'c'}});
+    assert.equal(next.kind,'move');
+    assert.deepEqual(next.dates,initial.dates);
+    assert.equal(next.options.road,undefined);
+    assert.equal(next.options.arrival,undefined);
+    const add={...sites[1],id:'d',name:'D',lat:30.55};
+    sites.push(add);
+    model.bySite.d=model.bySite.b;
+    const two=P.evaluate(sites,model,{...options,road});
+    assert.equal(find(two),null);
+    assert.equal(P.paidBackup(sites,model,two,new Set(['d'])).lead.id,'c');
+  }
+});
+test('fee backup respects access, beach, forecast, travel and cost constraints',()=>{
+  const [sites,model,options]=scenario({opts:{scope:'beach',sameCoast:true}});
+  const p=P.evaluate(sites,model,options);
+  const road={origin:'a',destination:'b',date:p.dates[0],km:null,blocked:true};
+  const veto=P.evaluate(sites,model,{...options,road});
+  const paid={...sites[1],id:'c',fee_status:'paid'};
+  model.bySite.c=model.bySite.b;
+  const test=(edit={},m=model)=>P.paidBackup([...sites,{...paid,...edit}],m,veto);
+  assert.equal(test().lead.id,'c');
+  for(const edit of [{lat:32},{shore:'other'},{review:'hold'},{kind:'overnight'},
+      {fee_status:'unknown'},{fee_status:'variable'},{coast:'Gulf'}])assert.equal(test(edit),null);
+  for(const edit of [{warning:true},{stale:true},{bySite:{...model.bySite,c:model.bySite.a}},
+      {bySite:{...model.bySite,c:scenario({b:13})[1].bySite.b}}])assert.equal(test({},{...model,...edit}),null);
+});
 const earlierModel=opts=>scenario({...opts,run:{init:'2026-12-31T00:00:00Z',fetched:'2026-12-31T07:00:00Z'}})[1];
 test('previous run checks the exact dates across midnight, with current distance and no reranking',()=>{
   const args=scenario(),model=args[1],p=P.evaluate(...args);

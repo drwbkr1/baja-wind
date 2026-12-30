@@ -62,6 +62,16 @@
 
 34. Expand the guide sample where regional leads have only two sources. Verify more reusable ground photos against specific camps and compare landmark changes against field reports. Continue the parking review independently of the guide stars.
 
+35. For the [parking replay](parking.md), verify both approaches and actual one-way distances for the free and paid options in the same five-day comparison. Seek dated permission and a vehicle entrance before moving a pin. Check whether the apparent fallback survives other weather episodes and realistic arrival times.
+
+## 2026-12-30 UTC · Stage 73 · Check parking before moving
+
+Reviewed nine shoreline flags. Seven records gained updated source checks or notes. Four gained alerts, including three eligible area pins and one short stop. The evidence still leaves multiple possible parking locations. Kept coordinates, review status, fees and forecast points unchanged. Five more camps gained links to photo reports or galleries. The atlas now has 54 external links, seven licensed ground photos and 62 offline satellite views.
+
+The top picks flag access concerns. The driver can inspect destination imagery in the comparison and [check a paid beach](operations.md#a-paid-beach-backup) after ruling out the last qualifying free drive. Each drive keeps its own travel inputs. Changed access evidence prompts review of an older plan without rewriting it.
+
+In the [five-day replay](parking.md), excluding three area pins affected one of the 25 moves in 512 free beach searches. This left no free comparison. A paid option on a different forecast point passed the noon setup test. Its road distance is unverified. No changes to the score or relocation thresholds. Added a [Python exercise](learning.md#73-what-changes-when-a-beach-is-unavailable) on counting affected decisions.
+
 ## 2026-12-30 UTC · Stage 72 · Explore a region
 
 Added 10 birding outings to the offline maps. A [regional guide](outings.md) links 19 activity picks to their evidence. Removing one publisher at a time left nine picks that always retained a star. The atlas keeps shared leads and shows the number of guides behind each one. The [Python exercise](learning.md#72-when-does-a-regional-star-depend-on-one-guide) illustrates why repeat articles matter.

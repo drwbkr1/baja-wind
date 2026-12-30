@@ -14,8 +14,11 @@ function replay(){
   const start=source.indexOf('{"sites":'),end=source.indexOf('\n',start);
   assert(start>0&&end>start);
   const catalog=JSON.parse(source.slice(start,end).trim().replace(/;$/,''));
+  // Replay the evidence available then. Only later parking notes and source checks may differ.
+  const revised=new Set(['check_url','source_date','checked_on','access_alert','access_notes']);
   assert(catalog.sites.length===roster.length&&catalog.sites.every((s,i)=>
-    Object.keys(roster[i]).every(k=>s[k]===roster[i][k])),'Expected the matching roster');
+    Object.keys(roster[i]).every(k=>revised.has(k)||s[k]===roster[i][k])),'Expected the matching roster');
+  catalog.sites=catalog.sites.map((s,i)=>({...s,...roster[i]}));
   catalog.forecast=current;
   const encode=x=>JSON.stringify(x).replaceAll('<','\\u003c');
   return source.slice(0,start)+encode(catalog)+';\nlayers.previousIssue='+encode(previous)+';'+source.slice(end);

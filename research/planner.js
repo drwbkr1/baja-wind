@@ -422,6 +422,22 @@ const Planner = (W => {
     return choices;
   }
 
+  // Show a possible fee change only after a manual veto. The caller must explicitly
+  // select a different drive and evaluate its own road and setup information.
+  function paidBackup(sites,model,p,declined=new Set()){
+    if(!p||p.version!==undefined||p.kind!=='stay'||!p.options.road?.blocked)return null;
+    const {road,arrival,drive,...options}=p.options;
+    if(!['beach','free'].includes(options.scope)||!matchesTrip(road,options.origin,p.alternatives[0],p.dates[departure(p)]))return null;
+    if(p.alternatives.slice(1).some(a=>!a.misses.length&&!declined.has(a.id)))return null;
+    const scope=options.scope==='beach'?'beach_all':'all';
+    const wide=evaluate(sites,model,{...options,scope});
+    if(wide.kind!=='move'||!wide.dates.every((d,i)=>d===p.dates[i]))return null;
+    const beach=new Set(sites.filter(W.feeFilters.beach_all).map(s=>s.id));
+    const lead=wide.alternatives.find(a=>!a.misses.length&&a.fee==='paid'&&beach.has(a.id)&&
+      a.id!==road.destination&&!declined.has(a.id));
+    return lead?{scope,lead}:null;
+  }
+
   function plannedDays(result,model){
     const dates=matching(model.bySite[result.target],result.dates);
     if(result.kind==='move'&&departure(result)){
@@ -939,7 +955,7 @@ const Planner = (W => {
       result.windTest=windTest(periods,grids,p.prefs,cost,by);
     return result;
   }
-  return {defaults,radii,eligible,evaluate,widen,issue,assess,checkGap,checkMove,destination,valid,validEntry,pin,distance,nearby,searchPoints,boundary,travel,timing,repeatDrive,
+  return {defaults,radii,eligible,evaluate,widen,paidBackup,issue,assess,checkGap,checkMove,destination,valid,validEntry,pin,distance,nearby,searchPoints,boundary,travel,timing,repeatDrive,
     departure,remaining,hourBalance,setupCutoff,readableTest,roadLimit,minimumRoad,detourRisk,crossingTest,driveEstimate,daylight,windReview,savedTrip,driveClosed,canTryDrive};
 })(typeof module!=='undefined'?require('./wind.js'):Wind);
 if(typeof module!=='undefined')module.exports=Planner;

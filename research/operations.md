@@ -331,6 +331,14 @@ The first alert covers [conflicting map references](entry.md). Confirm the vehic
 
 A saved plan retains the alert and evidence available when issued. A new, changed or removed alert at a monitored camp prompts **Check access**. Review the current details alongside **When saved** where earlier notes exist. The original decision stays in place. Earlier snapshots without an alert field still work. Very early plans with no evidence snapshot cannot compare notes.
 
+### A paid beach backup
+
+Look for **Check access** on the top wind picks. In a drive comparison, open **View destination imagery** under the access notes to compare the dated view with the local roads. It appears only when the destination's identity, name, pin and precision match the current atlas. An older saved decision keeps its original evidence. Its images come from the current atlas.
+
+If you cannot use the proposed route or parking spot, select **Rule out this drive**. When every qualifying free drive has been ruled out, **Compare a paid beach** may appear below the road fields. It shows the fee information, direct distance and any access alert. Confirm fees and permission before driving. The suggestion uses the same dates, direction, distance limit and wind tests. It appears only for a beach listed as paid.
+
+Choosing the comparison changes **Free beach camps** to all beach fees, or **Free camps** to all camps, and opens that specific drive. Check its own road distance and setup time. Use **Back to free beach camps** or **Back to free camps** to restore the previous comparison. Each drive keeps its own entries while you compare the same departure. Changing the origin or starting over clears the drafts. Only saving replaces the active plan. See the [parking replay](parking.md) for a worked example.
+
 ### Check the road distance
 
 Set **Current camp** and expand the camp you are considering. A dated road report appears when the two endpoints match a reviewed pair. Open it for the note, source links and the date the sources were last checked. You can read it offline even when the forecast favors staying. Opening a source requires a connection. Confirm the actual route and conditions locally. A report can be out of date, and a drive without one may never have been reviewed.

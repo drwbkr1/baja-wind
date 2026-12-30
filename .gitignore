@@ -20,6 +20,8 @@
 !/research/place-map.js
 !/research/check_places.js
 !/research/check_outings.js
+!/research/parking_study.js
+!/research/check_parking.js
 !/research/test_planner.js
 !/research/test_review.js
 !/research/stability.js

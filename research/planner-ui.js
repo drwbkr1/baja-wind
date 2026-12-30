@@ -349,10 +349,16 @@ const tripPlanner=(()=>{
       }catch{}
       return '';
     }).filter(Boolean);
+    const now=byId(s.id);
+    const photos=now&&Planner.pin(now)===s.pin&&s.precision===now.precision&&s.name===now.name&&
+      layers.campViews?.[s.id]?FieldGuide.photos(now):'';
     return '<div class="camp-notes"><strong>Access · '+esc(s.name)+'</strong>'+
       (s.precision==='area'?'<p class="area-warning">Area pin only. Confirm the van entrance and overnight parking separately.</p>':'')+
       (editing&&e.access_alert?'':(e.access_alert?'<p class="area-warning">'+esc(e.access_alert)+'</p>':'')+
-        '<p>'+esc(e.access_notes)+'</p>')+LocalMap.view(s,origin)+
+        '<p>'+esc(e.access_notes)+'</p>')+
+      (photos?'<details class="parking-view"><summary>View destination imagery · '+esc(s.name)+'</summary>'+
+        '<small>From this atlas. Confirm the entrance and overnight spot separately.</small>'+photos+'</details>':'')+
+      LocalMap.view(s,origin)+
       '<details><summary>Overnight evidence &amp; fees · '+esc(e.source_date)+'</summary>'+
       '<p>'+esc(e.overnight_evidence)+'</p><p>'+esc(e.fee_detail)+'</p>'+
       '<p>Sources checked '+esc(e.checked_on)+' · '+links.join(' · ')+'</p></details></div>';
@@ -1051,12 +1057,12 @@ const tripPlanner=(()=>{
     if(!input.value)input.value='';
     return changed;
   }
-  let previewed=null,arrival=null,route=null,drive=null;
+  let previewed=null,arrival=null,route=null,drive=null,freeSearch=null;
   // In-memory only. A road estimate or veto must never follow a different trip.
   const drafts=new Map();
   function resetDrives(){
     drafts.clear();
-    drive=arrival=route=null;
+    drive=arrival=route=freeSearch=null;
   }
   const invalidKm=(value,a)=>value!==''&&(!/^\d+$/.test(value)||!Number.isSafeInteger(Number(value))||
     Number(value)<Planner.minimumRoad(a));
@@ -1072,6 +1078,49 @@ const tripPlanner=(()=>{
       result.outcome==='conditional'?'Set up by '+clock(result.latest):
       !km?riskLabel[risk(initial,a)]||crossingLabel(initial,a)||'Check road distance':hour?'Meets tests':'Meets tests even at 5 PM';
     return {km,hour,result,status,invalid};
+  }
+  function focusChoice(){
+    const heading=$('tripChoice')?.querySelector('h3');
+    heading?.focus({preventScroll:true});
+    heading?.scrollIntoView({block:'center'});
+  }
+  function backupChoice(p){
+    const el=$('backupChoice');
+    if(!el)return;
+    el.replaceChildren();
+    if(freeSearch){
+      el.innerHTML='<button type="button" id="backToFree">Back to '+esc(scopes[freeSearch.scope].toLowerCase())+'</button>'+
+        '<small>'+esc(freeSearch.name)+' stays ruled out in this comparison.</small>';
+      $('backToFree').onclick=event=>{
+        checkClock();
+        if(!event.currentTarget.isConnected||!freeSearch)return;
+        $('planScope').value=freeSearch.scope;
+        drive=freeSearch.drive;
+        freeSearch=null;
+        preview();focusChoice();
+      };
+      return;
+    }
+    if(!p.options.road?.blocked)return;
+    const declined=new Set([...drafts].filter(([,d])=>d.blocked&&d.date===leaveDay(p)).map(([id])=>id));
+    const backup=Planner.paidBackup(sites,outlook,p,declined);
+    if(!backup)return;
+    const a=backup.lead,{result,status}=driveDraftSummary(p,a);
+    if(!result||!['conditional','enough'].includes(result.outcome))return;
+    const shared=a.cell===p.alternatives[0].cell;
+    el.innerHTML='<button type="button" id="paidBackup"><strong>Compare a paid beach</strong>'+
+      '<span>'+esc(a.name)+' · '+Math.round(a.km)+' km direct</span>'+
+      '<small>'+esc(a.evidence.fee_detail)+' '+esc(status)+'.'+
+      (shared?' Same forecast as the ruled-out camp.':'')+'</small>'+
+      (a.evidence.access_alert?'<span class="area-warning">'+esc(a.evidence.access_alert)+'</span>':'')+'</button>';
+    $('paidBackup').onclick=event=>{
+      checkClock();
+      if(!event.currentTarget.isConnected||!route)return;
+      freeSearch={scope:p.options.scope,name:p.alternatives[0].name,drive};
+      $('planScope').value=backup.scope;
+      drive={...route,destination:a.id};
+      preview();focusChoice();
+    };
   }
   function otherDrives(initial){
     if(initial.kind!=='move')return '';
@@ -1193,7 +1242,7 @@ const tripPlanner=(()=>{
     if(!same){
       arrival=null;
       route=initial.kind==='move'?{origin:o.origin,destination:initial.target,date:leaveDay(initial)}:null;
-      result.innerHTML='<div id="tripChoice"></div>'+(route?roadEditor(initial):'')+
+      result.innerHTML='<div id="tripChoice"></div>'+(route?roadEditor(initial)+'<div id="backupChoice"></div>':'')+
         '<div id="tripExtras"></div>'+(route?evidence(initial.alternatives[0],initial.home,true):'')+
         '<div id="tripDetail"></div>';
       if(route){
@@ -1229,6 +1278,7 @@ const tripPlanner=(()=>{
         'Distance passes · Daytime cutoff '+limit+' km. '+marginText(limit,Number(value));
       $('roadNote').innerHTML=esc(note)+(!error&&!blocked&&!value?detourNote(initial):'');
       if(error){
+        backupChoice(initial);
         $('tripChoice').innerHTML=choice(initial,true);
         $('tripExtras').innerHTML=otherDrives(initial)+comparisonDetails(initial,true);
         if(keepDrivesOpen&&$('driveList'))$('driveList').open=true;
@@ -1241,6 +1291,7 @@ const tripPlanner=(()=>{
     if(p.kind==='unavailable'){$('tripChoice').textContent='';$('tripExtras').textContent='';$('tripDetail').textContent=p.reason;return}
     previewed=fingerprint(p,outlook);
     $('tripChoice').innerHTML=choice(p);
+    backupChoice(p);
     $('tripExtras').innerHTML=previousCheck(p)+otherDrives(initial)+comparisonDetails(p);
     if(keepEarlierOpen&&same&&result.querySelector('.repeat-check'))result.querySelector('.repeat-check').open=true;
     if(keepBalanceOpen&&same&&result.querySelector('.hour-balance'))result.querySelector('.hour-balance').open=true;
@@ -1307,6 +1358,10 @@ const tripPlanner=(()=>{
     $('planScope').value=o.scope;$('sameCoast').checked=o.sameCoast;
     let previousStart=stayWindow($('duration').value).start;
     $('tripInputs').onchange=event=>{
+      if(freeSearch){
+        if(event.target.id==='planScope')drive=null;
+        freeSearch=null;
+      }
       if(event.target.id==='origin'){
         resetDrives();
         dateMenu($('duration').value);
@@ -1325,11 +1380,10 @@ const tripPlanner=(()=>{
     const selection=event.target.closest('button[data-drive]');
     if(selection){
       const destination=selection.dataset.drive;
+      freeSearch=null;
       drive=destination?{...route,destination}:null;
       preview();
-      const heading=$('tripChoice')?.querySelector('h3');
-      heading?.focus({preventScroll:true});
-      heading?.scrollIntoView({block:'center'});
+      focusChoice();
       return;
     }
     const button=event.target.closest('button[data-current-camp]');
