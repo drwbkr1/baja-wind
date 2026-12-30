@@ -234,5 +234,5 @@ const Places=(()=>{
     if(feature.dataset.town!==undefined)show(frame,'resupply',[Number(feature.dataset.town)]);
     else show(frame,'diving',feature.dataset.dives.split(',').map(Number));
   }
-  return {setup,options,reset,draw:drawOverview,local,clear,target,select,focused:()=>!!focus};
+  return {setup,options,reset,draw:drawOverview,local,clear,target,select};
 })();

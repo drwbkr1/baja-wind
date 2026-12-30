@@ -283,6 +283,14 @@ The check holds the departure date, destination, duration, direction, road estim
 
 Both runs use the same model. Agreement gives context, with no change to ranking, alerts or the saved plan. The comparison is available only in a new move preview. If the immediately preceding 12-hour issue was never collected, failed validation, changed model points or lacks the same full dates, the line stays hidden. The offline build never fetches an earlier forecast. See the [December replay](repeat.md) for the limitations. With the matching private archive, Playwright Core and Chromium, run `node research/check_repeat.js` to test the preview offline.
 
+### Pan and zoom
+
+Drag the main map to explore the area while a camp is selected. The **+** and **−** buttons keep the current view centered, even after you pan away from a highlighted camp or station. **Fit** returns to the search extent.
+
+Double-click to zoom in around the pointer. Hold **Shift** and double-click to zoom out. Pinch on a trackpad or use two fingers on a touchscreen. The main map follows the midpoint between your fingers. Ordinary two-finger scrolling on a trackpad scrolls the page. On the smaller local road maps, double-click and trackpad pinch switch between the two available widths, centered on the pin.
+
+Dragging on the map leaves its labels unselected. Click or tap a camp to see its details. The [offline interaction check](check_map_input.js) uses Playwright Core and Chromium with a locally built atlas.
+
 ### Resupply towns and dive centers
 
 Open **Layers** beside **Near a camp**. Roads, resupply towns and dive centers each have a switch. The amber town outlines start on. Hover over an outline or tap inside it to read the town name. The blue dive masks start off. A number groups nearby listings at the current scale. Select a group and choose a name to isolate its pin.

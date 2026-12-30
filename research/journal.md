@@ -56,6 +56,12 @@
 
 31. Check the approach roads and actual one-way distances on the drive that produced both [surface-sensitive picks](crossing.md) within 100 km. Compare against a second crossing where both road assumptions fit. Recheck any access or timing evidence before treating either drive as feasible.
 
+## 2026-12-30 UTC · Stage 68 · Keep the map where you pan
+
+Reproduced browser text selection during a drag across a town label. Disabled text selection on map artwork. Added [double-click and pinch zoom](operations.md#pan-and-zoom), with separate handling for two-finger touch and trackpad input. The zoom buttons preserve the panned view while the camp or station stays selected. Kept the local road maps centered on their pins at the two existing widths.
+
+The interaction check covers pointer anchoring, canceled touches, page scrolling, a selected camp, a highlighted station and the close-ups. It uses Chromium with synthetic input. Physical trackpad testing and a native Safari check remain open.
+
 ## 2026-12-30 UTC · Stage 67 · When road surface changes the decision
 
 The only five-day move in the live default preview crossed the peninsula. Added an optional [road comparison](operations.md#compare-road-surfaces) against the Daytime cutoff for each opposite-coast wind pick. The modest change in endpoint radius left this pick sensitive to unpaved road coverage. The driver still supplies the road distance. A saved decision retains its original cutoff.

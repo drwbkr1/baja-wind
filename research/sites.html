@@ -513,6 +513,7 @@ nav select{min-width:0}
  border-radius:6px;background:#134d90;color:white;flex:none}
 .dive-key svg{width:15px;height:14px;cursor:inherit}
 .place-frame{position:relative;isolation:isolate}
+#geo,#geo *,.pin-view,.pin-view *,.place-tip{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .place-tip,.place-info{position:absolute;z-index:1;line-height:1.35;font-size:13px;overflow-wrap:anywhere;
  box-shadow:0 3px 10px #213f3928}
 .place-tip{background:#173d3a;color:white;border-radius:7px;padding:6px 9px;font-weight:600;
@@ -799,6 +800,7 @@ We show up to three picks, one per forecast point. A tie favors free beach camps
 <div id="tiedList"></div>
 </details>
 <h3>Map &amp; sources</h3>
+<p>Drag to pan. Pinch or double-click to zoom in. Shift-double-click to zoom out. <b>Fit</b> returns to your search.</p>
 <label id="layer"><input type="checkbox" id="wx"> Wind stations <span id="stationDate"></span></label>
 <p id="roadSource"></p>
 <p id="placeSource" hidden></p>
@@ -858,7 +860,7 @@ We show up to three picks, one per forecast point. A tie favors free beach camps
 <button id="clearQuery" hidden>Clear search text</button>
 <details id="nearDetails"><summary>Forecast coverage</summary><div id="pointInfo" role="status"></div></details>
 </div>
-<div class="canvas place-frame"><svg viewBox="0 0 540 690" id="geo" aria-label="Baja overview with selectable camps and map layers"></svg>
+<div class="canvas place-frame"><svg viewBox="0 0 540 690" id="geo" aria-label="Baja overview with selectable camps and map layers. Drag to pan, pinch or double-click to zoom. Shift and double-click to zoom out."></svg>
 <div class="place-tip" hidden></div><div class="place-info" hidden role="region" aria-label="Selected map feature" aria-live="polite"></div>
 <a class="credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>
 </div></section>
@@ -1401,14 +1403,19 @@ function expand(s){
  };
  if($('findNearby'))$('findNearby').onclick=()=>openNear(s);
 }
-function reveal(s){
+function reveal(s,deferScroll){
  const row=rowFor(s),list=$('list');
  if(!row)return;
  list.scrollTop=row.offsetTop;
  const box=$('quick').getBoundingClientRect();
  if(box.bottom>innerHeight||box.top<0){
-  if($('panel').clientHeight>innerHeight)$('quick').scrollIntoView({block:'center'});
-  else $('panel').scrollIntoView({block:'nearest'});
+  const align=()=>{
+   if(s!==selected||!$('quick'))return;
+   if($('panel').clientHeight>innerHeight)$('quick').scrollIntoView({block:'center'});
+   else $('panel').scrollIntoView({block:'nearest'});
+  };
+  if(deferScroll)deferScroll(align);
+  else align();
  }
 }
 function showTab(which){
@@ -1778,32 +1785,7 @@ $('list').onclick=e=>{
 };
 $('roads').onchange=draw;
 $('wx').onchange=()=>{stationFocus=null;draw()};$('fit').onclick=fit;
-$('plus').onclick=()=>{if(!Places.focused()&&(stationFocus||selected)){[cx,cy]=xy(stationFocus||selected)} zoom=Math.min(480,zoom*2);draw()};
-$('minus').onclick=()=>{zoom=Math.max(1,zoom/2);if(zoom===1){cx=270;cy=345}draw()};
-let drag=null,placeTap;
-svg.onpointerdown=e=>{
- placeTap=undefined;
- drag={x:e.clientX,y:e.clientY,cx,cy,camp:e.target.closest('[data-id]')?.dataset.id,feature:Places.target(e)};
- svg.setPointerCapture(e.pointerId);
-};
-const shifted=e=>Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>=6;
-svg.onpointermove=e=>{
- if(!drag||(!drag.moved&&!shifted(e)))return;
- if(!drag.moved){Places.clear();drag.moved=true}
- const scale=svg.getScreenCTM().a*zoom;
- cx=drag.cx-(e.clientX-drag.x)/scale;cy=drag.cy-(e.clientY-drag.y)/scale;draw();
-};
-svg.onpointerup=e=>{
- if(drag&&!drag.moved&&!shifted(e)){
-  if(drag.camp){
-   const s=visible.find(s=>s.id===drag.camp);choose(s);reveal(s);
-  }else placeTap=drag.feature;
- }
- drag=null;
-};
-// Show the panel on click so a touch cannot also activate a newly exposed button.
-svg.onclick=()=>{if(placeTap!==undefined)Places.select(svg,placeTap);placeTap=undefined};
-svg.onpointercancel=()=>{drag=null;placeTap=undefined};
+/* MAP_INPUT */
 /* LOCAL_MAP */
 /* PLANNER_UI */
 function loadAtlas(){

@@ -6,6 +6,8 @@ The offline atlas compares Daytime and General comfort, accounts for driving and
 
 [Plan a stay](research/operations.md#stable-relocation-plans) · [Check a forecast](research/operations.md#checking-a-saved-forecast) · [Explore the evidence](research/feasibility.md) · [Learn with Python](research/learning.md)
 
+**Stage 68 · Explore beyond a selected camp**. [Pan and zoom](research/operations.md#pan-and-zoom) without selecting town text or jumping back to the pin. Pinch or double-click to zoom at the pointer. The zoom buttons keep the view centered where you left it.
+
 **Stage 67 · Would you still cross the peninsula?** Under **Review & save**, [compare the distance cutoff with two road surface assumptions](research/operations.md#compare-road-surfaces). In the [five-day replay](research/crossing.md), limiting unpaved rural roads put two of 20 cross-coast picks over the cutoff. Both concerned the same drive. [Explore the counts in Python](research/learning.md#67-when-does-road-surface-change-the-answer).
 
 **Stage 66 · Update wind on the road**. When a new forecast is due, [update it in the browser](research/operations.md#updating-wind-on-the-road) without a computer. The map still opens offline. A [December replay](research/daylight_gap.md) found that one interruption accounted for over 90% of missing daytime coverage in both states. [Try a morning check in Python](research/learning.md#66-when-would-a-manual-download-help).
