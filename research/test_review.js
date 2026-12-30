@@ -675,6 +675,10 @@ test('latest what-ifs use original settings and leave every saved comparison unc
   assert.ok(P.readableTest(entry.plan,result.windTest));
   assert.deepEqual(result.windTest.forecast,{low:21,high:21,result:'passes'});
   assert.deepEqual(result.windTest.windier,{low:0,high:0,result:'hours'});
+  assert.deepEqual(result.windTest.split,{low:21,high:21,result:'passes'});
+  const shifted=P.checkMove(entry,camps,build(0,issued,{b:8},{wind:12,gust:30,daytime:50}),issued);
+  assert.deepEqual(shifted.windTest.split,{low:0,high:0,result:'hours'});
+  assert.equal(entry.plan.windTest.split.result,'passes');
   assert.equal(entry.plan.windTest.windier.result,'passes');
   assert.deepEqual(entry,frozen);
 });

@@ -520,19 +520,24 @@ const tripPlanner=(()=>{
       general:'General gain too small',hours:'Too few extra hours',consistency:'Too few better days',
       'worse-day':'One day gets worse'};
     const short=r=>!['passes','conditional'].includes(r.result);
-    const heading=short(t.calmer)&&short(t.windier)?'The move falls short in both examples.':
-      short(t.calmer)?'The move falls short if it’s calmer here.':short(t.windier)?'The move falls short if it’s windier there.':
-      [t.calmer,t.windier].some(r=>r.result==='conditional')?'The outcome depends on arrival time.':
-      'The move still qualifies in both examples.';
+    const examples=[t.calmer,t.windier,...(t.split?[t.split]:[])];
+    const heading=examples.every(short)?'The move falls short in every example.':
+      t.split&&short(t.split)?'The move falls short with a 1 mph change at each camp.':
+      short(t.calmer)&&short(t.windier)?'Only the change at both camps leaves a possible move.':
+      short(t.calmer)?'The move falls short if it’s 2 mph calmer here.':
+      short(t.windier)?'The move falls short if it’s 2 mph windier there.':
+      examples.some(r=>r.result==='conditional')?'The outcome depends on arrival time.':
+      'The move still qualifies in every example.';
     const signed=n=>n>0?'+'+n:n<0?'−'+(-n):'0';
     const row=(label,r)=>'<tr><th scope="row">'+label+'</th><td>'+signed(r.low)+
-      (r.high!==r.low?' to '+signed(r.high):'')+' h</td><td>'+labels[r.result]+'</td></tr>';
+      (r.high!==r.low?' to '+signed(r.high):'')+'&nbsp;h</td><td>'+labels[r.result]+'</td></tr>';
     const offsets=t.km.every(Number.isFinite)?' Model points are '+t.km[0].toFixed(1)+' km from the current pin and '+
       t.km[1].toFixed(1)+' km from the destination pin.':'';
-    return '<details class="wind-test"><summary>What if the wind is off by 2 mph?<span>'+heading+'</span></summary>'+
-      '<p>Each example shifts wind and gusts at one camp for every hour from the travel date onward.</p>'+
+    return '<details class="wind-test"><summary>What if the wind forecast is off?<span>'+heading+'</span></summary>'+
+      '<p>Each change applies to wind and gusts every hour from the travel date onward.</p>'+
       '<table aria-label="Wind scenarios for this move"><thead><tr><th>Scenario</th><th>Move − stay</th><th>Move test</th></tr></thead><tbody>'+
-      row(latest?'Latest forecast':'Forecast',t.forecast)+row('2 mph calmer here',t.calmer)+row('2 mph windier there',t.windier)+'</tbody></table>'+
+      row(latest?'Latest forecast':'Forecast',t.forecast)+row('2 mph calmer here',t.calmer)+row('2 mph windier there',t.windier)+
+      (t.split?row('1 mph calmer here,<br>1 mph windier there',t.split):'')+'</tbody></table>'+
       '<p>Positive hours favor moving. Negative hours favor staying. '+(by?'Setup by '+clock(by)+'.':
         'Ranges show late (5 PM) to early (9 AM) setup.')+' All move tests still apply.</p>'+
       '<small>Local shelter can differ from the regional forecast.'+offsets+

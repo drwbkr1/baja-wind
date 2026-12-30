@@ -26,7 +26,7 @@ async function check(browser,width){
   p.setDefaultTimeout(5000);
   const tap=s=>touch?p.tap(s):p.click(s);
   const saved=()=>p.evaluate(()=>localStorage.getItem('baja.wind.plans.v1'));
-  const fit=async()=>assert.deepEqual(await p.locator('html,#tripDialog,#driveList,.drive-row,.road-cell')
+  const fit=async()=>assert.deepEqual(await p.locator('html,#tripDialog,#driveList,.drive-row,.road-cell,.wind-test,.wind-test :is(td,th)')
     .evaluateAll(els=>els.filter(e=>e.scrollWidth>e.clientWidth+1).map(e=>e.id||e.className)),[]);
   let version=0;
   await p.route(url,r=>r.fulfill({contentType:'text/html;charset=utf-8',body:snapshots[version]}));
@@ -90,15 +90,30 @@ async function check(browser,width){
   assert.equal(await p.locator('.road-cell.endpoint').count(),2);
   await tap('button.drive-row:last-of-type');
   assert.equal(await p.locator('.drive-row.selected .road-cell.endpoint').count(),2);
+  await tap('.wind-test summary');
+  const example='.wind-test tbody tr:last-child';
+  const preview=await p.innerText(example);
+  assert.match(preview,/1 mph calmer here,\s*1 mph windier there/);
+  await fit();
   await tap('#savePlan');
   const original=await saved();
   assert(original&&!/road-pair|otherRoads|crossings|road-headline/.test(original));
   const plan=JSON.parse(original)[0].plan;
   assert.equal(plan.target,later.choices.at(-1).id);
   assert.equal(plan.options.road,undefined);
+  assert(Number.isInteger(plan.windTest.split.low));
   await p.reload();
   await p.evaluate(()=>{delete layers.crossings;delete layers.otherRoads});
   await tap('#tripButton');
+  await tap('#originalTrip .wind-test summary');
+  assert.equal(await p.innerText('#originalTrip '+example),preview);
+  await p.selectOption('#trialHour','9');
+  await tap('#beforeDrive');
+  await tap('#driveResult .wind-test summary');
+  assert.equal(await p.locator('#driveResult .wind-test tbody tr').count(),4);
+  assert.doesNotMatch(await p.innerText('#driveResult '+example+' td:first-of-type'),/ to /);
+  assert.equal(await saved(),original);
+  await fit();
   await tap('#replan');
   await p.selectOption('#origin',later.origin);
   await tap('#driveList summary');
@@ -106,9 +121,19 @@ async function check(browser,width){
   assert.match(await p.innerText('#driveList'),/Road unknown/);
   await fit();
   assert.equal(await saved(),original);
+  // The old snapshot has no joint example. Never invent one on reload.
+  const legacy=JSON.parse(original);
+  delete legacy[0].plan.windTest.split;
+  await p.evaluate(history=>localStorage.setItem('baja.wind.plans.v1',JSON.stringify(history)),legacy);
+  await p.reload();
+  await tap('#tripButton');
+  await tap('#originalTrip .wind-test summary');
+  assert.equal(await p.locator('#originalTrip .wind-test tbody tr').count(),3);
+  assert.doesNotMatch(await p.innerText('#originalTrip .wind-test'),/1 mph/);
+  assert.deepEqual(JSON.parse(await saved()),legacy);
   assert.deepEqual(errors,[]);
   await p.close();
-  console.log(width,'paired road tests, incomplete coverage, travel drafts, saved decision and offline fallback passed');
+  console.log(width,'road tests, wind examples, travel drafts, saved and legacy plans and offline fallback passed');
 }
 (async()=>{
   const browser=await chromium.launch({headless:true});

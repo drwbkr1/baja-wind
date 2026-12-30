@@ -428,18 +428,19 @@ If the remaining gain falls below the number of dates at the destination, the pl
 
 ### What if the wind is off by 2 mph?
 
-Open this section below **Set up by** when the planner favors moving. Read **Move − stay** as the extra comfortable daytime hours you would gain after travel. A negative value means staying gives you more time. If setup is unknown, the range runs from 5 PM to 9 AM setup, with the lower gain first. **Depends on arrival** means an early setup works but a late one falls short.
+Open **What if the wind forecast is off?** below **Set up by** when the planner favors moving. Read **Move − stay** as the extra comfortable daytime hours you would gain after travel. A negative value means staying gives you more time. If setup is unknown, the range runs from 5 PM to 9 AM setup, with the lower gain first. **Depends on arrival** means an early setup works but a late one falls short.
 
-The first row uses the forecast. The next two ask separate questions about the same trip.
+The first row uses the forecast. Each example starts from that same forecast.
 
 * **2 mph calmer here** subtracts 2 mph from each hourly wind speed and gust at your current camp, with a minimum of zero. The destination keeps its forecast.
 * **2 mph windier there** adds 2 mph to each hourly wind speed and gust at the destination. Your current camp keeps its forecast.
+* **1 mph calmer here, 1 mph windier there** changes both camps together. An hour here might become comfortable just as another hour there drops below 80. That can erase the gain even if the move still passes both separate tests. The [station replay](split_wind.md) shows why the examples stay advisory.
 
 The atlas converts km/h to mph before making these changes. It recalculates Daytime, General and comfortable hours from the travel date through the last date, including night winds in General. A later start leaves all earlier dates out of the difference. The same settings, distance, backtracking penalty and setup assumption apply throughout. A row shows the first failed requirement. Even a gain of several hours can come with too small a Daytime improvement to justify the distance.
 
 We chose 2 mph to illustrate sensitivity. Actual errors can differ by hour, affect both camps together or be much larger. The distances to model points describe the grid geometry. Neither the distances nor the examples give the odds of a forecast error. The examples never change the ranking, issue an alert or replace a decision.
 
-New saved moves keep the original rows locally in an optional `windTest` field, included in private exports. Older plans without that field still open. A missing or malformed example leaves the plan usable. **Check before leaving** can show a separate table for a newer forecast when all travel dates are still complete, the move still qualifies for at least one allowed setup time and there is no wind warning. The new rows use the saved preferences and stay out of decision history.
+New saved moves keep the original rows locally in an optional `windTest` field, included in private exports. Older plans keep the examples they had when saved. A missing or malformed example leaves the plan usable. **Check before leaving** can show a separate table for a newer forecast when all travel dates are still complete, the move still qualifies for at least one allowed setup time and there is no wind warning. The new rows use the saved preferences and stay out of decision history.
 
 ### Testing a saved drive
 

@@ -286,7 +286,8 @@ def serial(rows):
     return [{k:v.isoformat() if isinstance(v,datetime) else v for k,v in r.items()} for r in rows]
 
 
-def run():
+def prepare():
+    """Recreate forecasts and calls without joining any evaluation outcomes."""
     require(digest((HERE/"sensor_sensitivity.md").read_text(encoding="utf8").encode())==FOLLOWUP,
             "Changed sensitivity design")
     xy,receipts,_,pairs = lh.sources()
@@ -308,16 +309,21 @@ def run():
     decisions = list(scenarios(predictions,pairs))
     require(len(decisions)==120 and len(predictions)==720, "Missing forecasts or decisions")
     bound = digest(json.dumps([serial(predictions),serial(decisions)],sort_keys=True,allow_nan=False).encode())
-    observed = lh.observed(predictions,receipts)
-    cases = list(attach(decisions,observed))
     files = ("sensor.py","local_hours.py","sampling.py","exposure_study.py","exposure_sources.py",
              "evaluate.py","collect.py","acquire.py","prospective.py","paired_errors.py",
              "move_study.py","wind.js","stability.py")
-    return dict(design=DESIGN, followup=FOLLOWUP, inputs=receipts, extension=extension, thursday=manifest,
+    metadata = dict(design=DESIGN, followup=FOLLOWUP, inputs=receipts, extension=extension, thursday=manifest,
                 hashes={f:digest((HERE/f).read_bytes()) for f in files}, node_tz=tz,
                 python=platform.python_version(), model=model, training=serial(train),
-                readings=serial(history), prediction_digest=bound, evaluation=serial(observed),
-                cases=serial(cases), **summarize(observed,cases))
+                readings=serial(history), prediction_digest=bound)
+    return metadata,predictions,decisions
+
+
+def run():
+    metadata,predictions,decisions = prepare()
+    observed = lh.observed(predictions,metadata["inputs"])
+    cases = list(attach(decisions,observed))
+    return dict(**metadata, evaluation=serial(observed), cases=serial(cases), **summarize(observed,cases))
 
 
 def main():

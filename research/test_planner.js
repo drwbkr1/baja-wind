@@ -795,7 +795,7 @@ test('waiting counts home once and removes only missed slots on the new arrival 
   expect('watch',{b:(d,h)=>d===2&&h===11?null:7,opts:{wait:true}});
 });
 
-test('wind what-ifs shift gusts as well as speed at just one camp and never select a runner-up',()=>{
+test('wind what-ifs shift gusts as well as speed and never select a runner-up',()=>{
   const [sites,model,options]=scenario({a:14,b:7});
   sites.push({...sites[1],id:'c',lat:30.6});
   model.bySite.c={...model.bySite.b,cell:'other'};
@@ -807,10 +807,21 @@ test('wind what-ifs shift gusts as well as speed at just one camp and never sele
   // 9 mph would score 80, but a simultaneous 17 mph gust lowers that to 78.
   assert.deepEqual(p.windTest,{mph:2,km:[2.3,0],
     forecast:{low:16,high:24,result:'passes'},calmer:{low:16,high:24,result:'passes'},
-    windier:{low:0,high:0,result:'hours'}});
+    windier:{low:0,high:0,result:'hours'},split:{low:16,high:24,result:'passes'}});
   assert.ok(P.readableTest(p,p.windTest));
   assert.deepEqual(model,before);
   assert.deepEqual(p.baseline[0].hours.map(h=>h.score),Array(24).fill(90));
+});
+
+test('both one-sided examples can pass when 1 mph at each camp removes the entire hour gain',()=>{
+  const plan=P.evaluate(...scenario({a:(d,h)=>h<13?10:18,b:(d,h)=>h<13?5:8}));
+  const t=plan.windTest;
+  // Four more comfortable hours each morning here, four fewer each afternoon there.
+  assert.equal(t.calmer.result,'passes');
+  assert.equal(t.windier.result,'passes');
+  assert.deepEqual(t.split,{low:-4,high:0,result:'hours'});
+  assert.equal(plan.kind,'move');
+  assert.equal(plan.target,'b');
 });
 
 test('a calmer home can rule out a move even with identical hour gains',()=>{
@@ -832,6 +843,12 @@ test('setup time and the delayed first day apply to each case independently',()=
   assert.deepEqual(get(9).windTest.windier,{low:2,high:2,result:'passes'});
   assert.deepEqual(get(12).windTest.windier,{low:1,high:1,result:'travel'});
   assert.deepEqual(get(12).windTest.forecast,{low:13,high:13,result:'passes'});
+  assert.deepEqual(get(12).windTest.split,{low:13,high:13,result:'passes'});
+  const change={...wind,b:(d,h)=>d===1?16:h===9?6:8,opts:{wait:true}};
+  const delayed=P.evaluate(...scenario(change));
+  assert.deepEqual(delayed.windTest.split,{low:1,high:2,result:'conditional'});
+  change.opts.arrival={...arrival,date,hour:12};
+  assert.deepEqual(P.evaluate(...scenario(change)).windTest.split,{low:1,high:1,result:'travel'});
   assert.equal(P.evaluate(...scenario(wind)).windTest,undefined);
 });
 
@@ -839,13 +856,16 @@ test('optional examples never displace the saved plan and are absent from watche
   const [sites,model,options]=scenario();
   const p=P.issue(sites,model,options,model.fetched);
   for(const corrupt of [t=>t.mph=3,t=>t.km=null,t=>t.calmer=null,t=>t.windier.high=999,
-    t=>t.forecast.result='hours',t=>t.calmer.result='unknown']){
+    t=>t.forecast.result='hours',t=>t.calmer.result='unknown',t=>t.split=null,
+    t=>t.split.high=24.5,t=>t.split.result='unknown']){
     const copy=structuredClone(p);
     corrupt(copy.windTest);
     assert.equal(P.readableTest(copy,copy.windTest),false);
     assert.ok(P.valid(copy));
     assert.equal(P.assess({plan:copy,checked:p.init},sites,model,model.fetched).state,'held');
   }
+  delete p.windTest.split;
+  assert.ok(P.valid(p)&&P.readableTest(p,p.windTest));
   delete p.windTest;
   assert.ok(P.valid(p));
   assert.equal(P.readableTest(p,p.windTest),false);

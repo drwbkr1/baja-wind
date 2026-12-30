@@ -300,8 +300,8 @@ const Planner = (W => {
     const miss=r.misses[0]||(net<dates.length?'travel':null);
     return {pass:!miss,miss,net,gain:r.gain};
   }
-  // Two separate what-ifs for the same proposed move. Never rank another camp
-  // or feed either case into a decision, the hourly baseline or a review.
+  // Hold the drive fixed. Shift one forecast by 2 mph or each by 1 mph.
+  // Never feed these examples into a decision, the hourly baseline or a review.
   const shiftMph=2;
   function windTest(periods,grids,prefs,cost,by){
     const days=periods[0].length;
@@ -326,7 +326,8 @@ const Planner = (W => {
     const [here,there]=periods.map(ds=>scoresForDays(ds,0));
     return {mph:shiftMph,km:grids.map(g=>Number.isFinite(g.km)&&g.km>=0?g.km:null),
       forecast:row(here,there),calmer:row(shifted(periods[0],-shiftMph),there),
-      windier:row(here,shifted(periods[1],shiftMph))};
+      windier:row(here,shifted(periods[1],shiftMph)),
+      split:row(shifted(periods[0],-shiftMph/2),shifted(periods[1],shiftMph/2))};
   }
   // An unreadable optional snapshot must never invalidate a saved decision.
   function readableTest(p,t){
@@ -334,7 +335,9 @@ const Planner = (W => {
        !t.km.every(k=>k===null||Number.isFinite(k)&&k>=0))return false;
     const reasons=['already-comfortable','destination','daytime','general','hours','consistency','worse-day'];
     const n=remaining(p),timed=!!p.options.arrival;
-    return [t.forecast,t.calmer,t.windier].every((r,i)=>{
+    const rows=[t.forecast,t.calmer,t.windier];
+    if('split' in t)rows.push(t.split); // Earlier saved examples have only three rows.
+    return rows.every((r,i)=>{
       if(!Number.isInteger(r?.low)||!Number.isInteger(r.high)||r.low < -8*n||r.high>8*n||
          r.low>r.high||r.high-r.low>(timed?0:8))return false;
       if(i&&reasons.includes(r.result))return true;

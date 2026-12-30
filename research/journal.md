@@ -68,6 +68,14 @@
 
 37. Collect measured drives from a common origin to two wind-qualified destinations, especially where both require the broader road assumption. Confirm entrance, time and passability independently. Recheck the same backup on new weather episodes, retaining missing and late forecasts as separate outcomes.
 
+38. Check [wind sensitivity](split_wind.md) on new weather and additional northern pairs with matched reporting intervals. Record setup time independently of the forecast. Preserve the gains as well as the losses that a cautious rule would remove. Keep the winter evaluation separate.
+
+## 2026-12-30 UTC · Stage 76 · Small changes at both camps
+
+The move preview and pre-departure check now show the combined effect of 1 mph less wind here and 1 mph more at the destination. The original comparison stays intact on older plans. The examples never change a recommendation.
+
+With noon setup the [station replay](split_wind.md) would have avoided two losses at the cost of one gain of nearly eight equivalent hours. With 9 AM setup the same check would have cost four gains. In a separate check of 20 autumn campsite moves, 18 fell short in the new example and 12 of those still qualified in the next forecast. The [Python exercise](learning.md#76-what-would-we-give-up-by-staying) compares the cost of declining moves at different setup times.
+
 ## 2026-12-30 UTC · Stage 75 · A second drive
 
 The current five-day comparison showed two different cautions for drives that both exceeded their cutoff in the stricter map test. [Compare another drive](operations.md#compare-another-drive) now shows both road tests on each row. The shared warning needs a known overrun for every option. Each driver's distance and veto take precedence for that drive. The tests never change the ranking or redirect a saved decision.

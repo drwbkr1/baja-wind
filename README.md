@@ -6,6 +6,8 @@ The offline atlas compares Daytime and General comfort, accounts for driving and
 
 [Plan a stay](research/operations.md#stable-relocation-plans) · [Check a forecast](research/operations.md#checking-a-saved-forecast) · [Explore the evidence](research/feasibility.md) · [Learn with Python](research/learning.md)
 
+**Stage 76 · What if both forecasts are off?** See how a move holds up if it is 1 mph calmer here and 1 mph windier there. In a [station replay](research/split_wind.md), skipping moves that failed this check would have avoided two losses at noon and missed a gain of nearly eight hours. [Try different setup times in Python](research/learning.md#76-what-would-we-give-up-by-staying).
+
 **Stage 75 · Compare the drives**. When more than one camp qualifies, [see both road tests for each drive](research/operations.md#compare-another-drive). The atlas flags cases where every drive exceeds its cutoff under the stricter test. [When did a backup still work?](research/backup.md) · [Check the follow-up counts in Python](research/learning.md#75-did-a-backup-still-qualify).
 
 **Stage 74 · How far is the drive?** [Compare road distances](research/operations.md#compare-road-surfaces) on the same coast as well as across the peninsula. In a [five-day replay](research/reach.md), 21 of 25 free beach picks inside a 100 km radius exceeded 100 km in the stricter road test. Nineteen of those longer drives still passed the wind cutoff. [Try the calculation in Python](research/learning.md#74-which-limit-did-the-drive-exceed).
@@ -149,7 +151,7 @@ The private atlas has 62 locations, including 32 planning candidates and 16 free
 
 Open **Camp forecast** below your current camp to see windier hours and calmer stretches through the next five full dates. Choosing a day opens the chart and hourly table. This forecast follows your current preferences. Saved-plan alerts still use the settings you saved.
 
-The [road check](research/operations.md#check-the-road-distance) shows how far the Daytime gain would justify driving. Enter a one-way distance in km or rule out this drive. Set the hour you expect to be ready at camp to subtract comfortable hours you would miss. If the remaining gain is too small, the planner recommends staying. The [wind comparison](research/operations.md#what-if-the-wind-is-off-by-2-mph) also shows what would happen if it were 2 mph calmer here or windier there.
+The [road check](research/operations.md#check-the-road-distance) shows how far the Daytime gain would justify driving. Enter a one-way distance in km or rule out this drive. Set the hour you expect to be ready at camp to subtract comfortable hours you would miss. If the remaining gain is too small, the planner recommends staying. The [wind comparison](research/operations.md#what-if-the-wind-is-off-by-2-mph) tries a 2 mph change at one camp or opposite 1 mph changes at both.
 
 Leave the time unknown to compare early and late arrival. There is no automatic routing. **Save plan** keeps the decision through changes in wind rankings. Reload the updated atlas to check for a major forecast decline or changes to the site's access information.
 

@@ -2014,3 +2014,32 @@ for row in rows:
 ```
 
 For December beaches at any price (`beach_all`), both checked backups failed. Seven remain unknown. For free beaches (`beach`), no backup had a usable recheck. Why would reporting 0% for both groups be misleading? Change `"local"` to `"motor"` and see whether you still have the same number of checks. The [study](backup.md) explains which travel assumptions changed.
+
+## 76. What would we give up by staying?
+
+Suppose we skip a drive whenever making it 1 mph calmer here and 1 mph windier there takes away the predicted advantage. We could avoid a loss. We could also give up a good afternoon. Which happened more often?
+
+Run this from the project root with the [station comparison](summary/split_stations.csv). Each setup time reuses the same 40 starts. `base` follows the original forecast. `split` requires the move to pass the extra check too.
+
+```python
+import csv
+
+with open("research/summary/split_stations.csv", encoding="utf-8") as f:
+    rows = list(csv.DictReader(f))
+
+for hour in ("9", "12", "15"):
+    results = {
+        r["rule"]: r for r in rows
+        if r["thursday"] == r["sector"] == "all"
+        and r["method"] == "thursday" and r["setup"] == hour
+    }
+    before, after = results["base"], results["split"]
+    avoided = int(before["loss"]) - int(after["loss"])
+    missed = int(before["met"]) - int(after["met"])
+    change = float(after["delta_low"]), float(after["delta_high"])
+    print(hour, "h | avoided losses", avoided, "| missed gains", missed, "| hours", change)
+```
+
+At noon expect two losses avoided and one good move missed. At 9 AM you still avoid two losses but miss four good moves. The final numbers bound the change in equivalent hours per start. Missing station reports explain the range. Why can we ignore a missing reading when both rules make the same choice?
+
+Change the method from `"thursday"` to `"scaled"` to try the [local correction](sensor.md). At noon the range now includes zero. The [study](split_wind.md) explains why counting moves alone misses part of the trade-off.
