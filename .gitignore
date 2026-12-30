@@ -5,6 +5,10 @@
 !/research/*.py
 !/research/sites.html
 !/research/wind.js
+!/research/wind_log.js
+!/research/test_wind_log.js
+!/research/check_wind_log.js
+!/research/checkin_coverage.js
 !/research/browser_weather.js
 !/research/test_browser_weather.js
 !/research/check_browser_weather.js

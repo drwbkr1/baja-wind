@@ -704,6 +704,28 @@ Each completed batch keeps its actual UTC receipt, response, request URL and dig
 
 Exit 0 means every expected slot has a verified original or complete historical copy. Exit 1 means some slots still need a live refresh or historical recovery. Exit 2 indicates a validation, storage or network error. This coverage check is separate from the [station queue](#is-collection-due). See [the archive study](cache.md) for the difference between file coverage and availability during a trip.
 
+## Wind check-ins
+
+Open **Menu → Wind check-in** or expand **Camp forecast** at your current camp. Choose the listed camp where you are, rate the wind outside and optionally describe your shelter. Select **Save check-in** while you are there. The time comes from the device clock at save. The selected camp controls the local time zone. Picking a different camp in this form leaves your current camp and saved plan alone.
+
+For a useful record, try checking in at similar times on calm and windy days. Answer before looking at the score when possible. The report describes a moment at your spot. The score covers a model hour and the gust can reflect a longer period. A report cannot tell you what another camp felt like.
+
+**Forecast match.** A usable run must have arrived strictly before the hour began. If the current run arrived during the hour, the atlas can use the immediately preceding full issue while it remains current. For a failed update, disagreement, stale file or missing match, you can still save your impression. The log never fills an earlier gap from a later download. [December coverage](checkin_coverage.md) · [Python example](learning.md#85-which-forecast-came-first)
+
+**Private storage.** The browser saves each entry separately, including the camp name, identifier, pin precision, UTC time, local clock, shelter, rating and preferences. A matched entry includes the IFS grid location, initialization, receipt, target hour, speed and gust in km/h, direction in degrees and unrounded version 1 score. The grid represents the forecast area. The atlas never requests a GPS reading. Keep the export private because it reveals where and when you stayed.
+
+Open **Past check-ins → Export private JSON** before moving or replacing the file, changing browsers or clearing storage. If storage fails, export before closing or reloading the tab. **Delete** followed by **Confirm delete** removes a single check-in from this browser. Earlier exports retain their copies. Resetting the map and clearing saved plans leave the log intact.
+
+Run the [offline summary](checkins.py) on one or more exports from the same traveler. Substitute local paths.
+
+```sh
+python research/checkins.py first-export.json later-export.json
+```
+
+The summary checks each record and recomputes scores from unrounded wind and the saved thresholds. Overlapping files count identical IDs once. Conflicting copies stop the summary. Use a fresh export alone if you have deleted entries. The first check-in per camp and UTC hour counts, even without a forecast. Exact time ties use the entry ID. The table separates 9 AM–5 PM local from other hours. Counts describe self-selected reports. They do not calibrate the model, change the planner or enter the station study.
+
+For testing, run `node --test research/test_wind_log.js` and `python -m unittest discover -s research -p test_checkins.py`. With a current private atlas, Playwright Core and Chromium, run `node research/check_wind_log.js` for offline tests in fresh browser contexts.
+
 ## Wind comfort
 
 Select **Comfort** for seven days of scores or **Wind** for daytime means and peak gusts in mph. Select a day to update the chart and hourly table. Select an hour to move the chart cursor or use the slider. On small screens swipe through the columns. Arrows point toward the source of the wind. Both speed rows use the same 5 mph bands, from blue below 5 through red at 30 or more. These colors are independent of score settings. The panel also shows the highest gust for the full local date. The remaining hours today receive individual scores only. This keeps short evening windows separate from complete dates.

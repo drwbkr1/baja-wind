@@ -549,9 +549,28 @@ nav select{min-width:0}
 #layerMenu{max-height:min(64dvh,400px);overflow:auto;overscroll-behavior:contain}
 .guide-button,#showPicks{font-size:13px;color:#704206;background:#fff5dc;border:1px solid #e4c88a;font-weight:650;padding:6px 9px}
 #showPicks{width:100%;margin-top:9px}
-#guidePicks,#leadCheck{width:min(540px,96vw);max-height:90dvh;border:1px solid #c4d1ca;border-radius:15px;padding:0;color:inherit;background:#fffefa;overscroll-behavior:contain}
-#guidePicks::backdrop,#leadCheck::backdrop{background:#123c3966}
-:is(#guidePicks,#leadCheck) .site-head h2{font-size:20px}
+#guidePicks,#leadCheck,#logDialog{width:min(540px,96vw);max-height:90dvh;border:1px solid #c4d1ca;border-radius:15px;padding:0;color:inherit;background:#fffefa;overscroll-behavior:contain}
+#guidePicks::backdrop,#leadCheck::backdrop,#logDialog::backdrop{background:#123c3966}
+:is(#guidePicks,#leadCheck,#logDialog) .site-head h2{font-size:20px}
+#openLog,#trip #campLog{margin-top:10px;color:#13574f;background:#edf6f2;border-color:#bccfc5}
+#logDialog{width:min(446px,96vw);max-width:96vw;overflow-wrap:anywhere}
+#logDialog .site-head{justify-content:space-between}
+#logDialog small{display:block;line-height:1.4}
+#logDialog select{width:100%;font-size:16px;min-width:0;margin:4px 0 8px}
+#logDialog fieldset{padding:0;min-width:0;border:0;margin:4px 0 12px}
+#logDialog legend{padding:0;margin:0 0 3px;font-size:16px;font-weight:650}
+#logDialog fieldset label{display:flex;align-items:center;gap:9px;border-radius:10px;border:1px solid #cfdbd3;padding:8px;margin-top:5px}
+#logDialog fieldset label:has(:checked){background:#edf6f2;border-color:#136458}
+#logDialog input{accent-color:#136458;width:18px;height:18px;flex:none}
+#saveLog,#newLog{width:100%;min-height:43px;margin-top:10px;font-weight:600}
+#logDialog summary{cursor:pointer;font-weight:650;color:#145a50;padding:10px 0}
+#logStorage:not(:empty){margin-top:8px;padding:8px;border-radius:7px;background:#fff0dd;color:#833809}
+#logResult:not([hidden]){padding:12px;background:#edf6f2;border-radius:10px}
+#logResult h3{margin:0 0 7px;font-size:16px}
+#logDialog .log-row{padding:10px 0;border-top:1px solid #dbe5dd}
+#logDialog .log-row button{margin-top:6px;color:#8b3915;padding:6px 10px}
+#logExport{font-weight:600;margin:0 0 8px}
+@media(max-width:370px){#logDialog .guide-body{padding:10px}#logDialog fieldset label{padding:6px}}
 #leadCheck{width:min(454px,96vw);max-width:96vw}
 #leadBody h3{font-size:15px;margin:12px 0 4px}
 #leadBody p{margin:5px 0 9px}
@@ -930,6 +949,7 @@ body:has(dialog[open]){overflow:hidden}
 <p>When online, wait for any active refresh to finish. Run this in the project folder. <code>python research/sites.py --refresh</code></p>
 <p>Reload the file after the update. If you copied it to another device, open the new copy there.</p></details>
 </section>
+<button id="openLog" aria-haspopup="dialog">Wind check-in</button>
 <h3>Wind picks</h3>
 <button id="how" aria-controls="method" aria-expanded="false">How picks work</button>
 <div id="method" hidden><span id="pickContext"></span>
@@ -959,6 +979,7 @@ We show up to three picks, one per forecast point. A tie favors free beach camps
 <details id="campWind" hidden>
  <summary>Camp forecast <span id="campWhen"></span></summary>
  <div id="campHours"></div>
+ <button id="campLog" aria-haspopup="dialog">Wind check-in</button>
 </details>
 </section>
 <section id="recommend" aria-labelledby="pickTitle">
@@ -1064,6 +1085,33 @@ Regions divide the peninsula at 29.5°, 26.5°, 24.8° and 23.6° N. Reviewed <s
 <small id="storageNote"></small>
 <div class="actions"><button type="button" id="restore">Defaults</button><button type="button" id="dismiss">Cancel</button><button type="submit">Apply</button></div>
 </form>
+</dialog>
+<dialog id="logDialog" aria-labelledby="logHeading">
+ <div class="site-head"><h2 id="logHeading">Wind check-in</h2><button id="closeLog">Close</button></div>
+ <div class="guide-body">
+  <form id="logForm">
+   <label for="logCamp"><b>Where are you now?</b></label>
+   <select required id="logCamp"></select>
+   <fieldset><legend>How does the wind feel outside?</legend>
+    <label><input type="radio" name="feel" value="comfortable" required><span><b>Comfortable</b><small>I’m happy to stay outside.</small></span></label>
+    <label><input type="radio" name="feel" value="tolerable" required><span><b>Tolerable</b><small>I’d prefer less wind.</small></span></label>
+    <label><input type="radio" name="feel" value="too_windy" required><span><b>Too windy</b><small>I’d head inside because of the wind.</small></span></label>
+   </fieldset>
+   <label for="logShelter"><b>Shelter at your spot</b></label>
+   <select id="logShelter"><option value="unknown">Unsure or skip</option><option value="open">Out in the open</option>
+    <option value="partial">Some shelter</option><option value="sheltered">Well sheltered</option></select>
+   <small>Records this camp and the time you save. Stays in this browser. No GPS. Leaves your plan and scores alone.</small>
+   <button class="main-action" id="saveLog">Save check-in</button>
+  </form>
+  <div id="logResult" role="status" hidden></div>
+  <button id="newLog" hidden>Another check-in</button>
+  <small id="logStorage" role="status"></small>
+  <details id="logHistory"><summary id="logCount">Past check-ins</summary>
+   <button id="logExport">Export private JSON</button>
+   <small>Includes camps, times and any matched forecasts. Keep this file private. Export before changing devices or clearing browser data.</small>
+   <div id="logEntries"></div>
+  </details>
+ </div>
 </dialog>
 <dialog id="weatherDialog" aria-labelledby="weatherHeading" aria-describedby="weatherProgress">
  <h2 id="weatherHeading">Updating wind</h2>
@@ -1972,6 +2020,7 @@ $('wx').onchange=()=>{stationFocus=null;draw()};$('fit').onclick=fit;
 /* MAP_INPUT */
 /* LOCAL_MAP */
 /* PLANNER_UI */
+/* WIND_LOG */
 function loadAtlas(){
  if(location.hash==='#free-camping'){$('price').value='free';$('stay').value='camp';$('skip').checked=true}
  if(location.hash==='#free-beaches'){$('price').value='beach';$('stay').value='';$('order').value='picks'}

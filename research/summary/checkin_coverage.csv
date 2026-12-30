@@ -1,0 +1,7 @@
+state,minute,hours,active,previous,late_only,unavailable,camps,previous_camp_hours,changed_band
+BC,0,88,54,0,0,34,15,0,0
+BC,30,88,51,3,2,32,15,45,1
+BC,59,88,49,5,2,32,15,75,1
+BCS,0,88,54,0,0,34,17,0,0
+BCS,30,88,51,3,2,32,17,51,8
+BCS,59,88,49,5,2,32,17,85,11

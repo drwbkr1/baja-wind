@@ -2247,3 +2247,24 @@ print([name for name, km, evidence in inside if evidence == "free stays"])
 Expect the park and gate in the first list and an empty second list. Change the radius to `0.9`. The third place now appears in both lists. Did anyone change their fees?
 
 A larger circle changes which places we should check. A report about one place still applies only there. The [area check](operations.md#area-check) keeps these notes separate from recommendations. To see how the real distances are calculated, follow the call to `distance` in [lead_evidence.py](lead_evidence.py). GeoJSON gives longitude first. The distance function takes latitude first.
+
+## 85. Which forecast came first?
+
+Imagine you check in at 11:30 AM. The 11 AM forecast value is the one we want to compare with how you feel. Two issues cover that hour. Their download times are different. Assume both files are otherwise usable and all three times are on the same clock.
+
+```python
+from datetime import datetime
+
+save = datetime.fromisoformat("2026-12-20T11:30:00-08:00")
+start = save.replace(minute=0, second=0)
+receipts = [
+    datetime.fromisoformat("2026-12-20T07:40:00-08:00"),
+    datetime.fromisoformat("2026-12-20T11:03:00-08:00"),
+]
+early = [t for t in receipts if t < start]
+print(max(early, default=None))
+```
+
+Expect 7:40 AM. The second issue arrived before you checked in, but part of the forecast hour had already passed. Change 11:03 to 11:00 and then to 10:59. Only the last change makes the second issue qualify. What if neither qualifies? The check-in still belongs in the log.
+
+The [December replay](checkin_coverage.md) checks real receipt times. The [summary script](checkins.py) keeps the first report per camp and UTC hour, even when it lacks a forecast. That avoids picking whichever report happens to match.

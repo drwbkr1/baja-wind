@@ -86,6 +86,16 @@
 
 46. Confirm a specific vehicle entrance and current overnight price with the operator or a dated stay. Keep the locations of gates, beach parking and actual overnight pitches separate. Carry a camp into the roster only after checking its identity, access evidence and weather coverage.
 
+47. Test the private wind log on the travel device. Sample at consistent local times on both calm and windy days. Record shelter at the occupied spot. Keep subjective comfort separate from any instrument readings, road time or alternative camps that were never visited.
+
+## 2026-12-30 UTC · Stage 85 · Wind at camp
+
+The atlas now takes an optional [wind check-in](operations.md#wind-check-ins). It asks how it feels outside before showing the matching hourly score. A report stays private and can be exported even when no forecast qualifies. The [Python summary](checkins.py) rechecks timing, preferences and scores, handles overlapping exports and counts one report per camp and UTC hour.
+
+In the [December replay](checkin_coverage.md), keeping the preceding forecast recovered three of 88 simulated check-ins at half past the hour in each state. The [Python example](learning.md#85-which-forecast-came-first) explains the receipt cutoff. These are synthetic check-ins. We have no field evidence yet that 80 separates comfortable and uncomfortable conditions.
+
+Offline browser checks covered two tabs, storage failures, export, reload and deletion at four widths. Selecting a different camp for a report left the original stay decision intact. Logs never enter the forecast requests, station benchmark or recommendations.
+
 ## 2026-12-30 UTC · Stage 84 · Overnight access notes
 
 The [area check](operations.md#area-check) now carries dated source notes alongside the shoreline comparison. We matched independent reference points to the priority circles and checked them against the existing roster. The review found evidence of paid stays and unresolved access questions. None of the reviewed areas established free overnight van camping. All remain outside scoring and route selection. The [Python exercise](learning.md#84-what-does-a-nearby-pin-tell-us) shows how changing a radius can change the apparent evidence.
