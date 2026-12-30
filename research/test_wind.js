@@ -626,3 +626,98 @@ test('beach counts follow the selected region and pin type independently of wind
   assert.equal(summary(false,false,camps.slice(1)).free,1);
   assert.equal(summary(false,false,[]).total,0);
 });
+
+test('full camp hours exclude the one underway and use the earliest tied stretch at 80+',()=>{
+  const {fc,g}=campSeries();
+  const current=Date.parse(fc.init)+7*HOUR; // 11 AM in BC
+  fc.fetched=new Date(current).toISOString();
+  g.gust[8]=35*1.609344;g.gust[10]=35.05*1.609344;
+  const model=Wind.build(fc,sites,current);
+  const r=Wind.campRemainder(model,sites[0]);
+  assert.deepEqual(r.daytime.map(h=>h.hour),[12,13,14,15,16]);
+  assert.equal(r.comfortable,4);
+  assert.deepEqual(r.longest,{start:12,end:14});
+  assert.equal(r.start.utc,current+HOUR);
+  assert.match(Wind.campLinks(r),/4 of 5 full hours at 80\+/);
+  const custom=Wind.build(fc,sites,current,{wind:5,gust:30,daytime:75});
+  assert.equal(Wind.campRemainder(custom,sites[0]).comfortable,5);
+  g.speed.fill(20*1.609344);
+  const none=Wind.campRemainder(Wind.build(fc,sites,current),sites[0]);
+  assert.equal(none.comfortable,0);
+  assert.equal(none.start.hour,12);
+  assert.match(Wind.campLinks(none),/See hours/);
+});
+
+test('today ends at 5 PM on each camp clock, even across the year boundary',()=>{
+  const fc=example('2026-12-31');
+  const at=h=>Wind.build(fc,sites,Date.parse(fc.init)+h*HOUR);
+  const n=Wind.campRemainder(at(11),sites[0]),s=Wind.campRemainder(at(11),sites[1]);
+  assert.deepEqual(n.daytime.map(h=>h.hour),[16]);
+  assert.equal(s.daytime.length,0);
+  assert.match(Wind.campLinks(s),/Last hour underway/);
+  const evening=Wind.campRemainder(at(12),sites[1]);
+  assert.doesNotMatch(Wind.campLinks(evening),/data-camp-hour="day"/);
+  assert.equal(evening.peak.date,'Jan 1, 2027');
+  assert.equal(evening.peak.hour,9);
+  const morning=Wind.campRemainder(at(23),sites[1]);
+  assert.equal(morning.daytime.length,8);
+  assert.deepEqual(morning.night.map(h=>h.hour),[5,6,7,8,9]);
+});
+
+test('only upcoming gust windows ending after 5 PM through 9 AM count, with earliest ties',()=>{
+  const {fc,g}=campSeries();
+  for(const h of [13,30])g.gust[h]=60; // 5 PM and 10 AM
+  g.gust[14]=g.gust[29]=40;
+  const r=Wind.campRemainder(atCapture(fc),sites[0]);
+  assert.deepEqual(r.night.map(h=>h.hour),[18,19,20,21,22,23,0,1,2,3,4,5,6,7,8,9]);
+  assert.equal(r.peak.hour,18);
+  assert.equal(r.range,'3 PM–6 PM');
+  const after=Wind.campRemainder(Wind.build(fc,sites,Date.parse(fc.init)+14*HOUR),sites[0]);
+  assert.equal(after.peak.hour,9);
+  assert.equal(after.range,'6 AM–9 AM');
+  assert.equal(after.night[0].hour,19);
+});
+
+test('the last check before 9 AM includes the 9 AM gust, then rolls to tonight',()=>{
+  const fc=example();
+  fc.init='2026-12-14T00:00:00Z';
+  fc.fetched='2026-12-14T10:00:00Z';
+  const at=hour=>Wind.campRemainder(Wind.build(fc,sites,Date.parse(fc.init)+hour*HOUR),sites[0]);
+  assert.deepEqual(at(16).night.map(h=>h.hour),[9]);
+  assert.equal(at(16).daytime.length,8);
+  assert.equal(at(17).daytime.length,7);
+  assert.equal(at(17).night[0].hour,18);
+  assert.equal(at(17).peak.date,'Dec 15, 2026');
+});
+
+test('overnight gust windows follow elapsed time through both clock changes',()=>{
+  for(const [date,count,lead,label] of [
+    ['2026-03-07',15,22,'11 PM GMT-8–3 AM GMT-7'],
+    ['2026-10-31',17,20,'10 PM GMT-7–1 AM GMT-7'],
+    ['2026-10-31',17,21,'11 PM GMT-7–1 AM GMT-8']]){
+    const fc=example(date),g=fc.data.north;
+    g.gust.fill(0);g.gust[lead]=40;
+    const r=Wind.campRemainder(atCapture(fc),sites[0]);
+    assert.equal(r.night.length,count);
+    assert.equal(r.peak.lead,lead);
+    assert.equal(r.range,label);
+    assert.equal(Wind.campRemainder(atCapture(fc),sites[1]).night.length,16);
+  }
+});
+
+test('suppress current guidance when data are stale, shifted, missing or in conflict',()=>{
+  const m=()=>atCapture(example());
+  for(const status of ['clock','expired','old','invalid','failed','conflict','superseded'])
+    assert.equal(Wind.campRemainder({...m(),status},sites[0]),null);
+  for(const action of [
+    d=>d[0].hours.splice(2,1),d=>d[1].hours.splice(3,1),d=>d[1].hours.splice(9),
+    d=>d[0].hours[1].gust=null,d=>d[1].hours[5].speed=-1,d=>d[1].hours[8].offset='bad',
+    d=>d[1].hours[5].score=99,d=>d[1].hours[9].utc+=1,d=>d[1].hours[18].score=null,d=>d[1]=null]){
+    const model=m();
+    action(model.bySite.north.days);
+    assert.equal(Wind.campRemainder(model,sites[0]),null);
+  }
+  assert.equal(Wind.campRemainder(m(),sites[3]),null);
+  assert.equal(Wind.campRemainder(m(),{...sites[0],state:'BCS'}),null);
+  assert.equal(Wind.campLinks(null),'');
+});

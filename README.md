@@ -6,6 +6,8 @@ The offline atlas compares Daytime and General comfort, accounts for driving and
 
 [Plan a stay](research/operations.md#stable-relocation-plans) · [Check a forecast](research/operations.md#checking-a-saved-forecast) · [Explore the evidence](research/feasibility.md) · [Learn with Python](research/learning.md)
 
+**Stage 98 · Today and tonight at camp**. Open [Camp forecast](research/operations.md#wind-at-the-current-camp) to see how many full daytime hours still score 80+, the longest stretch and the strongest overnight gust window. Tap either time to inspect the chart. [Python exercise](research/learning.md#98-are-there-two-whole-hours-left).
+
 **Stage 97 · Change the drive on Tuesday?** In a [five-week station replay](research/drive_update.md), Monday and Tuesday each suggested 14 moves. Only 13 overlapped. A new drive cost 21 equivalent hours of calmer wind. Results changed with a station-specific correction. [Figure](research/summary/drive_update.svg) · [Python exercise](research/learning.md#97-can-two-forecasts-suggest-the-same-number-of-moves-and-disagree).
 
 **Stage 96 · Starred picks on the map**. Tap [★ Starred](research/operations.md#birding-and-regional-guide-picks) beside **Pins** on a phone or **★ Starred only** on a wide screen. The map keeps its position. Open [private forecasts](research/operations.md#private-pins-and-verification-photos) now keep the selected hour across updates and local midnight. [Python exercise](research/learning.md#96-which-column-is-saturday).

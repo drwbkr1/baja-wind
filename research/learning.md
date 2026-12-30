@@ -2574,3 +2574,27 @@ print(row["change_low"], row["change_high"])
 Thirteen moves overlapped. The update canceled one, added one and left 38 choices unchanged. The second line gives the possible change in equivalent hours **per start**, allowing for missing readings. Both ends are negative.
 
 Now try `"local_offset"` and `"speed"` in place of `"raw"`. Compare `monday_brier` with `tuesday_brier` as numbers. Lower is better. Which model improved its hourly error but gave up a large advantage on a drive? Check the [two forecast dates](drive_update.md) after making your prediction.
+
+## 98. Are there two whole hours left?
+
+It’s 2:20 PM at camp. The 2 PM score is 91 and the 3 PM score is 80. The 4 PM score is 79.9. You want two full forecast hours for an outing before 5 PM. Does a pair of green cells mean you have time?
+
+```python
+scores = {14: 91, 15: 80, 16: 79.9}
+current_hour = 14
+
+def starts(scores, first):
+    choices = []
+    for h in range(first, 16):
+        if scores[h] >= 80 and scores[h + 1] >= 80:
+            choices.append(h)
+    return choices
+
+shown = starts(scores, current_hour)
+remaining = starts(scores, current_hour + 1)
+print(shown, remaining)
+```
+
+The grid contains a pair starting at 14, but that hour has already begun. The second list is empty. The 4 PM score stays below 80 even though rounding to a whole number would produce 80. Change 79.9 to 80 and try again. The 3 PM start should now work. Why does the loop stop before 16?
+
+The [current camp display](operations.md#wind-at-the-current-camp) keeps the hour underway visible and counts full hours separately. The overnight gust uses a different clock. A gust value for 2 AM covers the three hours ending then, which can start on the previous date.

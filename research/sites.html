@@ -486,6 +486,14 @@ button.access-alert{width:100%;border-color:#eed1a6}
 #trip{margin:10px 0 12px;padding:10px 13px}
 #trip small{margin:0}
 #trip small[hidden]{display:none}
+.camp-next{display:grid;gap:4px;margin:7px 0 10px}
+.camp-next button,#trip .camp-next button{display:flex;gap:4px 10px;align-items:center;flex-wrap:wrap;
+ justify-content:space-between;min-height:37px;font-size:13px;text-align:left;padding:7px 9px;font-weight:500;
+ border-color:#ccdbd3;background:#fffefa;color:#153f39}
+.camp-next b{color:#08665a;white-space:nowrap;margin-left:auto}
+.camp-next [data-camp-hour=gust] b{color:#964422}
+.camp-next button:hover,#trip .camp-next button:hover{border-color:#17675a}
+.camp-next small,#trip .camp-next small{font-size:12px;color:#42625c;line-height:1.4;padding:0}
 #campWind{width:100%;order:4;border-top:1px solid #265e502e;font-size:13px;color:#25534d}
 #campWind summary{cursor:pointer;font-weight:600;padding:8px 0 0;line-height:1.45}
 #campWind summary::marker{color:#19685d}
@@ -508,7 +516,10 @@ button.access-alert{width:100%;border-color:#eed1a6}
 .here-day:after{content:'›';font-size:18px;color:#17675a;line-height:1}
 .here-key{display:flex;align-items:center;gap:5px;font-size:12px;flex-wrap:wrap;margin-top:4px}
 .here-key i{display:inline-block;width:15px;height:10px}
-.here-key .dip{margin-left:6px}
+.here-key :is(.dip,.underway){margin-left:6px}
+.here-key .underway{background:#556c67}
+.here-day i.underway,.here-key i.underway{display:grid;place-items:center}
+.underway:after{content:"";height:6px;width:6px;border-radius:50%;background:white;box-shadow:0 0 0 1px #143d36}
 .here-key span{margin-left:auto}
 @media(max-width:740px){
  #campHours{grid-template-columns:1fr;gap:9px}
@@ -1784,9 +1795,9 @@ function showTab(which){
  for(const b of $('tabs').children)b.setAttribute('aria-pressed',String(b.dataset.tab===tab));
  $('wind').hidden=tab!=='wind';$('about').hidden=tab!=='about';
 }
-function inspectDate(chosen){
+function inspectDate(chosen,focusUtc){
  inspectDay=chosen;
- displayWind();
+ displayWind(focusUtc);
  $('wind').querySelector('[data-day="'+chosen+'"]')?.focus({preventScroll:true});
 }
 function showStay(p){
@@ -1816,6 +1827,7 @@ function showCampWind(){
  box.hidden=!forecastWindow;
  if(!forecastWindow){box.open=false;body.replaceChildren();$('campWhen').textContent='';return}
  const {rows,dip,calmer,isolated,current}=forecastWindow;
+ const rest=Wind.campRemainder(outlook,home);
  const days=outlook.bySite[home.id].days;
  const dayName=i=>i?days[i].weekday+' '+days[i].day:'Today';
  const clock=h=>(h%12||12)+(h<12?' AM':' PM');
@@ -1826,13 +1838,15 @@ function showCampWind(){
   return days[s.offset].weekday+(part?' '+part:' '+days[s.offset].day);
  };
  const lowNow=current&&current.score<Wind.comfortCutoff&&!(dip?.offset===0&&dip.start===current.hour);
- box.toggleAttribute('data-dip',!!(dip||lowNow));
- $('campWhen').textContent=' · '+(lowNow?'Below 80 this hour':dip?'Lower comfort '+when(dip):
+ const night=rest&&!current&&dip?.offset!==0;
+ box.toggleAttribute('data-dip',!night&&!!(dip||lowNow));
+ $('campWhen').textContent=' · '+(night?'Peak gust through 9 AM · '+Wind.num(rest.peak.gust)+' mph':lowNow?'Below 80 this hour':dip?'Lower comfort '+when(dip):
    isolated?'Only isolated dips below 80':'Daytime scores stay at 80+');
  const now=lowNow?'<p><b>This hour</b> · Wind '+Wind.num(current.speed)+' mph · gusts to '+Wind.num(current.gust)+' mph</p>':'';
  const detail=dip?'<p><b>First dip</b> · '+span(dip)+'<br>Wind '+Wind.num(dip.mean)+
    ' mph on average · gusts to '+Wind.num(dip.peak)+' mph</p>':'';
- const next=calmer?'<p><b>'+(dip?'Calmer again':'Next calm stretch')+'</b> · '+span(calmer)+'</p>':
+ const inProgress=current&&calmer?.offset===0&&calmer.start===current.hour;
+ const next=calmer?'<p><b>'+(dip?'Calmer again':inProgress?'Calm stretch underway':'Next calm stretch')+'</b> · '+span(calmer)+'</p>':
    '<p>No later stretch at 80+ in this outlook.</p>';
  const labels=Array.from({length:8},(_,i)=>9+i);
  function renderDay(row){
@@ -1841,21 +1855,25 @@ function showCampWind(){
   const start=row.dip?.start??low?.hour??row.hours[0].hour;
   const cells=labels.map(hour=>{
    const h=row.hours.find(sample=>sample.hour===hour);
-   const state=!h?'past':h.score<Wind.comfortCutoff?'dip':'good';
-   const tip=clock(hour)+(h?' · '+Wind.hourLabel(h.score):' · Passed');
+   const state=!h?'past':(h.score<Wind.comfortCutoff?'dip':'good')+(h===current?' underway':'');
+   const tip=clock(hour)+(h?' · '+Wind.hourLabel(h.score)+(h===current?' · Underway':''):' · Passed');
    return '<i class="'+state+'" title="'+tip+'"></i>';
   });
-  const alt=row.hours.map(h=>clock(h.hour)+' score '+Wind.hourLabel(h.score)).join(', ');
+  const alt=row.hours.map(h=>clock(h.hour)+(h===current?' underway':'')+' score '+Wind.hourLabel(h.score)).join(', ');
   return '<button class="here-day" data-offset="'+row.offset+'" data-start="'+start+'" aria-label="'+
    date+', open hourly forecast. '+alt+'"><b>'+date+'</b>'+cells.join('')+'</button>';
  }
- body.innerHTML='<div class="here-copy"><h3>'+esc(home.name)+'</h3>'+now+detail+next+
-  '<small>Through '+dayName(5)+' · 9 AM–5 PM local, including the hour in progress. '+
-  'Two hourly scores in a row below 80 mark a dip. Two at 80+ mark a calmer stretch. Timing can shift.</small></div>'+
+ body.innerHTML='<div class="here-copy"><h3>'+esc(home.name)+'</h3>'+Wind.campLinks(rest)+now+detail+next+
+  '<small>Daytime · 9 AM–5 PM local. Dips and calmer stretches need two consecutive scores. Timing can shift.</small></div>'+
   '<div class="here-week"><div class="here-hours" aria-hidden="true"><b>Start</b>'+
   labels.map(h=>'<span>'+(h%12||12)+'</span>').join('')+'</div>'+rows.map(renderDay).join('')+
-  '<div class="here-key"><i></i>80+<i class="dip"></i>Below 80<span>Select a day for hours</span></div></div>';
- for(const b of body.querySelectorAll('button'))b.onclick=()=>{
+  '<div class="here-key"><i></i>80+<i class="dip"></i>Below 80'+
+  (current?'<i class="underway"></i>Underway':'')+'<span>Select a day for hours</span></div></div>';
+ Wind.bindCampLinks(body,outlook,home,(offset,utc,button)=>{
+  checkClock();
+  if(button.isConnected)seeMore('wind',offset,home,utc);
+ });
+ for(const b of body.querySelectorAll('.here-day'))b.onclick=()=>{
   checkClock();
   const offset=Number(b.dataset.offset);
   if(b.isConnected)seeMore('wind',offset,home,days[offset].hours.find(h=>h.hour===Number(b.dataset.start)).utc);

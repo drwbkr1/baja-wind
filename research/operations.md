@@ -228,11 +228,22 @@ Only campgrounds and dispersed camps marked `check_local` qualify. Alternatives 
 
 Set a current camp to see **Camp forecast** below the comparison. This line uses the current forecast for that camp, even when a filter hides its pin or a saved move has another destination. The outlook covers the remaining 9 AM–5 PM hours today and the next five full local dates. It follows the current score settings. Browsing other dates or changing the planning window leaves this outlook unchanged.
 
-Expand the line to see when comfort may dip and recover. Solid teal means the hourly score reaches 80. Orange stripes mark lower scores. Dashes are hours that have already passed. A dip needs at least two adjacent scores below 80 on one date. The next calmer stretch needs at least two adjacent scores at 80 or above. A lone low reading in the current hour gets its own short note. The app includes the current hour in progress, so the time still available can be shorter than the span shown. Wind is the mean during the dip. Gusts show the highest forecast gust in that span.
+Expand **Camp forecast** for two shortcuts. You can also choose **Rest of today** in a listed camp’s forecast or at a [private pin](#private-pins-and-verification-photos) with saved wind.
+
+- **Today** counts full local daytime hours scoring 80 or higher. The hour underway stays visible in the grid with a white dot. The count starts at the next whole hour, or 9 AM before daytime begins. Tap the time to see the longest remaining stretch. Ties favor the earlier start. If none qualify, **See hours** opens the first full hour left. At 4 PM only the last hour is underway. At 5 PM this shortcut disappears until midnight.
+- **Tonight** shows the largest forecast gust value for windows ending after 5 PM through 9 AM the next day. At night the label changes to **Until 9 AM** and drops windows that have already ended. A new check for the coming night begins at 9 AM. Tap the interval to see the chart at its end, even across midnight. Ties open the earliest sample. Times follow the camp’s clock. The display includes UTC offsets if the clock changes within the interval or either time repeats.
+
+[Open-Meteo’s ECMWF gust value](https://open-meteo.com/en/docs/ecmwf-api) covers the preceding three hours. For example, a 6 PM value spans 3–6 PM and can reflect a gust before the night check started. An interval indicates when a gust could have occurred. The chart’s **Remaining hours** peak covers the rest of the local date, so it can differ from the overnight figure.
+
+The grid uses teal for scores of 80 or higher, orange stripes for lower scores and dashes for past hours. A dip needs at least two adjacent scores below 80 on one date. The next calmer stretch needs at least two adjacent scores at 80 or above. These intervals include the current hour. A lone low reading in the current hour gets its own short note. Wind is the mean during the dip. Gusts show the highest forecast gust in that span.
 
 Select a day to open the chart and hourly table at its first dip, otherwise its first isolated low score or the first available daytime hour. The chart follows that hour across a local midnight while it remains in the forecast. Closing it keeps your list, filters and saved decision. A stale, failed or incomplete outlook can hide this summary. It triggers no alerts, makes no new trip decisions and never checks a saved plan against new preference settings.
 
 Take exact timing as an estimate. The [station experiment](spells.md) tested sustained wind above 9 mph separately from the app's personal wind and gust scores.
+
+With the private build, run `node research/check_camp_hours.js --roster` to replay the time of receipt and every later whole hour before the 24-hour pause. It independently reads the speed and gust arrays and counts each location and each distinct model point. The two feature counts refer to receipt time only. The December 30, 2026 12 UTC run, received at 19:03:58 UTC, covered 62 locations on 51 points. Eight locations on six points had a two-hour stretch only by counting the current hour. Twenty locations on 17 points had a peak gust sample on the next date. These are overlapping forecasts, with no field verification. Counts will change with the issue. [Try the hours calculation in Python](learning.md#98-are-there-two-whole-hours-left).
+
+Run `node research/check_camp_hours.js` with Playwright Core and Chromium for an offline simulation across four screen widths, including the second 1 AM at the fall clock change. `node research/check_field_pins.js` checks the same shortcuts on a synthetic private camp.
 
 ### Daytime by hour
 

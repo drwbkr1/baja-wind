@@ -327,7 +327,7 @@ const Pins=typeof document==='undefined'?null:(()=>{
     let day=1,view='comfort',model,lastState,profile;
     const selected=()=>model?.bySite[p.id]?.days[day]?.hours[panel.querySelector('.scrub')?.valueAsNumber];
     function drawWind(utc){
-      Wind.show(panel,model,p,day,d=>{day=d;drawWind()},view,v=>{
+      Wind.show(panel,model,p,day,(d,hour)=>{day=d;drawWind(hour)},view,v=>{
         view=v;drawWind(selected()?.utc);
       },utc);
     }

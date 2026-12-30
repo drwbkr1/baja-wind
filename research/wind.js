@@ -96,6 +96,82 @@ const Wind = (() => {
     return {mean:speed.length ? speed.reduce((a,b)=>a+b)/speed.length : null,
       peak:gust.length ? Math.max(...gust) : null};
   }
+  // The hour underway is useful for wind, but it is no longer a whole hour outside.
+  // Take the rest of the night before 9 AM. From 9 AM onward use the coming night.
+  function campRemainder(model,site){
+    const days=model?.bySite?.[site?.id]?.days,first=days?.[0]?.hours?.[0];
+    if(!first||!Array.isArray(days)||!Object.hasOwn(zones,site.state)||model.warning||model.stale||
+       !['current','due'].includes(model.status)||first.utc!==model.hour*HOUR)return null;
+    const early=first.hour<9,daytime=[],night=[];
+    let expected=first.utc,done=false,peak;
+    // Check continuity in UTC, including both occurrences of a repeated local hour.
+    for(const [index,day] of days.slice(0,early?1:2).entries()){
+      if(!Array.isArray(day?.hours))return null;
+      for(const h of day.hours){
+        if(h?.utc!==expected)return null;
+        const clock=local(h.utc,site.state);
+        if(clock.hour!==h.hour||clock.date!==h.date||clock.date!==day.date||
+           clock.offset!==h.offset)return null;
+        if(!Number.isFinite(h.score)||h.score!==scoreHour(h,model.prefs))return null;
+        if(!index&&isDay(h)&&h.utc>first.utc)daytime.push(h);
+        // Gust timestamps END a three-hour window. Exclude windows ending at
+        // 5 PM or already over. The 9 AM value still contains overnight wind.
+        if(h.utc>first.utc&&((early||index===1)?h.hour<=9:h.hour>17)){
+          night.push(h);
+          if(!peak||h.gust>peak.gust)peak=h;
+        }
+        if(early?h.hour===16:index===1&&h.hour===9){
+          done=true;
+          break;
+        }
+        expected+=HOUR;
+      }
+    }
+    // A jump needs the destination chart, which requires scores for the entire displayed date.
+    if(!done||!peak||days.slice(0,peak.date===first.date?1:2).some(d=>
+      d.hours.some(h=>!Number.isFinite(h?.score))))return null;
+    const {comfortable,longest}=stretches(daytime);
+    const start=daytime.find(h=>h.hour===longest?.start)??daytime[0];
+    const from=local(peak.utc-3*HOUR,site.state);
+    const offsets=from.offset!==peak.offset||[peak.utc-3*HOUR,peak.utc].some(t=>
+      [-HOUR,HOUR].some(delta=>{
+        const other=local(t+delta,site.state),here=local(t,site.state);
+        return other.date===here.date&&other.hour===here.hour;
+      }));
+    const label=h=>time(h.hour)+(offsets?' '+h.offset:'');
+    return {first,daytime,comfortable,longest,start,night,peak,range:label(from)+'–'+label(peak)};
+  }
+
+  function campLinks(info){
+    if(!info)return '';
+    const {first,daytime,comfortable,longest,start,peak,range}=info;
+    const button=(kind,h,title,value)=>
+      '<button type="button" data-camp-hour="'+kind+'" data-utc="'+h.utc+'"><span>'+title+'</span>'+
+      '<b>'+value+' <span aria-hidden="true">›</span></b></button>';
+    const period=isDay(first)?'Tonight':'Until 9 AM';
+    const gust=button('gust',peak,period+' · Gusts to '+num(peak.gust)+' mph',range);
+    let day='';
+    if(start){
+      const n=daytime.length;
+      const label=n===1?'1 full hour left · '+(comfortable?'80+':'Below 80'):
+        comfortable+' of '+n+' full hours at 80+';
+      day=button('day',start,'Today · '+label,
+        longest?time(longest.start)+'–'+time(longest.end):'See hours');
+    }else if(first.hour===16){
+      day=button('day',first,'Today · Last hour underway','Score '+hourLabel(first.score));
+    }
+    const note=(start&&isDay(first)?'Full hours start next hour. ':'')+
+      (longest&&comfortable>longest.end-longest.start?'Longest stretch shown. ':'')+
+      (isDay(first)?'Night check · 5 PM–9 AM. ':'')+'The 3-hour gust window can include earlier wind.';
+    return '<div class="camp-next">'+(first.hour<9?gust+day:day+gust)+'<small>'+note+'</small></div>';
+  }
+  function bindCampLinks(panel,model,site,open){
+    for(const b of panel.querySelectorAll('[data-camp-hour]'))b.onclick=()=>{
+      const utc=Number(b.dataset.utc);
+      const offset=model.bySite[site.id].days.findIndex(d=>d.hours.some(h=>h.utc===utc));
+      if(offset>=0)open(offset,utc,b);
+    };
+  }
   // Current camp only. Keep the current forecast hour, then the next five full local
   // days, independent of the date selector and any saved decision's original settings.
   function campWindow(model,id) {
@@ -452,7 +528,7 @@ const Wind = (() => {
         '<div class="forecast-key"><span>Daytime mean</span><span>Peak gust</span><small>9 AM – 5 PM · mph</small></div>')+
       '<div class="week '+(scores?'scores':'')+'">'+cards+'</div>'+
       '<div class="day-label"><strong>'+day.weekday+', '+(model.stale?day.date:day.month+' '+day.day)+'</strong><small>'+(offset?'Full day':model.stale?'Saved hours':'Remaining hours')+' · peak gust '+num(peak)+' mph</small></div>'+
-      breakdown(day,offset===0)+
+      ((offset===0&&campLinks(campRemainder(model,site)))||breakdown(day,offset===0))+
       '<div class="forecast-key"><span>Wind</span><span>Gust</span><small>mph · '+offsets+' · '+hours.length+(hours.length===1?' hour':' hours')+'</small></div>'+
       (axes?chart(hours,axes)+'<div class="readout" aria-live="polite"></div>'+
       '<input class="scrub" type="range" min="0" max="'+(hours.length-1)+'" aria-label="Hourly wind time">':'<p>Incomplete hourly forecast. See available hours below.</p>')+
@@ -464,6 +540,11 @@ const Wind = (() => {
       '<p>Daytime uses eight hourly samples from 9 AM through 4 PM. General also includes the other hours of the same date. The first button starts at the '+(model.stale?'hour the forecast was saved':'current local hour')+'. Gust values cover the preceding three hours. Direction is where the wind comes from.</p>'+
       '<p>Times beyond model hour 90 include interpolation. The model uses 3-hour steps, then 6-hour steps beyond hour 144. Regional guidance may miss local shelter.</p>'+
       '<p>Modified ECMWF data · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></p></details>';
+    bindCampLinks(panel,model,site,(d,utc)=>{
+      onDay(d,utc);
+      panel.querySelector('.scrub')?.focus({preventScroll:true});
+      panel.querySelector('.readout')?.scrollIntoView({block:'nearest'});
+    });
     for(const b of panel.querySelectorAll('[data-day]'))b.onclick=()=>onDay(Number(b.dataset.day));
     for(const b of panel.querySelectorAll('[data-view]'))b.onclick=()=>onView(b.dataset.view);
     if(!axes){
@@ -505,6 +586,6 @@ const Wind = (() => {
     pick(target>=0?target:offset===0?0:Math.max(0,hours.findIndex(h=>h.hour===12)));
   }
   return {freshness,build,show,upwind,num,direction,local,localCutoff,defaults,settings,scoreHour,comfort,comfortCutoff,stretches,longestStretch,twoHourStarts,hourLabel,
-    heat,hourly,campWindow,camping,freeBeach,feeFilters,beachSummary,complete,period,scoredCamps,sharedCamps,shortlist};
+    heat,hourly,campWindow,campRemainder,campLinks,bindCampLinks,camping,freeBeach,feeFilters,beachSummary,complete,period,scoredCamps,sharedCamps,shortlist};
 })();
 if(typeof module!=='undefined')module.exports=Wind;

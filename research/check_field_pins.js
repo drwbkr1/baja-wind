@@ -19,7 +19,7 @@ const mockWeather=p=>p.evaluate(()=>{
     const cell={latitude:+params.get('latitude'),longitude:+params.get('longitude'),utc_offset_seconds:0,
       hourly_units:{wind_speed_10m:'km/h',wind_direction_10m:'°',wind_gusts_10m:'km/h'},
       hourly:{time:hours(i=>new Date(t+i*3600000).toISOString().slice(0,16)),wind_speed_10m:hours(()=>10),
-        wind_direction_10m:hours(()=>140),wind_gusts_10m:hours(()=>15)}};
+        wind_direction_10m:hours(()=>140),wind_gusts_10m:hours(i=>i===22?48:15)}};
     if(requests.length===1)throw Error('Offline');
     return new Response(JSON.stringify(cell));
   };
@@ -141,6 +141,14 @@ async function check(browser,width){
       u.hostname==='single-runs-api.open-meteo.com'&&q.get('forecast_hours')==='216'&&
       !/Example|Gated|camp-|26\.113|112\.259|photo/i.test(r.url)&&r.credentials==='omit'&&r.referrer==='no-referrer';
   })));
+  await tap('#pinWind [data-day="0"]');
+  assert.match(await p.innerText('#pinWind [data-camp-hour=gust]'),/Gusts to 30 mph/);
+  await tap('#pinWind [data-camp-hour=day]');
+  assert.equal(await p.inputValue('#pinWind .scrub'),'1');
+  await tap('#pinWind [data-camp-hour=gust]');
+  assert.equal(await p.getAttribute('#pinWind [data-day="1"]','aria-pressed'),'true');
+  assert.match(await p.innerText('#pinWind .readout'),/Gust 29\.8/);
+  assert.equal(await p.evaluate(()=>requests.length),2);
   await tap('#pinWind [data-view=wind]');await tap('#pinWind [data-day="3"]');
   assert.equal(await p.getAttribute('#pinWind [data-day="3"]','aria-pressed'),'true');
   assert.ok(await p.isVisible('#pinWind table'));
@@ -178,6 +186,8 @@ async function check(browser,width){
   await tick('2027-01-01T00:01Z');
   assert.match(await p.innerText('#pinRun'),/Old forecast.*Reference only/);
   assert.match(await p.innerText('#pinWind .today'),/Saved hours/);
+  await tap('#pinWind [data-day="0"]');
+  assert.equal(await p.locator('#pinWind [data-camp-hour]').count(),0);
   assert.equal(await p.evaluate(()=>requests.length),3);
   await p.evaluate(()=>{Date.now=window.realNow;checkClock()});
   assert.ok(await p.evaluate(()=>$('pinDialog').scrollWidth<=$('pinDialog').clientWidth+1));

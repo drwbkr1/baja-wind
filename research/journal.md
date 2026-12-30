@@ -102,6 +102,14 @@
 
 54. Test [departure-day changes](drive_update.md) on new weather with forecasts received before both decisions and simultaneous readings away from Cabo Pulmo. Record issues that missed the deadline. Compare a station correction with a transfer model at a place without fitting history. Preserve the winter study’s fixed windows and methods.
 
+55. Compare the [full hours left](operations.md#wind-at-the-current-camp) with the times someone actually starts and ends an outing. Keep wind check-ins separate from measurements of duration. Check the overnight gust window against instrument reports only after verifying the gust sampling period and clock.
+
+## 2026-12-30 UTC · Stage 98 · Today and tonight at camp
+
+At the December 30 forecast receipt, eight of 62 camps showed two consecutive comfortable daytime scores only if we counted the hour already underway. Those eight used six model points. At 20 camps the strongest overnight gust value had a timestamp on the following date. The atlas now marks the current hour, counts the full hours still available and opens the chart at the end of the peak gust window.
+
+The [roster check](check_camp_hours.js) compared 1,054 camp and time combinations with the source series. A separate Python count confirmed the two results at receipt. The figures describe a single forecast. They cannot establish wind at a campsite or how long an outing would have lasted. [Python exercise](learning.md#98-are-there-two-whole-hours-left).
+
 ## 2026-12-30 UTC · Stage 97 · What changed on departure day?
 
 The [two-date replay](drive_update.md) checked five-day choices at four station pairs. In 40 historical starts the raw update added one drive and canceled one. Both changes involved Cabo Pulmo and cost time in calmer wind. A station-specific correction gave an overall gain from updating. The terrain model reduced hourly error with the new forecast, yet the two extra moves together lost five passing readings.
