@@ -107,6 +107,8 @@ The 139 proposals that fit all four map tests on the original forecast represent
 
 [Later downloads](station_delay.md) did not restore any of the 24 missing daytime hours at the destination station shared by three routes. The collector logged a successful station download on each day from December 17 through 21. Assess completeness from report times and receipt times together. No conclusion about sensor failure or the skill of local wind predictions follows from this gap.
 
+In the [receipt timing replay](report_lag.md) a six-hour delay advisory preceded the first existing speed flag by 20 hours and 19 minutes. All four delayed files belonged to that same episode. Two partial gaps followed files with timely report clocks. Keep the advisory separate from station selection and evaluate its usefulness on [fresh dates](report_lag.md#next-check-on-fresh-data) after the winter lock lifts.
+
 For the [15 expired comparisons](reconnect.md) within 100 km, nine had an original forecast that arrived later the same day. Six depended on a run recovered a week later. Only two covered both camps by 9 AM and both used the same forecast points and run. The wider search included a late update with a major wind warning for the last date. The arrival time of an update and the time left to act on a warning are separate research questions.
 
 ## The next experiment

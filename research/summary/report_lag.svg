@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 416" role="img" aria-labelledby="t d">
+<title id="t">What happened in the next six hours?</title>
+<desc id="d">Three delayed downloads preceded empty windows. One had no follow-up. The other files preceded 31 full and two partial windows, with five unresolved.</desc>
+<rect width="900" height="416" rx="12" fill="#f4f8f6"/><g font-family="Arial, sans-serif">
+<text x="28" y="43" font-size="30" fill="#143d42" font-weight="700">What happened in the next six hours?</text>
+<text x="28" y="76" font-size="18" fill="#405f63" font-weight="400">Each mark is one station download. A later file lets us check whether wind reports arrived.</text>
+<text x="28" y="123" font-size="17" fill="#143d42" font-weight="700">Report age at download</text>
+<text x="296" y="123" font-size="17" fill="#143d42" font-weight="700">No hours</text>
+<text x="433" y="123" font-size="17" fill="#143d42" font-weight="700">1–5 hours</text>
+<text x="586" y="123" font-size="17" fill="#143d42" font-weight="700">All six</text>
+<text x="747" y="123" font-size="17" fill="#143d42" font-weight="700">Unresolved</text>
+<text x="28" y="161" font-size="19" fill="#143d42" font-weight="700">Over 6 hours</text>
+<text x="28" y="184" font-size="16" fill="#405f63" font-weight="400">4 downloads</text>
+<text x="296" y="161" font-size="20" fill="#a54324" font-weight="700">3</text>
+<circle cx="302" cy="181" r="6" fill="#a54324"/>
+<circle cx="319" cy="181" r="6" fill="#a54324"/>
+<circle cx="336" cy="181" r="6" fill="#a54324"/>
+<text x="433" y="161" font-size="20" fill="#945b05" font-weight="700">0</text>
+<text x="586" y="161" font-size="20" fill="#006b60" font-weight="700">0</text>
+<text x="747" y="161" font-size="20" fill="#405f63" font-weight="700">1</text>
+<circle cx="753" cy="181" r="5" stroke="#405f63" stroke-width="2" fill="none"/>
+<text x="28" y="231" font-size="19" fill="#143d42" font-weight="700">6 hours or less</text>
+<text x="28" y="254" font-size="16" fill="#405f63" font-weight="400">38 downloads</text>
+<text x="296" y="231" font-size="20" fill="#a54324" font-weight="700">0</text>
+<text x="433" y="231" font-size="20" fill="#945b05" font-weight="700">2</text>
+<circle cx="439" cy="251" r="6" fill="#945b05"/>
+<circle cx="456" cy="251" r="6" fill="#945b05"/>
+<text x="586" y="231" font-size="20" fill="#006b60" font-weight="700">31</text>
+<circle cx="592" cy="251" r="6" fill="#006b60"/>
+<circle cx="609" cy="251" r="6" fill="#006b60"/>
+<circle cx="626" cy="251" r="6" fill="#006b60"/>
+<circle cx="643" cy="251" r="6" fill="#006b60"/>
+<circle cx="660" cy="251" r="6" fill="#006b60"/>
+<circle cx="677" cy="251" r="6" fill="#006b60"/>
+<circle cx="694" cy="251" r="6" fill="#006b60"/>
+<circle cx="711" cy="251" r="6" fill="#006b60"/>
+<circle cx="592" cy="268" r="6" fill="#006b60"/>
+<circle cx="609" cy="268" r="6" fill="#006b60"/>
+<circle cx="626" cy="268" r="6" fill="#006b60"/>
+<circle cx="643" cy="268" r="6" fill="#006b60"/>
+<circle cx="660" cy="268" r="6" fill="#006b60"/>
+<circle cx="677" cy="268" r="6" fill="#006b60"/>
+<circle cx="694" cy="268" r="6" fill="#006b60"/>
+<circle cx="711" cy="268" r="6" fill="#006b60"/>
+<circle cx="592" cy="285" r="6" fill="#006b60"/>
+<circle cx="609" cy="285" r="6" fill="#006b60"/>
+<circle cx="626" cy="285" r="6" fill="#006b60"/>
+<circle cx="643" cy="285" r="6" fill="#006b60"/>
+<circle cx="660" cy="285" r="6" fill="#006b60"/>
+<circle cx="677" cy="285" r="6" fill="#006b60"/>
+<circle cx="694" cy="285" r="6" fill="#006b60"/>
+<circle cx="711" cy="285" r="6" fill="#006b60"/>
+<circle cx="592" cy="302" r="6" fill="#006b60"/>
+<circle cx="609" cy="302" r="6" fill="#006b60"/>
+<circle cx="626" cy="302" r="6" fill="#006b60"/>
+<circle cx="643" cy="302" r="6" fill="#006b60"/>
+<circle cx="660" cy="302" r="6" fill="#006b60"/>
+<circle cx="677" cy="302" r="6" fill="#006b60"/>
+<circle cx="694" cy="302" r="6" fill="#006b60"/>
+<text x="747" y="231" font-size="20" fill="#405f63" font-weight="700">5</text>
+<circle cx="753" cy="251" r="5" stroke="#405f63" stroke-width="2" fill="none"/>
+<circle cx="770" cy="251" r="5" stroke="#405f63" stroke-width="2" fill="none"/>
+<circle cx="787" cy="251" r="5" stroke="#405f63" stroke-width="2" fill="none"/>
+<circle cx="804" cy="251" r="5" stroke="#405f63" stroke-width="2" fill="none"/>
+<circle cx="821" cy="251" r="5" stroke="#405f63" stroke-width="2" fill="none"/>
+<path d="M28 325H872" stroke="#bbcfc9"/>
+<text x="28" y="354" font-size="19" fill="#143d42" font-weight="700">All four delayed files came from one station during the same gap.</text>
+<text x="28" y="380" font-size="16" fill="#405f63" font-weight="400">An hour counts if it contains a usable speed. A report can arrive days after the weather occurred.</text>
+<text x="28" y="402" font-size="16" fill="#405f63" font-weight="400">Six core stations, December 14–20, 2026. Follow-up closes December 21 at 00 UTC.</text>
+</g></svg>

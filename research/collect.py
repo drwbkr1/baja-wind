@@ -17,6 +17,7 @@ from urllib.request import urlopen
 
 from acquire import AIRPORTS, IEM, RUNS, SIVEA
 from evaluate import CORE, distance, number
+import report_clock
 from quality import (AUDIT_SCHEMA, IdentityConflict, IncompleteForecast, describe, holds, log_rejection,
                      record_hold, start_run, finish_run, verify_audit)
 
@@ -537,11 +538,13 @@ def collect_due(db, folder, t, run_id):
     for k in blocked.keys() & health.keys():
         health[k]["status"] = "identity_hold"
     flags = {k:s["status"] for k,s in health.items() if s["status"] != "recent"}
+    clocks = report_clock.snapshot(db, CORE, panel, blocked, now())
     runs = db.execute("SELECT count(*),max(key) FROM raw WHERE key LIKE 'ifs/%'").fetchone()
     latest = runs[1][4:] if runs[1] else None
     report = dict(run_id=run_id, started_utc=stamp(t), finished_utc=stamp(now()), cycles=runs[0], latest=latest,
                   panel_size=len(panel), recent=len(health)-len(flags),
                   core_flags=sorted(set(flags).intersection(CORE)),
+                  core_report_advisories=report_clock.advisories(clocks),
                   identity_holds=blocked, held_sources=held_sources,
                   added=len(todo)-sum(k.startswith("ifs/") for k in errors),
                   forecast_backlog=remaining+sum(k.startswith("ifs/") for k in errors),

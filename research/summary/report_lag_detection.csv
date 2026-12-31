@@ -1,0 +1,7 @@
+rule,downloads,checks,lag_seconds,before,at_or_after,lead_seconds
+over_6h,7,30,24913,1,3,73126
+no_advance,7,30,98040,0,3,0
+existing,7,30,98040,0,3,0
+over_3h,7,30,24913,1,3,73126
+over_12h,7,30,98040,0,3,0
+over_24h,7,30,98040,0,3,0

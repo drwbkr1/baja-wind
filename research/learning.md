@@ -3571,3 +3571,31 @@ for reference in ("same", "different"):
 Each tuple gives successful downloads on December 17–21, then matched hours across the 15 study days at the first and last cutoffs. The two stations had five successful downloads apiece in that interval. One stayed at 96 of 120 matches, the other at 120. The labels refer to whether the station shares the camp's forecast point.
 
 Try printing the rows labeled `"gap"`. Why does `minutes` matter? If there were records near the target hour but outside the five-minute allowance, changing the sampling time might help. Here there were no reported minutes in those hours. [Read the limits of that conclusion](station_delay.md#what-the-receipts-establish).
+
+## 135. How early was the warning?
+
+The latest report advanced, but it was already several hours old. How much sooner would we have noticed by checking its age? Use the [detection times](summary/report_lag_detection.csv) and [follow-up counts](summary/report_lag_windows.csv) from the project root.
+
+```python
+import csv
+from datetime import timedelta
+from pathlib import Path
+
+def read(name):
+    with Path(f"research/summary/report_lag_{name}.csv").open(encoding="utf8") as f:
+        return list(csv.DictReader(f))
+
+def compare(rule):
+    first, = [r for r in read("detection") if r["rule"] == rule]
+    flagged, = [r for r in read("windows") if r["sample"] == "all"
+                and r["rule"] == rule and r["result"] == "signal"]
+    lead = timedelta(seconds=int(first["lead_seconds"]))
+    resolved = int(flagged["downloads"]) - int(flagged["unresolved"])
+    return lead, resolved, int(flagged["stations"])
+
+for rule in ("over_6h", "no_advance", "existing"):
+    lead, files, stations = compare(rule)
+    print(rule, "earlier by", lead, "| files with follow-up", files, "| stations", stations)
+```
+
+For the six-hour rule, the lead is 20 hours, 18 minutes and 46 seconds. Why subtract unresolved files? We cannot tell what the next six hours contained without a later receipt. Even the three delayed files with follow-up came from just one station during the same episode. Try `"over_3h"` and `"over_12h"`. How much evidence is there for choosing a precise threshold? [See the study](report_lag.md#how-often-did-the-check-help).

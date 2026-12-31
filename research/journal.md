@@ -176,6 +176,14 @@
 
 91. Check how quickly routine monitoring identifies a successful station download that repeats old reports. Replay the known December gap alongside the second reference and normal reporting delays. Preserve the collection schedule and the winter evaluation. Prioritize a clear operating signal without adding notices to routine camp decisions.
 
+92. Recheck the [report delay advisory](report_lag.md#next-check-on-fresh-data) on January receipts after the March 1 outcome lock lifts. In the atlas, review what a camper sees at the point of saving a move when all four road tests exceed its wind limit. A December 31 preview showed the wind pick at the save button without the map caution shown earlier. Keep a verified user distance authoritative and preserve saved decisions.
+
+## 2026-12-31 UTC · Stage 135 · The report inside the download
+
+An offline rehearsal on a copy of the archive found three of six core stations outside the 24-hour speed window just before the next daily request. All six report timestamps had been within six hours when downloaded. Added the current speed count to the inspector to keep these situations distinct. The rehearsal left the operational run history untouched.
+
+The [archive check](operations.md#report-age-at-download) and collector now identify delayed core reports separately from the existing speed flags. The six-hour advisory would have surfaced the known gap 20 hours and 19 minutes earlier. Checked 42 files at six stations and reconstructed the recorded health states at 30 collector checks. Three empty windows belonged to one episode. Six windows lacked follow-up. Collection frequency, exit codes, forecast scoring and winter enrollment remain unchanged. [Study and figure](report_lag.md) · [Python lesson](learning.md#135-how-early-was-the-warning).
+
 ## 2026-12-31 UTC · Stage 134 · A station at both ends
 
 The [expanded wind comparison](operations.md#station-distances-for-a-move) distinguishes a shared station, two stations on one forecast point and station points that differ from the camps. The dated station layer stays separate from saved plans and automatic reviews. Checked changed pins, stale point comparisons, absent and conflicting references, offline reload and drive trials.

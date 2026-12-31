@@ -9,6 +9,7 @@ import sqlite3
 import sys
 
 import collect
+import report_clock
 from quality import IncompleteForecast, describe
 
 HOME = Path(__file__).resolve().parents[1] / "data" / "archive"
@@ -168,6 +169,14 @@ def partial_issues(db, checked, panel):
     return result
 
 
+def current_speed_times(db, core, panel, held, checked):
+    """Return timestamps only. Do not confuse age now with delay when downloaded."""
+    start = collect.stamp(checked-timedelta(hours=24))
+    return {key:db.execute("""SELECT max(valid_utc) FROM latest_observation
+            WHERE station=? AND valid_utc BETWEEN ? AND ? AND speed_kmh IS NOT NULL""",
+            (key,start,collect.stamp(checked))).fetchone()[0] for key in sorted(set(core)&set(panel)-set(held))}
+
+
 def inspect(folder=HOME, *, check_only=False):
     path = (Path(folder) / "wind.sqlite3").resolve()
     if not path.is_file():
@@ -192,6 +201,12 @@ def inspect(folder=HOME, *, check_only=False):
         status = collection_status(db, panel, as_of, run, checked)
         summary = dict(as_of=as_of, last_obs=last_obs, run=run, collection=status,
                        partial=partial_issues(db,checked,panel))
+        if db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='station_holds'").fetchone():
+            held = collect.holds(db)
+            summary["clocks"] = report_clock.snapshot(db,collect.CORE,panel,held,checked)
+            if status["state"]!="unknown" and db.execute(
+                    "SELECT 1 FROM sqlite_master WHERE name='latest_observation'").fetchone():
+                summary["current_speeds"] = current_speed_times(db,collect.CORE,panel,held,checked)
         if check_only:
             return summary
         cycles = [dict(row) for row in db.execute(CYCLES)]
@@ -228,6 +243,14 @@ def show_collection(data, *, full=False):
             print("Held today and excluded from daily requests", ", ".join(current["held"]))
     print("Latest accepted receipt", data["as_of"] or "none")
     print("Latest accepted observation download", data["last_obs"] or "unknown")
+    for line in report_clock.lines(data.get("clocks")):
+        print(line)
+    speeds = data.get("current_speeds")
+    if speeds:
+        missing = [key for key,t in speeds.items() if t is None]
+        print(f"Core speed timestamps now | {len(speeds)-len(missing)} of {len(speeds)} within 24 h")
+        if missing:
+            print("  No speed in the last 24 h in this archive |",", ".join(missing))
     summarized = set()
     for issue in data.get("partial", []):
         print("IFS",issue["key"][4:],"incomplete responses",issue["attempts"],
@@ -247,7 +270,7 @@ def show_collection(data, *, full=False):
         report = run["report"]
         print("Forecast backlog at that attempt", report.get("forecast_backlog","unknown"))
         if report.get("core_flags"):
-            print("Core station flags", ", ".join(report["core_flags"]))
+            print("Core station flags", ", ".join(report["core_flags"]), "(at that attempt)")
         for source, reason in report.get("errors", {}).items():
             if (source,reason) not in summarized:
                 print(source, reason)

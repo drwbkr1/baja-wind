@@ -32,6 +32,18 @@ Run `python research/inspect_archive.py --check` from the project root. The chec
 
 The full inspector preserves its usual exit behavior. It can display an incomplete run successfully. A zero queue cannot establish that the schedule launched a task, that all forecast rows are intact or that the next provider request will succeed. Check the scheduler’s run history alongside the actual receipts to establish unattended operation.
 
+### Report age at download
+
+Run `python research/inspect_archive.py --check` to see **Core report times at download**. The inspector uses receipt metadata for the six core stations. Each time is UTC. A station can send an old report in a newly downloaded file. A file already on disk can also be many hours old because station downloads run once per UTC date.
+
+**Core speed timestamps now** separately counts stations with a nonmissing speed in the last 24 hours at the time you check. It uses the latest revision, includes zero, excludes future timestamps and omits held stations. This count can fall between daily requests even when the last collector attempt was clear. If the queue is empty, check again after the next daily download. Only the latest collector attempt determines the recorded core flags.
+
+The advisory subtracts the latest unconflicted report time **in the file** from the file's actual receipt time. A delay over six hours prints both timestamps and the lag. **Advanced** means this file includes a later timestamp than the previous accepted file, even if it still lags. **Same time as before** and **earlier than before** refer only to the newest timestamp. Individual observations may have changed. Missing, empty, malformed or future-dated records are reported as unavailable. A location hold takes priority.
+
+The next collection also records `core_report_advisories` in the completed run, console summary and private `status.json`. The field can be absent in older runs. It describes the latest accepted file per station. A failed new request still appears in `errors`. Check whether the latest report advances on the next scheduled download. Preserve the original file and record any missing hours. A retry skips accepted daily keys.
+
+This clock can advance even if the latest row has no speed. Continue checking `core_flags` for missing or all-zero speeds. The advisory leaves exit codes, recovery, station eligibility, scoring and forecast requests unchanged. See the [December replay](report_lag.md).
+
 ### Incomplete forecast history
 
 The offline check includes the three most recently recorded IFS issues with missing required values. Repeated rejections of one initialization occupy one entry. Each entry gives the first and last incomplete receipt times, the latest gap and any accepted receipt for that exact initialization. A later issue can arrive while an earlier one is still missing. Use the queue above for all outstanding work.
