@@ -136,6 +136,16 @@
 
 71. If a wind meter is available, test the [manual entry](operations.md#recording-a-meter-reading) against a dated device export. Check the device clock, units, interval, peak definition, instrument height and nearby shelter. Retain complete device files separately from occasional check-ins.
 
+72. On a trip starting at a private pin, compare the estimated setup hour with the first full hour actually available. Keep actual timing private. Check how often crossing an hourly boundary changes the number of days with a two-hour outing.
+
+## 2026-12-31 UTC · Stage 115 · Five days from a private pin
+
+A private camp had a forecast but no way to compare an alternative without switching screens. The [new panel](operations.md#comparing-five-days-from-a-private-pin) uses the listed camps’ outing calculation. It lets the camper compare staying at the pin with setting up elsewhere tomorrow, including when the arrival time is uncertain. The pin stays outside the planner, recommendations and study.
+
+At receipt of the December 31 00 UTC run, the [offline check](check_pin_compare.js) used each of 62 forecasts as a simulated pin against 32 eligible camps. Of 1,984 ordered pairs, 45 shared a forecast point and received no comparison. The remaining 1,939 matched an independent count from hourly wind and gust inputs at nine setup hours and one unspecified time. The 19,840 checks include the withheld cases. They test implementation, not the benefit of a move.
+
+Phone and desktop checks covered a saved decision, map filters, missing wind, different runs, shared points, stale data and the cost of a later arrival. The [exercise](learning.md#115-does-a-later-arrival-cost-a-whole-outing) shows how a drive can gain an hour while losing a day with a two-hour outing.
+
 ## 2026-12-31 UTC · Stage 114 · Optional wind meter readings
 
 A check-in could capture a camper's impression and earlier forecast but had no place for measured wind. The [log](operations.md#recording-a-meter-reading) now saves a manual measurement at a listed camp or private pin. Python counts meter readings by observation hour and impressions by save hour. The meter never changes scores or travel recommendations.

@@ -1272,3 +1272,75 @@ test('a saved chart never borrows scores or locations from a newer forecast',()=
   assert.equal(P.daylight(preview,m),null);
   assert.equal(P.daylight(P.evaluate(s,m,o),m),null);
 });
+
+function pinPair(opts={}){
+  const [[a,b],model]=scenario(opts);
+  const pin={id:'camp-'+'a'.repeat(32),lat:a.lat,lon:a.lon,state:a.state};
+  const local={...model,bySite:{[pin.id]:model.bySite.a}};
+  const catalog={...model,bySite:{b:model.bySite.b}};
+  const check=(setup,now=model.fetched)=>P.fromPin(pin,b,local,catalog,setup,now);
+  return {pin,b,local,catalog,check};
+}
+
+test('a pin can compare five dates without qualifying as a destination or planner origin',()=>{
+  const {pin,b,local,catalog,check}=pinPair({a:(d,h)=>h===9||h===11?9:10,b:(d,h)=>d>5||h>11?10:9});
+  assert.equal(P.eligible(pin),false);
+  assert.equal(P.outing(pin,b,catalog,['Jan 1, 2027']),null);
+  const before=JSON.stringify([pin,b,local,catalog]);
+  const r=check();
+  assert.deepEqual(r.days.map(d=>d.day),['1','2','3','4','5']);
+  assert.deepEqual(r.stay,{hours:10,opportunities:0});
+  assert.deepEqual(r.early,{hours:15,opportunities:5});
+  assert.deepEqual(r.late,{hours:12,opportunities:4});
+  assert.deepEqual(check(10).early,{hours:14,opportunities:5});
+  assert.deepEqual(check(11).early,{hours:13,opportunities:4});
+  assert.deepEqual(check(12).late,r.late);
+  assert.equal(before,JSON.stringify([pin,b,local,catalog]));
+  for(const h of [null,8,18,9.5,'10'])assert.ok(check(h).reason);
+  b.review='hold';
+  assert.ok(check().reason);
+});
+
+test('pin comparison never mixes runs, clocks, preferences, missing hours or shared points',()=>{
+  assert.match(pinPair({sameCell:true}).check().reason,/Same forecast point/);
+  for(const side of ['local','catalog']){
+    for(const status of ['missing','clock','invalid','failed','old','conflict','superseded','expired']){
+      const pair=pinPair();
+      pair[side].status=status;
+      assert.ok(pair.check().reason);
+    }
+    for(const flag of [{warning:true},{stale:true},{prefs:{...W.defaults,gust:10}},{bySite:{}}]){
+      const pair=pinPair();
+      Object.assign(pair[side],flag);
+      assert.ok(pair.check().reason);
+    }
+    const pair=pinPair();
+    pair[side].init-=12*3600000;
+    assert.match(pair.check().reason,side==='local'?/Update this pin/:/Update the atlas/);
+    pair[side].init+=12*3600000;
+    pair[side].status='due';
+    assert.equal(pair.check().stay.hours,0);
+    assert.ok(pair.check(12,pair.local.pause).reason);
+    assert.ok(pair.check(12,pair.local.fetched-300001).reason);
+    const d=Object.values(pair[side].bySite)[0].days[5];
+    d.hours[12].score=null;
+    assert.ok(pair.check().reason);
+  }
+});
+
+test('pin tomorrow is matched by local calendar date including at separate midnights and clock changes',()=>{
+  const pair=pinPair({a:7,b:7,dest:{state:'BCS'},run:{fetched:'2027-01-01T07:30:00Z'}});
+  // BC is still on Dec 31. Jan 1 is already in progress at the destination.
+  assert.match(pair.check().reason,/five complete/);
+  const {pin,b,local,catalog}=pair;
+  const reverse=P.fromPin(pin,b,{...local,bySite:{[pin.id]:catalog.bySite.b}},
+    {...catalog,bySite:{b:local.bySite[pin.id]}},17,local.fetched);
+  assert.equal(reverse.days[0].date,'Jan 2, 2027');
+  assert.equal(reverse.early.hours,32);
+  for(const [date,n] of [['2026-03-07',23],['2026-10-31',25]]){
+    const r=pinPair({a:7,b:7,run:{init:date+'T12:00:00Z',fetched:date+'T21:30:00Z'}}).check(13);
+    assert.equal(r.days[0].hours.length,n);
+    assert.equal(r.stay.hours,40);
+    assert.equal(r.late.hours,36);
+  }
+});

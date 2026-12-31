@@ -6,6 +6,8 @@ The offline atlas compares Daytime and General comfort, accounts for driving and
 
 [Plan a stay](research/operations.md#stable-relocation-plans) · [Check a forecast](research/operations.md#checking-a-saved-forecast) · [Explore the evidence](research/feasibility.md) · [Learn with Python](research/learning.md)
 
+**Stage 115 · [Compare five days from a private pin](research/operations.md#comparing-five-days-from-a-private-pin)**. Choose a listed camp to see how many comfortable hours and two-hour outings you could get after the drive. Try an arrival time or leave it open. Your current camp and saved decision stay in place. [Python exercise](research/learning.md#115-does-a-later-arrival-cost-a-whole-outing).
+
 **Stage 114 · [Record a wind meter reading](research/operations.md#recording-a-meter-reading)**. Optionally add a reading to a wind check-in at a listed camp or private pin. The offline log keeps the original units and tells you whether the average fits inside the forecast hour. [Python exercise](research/learning.md#114-does-the-whole-meter-reading-fit-in-the-hour).
 
 **Stage 113 · [Check in at your own camp](research/operations.md#checking-in-at-a-private-pin)**. Save how the wind feels directly from a private camp pin, even offline. The log uses only that pin’s earlier forecast and keeps different spots separate after a move. [Python exercise](research/learning.md#113-which-check-ins-count-after-a-pin-moves).

@@ -3030,3 +3030,32 @@ for minute in (8, 10):
 Both readings convert to 9.2 mph. At minute 8 the interval started two minutes before 11, so you get `cross_hour`. At minute 10 it began exactly at 11 and you get `within_hour`. Try `seconds=300` to see what changes.
 
 Clock alignment tells us which readings fit. It cannot resolve different heights, shelter, instrument response or sampling periods. Keep the original units and the meter's own time interval with each reading.
+
+## 115. Does a later arrival cost a whole outing?
+
+Suppose the next five days each have four comfortable hours at your pin and five at a listed camp. A camper wants two consecutive hours outside. If the van is set up at 2 PM tomorrow, will the drive leave more time for that outing?
+
+Run this invented example with Python 3. The input sets contain the local start hours of daytime forecasts scoring at least 80.
+
+```python
+def available(days, setup):
+    hours = 0
+    outings = 0
+    for i, slots in enumerate(days):
+        start = setup if i == 0 else 9
+        usable = {h for h in slots if h >= start}
+        hours += len(usable)
+        if any(h + 1 in usable for h in usable):
+            outings += 1
+    return hours, outings
+
+here = [{9, 10, 11, 12} for _ in range(5)]
+there = [{10, 11, 12, 13, 14} for _ in range(5)]
+print("Stay", available(here, 9))
+for setup in (9, 12, 14, 17):
+    print("Ready by", setup, available(there, setup))
+```
+
+Staying gives **20 hours across five days with an outing**. At 2 PM the other camp has only one comfortable hour left on day one. You get **21 hours but only four days with an outing**. Try 1 PM. The 1 PM and 2 PM slots now touch, restoring that first outing.
+
+The [pin comparison](operations.md#comparing-five-days-from-a-private-pin) uses the same rule. A range of arrival times describes the cost of setup. It tells you nothing about the size of the forecast error.

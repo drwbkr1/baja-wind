@@ -108,6 +108,34 @@ const Planner = (W => {
        (start!==undefined&&(!validHour(start)||start>15)))return null;
     const a=model.bySite?.[home.id],b=model.bySite?.[site.id];
     if(!a?.cell||!b?.cell||a.cell===b.cell)return null;
+    return outingHours(home,site,a,b,dates,setup,start);
+  }
+  // A private camp is a hypothetical starting point only. Its separate
+  // weather cache may be ahead of or behind the catalog, even when both work.
+  function fromPin(pin,site,local,catalog,setup,now=Date.now()){
+    const hold=reason=>({reason});
+    if(!point(pin)||!/^camp-[a-f0-9]{32}$/.test(pin.id)||!eligible(site)||!point(site)||
+       site.id===pin.id||(setup!==undefined&&!validHour(setup)))
+      return hold('Choose a listed camp and a setup time.');
+    const usable=m=>m&&!m.warning&&!m.stale&&['current','due'].includes(m.status)&&
+      Number.isFinite(m.init)&&m.hour===Math.floor(now/HOUR)&&now<m.pause&&now>=m.fetched-300000;
+    if(!usable(local))return hold('Check this pin’s wind before comparing.');
+    if(!usable(catalog))return hold('Check the atlas wind in Menu → Forecast & updates.');
+    if(local.init!==catalog.init)return hold(local.init<catalog.init?
+      'Different runs. Update this pin’s wind to match the atlas.':
+      'Different runs. Update the atlas in Menu → Forecast & updates.');
+    if(!Object.keys(W.defaults).every(k=>Number.isFinite(local.prefs?.[k])&&local.prefs[k]===catalog.prefs?.[k]))
+      return hold('Reopen the pin to match your comfort settings.');
+    const a=local.bySite?.[pin.id],b=catalog.bySite?.[site.id];
+    if(!a?.cell||!b?.cell)return hold('Missing wind for one of these camps.');
+    if(a.cell===b.cell)return hold('Same forecast point. This run cannot distinguish the two camps.');
+    const dates=a.days?.slice(1,6).map(d=>d?.date);
+    const result=dates?.length===5&&dates.every(Boolean)&&new Set(dates).size===5&&
+      outingHours(pin,site,a,b,dates,setup);
+    if(!result)return hold('Need five complete dates at both camps starting tomorrow at this pin.');
+    return {...result,days:a.days.slice(1,6)};
+  }
+  function outingHours(home,site,a,b,dates,setup,start){
     function slots(grid){
       if(!Array.isArray(grid.days))return null;
       const first=grid.days.findIndex(d=>d?.date===dates[0]);
@@ -1245,7 +1273,7 @@ const Planner = (W => {
       result.windTest=windTest(periods,grids,p.prefs,cost,by);
     return result;
   }
-  return {defaults,radii,eligible,evaluate,widen,paidBackup,issue,assess,checkGap,checkMove,destination,valid,validEntry,pin,distance,nearby,searchPoints,boundary,travel,timing,repeatDrive,outing,
+  return {defaults,radii,eligible,evaluate,widen,paidBackup,issue,assess,checkGap,checkMove,destination,valid,validEntry,pin,distance,nearby,searchPoints,boundary,travel,timing,repeatDrive,outing,fromPin,
     departure,remaining,stayFacts,hourBalance,departureChange,outdoorTime,setupCutoff,readableTest,driveAgreement,roadLimit,minimumRoad,detourRisk,crossingTest,roadTest,surfaceChoices,roadComparison,roadReversal,driveEstimate,daylight,windReview,savedTrip,driveClosed,canTryDrive};
 })(typeof module!=='undefined'?require('./wind.js'):Wind);
 if(typeof module!=='undefined')module.exports=Planner;

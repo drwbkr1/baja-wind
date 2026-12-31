@@ -411,6 +411,20 @@ A green check marks a verified water stop. The matching point keeps its date, ph
 
 With a private build and Playwright Core, run `node research/check_field_pins.js`. The check creates temporary browser profiles, uses simulated weather and restores synthetic photos. [Try the circle rule in Python](learning.md#86-which-circles-still-need-a-pin).
 
+### Comparing five days from a private pin
+
+Open **Pins → your camp → Compare five days from this pin**. Assume you are staying at the pin tonight. Choose a listed camp to compare with staying put for the next five full dates, beginning tomorrow at the pin. The list includes eligible overnight camps in order of straight-line distance, independent of map filters. Check the fee, pin precision, access and actual drive separately.
+
+**Set up by** means the first full hour you could spend outside at the other camp tomorrow, on its local clock. If you finish setting up at 12:20 PM, choose 1 PM. Leave **Unsure** for the range from losing all of the first day to being ready by 9 AM. Only the first day loses travel time. Staying keeps all five days.
+
+Both columns count hours scoring at least 80 between 9 AM and 5 PM local time with your comfort settings. The second row counts days with at least two such hours in a row. A later arrival can leave you more total hours but fewer days with an outing. [Try this in Python](learning.md#115-does-a-later-arrival-cost-a-whole-outing).
+
+The comparison runs offline. If the forecasts differ in age, update the older one with **Update wind** at the pin or **Menu → Forecast & updates** in the atlas. The two saved forecasts must come from the same usable run, cover the same five complete local dates and resolve to distinct forecast points. Around midnight a date may have started in only one state. Try again after both clocks pass midnight.
+
+This is a manual comparison. It leaves the current camp, rankings and original plan alone. It does not check route feasibility, verify the pin or enter a trip in the log. Closing the pin clears the selection. For comparisons between two listed camps, use [Compare with staying](#comparing-an-outing-with-staying).
+
+For offline checks with a private build, Playwright Core and Chromium, run `node research/check_pin_compare.js`. Add `--roster` to replay each forecast location as a simulated origin against the eligible camps and check the counts against the hourly inputs at receipt.
+
 ### Unverified camp leads and water points
 
 Open **Layers** and look under **Field stops**. Switch on **Camp leads** for orange tents or **Water points** for blue drops and green verification checks. Both start off. The same switches appear in local road views. Turning a layer on adds its entries to **Find a place**, grouped by the nearest mapped resupply town and straight-line distance when available. A town name gives you a reference even when the point lies well outside town.

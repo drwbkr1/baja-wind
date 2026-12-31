@@ -831,19 +831,23 @@ nav select{min-width:0}
 .mini-week .mean,.mini-week .peak{font-weight:500}
 .mini-week .peak{color:#984522}
 #quick .wind-warning{padding:4px}
-#outing{margin-top:8px;font-size:13px;color:#244b46}
-#outing summary{cursor:pointer;color:#08594e;font-weight:650;padding:7px 0}
-#outing[open]{padding:0 10px 9px;background:#fffefa;border:1px solid #bccfc4;border-radius:9px}
-#outing small{display:block;font-size:12px;line-height:1.4;overflow-wrap:anywhere}
+.outing-panel{margin-top:8px;font-size:13px;color:#244b46}
+.outing-panel summary{cursor:pointer;color:#08594e;font-weight:650;padding:7px 0}
+.outing-panel[open]{padding:0 10px 9px;background:#fffefa;border:1px solid #bccfc4;border-radius:9px}
+.outing-panel small{display:block;font-size:12px;line-height:1.4;overflow-wrap:anywhere}
 .outing-inputs{display:flex;gap:8px;margin:8px 0}
 .outing-inputs label{flex:1;min-width:0;font-size:12px;font-weight:600}
 .outing-inputs select{display:block;margin-top:3px;width:100%;font-size:13px;min-height:34px;padding:4px}
-#outing table{table-layout:fixed;border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums;margin-bottom:6px}
-#outing :is(th,td){text-align:right;padding:4px 0}
-#outing th:first-child{text-align:left;width:43%;font-weight:500}
-#outing tbody tr{border-top:1px solid #d7e2dc}
-#outing td{font-weight:650}
-#outingChange{display:block;font-weight:650;color:#135a51;line-height:1.4;margin:5px 0}
+.outing-panel table{table-layout:fixed;border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums;margin-bottom:6px}
+.outing-panel :is(th,td){text-align:right;padding:4px 0}
+.outing-panel th:first-child{text-align:left;width:43%;font-weight:500}
+.outing-panel tbody tr{border-top:1px solid #d7e2dc}
+.outing-panel td{font-weight:650}
+#pinCompare{margin:0 0 8px}
+#pinCompare .outing-inputs{display:grid;grid-template-columns:minmax(0,1fr) 88px}
+#pinCompare select{min-height:40px}
+#pinCompareResult .pick-alert{display:block}
+#pinCompareResult strong,#outingChange{display:block;font-weight:650;color:#135a51;line-height:1.4;margin:5px 0}
 #peerCamps{margin-top:7px;font-size:13px;color:#345751}
 #peerCamps summary{padding:5px 0;color:#075b50;font-weight:600;cursor:pointer}
 #peerCamps button{display:block;width:100%;padding:7px 9px;margin-top:6px;text-align:left;font-size:13px;overflow-wrap:anywhere}
@@ -1970,6 +1974,23 @@ function compare(){
    '<p class="empty">No locations match. Try a wider radius or reset the filters.</p>');
  if(selected)expand(selected,prior);
 }
+const outingTime=h=>(h%12||12)+(h<12?' AM':' PM');
+const outingTimes=n=>Array.from({length:n},(_,i)=>'<option value="'+(i+9)+'">'+outingTime(i+9)+'</option>').join('');
+function outingSummary({stay,late,early},at){
+  const row=(label,k)=>'<tr><th scope="row">'+label+'</th><td>'+stay[k]+'</td><td>'+
+    (late[k]===early[k]?early[k]:late[k]+'–'+early[k])+'</td></tr>';
+  const rows=row('Total hours','hours')+
+    row(at===undefined?'Days with 2h together':'Days at '+outingTime(at),'opportunities');
+  const a=late.hours-stay.hours,b=early.hours-stay.hours;
+  const change=n=>Math.abs(n)+(n<0?' fewer':' more');
+  const unit=n=>Math.abs(n)===1?' hour':' hours';
+  const diff=a===b?change(a)+unit(a):
+    a===0||b===0?'Same or '+change(a||b)+unit(a||b):
+    a<0&&b>0?change(a)+' to '+change(b)+' hours':
+    b<=0?(-b)+'–'+(-a)+' fewer hours':a+'–'+b+' more hours';
+  const changeText=a===0&&b===0?'Same total hours as staying':diff+' than staying';
+  return {rows,changeText};
+}
 function showOuting(quick,s,prior){
  if(!home||home===s||outsideWindow)return;
  const days=pickCalendar.slice(day-1,day-1+pickLength);
@@ -1979,16 +2000,14 @@ function showOuting(quick,s,prior){
  if(!initial)return;
  const key=JSON.stringify([home.id,s.id,dates]);
  const panel=document.createElement('details');
- panel.id='outing';
+ panel.id='outing';panel.className='outing-panel';
  panel.dataset.trip=key;
- const time=h=>(h%12||12)+(h<12?' AM':' PM');
- const times=n=>Array.from({length:n},(_,i)=>'<option value="'+(i+9)+'">'+time(i+9)+'</option>').join('');
  const km=initial.km<1?'&lt;1':Math.round(initial.km);
  const span=pickDates(days.length===1?days[0]:{days});
  panel.innerHTML='<summary>Compare with staying</summary>'+
    '<small>'+esc(home.name)+' → <b>'+esc(s.name)+'</b><br>'+span+' · '+km+' km direct · Local times</small>'+
-   '<div class="outing-inputs"><label>Set up by<select id="outingSetup"><option value="">Unsure</option>'+times(9)+'</select></label>'+
-   '<label>2-hour start<select id="outingStart"><option value="">Any time</option>'+times(7)+'</select></label></div>'+
+   '<div class="outing-inputs"><label>Set up by<select id="outingSetup"><option value="">Unsure</option>'+outingTimes(9)+'</select></label>'+
+   '<label>2-hour start<select id="outingStart"><option value="">Any time</option>'+outingTimes(7)+'</select></label></div>'+
    '<div aria-live="polite" aria-atomic="true"><table aria-label="Forecast time outside"><thead><tr><th scope="col">Daytime 80+</th>'+
    '<th scope="col">Stay</th><th scope="col">After drive</th></tr></thead><tbody></tbody></table>'+
    '<span id="outingChange"></span><small id="outingNote"></small></div>';
@@ -2003,23 +2022,13 @@ function showOuting(quick,s,prior){
   const by=read(setup),at=read(start);
   const result=Planner.outing(home,s,outlook,dates,by,at);
   if(!result){panel.remove();return}
-  const {stay,late,early}=result;
-  const row=(label,k)=>'<tr><th scope="row">'+label+'</th><td>'+stay[k]+'</td><td>'+
-    (late[k]===early[k]?early[k]:late[k]+'–'+early[k])+'</td></tr>';
-  panel.querySelector('tbody').innerHTML=row('Total hours','hours')+
-    row(at===undefined?'Days with 2h together':'Days at '+time(at),'opportunities');
-  const a=late.hours-stay.hours,b=early.hours-stay.hours;
-  const change=n=>Math.abs(n)+(n<0?' fewer':' more');
-  const unit=n=>Math.abs(n)===1?' hour':' hours';
-  const diff=a===b?change(a)+unit(a):
-    a===0||b===0?'Same or '+change(a||b)+unit(a||b):
-    a<0&&b>0?change(a)+' to '+change(b)+' hours':
-    b<=0?(-b)+'–'+(-a)+' fewer hours':a+'–'+b+' more hours';
-  panel.querySelector('#outingChange').textContent=a===0&&b===0?'Same total hours as staying':diff+' than staying';
+  const {rows,changeText}=outingSummary(result,at);
+  panel.querySelector('tbody').innerHTML=rows;
+  panel.querySelector('#outingChange').textContent=changeText;
   const first=days[0].month+' '+days[0].day;
   const note=by===undefined?'Setup between 9 AM and 5 PM on '+first+'.':
-    at!==undefined&&by>at?'Setup misses the '+time(at)+' start on '+first+'.':
-    'Driving removes hours before '+time(by)+' on '+first+'.';
+    at!==undefined&&by>at?'Setup misses the '+outingTime(at)+' start on '+first+'.':
+    'Driving removes hours before '+outingTime(by)+' on '+first+'.';
   panel.querySelector('#outingNote').textContent=note+' Forecast only. Your plan stays unchanged.';
  }
  setup.onchange=start.onchange=()=>{checkClock();if(panel.isConnected)update()};
@@ -2564,9 +2573,9 @@ function inspectedHour(){
  return slider&&outlook.bySite[detailSite.id]?.days[inspectDay]?.hours[slider.valueAsNumber];
 }
 function refreshScores(now=Date.now()){
- Pins.refresh(now);
  const hour=inspectedHour();
- outlook=Wind.build(forecast,sites,now,prefs);edition();compare();draw();
+ outlook=Wind.build(forecast,sites,now,prefs);
+ Pins.refresh(now);edition();compare();draw();
  if($('siteDialog').open){
   // An hourly tick can advance the local date or remove the first column.
   if(hour)inspectDay=Math.max(0,outlook.bySite[detailSite.id]?.days.findIndex(d=>d.date===hour.date)??0);

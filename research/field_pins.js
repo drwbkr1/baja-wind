@@ -40,7 +40,7 @@ const FieldPins=(()=>{
 if(typeof module!=='undefined')module.exports=FieldPins;
 
 const Pins=typeof document==='undefined'?null:(()=>{
-  const {key,validate,coordinate,fees,setting,today,samePoint,rounded}=FieldPins;
+  const {key,validate,coordinate,fees:pinFees,setting,today,samePoint,rounded}=FieldPins;
   const dialog=$('pinDialog'),body=$('pinBody'),cache=new Map(),records=new Map();
   const cacheKey=id=>'baja.wind.private-weather.v1.'+id;
   const list=()=>[...records.values()].filter(p=>p.id.startsWith('camp-'));
@@ -287,7 +287,7 @@ const Pins=typeof document==='undefined'?null:(()=>{
       axis('lat','Latitude',22.7,32.85)+axis('lon','Longitude',-118.7,-109.1)+'</div>'+
       '<small>Decimal degrees · West longitude is negative</small>'+
       '<div class="pin-grid">'+select('state','Local time',['Auto','BC','BCS'],p.state)+
-      select('setting','Setting',setting,p.setting)+select('fee','Fee',fees,p.fee)+input('cost','Cost or terms',p.cost,80)+'</div>'+
+      select('setting','Setting',setting,p.setting)+select('fee','Fee',pinFees,p.fee)+input('cost','Cost or terms',p.cost,80)+'</div>'+
       input('access','Road and overnight access',p.access,250)+notes(p.notes,1500)+terms+
       // Enter in a text field activates the first submit button. Keep that action local.
       '<div class="pin-actions"><button id="pinSave">Save offline</button>'+
@@ -341,8 +341,46 @@ const Pins=typeof document==='undefined'?null:(()=>{
     engine.sync();
     return engine.state;
   }
+  // The pick lasts only while this card is open. Never set the current camp,
+  // add a private point to the catalog or send a request from these controls.
+  function comparison(p){
+    const panel=$('pinCompare'),result=$('pinCompareResult');
+    const camp=$('pinCompareCamp'),by=$('pinSetup');
+    const km=s=>Planner.distance(p,s);
+    const label=s=>(km(s)<1?'<1':Math.round(km(s)))+' km';
+    const options=sites.filter(Planner.eligible).sort((a,b)=>km(a)-km(b));
+    for(const s of options)camp.add(new Option(label(s)+' · '+s.name,s.id));
+    by.innerHTML='<option value="">Unsure</option>'+outingTimes(9);
+    let previous,date;
+    function write(html){
+      if(previous!==html){result.innerHTML=html;previous=html}
+    }
+    camp.onchange=()=>{by.value='';checkClock()};
+    by.onchange=checkClock;
+    panel.ontoggle=()=>{if(panel.open)checkClock();else write('')};
+    return (model,now)=>{
+      if(!panel.open)return;
+      const s=findHome(camp.value),first=model?.bySite[p.id]?.days[1];
+      if(date!==first?.date){by.value='';date=first?.date}
+      by.disabled=!s||!!active;
+      if(!s)return write('<small>Stay at this pin or drive tomorrow? Choose a camp by straight-line distance. Your saved plan stays unchanged.</small>');
+      if(active)return write('<small>Checking wind…</small>');
+      const r=Planner.fromPin(p,s,model,outlook,by.value?Number(by.value):undefined,now);
+      const info='<small>'+esc(s.name)+' · '+esc(label(s))+' direct · '+pinLabel(s)+' · '+fees[s.fee_status][0]+
+        (s.access_alert?'<span class="pick-alert">'+esc(s.access_alert)+'</span>':'')+'</small>';
+      if(r.reason){by.disabled=true;return write(info+'<strong>'+esc(r.reason)+'</strong>')}
+      const {rows,changeText}=outingSummary(r);
+      const when=by.value?'Setup by '+outingTime(Number(by.value)):'Setup between 9 AM and 5 PM';
+      write(info+'<strong>'+pickDates(r)+' · '+changeText+'</strong>'+
+        '<table aria-label="Comfortable hours over five days"><thead><tr><th scope="col">Daytime 80+</th>'+
+        '<th scope="col">Stay here</th><th scope="col">After drive</th></tr></thead><tbody>'+rows+'</tbody></table>'+
+        '<small>'+when+' on '+first.month+' '+first.day+' at the other camp. Counts use 9 AM–5 PM local time. '+
+        'Check roads and access. Your saved plan stays unchanged.</small>');
+    };
+  }
   function wind(p,fetchNow){
     const engine=controller(p),button=$('pinUpdate'),panel=$('pinWind');
+    const compare=comparison(p);
     let day=1,view='comfort',model,lastState,profile;
     const selected=()=>model?.bySite[p.id]?.days[day]?.hours[panel.querySelector('.scrub')?.valueAsNumber];
     function drawWind(utc){
@@ -351,17 +389,19 @@ const Pins=typeof document==='undefined'?null:(()=>{
       },utc);
     }
     function refresh(now=Date.now()){
-      if(!dialog.open||active)return;
+      if(!dialog.open)return;
+      if(active)return compare(null,now);
       engine.sync();
       const {forecast,note}=engine.state;
       // A pin's receipt and eligibility can differ from those of the catalog.
       if(lastState===engine.state&&profile===prefs){
         const timing=Wind.freshness(forecast,now);
-        if(timing.hour===model.hour&&timing.status===model.status)return;
+        if(timing.hour===model.hour&&timing.status===model.status)return compare(model,now);
       }
       const hour=selected();
       lastState=engine.state;profile=prefs;
       model=Wind.build(forecast,[p],now,prefs);
+      compare(model,now);
       const current=forecast&&Date.parse(forecast.init)>=BrowserWeather.eligible(now);
       button.textContent=current?'Latest run':forecast?'Update wind':'Get wind';
       button.disabled=!!current;
@@ -377,6 +417,7 @@ const Pins=typeof document==='undefined'?null:(()=>{
     button.onclick=async()=>{
       const request=active=new AbortController();
       $('pinRun').textContent='Checking wind…';
+      compare(null,Date.now());
       button.disabled=true;
       const timer=setTimeout(()=>request.abort('timeout'),30000);
       try{await engine.update(request.signal,()=>{})}
@@ -403,7 +444,11 @@ const Pins=typeof document==='undefined'?null:(()=>{
       (p.access||p.notes?'<p class="pin-text">'+esc([p.access,p.notes].filter(Boolean).join('\n'))+'</p>':'')+
       (v?'<details><summary>Verification photo &amp; notes</summary>'+evidence(v)+'</details>':'')+
       '<hr><div class="pin-actions"><button class="main-action" id="pinUpdate">Get wind</button>'+
-      '<small role="status" id="pinRun"></small></div>'+terms+'<div id="pinWind"></div>'+
+      '<small role="status" id="pinRun"></small></div>'+terms+
+      '<details class="outing-panel" id="pinCompare"><summary>Compare five days from this pin</summary>'+
+      '<div class="outing-inputs"><label>Listed camp<select id="pinCompareCamp"><option value="">Choose a camp</option></select></label>'+
+      '<label>Set up by<select id="pinSetup" disabled></select></label></div>'+
+      '<div id="pinCompareResult" aria-live="polite" aria-atomic="true"></div></details><div id="pinWind"></div>'+
       '<hr><div class="pin-actions"><button id="pinMenu">All pins</button><button id="pinDelete">Delete pin</button></div>');
     on('pinMap',()=>{map();focus(p)});
     on('pinLog',()=>WindCheckIn.open(p));
