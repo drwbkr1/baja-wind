@@ -11,6 +11,31 @@ const WindLog=(W=>{
   const validDate=s=>typeof s==='string'&&Number.isFinite(Date.parse(s))&&
     new Date(s).toISOString()===s.replace(/(\d\d:\d\d:\d\d)Z$/,'$1.000Z');
   const bounded=(n,max)=>Number.isFinite(n)&&n>=0&&n<=max;
+  const kmh={mph:1.609344,'km/h':1,'m/s':3.6,kn:1.852};
+  const meterMph=m=>m.speed*kmh[m.unit]/kmh.mph;
+  const periods=[null,0,60,120,300,600,900,1800];
+  const meterFields=['version','observed','speed','unit','seconds','peak','heightM','fromDeg','instrument'];
+  function validMeter(m,when){
+    return !!m&&m.version===1&&Object.keys(m).length===meterFields.length&&
+      meterFields.every(k=>Object.hasOwn(m,k))&&validDate(m.observed)&&Date.parse(m.observed)<=when&&
+      typeof m.unit==='string'&&Object.hasOwn(kmh,m.unit)&&bounded(m.speed,500/kmh[m.unit])&&
+      periods.includes(m.seconds)&&(m.peak===null||
+        (m.seconds>0&&bounded(m.peak,500/kmh[m.unit])&&m.peak>=m.speed))&&
+      (m.heightM===null||(bounded(m.heightM,100)&&m.heightM>0))&&
+      (m.fromDeg===null||bounded(m.fromDeg,360))&&typeof m.instrument==='string'&&
+      m.instrument.length<=40&&m.instrument.trim()===m.instrument;
+  }
+  // This checks clock coverage only. A meter at camp can have a different
+  // height, exposure and sampling period from the model's 10 m wind.
+  function meterTiming(row){
+    const m=row.meter;
+    if(!m)return null;
+    if(m.seconds===null)return 'unknown';
+    if(m.seconds===0)return 'instant';
+    const start=Math.floor(Date.parse(row.recorded)/hour)*hour;
+    if(Date.parse(m.observed)-m.seconds*1000<start)return 'cross_hour';
+    return row.wind?'within_hour':'unmatched';
+  }
   const score=(f,p)=>W.scoreHour({speed:f.speedKmh/1.609344,gust:f.gustKmh/1.609344},p);
   function sound(f,start){
     if(!f||!validDate(f.init)||!validDate(f.fetched)||Date.parse(f.target)!==start||
@@ -52,6 +77,7 @@ const WindLog=(W=>{
          Object.keys(r.camp).some(k=>!['id','name','state','precision'].includes(k)))return false;
     }else if(r.camp.id.startsWith('spot-'))return false;
     const stamp=Date.parse(r.recorded),start=Math.floor(stamp/hour)*hour;
+    if(Object.hasOwn(r,'meter')&&!validMeter(r.meter,stamp))return false;
     const local=W.local(stamp,r.camp.state);
     if(local.hour!==r.localHour||local.offset!==r.offset)return false;
     const settings=W.settings(r.prefs);
@@ -60,13 +86,14 @@ const WindLog=(W=>{
     return ['active','previous'].includes(r.match)&&sound(r.wind,start)&&
       (r.match!=='previous'||start>=Date.parse(r.wind.init)+18*hour)&&r.wind.score===score(r.wind,settings);
   }
-  function capture(id,site,feel,cover,now,prefs,active,previous,spot){
+  function capture(id,site,feel,cover,now,prefs,active,previous,spot,meter){
     const {name,state,precision}=site;
     const campId=precision==='pin'?spot:site.id;
     const local=W.local(now,state);
     const row={id,camp:{id:campId,name,state,precision},feel,shelter:cover,recorded:new Date(now).toISOString(),
       localHour:local.hour,offset:local.offset,scoreVersion:1,prefs:W.settings(prefs),...match(site,now,active,previous)};
     if(row.wind)row.wind.score=score(row.wind,row.prefs);
+    if(meter!==undefined)row.meter={...meter};
     if(!valid(row))throw Error('Check camp, clock and entry');
     return row;
   }
@@ -133,26 +160,71 @@ const WindLog=(W=>{
     }
     return {read,add,remove};
   }
-  return {feelings,shelter,missing,prefix,valid,capture,spotId,book};
+  return {feelings,shelter,missing,prefix,valid,capture,spotId,book,validMeter,meterTiming,meterMph};
 })(typeof module!=='undefined'?require('./wind.js'):Wind);
 if(typeof module!=='undefined')module.exports=WindLog;
 const WindCheckIn=typeof document==='undefined'?null:(()=>{
   const {feelings,shelter,missing,prefix}=WindLog;
   const book=WindLog.book(()=>localStorage),dialog=$('logDialog'),form=$('logForm');
   const selector=$('logCamp'),pins=new Map();
-  let lastId=null,origin='',generation=0;
-  function describe(row){
-    const date=new Date(row.recorded),h=row.localHour;
+  const panel=$('meterPanel');
+  let lastId=null,origin='',generation=0,reading=null;
+  function stampAt(utc,state){
+    const date=new Date(utc),local=Wind.local(+date,state),h=local.hour;
     const time=(h%12||12)+':'+String(date.getUTCMinutes()).padStart(2,'0')+(h<12?' AM':' PM');
-    const stamp=Wind.local(+date,row.camp.state).date+' · '+time+' '+row.offset;
+    return local.date+' · '+time+' '+local.offset;
+  }
+  function showMeter(row){
+    const m=row.meter;
+    if(!m)return '';
+    const period=m.seconds===null?'Period unknown':m.seconds===0?'Instant':m.seconds/60+' min average';
+    const details=[period,m.peak!==null?'Peak '+m.peak+' '+m.unit:'',
+      m.heightM!==null?m.heightM+' m above ground':'',m.fromDeg!==null?'From '+m.fromDeg+'° true':'',
+      esc(m.instrument)].filter(Boolean).join(' · ');
+    const timing={unknown:'Reading only',instant:'Reading only',cross_hour:'Outside the check-in hour · reading only',
+      unmatched:'No matching forecast',within_hour:'Average within the forecast hour'};
+    const mph=m.unit==='mph'?'':' ('+WindLog.meterMph(m).toFixed(1)+' mph)';
+    return '<div class="meter-result"><b>Meter · '+m.speed+' '+m.unit+mph+'</b><small>'+details+'</small>'+
+      '<small>'+esc(stampAt(m.observed,row.camp.state))+'</small><small>'+timing[WindLog.meterTiming(row)]+'</small></div>';
+  }
+  function describe(row){
+    const stamp=stampAt(row.recorded,row.camp.state);
     const f=row.wind;
     return '<b>'+(row.camp.precision==='pin'?'Private pin · ':'')+esc(row.camp.name)+'</b><small>'+esc(stamp)+'</small><p>'+
-      feelings[row.feel]+' · '+shelter[row.shelter]+'</p>'+
+      feelings[row.feel]+' · '+shelter[row.shelter]+'</p>'+showMeter(row)+
       (f?'<small>Hourly forecast · Score '+Wind.hourLabel(f.score)+' · Wind '+Wind.num(f.speedKmh/1.609344)+
         ' mph · gusts to '+Wind.num(f.gustKmh/1.609344)+' mph</small><small>'+
         (row.match==='previous'?'Earlier IFS run':'IFS run')+' · '+f.init.slice(0,13).replace('T',' ')+
         ' UTC · Downloaded before the hour</small>':
-        '<small>Feeling only · '+missing[row.match]+'</small>');
+        '<small>'+(row.meter?'Check-in · ':'Feeling only · ')+missing[row.match]+'</small>');
+  }
+  function clearMeter(){
+    reading=null;
+    selector.disabled=$('addMeter').hidden=false;
+    panel.hidden=panel.disabled=true;
+    for(const input of panel.querySelectorAll('input,select'))input.value='';
+  }
+  $('addMeter').onclick=()=>{
+    const site=pins.get(selector.value)||findHome(selector.value);
+    if(!site){selector.reportValidity();return}
+    reading={site:site.id,observed:new Date(Date.now()).toISOString()};
+    $('meterTime').textContent='Taken '+stampAt(reading.observed,site.state).replace(' · ','\n');
+    panel.hidden=panel.disabled=false;
+    selector.disabled=$('addMeter').hidden=true;
+    $('meterSpeed').focus();
+    panel.scrollIntoView({block:'nearest'});
+  };
+  $('dropMeter').onclick=()=>{
+    clearMeter();
+    $('logError').hidden=true;
+    $('addMeter').focus();
+  };
+  panel.oninput=()=>{$('logError').hidden=true};
+  function readMeter(){
+    const number=id=>$(id).value===''?null:Number($(id).value);
+    return {version:1,observed:reading.observed,unit:$('meterUnit').value,speed:number('meterSpeed'),
+      seconds:number('meterPeriod'),heightM:number('meterHeight'),peak:number('meterPeak'),
+      fromDeg:number('meterFrom'),instrument:$('meterName').value.trim()};
   }
   function choice(){
     $('logPinInfo').hidden=!pins.has(selector.value);
@@ -163,6 +235,7 @@ const WindCheckIn=typeof document==='undefined'?null:(()=>{
     generation++;
     lastId=null;
     form.reset();
+    clearMeter();
     form.inert=false;
     selector.value=origin||home?.id||'';
     choice();
@@ -229,10 +302,21 @@ const WindCheckIn=typeof document==='undefined'?null:(()=>{
       $('logError').textContent=text;
       $('logError').hidden=false;
     }
-    form.inert=true;
     try{
       checkClock();
       const now=Date.now(),profile=prefs,feel=form.elements.feel.value,cover=$('logShelter').value;
+      const meter=reading?readMeter():undefined;
+      if(meter){
+        if(reading.site!==site.id||Date.parse(meter.observed)>now)
+          return problem('Camp or clock changed. Remove the reading and take it again.');
+        if(!WindLog.validMeter(meter,now)){
+          if(meter.heightM===0)return problem('Enter height above zero or leave it blank.');
+          if(meter.peak!==null&&!meter.seconds)return problem('Choose the averaging period or leave the peak blank.');
+          if(meter.peak!==null&&meter.peak<meter.speed)return problem('The peak cannot be lower than the average.');
+          return problem('Check meter speed, peak and units. The maximum is 500 km/h.');
+        }
+      }
+      form.inert=true;
       let active=forecast,previous=layers.previousIssue,spot;
       if(pin){
         spot=await WindLog.spotId(pin);
@@ -243,7 +327,7 @@ const WindCheckIn=typeof document==='undefined'?null:(()=>{
         previous=data.previous;
       }
       const id=Array.from(crypto.getRandomValues(new Uint8Array(16)),v=>v.toString(16).padStart(2,'0')).join('');
-      const row=WindLog.capture(id,site,feel,cover,now,profile,active,previous,spot);
+      const row=WindLog.capture(id,site,feel,cover,now,profile,active,previous,spot,meter);
       const saved=book.add(row);
       lastId=id;
       form.hidden=true;

@@ -12,6 +12,47 @@ function issue(init=t,fetched=init+6*H){
 const capture=(fc=issue(),previous=null,now=t+19.5*H,site=camp,prefs={})=>
   Log.capture('a'.repeat(32),site,'comfortable','partial',now,prefs,fc,previous);
 
+const meter=(patch={})=>({version:1,observed:iso(t+19.4*H),seconds:600,unit:'m/s',speed:4,
+  peak:8,heightM:2,fromDeg:0,instrument:'Meter A',...patch});
+test('meter units are kept as entered with an independent mph reference',()=>{
+  for(const [unit,speed] of [['mph',10],['km/h',16.09344],['m/s',4.4704],['kn',16.09344/1.852]]){
+    const m=meter({unit,speed,peak:null});
+    const row=Log.capture('b'.repeat(32),camp,'tolerable','open',t+19.5*H,{},issue(),null,null,m);
+    assert.equal(Log.meterTiming(row),'within_hour');
+    assert.deepEqual(row.wind,capture().wind);
+    m.speed=40;
+    assert.equal(row.meter.speed,speed);
+    assert(Math.abs(Log.meterMph(row.meter)-10)<1e-10);
+    assert.equal(Log.meterTiming({...row,wind:null,match:'missing'}),'unmatched');
+  }
+  assert.equal(Log.meterTiming(capture()),null);
+});
+test('only complete averages inside the correct UTC hour are marked within hour',()=>{
+  const row=capture();
+  const first=t+19*H;
+  for(const [end,seconds,expected] of [[first+600000,600,'within_hour'],[first+599999,600,'cross_hour'],
+    [first-1,60,'cross_hour'],[first,null,'unknown'],[first,0,'instant']]){
+    const r={...row,meter:meter({observed:iso(end),seconds,peak:null,speed:0,heightM:null,fromDeg:null})};
+    assert(Log.valid(r));
+    assert.equal(Log.meterTiming(r),expected);
+  }
+  const clock=Date.UTC(2026,10,1);
+  const repeated=capture(issue(clock),null,clock+9.5*H);
+  const r={...repeated,meter:meter({observed:iso(clock+8.5*H)})};
+  assert(Log.valid(r));
+  assert.equal(Log.meterTiming(r),'cross_hour');
+});
+test('meter validation rejects bad times, impossible peaks and unknown data fields',()=>{
+  const row=capture();
+  assert(Log.valid({...row,meter:meter({speed:0,peak:0,fromDeg:360,instrument:''})}));
+  for(const patch of [{version:2},{observed:iso(t+19.5*H+1)},{observed:'invalid'},{seconds:45},
+    {speed:-1},{peak:3},{peak:NaN},{peak:'9'},{seconds:0},{seconds:null},{heightM:0},{heightM:101},
+    {fromDeg:361},{unit:'mph '},{speed:600},{unit:'toString'},{instrument:'x'.repeat(41)},{lat:35}]){
+    assert(!Log.valid({...row,meter:meter(patch)}));
+  }
+  assert(!Log.valid({...row,meter:null}));
+});
+
 test('freeze current UTC hour and site preferences, including the exact 80 boundary',()=>{
   const active=issue(),prefs={wind:5};
   active.data.a.speed[20]=80;

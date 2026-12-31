@@ -1,0 +1,208 @@
+// Invented manual measurements in fresh offline profiles. No real observations.
+'use strict';
+const {chromium}=require('playwright-core');
+const assert=require('node:assert/strict');
+const {resolve}=require('node:path');
+const {pathToFileURL}=require('node:url');
+const {execFileSync}=require('node:child_process');
+const Log=require('./wind_log.js');
+const file=pathToFileURL(resolve(__dirname,'../data/sites/index.html')).href;
+
+async function exportLog(p){
+  const task=p.waitForEvent('download');
+  await p.click('#logExport');
+  const d=await task,chunks=[];
+  for await(const piece of await d.createReadStream())chunks.push(piece);
+  await d.delete();
+  const data=JSON.parse(Buffer.concat(chunks));
+  assert.equal(data.version,1);
+  assert(data.rows.every(Log.valid));
+  const program=[
+    'import checkins,json,sys',
+    'd=json.load(sys.stdin.buffer)',
+    'rows=checkins.unique_reports([d,d])',
+    'assert len(rows)==len(d["rows"])',
+    'for r in rows:',
+    '    if "meter" in r: print(checkins.meter_timing(r),checkins.meter_mph(r["meter"]))'
+  ].join('\n');
+  const py=execFileSync('python',['-S','-c',program],{cwd:__dirname,encoding:'utf8',input:JSON.stringify(data)});
+  const answers=py.trim().split('\n');
+  const measured=data.rows.filter(r=>r.meter);
+  assert.equal(answers.length,measured.length);
+  measured.forEach((r,i)=>{
+    const [timing,mph]=answers[i].split(' ');
+    assert.equal(timing,Log.meterTiming(r));
+    assert.ok(Math.abs(+mph-Log.meterMph(r.meter))<1e-10);
+  });
+  return data.rows;
+}
+
+async function check(browser,width){
+  const touch=width<740;
+  const p=await browser.newPage({offline:true,hasTouch:touch,timezoneId:'Asia/Tokyo',
+    permissions:[],viewport:{width,height:width===320?640:850}});
+  p.setDefaultTimeout(9500);
+  const errors=[];
+  p.on('pageerror',e=>errors.push(e.message));
+  p.on('request',r=>{if(/^https?:/.test(r.url()))errors.push('Network request')});
+  const tap=q=>touch?p.tap(q):p.click(q);
+  const open=async()=>{await tap('#guide > summary');await tap('#openLog')};
+  const tick=minute=>p.evaluate(m=>{window.meterClock=window.h0+m*60000;checkClock()},minute);
+  const fit=()=>p.evaluate(()=>['logDialog','meterPanel','logForm','logResult','logEntries'].every(k=>
+    $(k).scrollWidth<=$(k).clientWidth+1));
+  const rows=()=>p.evaluate(()=>WindLog.book(()=>localStorage).read().rows);
+  const save=async()=>{await tap('#saveLog');await p.waitForSelector('#logResult')};
+  const start=async()=>{
+    await tap('#logForm [value=tolerable]');
+    await p.selectOption('#logShelter','open');
+    await tap('#addMeter');
+  };
+  await p.goto(file);
+  await p.evaluate(()=>Pins.ready());
+  const {id,h0}=await p.evaluate(()=>{
+    window.h0=(Math.floor(Date.parse(fileForecast.fetched)/3600000)+1)*3600000;
+    if(h0+3600000>=Date.parse(fileForecast.init)+86400000)throw Error('Need two usable check-in hours');
+    window.meterClock=h0+20*60000;
+    Date.now=()=>meterClock;
+    checkClock();
+    return {id:sites.find(s=>Planner.eligible(s)&&s.state==='BCS').id,h0};
+  });
+  await p.selectOption('#home',id);
+  const before=()=>p.evaluate(()=>JSON.stringify([home?.id,prefs,localStorage.getItem('baja.wind.plans.v1'),
+    localStorage.getItem(profileKey),fileForecast.init]));
+  const baseline=await before();
+  await open();
+  assert(!await p.isVisible('#meterPanel'));
+  await start();
+  assert(await p.isDisabled('#logCamp'));
+  assert(await fit());
+  await p.fill('#meterSpeed','4.1');
+  await tap('#saveLog');
+  assert.equal((await rows()).length,0); // No unit selected.
+  await p.selectOption('#meterUnit','m/s');
+  await p.fill('#meterPeak','8.8');
+  await tap('#saveLog');
+  assert.match(await p.innerText('#logError'),/period/);
+  await p.selectOption('#meterPeriod','600');
+  await p.fill('#meterPeak','3');
+  await tap('#saveLog');
+  assert.match(await p.innerText('#logError'),/lower/);
+  await p.fill('#meterPeak','8.8');
+  await p.fill('#meterHeight','2');
+  await p.fill('#meterFrom','330');
+  await p.fill('#meterName','Meter <img>');
+  await tick(19);await tap('#saveLog');
+  assert.match(await p.innerText('#logError'),/clock changed/);
+  await tick(23);await save();
+  const [first]=await rows();
+  assert.equal(Log.meterTiming(first),'within_hour');
+  assert.equal(Date.parse(first.recorded),h0+23*60000);
+  assert.deepEqual(first.meter,{version:1,speed:4.1,unit:'m/s',observed:new Date(h0+20*60000).toISOString(),
+    seconds:600,heightM:2,fromDeg:330,peak:8.8,instrument:'Meter <img>'});
+  assert.match(await p.innerText('#logResult'),/4.1 m\/s \(9.2 mph\)/);
+  assert.equal(await p.locator('#logResult img').count(),0);
+  assert.equal(first.match,'active');
+  assert(await p.evaluate(r=>{
+    const g=fileForecast.data[r.camp.id],i=(h0-Date.parse(fileForecast.init))/3600000;
+    const expected=Wind.scoreHour({speed:g.speed[i]/1.609344,gust:g.gust[i]/1.609344},prefs);
+    return r.wind.score===expected&&r.wind.speedKmh===g.speed[i]&&r.wind.fromDeg===g.direction[i];
+  },first));
+  await tap('#newLog');
+  assert(!await p.isDisabled('#logCamp'));
+  assert(!await p.isVisible('#meterPanel'));
+  await tick(59);await start();
+  assert.equal(await p.inputValue('#meterName'),'');
+  assert.equal(await p.inputValue('#meterUnit'),'');
+  await p.fill('#meterSpeed','0');await p.selectOption('#meterUnit','kn');
+  await p.selectOption('#meterPeriod','60');
+  await tick(61);await save();
+  assert.match(await p.innerText('#logResult'),/Outside the check-in hour/);
+  assert.equal(Log.meterTiming((await rows())[0]),'cross_hour');
+  await tap('#newLog');await start();await p.fill('#meterSpeed','12');
+  await tap('#dropMeter');await tick(63);await save();
+  assert(!Object.hasOwn((await rows())[0],'meter'));
+  assert.equal(await before(),baseline);
+  await p.reload();await p.evaluate(()=>Pins.ready());await open();await tap('#logHistory summary');
+  assert(await fit());
+  const old=await exportLog(p);
+  assert.equal(old.length,3);
+  assert.deepEqual(old.find(r=>r.id===first.id),first);
+  await tap('#closeLog');await tap('#myPins');await tap('#pinType');
+  for(const [k,v] of Object.entries({name:'Offline test',lat:'26.2',lon:'-112'}))
+    await p.fill('#pinBody [name='+k+']',v);
+  await tap('#pinSave');await tap('#pinLog');await start();
+  await p.fill('#meterSpeed','16');await p.selectOption('#meterUnit','km/h');
+  await p.selectOption('#meterPeriod','120');
+  await p.evaluate(()=>{
+    const put=Storage.prototype.setItem;
+    Storage.prototype.setItem=function(k,v){
+      if(k.startsWith(WindLog.prefix))throw Error('Storage full');
+      put.call(this,k,v);
+    };
+  });
+  await save();
+  assert.match(await p.innerText('#logStorage'),/tab only/);
+  assert.match(await p.innerText('#logResult'),/No matching forecast/);
+  assert.equal(await p.evaluate(()=>Pins.list()[0].verification),null);
+  await tap('#logHistory summary');
+  const four=await exportLog(p);
+  assert.equal(four.length,4);
+  assert.equal(Log.meterTiming(four.find(r=>r.camp.precision==='pin')),'unmatched');
+  assert(await fit());
+  assert.deepEqual(errors,[]);
+  await p.close();
+  console.log(width,'real forecast, meter, timestamps, rollback, reload, private pin, offline storage and Python passed');
+}
+
+// Use actual forecast hours and invented readings. Test the millisecond either
+// side of a full averaging interval without inspecting personal check-ins.
+async function roster(browser){
+  const p=await browser.newPage({offline:true});
+  await p.goto(file);
+  const {locations,fc}=await p.evaluate(()=>({locations:sites,fc:fileForecast}));
+  await p.close();
+  const hour=3600000,first=(Math.floor(Date.parse(fc.fetched)/hour)+1)*hour;
+  assert(locations.length&&first+hour<=Date.parse(fc.init)+hour*24&&!fc.failed);
+  const rows=[];
+  for(const s of locations)for(const unit of ['mph','km/h','m/s','kn']){
+    for(const seconds of [null,0,60,120,300,600,900,1800]){
+      for(const delta of [-1,0,1]){
+        const when=first+(seconds||0)*1000+delta;
+        const m={version:1,unit,observed:new Date(when).toISOString(),seconds,speed:4.5,peak:seconds?8.3:null,
+          fromDeg:360,heightM:1.8,instrument:'Example'};
+        const row=Log.capture((rows.length+1).toString(16).padStart(32,'0'),s,'too_windy','open',
+          first+2000000,{},fc,null,undefined,m);
+        const expected=seconds===null?'unknown':seconds===0?'instant':delta<0?'cross_hour':'within_hour';
+        assert.equal(row.match,'active');
+        assert.equal(Log.meterTiming(row),expected);
+        rows.push([row,expected,Log.meterMph(m)]);
+      }
+    }
+  }
+  const program=[
+    'import sys,json,math,checkins',
+    'from collections import Counter',
+    'counts=Counter()',
+    'for row,want,mph in json.load(sys.stdin.buffer):',
+    '    checkins.validate(row)',
+    '    assert checkins.meter_timing(row)==want',
+    '    m=row["meter"]',
+    '    expected={"m/s":3600,"kn":1852,"km/h":1000,"mph":1609.344}[m["unit"]]*4.5/1609.344',
+    '    assert math.isclose(mph,expected) and math.isclose(checkins.meter_mph(m),expected)',
+    '    counts[want]+=1',
+    'print(json.dumps(counts))'
+  ].join('\n');
+  const data=execFileSync('python',['-S','-c',program],{cwd:__dirname,input:JSON.stringify(rows),encoding:'utf8'});
+  const n=locations.length;
+  assert.deepEqual(JSON.parse(data),{within_hour:48*n,cross_hour:24*n,unknown:12*n,instant:12*n});
+  console.log(rows.length,'simulated readings checked against the embedded forecasts',data.trim());
+}
+
+(async()=>{
+  const browser=await chromium.launch({headless:true});
+  try{
+    if(process.argv.includes('--roster'))return await roster(browser);
+    for(const width of [320,390,768,1366])await check(browser,width);
+  }
+  finally{await browser.close()}
+})().catch(e=>{console.error(e.stack.slice(0,500));process.exitCode=1});

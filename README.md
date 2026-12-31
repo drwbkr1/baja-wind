@@ -6,6 +6,8 @@ The offline atlas compares Daytime and General comfort, accounts for driving and
 
 [Plan a stay](research/operations.md#stable-relocation-plans) · [Check a forecast](research/operations.md#checking-a-saved-forecast) · [Explore the evidence](research/feasibility.md) · [Learn with Python](research/learning.md)
 
+**Stage 114 · [Record a wind meter reading](research/operations.md#recording-a-meter-reading)**. Optionally add a reading to a wind check-in at a listed camp or private pin. The offline log keeps the original units and tells you whether the average fits inside the forecast hour. [Python exercise](research/learning.md#114-does-the-whole-meter-reading-fit-in-the-hour).
+
 **Stage 113 · [Check in at your own camp](research/operations.md#checking-in-at-a-private-pin)**. Save how the wind feels directly from a private camp pin, even offline. The log uses only that pin’s earlier forecast and keeps different spots separate after a move. [Python exercise](research/learning.md#113-which-check-ins-count-after-a-pin-moves).
 
 **Stage 112 · [Can we spot a windy day?](research/day_flag.md)** At six stations, the raw speed forecast caught 13 of 30 days with at least one reading over 9 mph in every daytime hour. Eleven of the 17 misses came from Cabo Pulmo. The models remain experimental. [Station chart](research/summary/day_flag.svg) · [Python exercise](research/learning.md#112-where-did-the-improvement-come-from).

@@ -9,6 +9,8 @@ import re
 import sys
 
 HOUR = timedelta(hours=1)
+KMH = {"mph":1.609344, "km/h":1, "m/s":3.6, "kn":1.852}
+SECONDS = (0, 60, 120, 300, 600, 900, 1800)
 FEEL = ("comfortable", "tolerable", "too_windy")
 COVER = ("open", "partial", "sheltered", "unknown")
 GAPS = ("missing", "invalid", "late", "clock", "old", "expired", "failed", "conflict", "superseded")
@@ -31,6 +33,47 @@ def hourly(speed, gust, wind_limit, gust_limit):
     return 100 - min(75, speed_loss) - min(25, gust_loss)
 
 
+def validate_meter(m, recorded):
+    check(isinstance(m, dict) and set(m)=={"version","observed","unit","speed","seconds",
+                                            "peak","fromDeg","heightM","instrument"})
+    check(type(m["version"]) is int and m["version"]==1 and utc(m["observed"])<=recorded)
+    check(m["unit"] in KMH)
+    top = 500/KMH[m["unit"]]
+    def number(v):
+        return type(v) in (float, int)
+    check(number(m["speed"]) and 0<=m["speed"]<=top)
+    period = m["seconds"]
+    check(period is None or (type(period) is int and period in SECONDS))
+    if m["peak"] is not None:
+        check(period and number(m["peak"]) and m["speed"]<=m["peak"]<=top)
+    if m["heightM"] is not None:
+        check(number(m["heightM"]) and 0<m["heightM"]<=100)
+    if m["fromDeg"] is not None:
+        check(number(m["fromDeg"]) and 0<=m["fromDeg"]<=360)
+    name = m["instrument"]
+    check(isinstance(name,str) and name.strip()==name and len(name.encode("utf-16-le"))<=80)
+
+
+def meter_mph(m):
+    """Convert a validated average or spot reading, preserving the original export."""
+    return m["speed"]*KMH[m["unit"]]/KMH["mph"]
+
+
+def meter_timing(row):
+    """Clock support only. No adjustment for sensor height, sampling or terrain."""
+    m = row.get("meter")
+    if m is None:
+        return None
+    if m["seconds"] is None:
+        return "unknown"
+    if not m["seconds"]:
+        return "instant"
+    hour = utc(row["recorded"]).replace(minute=0,second=0,microsecond=0)
+    if utc(m["observed"])-timedelta(seconds=m["seconds"])<hour:
+        return "cross_hour"
+    return "within_hour" if row["wind"] is not None else "unmatched"
+
+
 def validate(row):
     check(type(row["scoreVersion"]) is int and row["scoreVersion"] == 1)
     check(re.fullmatch(r"[a-f0-9]{32}", row["id"]))
@@ -45,6 +88,8 @@ def validate(row):
         check(not site["id"].startswith("spot-"))
     check(row["feel"] in FEEL and row["shelter"] in COVER)
     when = utc(row["recorded"])
+    if "meter" in row:
+        validate_meter(row["meter"],when)
     start = when.replace(minute=0, second=0, microsecond=0)
     # Both Baja clocks use whole-hour offsets. Keep the offset captured at the time.
     check(row["offset"] in ("GMT-7", "GMT-8") and
@@ -70,19 +115,35 @@ def validate(row):
     return when
 
 
-def first_reports(exports):
-    """Keep the first entry per camp and UTC hour, including reports without a match."""
-    seen, first = {}, {}
+def unique_reports(exports):
+    seen = {}
     for export in exports:
         check(type(export["version"]) is int and export["version"] == 1 and isinstance(export["rows"], list))
         for row in export["rows"]:
-            when = validate(row)
+            validate(row)
             check(seen.setdefault(row["id"], row) == row)
-            key = row["camp"]["id"], when.replace(minute=0, second=0, microsecond=0)
-            order = when, row["id"]
-            if key not in first or order < first[key]:
-                first[key] = order
-    return len(seen), [seen[record_id] for _,record_id in first.values()]
+    return list(seen.values())
+
+
+def first_by_hour(rows, meters=False):
+    """Start anew for meter entries, including those without a matching forecast."""
+    first = {}
+    for row in rows:
+        if meters and "meter" not in row:
+            continue
+        saved = utc(row["recorded"])
+        when = utc(row["meter"]["observed"]) if meters else saved
+        key = row["camp"]["id"], when.replace(minute=0,second=0,microsecond=0)
+        order = when, saved, row["id"]
+        if key not in first or order < first[key][0]:
+            first[key] = (order,row)
+    return [row for _,row in first.values()]
+
+
+def first_reports(exports):
+    """Keep the first impression per camp and UTC hour, including reports without a match."""
+    rows = unique_reports(exports)
+    return len(rows), first_by_hour(rows)
 
 
 def tally(rows):
@@ -101,14 +162,24 @@ def summarize(exports):
 
 
 def report(exports):
-    total, rows = first_reports(exports)
-    print(f"{total} unique check-ins. {len(rows)} first reports per camp and UTC hour.")
+    unique = unique_reports(exports)
+    rows = first_by_hour(unique)
+    meters = first_by_hour(unique, meters=True)
+    print(f"{len(unique)} unique check-ins. {len(rows)} first reports per camp and UTC hour.")
     print("Day covers 9 AM to 5 PM at camp. Counts describe these reports only.")
     for pin, title in ((False, "Listed camps"), (True, "Private pins")):
         group = [r for r in rows if (r["camp"]["precision"] == "pin") == pin]
         if group:
             print(f"\n{title} · First reports {len(group)}")
             print_table(*tally(group))
+        readings = [r for r in meters if (r["camp"]["precision"]=="pin")==pin]
+        if readings:
+            timing = Counter(meter_timing(r) for r in readings)
+            print(f"First meter readings per location and observed UTC hour · {len(readings)}")
+            print("Within forecast hour",timing["within_hour"],"· No forecast",timing["unmatched"],
+                  "· Outside check-in hour",timing["cross_hour"])
+            print("Instant",timing["instant"],"· Unknown period",timing["unknown"])
+            print("Clock coverage alone cannot establish sensor comparability.")
 
 
 def print_table(counts, matches):

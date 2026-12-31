@@ -945,6 +945,24 @@ The check-in export includes the name as entered, the position identifier, the t
 
 With a private atlas, run `node research/check_pin_log.js` for synthetic offline checks. Add `--roster` to replay the embedded camp forecasts through simulated private pin downloads. This requires a forecast with at least one full hour remaining after the receipt hour and before expiry. Neither test sends coordinates or records a real check-in.
 
+### Recording a meter reading
+
+1. Open **Wind check-in**, choose your actual camp and rate the wind. Without a meter, save as usual.
+2. When you read the display, tap **Add a meter reading taken now**. This marks the end time using your device clock. You can type the numbers afterward. The camp stays fixed until you **Remove** the reading. Remove also clears the fields so you can start over.
+3. Enter speed and choose the unit on the display. Select the averaging period if known. Use **Instant** for a spot reading and **Unsure** when the period is unknown or unavailable in the menu. Enter a peak only if the meter gives the maximum over that same period. Leave an all-day maximum out of a ten-minute reading.
+4. If known, enter the sensor height in meters above ground and the direction the wind comes from in degrees true. Leave direction blank if the reference is uncertain. An optional short meter label helps distinguish devices across visits. Keep personal details out of the label.
+5. Select **Save check-in**. The result shows the reading in the original units and a conversion to mph. The forecast still belongs to the hour you saved the check-in. The log uses no device connection, GPS or background sampling.
+
+**Which hour counts?** Suppose you tap at 11:08 AM and save at 11:12 AM. A ten-minute average began at 10:58 AM, so the meter record is outside the check-in hour. A five-minute average would fit. A reading taken at 10:59 and saved after 11 also stays separate. The forecast shown for the check-in still needs to have arrived before 11 AM. [Try the timing check in Python](learning.md#114-does-the-whole-meter-reading-fit-in-the-hour).
+
+**Average within the forecast hour** describes time coverage only. Near the van, sensor height and obstructions can change wind substantially. The [forecast gust interval](gust_timing.md) is unresolved. Neither measured speed nor peak changes scores, verifies a visit or triggers a relocation.
+
+**Private export.** The optional `meter` object retains the UTC tap time in `observed`, separately from the check-in's `recorded` time. It records speed and optional peak in the chosen unit, period in seconds (zero for instant, null for unsure), optional `heightM`, `fromDeg` and the instrument label. Keep the original meter file if available. The atlas cannot check the device's own clock or averaging definition. Use the current build to review meter fields. Older builds may only display the impression and forecast.
+
+The [summary](checkins.py) keeps the earliest meter reading per camp and UTC observation hour independently of the earliest impression per save hour. Ties use save time then entry ID. All readings remain in the export, including simultaneous devices. For multiple instruments, keep their individual rows for analysis. The aggregate table counts instant and unknown periods separately, then intervals outside the check-in hour, then contained averages with or without a forecast.
+
+Run `node research/check_meter.js` with Playwright Core and a private atlas with two usable hours after receipt. The check uses simulated measurements and isolated browser profiles. Add `--roster` to check unit conversion and timing against every embedded camp forecast with at least one full hour left after receipt.
+
 ## Wind comfort
 
 Select **Comfort** for seven days of scores or **Wind** for daytime means and peak gusts in mph. Select a day to update the chart and hourly table. Select an hour to move the chart cursor or use the slider. On small screens swipe through the columns. Arrows point toward the source of the wind. Both speed rows use the same 5 mph bands, from blue below 5 through red at 30 or more. These colors are independent of score settings. The panel also shows the highest gust for the full local date. The remaining hours today receive individual scores only. This keeps short evening windows separate from complete dates.

@@ -112,6 +112,8 @@ The [coastal station screen](station_screen.md) found scope for a later northern
 
 ### Testing the relocation planner
 
+The [optional meter entry](operations.md#recording-a-meter-reading) preserves original units, the reported averaging period and a separate observation time. A first field comparison should keep a consistent instrument, height, exposure and measurement schedule across calm and windy periods. Check the instrument clock and preserve its original data. Distinguish the meter's sampling interval from the forecast target hour and [gust definition](gust_timing.md). The log reports timing coverage. We have no field validation of these entries, no automated sensor feed and no basis for a correction at another beach.
+
 [Private pin check-ins](operations.md#checking-in-at-a-private-pin) can pair a self-reported impression with a forecast that was available before the hour. The location key separates positions even inside one forecast point. Keep unmatched impressions, log both calm and windy periods and record shelter before inspecting scores. These voluntary reports describe the visited spot only. They cannot tell us how the alternative camp felt or replace measured wind in the station benchmark.
 
 The [station-day study](day_flag.md) checked sustained speed at six stations. The raw forecast caught 13 of 30 dates with at least one reading above 9 mph in every daytime hour. Adding upwind terrain and sea exposure to speed and direction increased Brier error from 0.1138 to 0.1664. A station-specific speed adjustment reduced classification errors by four, three of them at Cabo Pulmo. Test local measurements on later visits before generalizing that result to a camp.

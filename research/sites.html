@@ -642,9 +642,18 @@ nav select{min-width:0}
 #logDialog select{width:100%;font-size:16px;min-width:0;margin:4px 0 8px}
 #logDialog fieldset{padding:0;min-width:0;border:0;margin:4px 0 12px}
 #logDialog legend{padding:0;margin:0 0 3px;font-size:16px;font-weight:650}
-#logDialog fieldset label{display:flex;align-items:center;gap:9px;border-radius:10px;border:1px solid #cfdbd3;padding:8px;margin-top:5px}
+#logDialog fieldset:not(#meterPanel) label{display:flex;align-items:center;gap:9px;border-radius:10px;border:1px solid #cfdbd3;padding:8px;margin-top:5px}
 #logDialog fieldset label:has(:checked){background:#edf6f2;border-color:#136458}
-#logDialog input{accent-color:#136458;width:18px;height:18px;flex:none}
+#logDialog input[type=radio]{accent-color:#136458;width:18px;height:18px;flex:none}
+#addMeter{padding:7px 0;margin:0 0 7px;color:#126255;background:transparent;border:0;font-weight:650}
+#logDialog #meterPanel{padding:10px;background:#eff6f2;border:1px solid #c4dcd1;border-radius:10px}
+#meterPanel .meter-head{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:8px}
+#meterTime{font-weight:600;white-space:pre-line}
+#meterPanel button{flex:none;white-space:nowrap;font-size:13px;padding:6px 9px}
+#meterPanel .meter-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 10px}
+#meterPanel label{display:block;min-width:0;font-weight:600;font-size:13px}
+#meterPanel input,#meterPanel select{display:block;box-sizing:border-box;width:100%;min-width:0;min-height:39px;padding:6px;border-radius:7px;border:1px solid #b6cfc3;background:white;color:inherit;font:400 16px system-ui;margin:4px 0 8px}
+#logDialog .meter-result{margin:8px 0;border-left:3px solid #438574;padding-left:9px}
 #saveLog,#newLog{width:100%;min-height:43px;margin-top:10px;font-weight:600}
 #logDialog summary{cursor:pointer;font-weight:650;color:#145a50;padding:10px 0}
 #logStorage:not(:empty){margin-top:8px;padding:8px;border-radius:7px;background:#fff0dd;color:#833809}
@@ -653,7 +662,7 @@ nav select{min-width:0}
 #logDialog .log-row{padding:10px 0;border-top:1px solid #dbe5dd}
 #logDialog .log-row button{margin-top:6px;color:#8b3915;padding:6px 10px}
 #logExport{font-weight:600;margin:0 0 8px}
-@media(max-width:370px){#logDialog .guide-body{padding:10px}#logDialog fieldset label{padding:6px}}
+@media(max-width:370px){#logDialog .guide-body{padding:10px}#logDialog fieldset:not(#meterPanel) label{padding:6px}}
 #leadCheck{width:min(454px,96vw);max-width:96vw}
 #leadBody h3{font-size:15px;margin:12px 0 4px}
 #leadBody p{margin:5px 0 9px}
@@ -1327,6 +1336,24 @@ Regions divide the peninsula at 29.5°, 26.5°, 24.8° and 23.6° N. Reviewed <s
    <label for="logShelter"><b>Shelter at your spot</b></label>
    <select id="logShelter"><option value="unknown">Unsure or skip</option><option value="open">Out in the open</option>
     <option value="partial">Some shelter</option><option value="sheltered">Well sheltered</option></select>
+   <button type="button" id="addMeter" aria-controls="meterPanel">+ Add a meter reading taken now</button>
+   <fieldset id="meterPanel" hidden disabled>
+    <legend>Wind meter</legend>
+    <div class="meter-head"><small id="meterTime"></small><button type="button" id="dropMeter">Remove</button></div>
+    <div class="meter-grid">
+     <label>Wind speed<input id="meterSpeed" type="number" inputmode="decimal" min="0" step="any" required></label>
+     <label>Units<select id="meterUnit" required><option value="">Choose</option>
+      <option>mph</option><option>km/h</option><option>m/s</option><option value="kn">knots</option></select></label>
+     <label>Average over<select id="meterPeriod"><option value="">Unsure</option><option value="0">Instant</option>
+      <option value="60">1 min</option><option value="120">2 min</option><option value="300">5 min</option>
+      <option value="600">10 min</option><option value="900">15 min</option><option value="1800">30 min</option></select></label>
+     <label>Peak in period<input id="meterPeak" type="number" inputmode="decimal" min="0" step="any" placeholder="Optional"></label>
+     <label>Height (m)<input id="meterHeight" type="number" inputmode="decimal" min="0" max="100" step="any" placeholder="Optional"></label>
+     <label>From (° true)<input id="meterFrom" type="number" inputmode="decimal" min="0" max="360" step="any" placeholder="Optional"></label>
+    </div>
+    <label>Meter label<input id="meterName" maxlength="40" placeholder="Optional, e.g. handheld A" autocomplete="off"></label>
+    <small>Enter a peak only for the same averaging period. Height is above ground. Remove to change camp or retake the time.</small>
+   </fieldset>
    <small>Records this camp and the time you save. Stays in this browser. No GPS. Leaves your plan and scores alone.</small>
    <small id="logError" role="alert" hidden></small>
    <button class="main-action" id="saveLog">Save check-in</button>
@@ -1336,7 +1363,7 @@ Regions divide the peninsula at 29.5°, 26.5°, 24.8° and 23.6° N. Reviewed <s
   <small id="logStorage" role="status"></small>
   <details id="logHistory"><summary id="logCount">Past check-ins</summary>
    <button id="logExport">Export private JSON</button>
-   <small>Includes camp and pin names, times and any matched forecasts. Keep this file private. Export before changing devices or clearing browser data.</small>
+   <small>Includes camp and pin names, times, meter readings and any matched forecasts. Keep this file private. Export before changing devices or clearing browser data.</small>
    <div id="logEntries"></div>
   </details>
  </div>

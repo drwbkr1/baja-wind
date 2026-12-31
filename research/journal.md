@@ -134,6 +134,14 @@
 
 70. Review [private pin check-ins](operations.md#checking-in-at-a-private-pin) after field use, including unmatched reports, repeat visits, shelter and the hours sampled. Keep weather measurements and impressions separate. Establish coverage before considering any adjustment.
 
+71. If a wind meter is available, test the [manual entry](operations.md#recording-a-meter-reading) against a dated device export. Check the device clock, units, interval, peak definition, instrument height and nearby shelter. Retain complete device files separately from occasional check-ins.
+
+## 2026-12-31 UTC · Stage 114 · Optional wind meter readings
+
+A check-in could capture a camper's impression and earlier forecast but had no place for measured wind. The [log](operations.md#recording-a-meter-reading) now saves a manual measurement at a listed camp or private pin. Python counts meter readings by observation hour and impressions by save hour. The meter never changes scores or travel recommendations.
+
+We checked offline entry, editing before save, clock rollback, reload, storage failure and export at four widths. At 62 forecast locations JavaScript and Python agreed on 5,952 simulated readings, including the millisecond on either side of each averaging boundary. These are software tests. No meter or actual field measurements were used. [Python exercise](learning.md#114-does-the-whole-meter-reading-fit-in-the-hour).
+
 ## 2026-12-31 UTC · Stage 113 · Check in at a private camp
 
 The check-in selector listed 32 eligible camps and left out every personal pin. The [form](operations.md#checking-in-at-a-private-pin) now also opens from a private camp. It records an impression even offline, keeps the pin's own forecast history separate from the catalog and leaves visit verification unchanged.

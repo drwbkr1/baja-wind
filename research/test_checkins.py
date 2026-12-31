@@ -21,7 +21,57 @@ def export(*rows):
     return dict(version=1, rows=list(rows))
 
 
+def reading(**fields):
+    m = dict(version=1,observed="2026-12-20T19:20:00.000Z",speed=4,unit="m/s",seconds=600,
+             peak=8,heightM=2,fromDeg=0,instrument="Meter A")
+    return dict(sample(),meter={**m,**fields})
+
+
 class CheckIns(unittest.TestCase):
+    def test_meter_intervals_and_units(self):
+        for unit,speed in [("mph",10),("m/s",4.4704),("km/h",16.09344),("kn",16.09344/1.852)]:
+            row = reading(unit=unit,speed=speed,peak=None)
+            checkins.validate(row)
+            self.assertAlmostEqual(checkins.meter_mph(row["meter"]),10)
+            self.assertEqual(checkins.meter_timing(row),"within_hour")
+        for end,seconds,want in [("19:10:00.000",600,"within_hour"),("19:09:59.999",600,"cross_hour"),
+                                 ("18:59:00",60,"cross_hour"),("19:00:00",0,"instant"),("19:20:00",None,"unknown")]:
+            row = reading(observed=f"2026-12-20T{end}Z",seconds=seconds,speed=0,
+                          peak=None,heightM=None,fromDeg=None,instrument="")
+            checkins.validate(row)
+            self.assertEqual(checkins.meter_timing(row),want)
+        self.assertEqual(checkins.meter_timing(dict(reading(),wind=None,match="late")),"unmatched")
+        self.assertIsNone(checkins.meter_timing(sample()))
+
+    def test_invalid_meter_data(self):
+        for patch in [dict(version=True),dict(observed="2026-12-20T19:30:00.001Z"),dict(lat=5),
+                      dict(unit="kph"),dict(speed=-1),dict(speed="2"),dict(peak=3),
+                      dict(peak=float("nan")),dict(seconds=0),dict(seconds=None),dict(seconds=30),
+                      dict(heightM=0),dict(heightM=101),dict(fromDeg=361),dict(fromDeg=False),
+                      dict(instrument="a"*41)]:
+            with self.assertRaises(ValueError):
+                checkins.validate(reading(**patch))
+
+    def test_first_measurement_is_independent_of_first_impression(self):
+        no_meter = sample(9,5)
+        earlier = dict(reading(),wind=None,match="missing")
+        repeat = dict(sample(2,24),meter=reading(observed="2026-12-20T19:21:00Z")["meter"])
+        other = dict(sample(3,28),meter=reading(observed="2026-12-20T18:59:00Z")["meter"])
+        data = [export(repeat,earlier),export(no_meter,other,earlier)]
+        unique = checkins.unique_reports(data)
+        self.assertEqual(len(unique),4)
+        self.assertEqual(checkins.first_by_hour(unique),[no_meter])
+        selected = checkins.first_by_hour(unique,meters=True)
+        self.assertEqual(selected,[earlier,other])
+        out = io.StringIO()
+        with redirect_stdout(out):
+            checkins.report(iter(data))
+        self.assertIn("No forecast 1",out.getvalue())
+        self.assertIn("Outside check-in hour 1",out.getvalue())
+        self.assertNotIn("Meter A",out.getvalue())
+        with self.assertRaises(ValueError):
+            checkins.unique_reports([export(reading(),reading(peak=11))])
+
     def test_moves_renames_and_private_counts(self):
         def pin(k, site, name):
             return dict(sample(k,k),camp=dict(id="spot-"+site*64,name=name,precision="pin",state="BC"))

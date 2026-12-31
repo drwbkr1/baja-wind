@@ -3006,3 +3006,27 @@ print(total, len(rows), matches)
 Expect `3 2 1`. The duplicate export adds no report. The first spot contributes its earliest impression, even though it lacked a forecast. The second spot contributes a forecast match. Replace `"b"` with `"a"` in the last check-in. Why does the answer become `3 1 0`?
 
 Choosing the later report just because it has a forecast would hide the gap at the first check-in. Keeping different spots separate also matters when both have the same name. Reports from the same traveler, weather system or forecast point can still be correlated.
+
+## 114. Does the whole meter reading fit in the hour?
+
+A check-in saved at 11:30 AM local time has an earlier forecast for 11 AM. At 11:08 you copied a ten-minute average from a handheld meter. Does that average fit entirely within the forecast hour?
+
+This [public example](test_checkins.py) uses UTC, eight hours ahead of the camp in this example. Try two end times. Neither reading is real.
+
+```python
+import sys
+sys.path.insert(0, "research")
+from test_checkins import reading
+from checkins import validate, meter_mph, meter_timing
+
+for minute in (8, 10):
+    row = reading(observed=f"2026-12-20T19:{minute:02d}:00Z",
+                  speed=4.1, unit="m/s", seconds=600)
+    validate(row)
+    mph = meter_mph(row["meter"])
+    print(minute, round(mph, 1), meter_timing(row))
+```
+
+Both readings convert to 9.2 mph. At minute 8 the interval started two minutes before 11, so you get `cross_hour`. At minute 10 it began exactly at 11 and you get `within_hour`. Try `seconds=300` to see what changes.
+
+Clock alignment tells us which readings fit. It cannot resolve different heights, shelter, instrument response or sampling periods. Keep the original units and the meter's own time interval with each reading.
