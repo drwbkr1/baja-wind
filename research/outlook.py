@@ -70,13 +70,13 @@ def request_url(init, points):
         forecast_hours=HOURS, cell_selection="land", wind_speed_unit="kmh", timezone="GMT"))
 
 
-def atomic_write(path, content):
+def atomic_write(path, content, *, replace=None):
     name = None
     try:
         with NamedTemporaryFile(dir=path.parent, prefix=".building-", delete=False) as tmp:
             name = tmp.name
             tmp.write(content)
-        os.replace(name, path)
+        (os.replace if replace is None else replace)(name, path)
     finally:
         if name and os.path.exists(name):
             os.unlink(name)

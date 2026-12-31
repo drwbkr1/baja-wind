@@ -6,6 +6,8 @@ The offline atlas compares Daytime and General comfort, accounts for driving and
 
 [Plan a stay](research/operations.md#stable-relocation-plans) · [Check a forecast](research/operations.md#checking-a-saved-forecast) · [Explore the evidence](research/feasibility.md) · [Learn with Python](research/learning.md)
 
+**Stage 121 · [Can an open file delay a departure check?](research/build_waits.md)** The atlas verifies identical files in place and retries brief Windows access errors. In a December replay, five extra seconds preserved every morning comparison. With 30 seconds added, a single update missed four free-camp checks. [Recovery instructions](research/operations.md#when-the-atlas-file-is-busy) · [Python exercise](research/learning.md#121-was-the-update-in-time).
+
 **Stage 120 · [What if the wind turns?](research/direction.md)** Open **Wind outlook → Upwind** to see when a one-step compass turn changes the shoreline comparison. In 596 autumn station hours with both winds at least 5 mph, the forecast matched the reported sector 37% of the time. Counting the sectors on either side raised that to 77%. [Python exercise](research/learning.md#120-how-close-are-two-compass-directions).
 
 **Stage 119 · [When both forecasts favor moving, does the drive fit?](research/drive_maps.md)** The atlas now checks two mapped distances against the shorter wind limit. In a five-day beach replay, 13 of 24 moves cleared the earlier forecast, both road tests and a 3 PM setup. Those 13 proposals covered four drives. [Python exercise](research/learning.md#119-where-did-the-moves-drop-out).

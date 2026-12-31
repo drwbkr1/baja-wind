@@ -27,3 +27,9 @@ Across the 16 issues, the interval from the recorded last batch to the success r
 The [local history check](operations.md#checking-the-local-build) records a separate confirmation after reading the installed HTML back. It keeps earlier confirmations through cached rebuilds and distinguishes failed and incomplete attempts. It never imports historical command reports as new build records.
 
 A local file, an open browser tab and a copy on another device can have different forecasts. This check observes only the computer build. It logs no browser activity, GPS position or saved travel choices.
+
+### Rechecking an identical page
+
+Through December 31 at 19:03 UTC there were 104 recorded attempts. One failed during installation. Of 103 confirmations, 35 had the same HTML digest as the preceding confirmation. The first file has no predecessor. Cached rebuilds contributed 34 of those repeats. Development builds dominate this sample, so it cannot estimate file lock rates during travel.
+
+The builder now checks identical files in place. New receipts distinguish replacements from unchanged files and record local retries. Original receipt times still determine weather availability. The [delay replay](build_waits.md) checks how the added waits compare with the historical morning margins.

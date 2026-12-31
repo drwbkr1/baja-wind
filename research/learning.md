@@ -3193,3 +3193,30 @@ print(f'{int(largest["water"]) / int(largest["n"]):.1%}')
 `%` wraps the angle around north. Adding half a sector puts north at the center of sector zero. The first pair is 2° apart in one sector. The second is 1° apart in two sectors.
 
 San Felipe appears twice. It had the lowest mean angle error and the largest fraction of hours with a big change in mapped ocean share, 34.0%. The denominator matters because each station contributed a different number of hours. What changes when you replace `"raw"` with `"rotate"`? Check the [station comparison](direction.md) and explain why a lower average error might still be a poor reason to adjust a forecast at camp.
+
+## 121. Was the update in time?
+
+The build finished at 10:29:31.593 AM. You open the atlas at 10:30 AM. Predict what happens if the file takes another five seconds to reach the device, then try 30 seconds.
+
+Run this from the repository root. Both times below are local to the same place on the same morning.
+
+```python
+import csv
+from datetime import datetime, timedelta
+from pathlib import Path
+
+ready = datetime.fromisoformat("2026-12-22T10:29:31.593")
+opening = datetime.fromisoformat("2026-12-22T10:30:00")
+margin = opening - ready
+print(margin.total_seconds())
+
+with Path("research/summary/build_waits.csv").open(encoding="utf8") as f:
+    rows = [r for r in csv.DictReader(f)
+            if r["at"] == "10:30" and r["scope"] == "free"]
+
+for r in rows:
+    delay = timedelta(milliseconds=int(r["extra_ms"]))
+    print(delay.total_seconds(), delay <= margin, int(r["checked"]))
+```
+
+The margin was 28.407 seconds. At exactly that delay the update still qualifies. One millisecond later, the number of available comparisons falls from nine to five. Read the `hidden_down` column. Why can four checks disappear at once? They depended on a single forecast. Try changing `"free"` to `"all"` and compare the two searches separately. [Read the replay](build_waits.md).

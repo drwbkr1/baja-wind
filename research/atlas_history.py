@@ -9,6 +9,7 @@ import sys
 from uuid import uuid4
 
 import camp_history
+from atlas_output import Output, WAITS
 from collect import require
 import outlook
 
@@ -62,6 +63,7 @@ class Build:
         self.version = None
         self.forecast = None
         self.installed = None
+        self.outputs = {"html":Output(folder/"index.html"),"geojson":Output(folder/"campsites.geojson")}
 
     def save(self,event,data):
         try:
@@ -75,6 +77,11 @@ class Build:
         self.logged = self.save("start",dict(started=stamp(clock()),refresh=self.refresh))
         return self
 
+    def companion(self,content):
+        output = self.outputs["geojson"]
+        output.install(content)
+        output.verify(outlook.digest(content))
+
     def install(self,page):
         # Check the actual embedded JSON before replacing a working map.
         # In particular, a missing template substitution must not count.
@@ -83,18 +90,20 @@ class Build:
         payload, _ = json.JSONDecoder().raw_decode(text,text.index(marker)+len(marker))
         require(payload["forecast"] == self.forecast, "Atlas forecast did not match the selected issue")
         self.phase = "install"
-        path = self.folder/"index.html"
+        output = self.outputs["html"]
         expected = outlook.digest(page)
-        outlook.atomic_write(path,page)
+        output.install(page)
         self.phase = "readback"
-        require(outlook.digest(path.read_bytes()) == expected, "Atlas changed during publication")
+        output.verify(expected)
         self.installed = dict(confirmed=stamp(clock()),sha256=expected)
         self.phase = "confirmed"
+        print("Atlas files verified.",*(f"{k} {v.mode} ({v.waits} retries)" for k,v in self.outputs.items()))
 
     def __exit__(self,typ,value,traceback):
         if self.logged:
             self.save("finish",dict(finished=stamp(clock()),phase=self.phase,version=self.version,
                                     weather=weather(self.forecast),page=self.installed,
+                                    outputs={k:v.receipt() for k,v in self.outputs.items()},
                                     error=typ is not None))
 
 
@@ -131,6 +140,18 @@ def events(folder, cutoff, historical):
         if not result:
             yield began, start["refresh"], None
             continue
+        # Older receipts describe the page without a per-file action or retry count.
+        if "outputs" in result:
+            outputs = result["outputs"]
+            require(isinstance(outputs,dict) and set(outputs)=={"html","geojson"},"Bad atlas outputs")
+            for entry in outputs.values():
+                require(isinstance(entry,dict) and entry["mode"] in ("pending","unchanged","replaced")
+                        and type(entry["waits"]) is int and 0<=entry["waits"]<=len(WAITS),
+                        "Bad atlas output receipt")
+            installed = result["phase"] in ("readback","confirmed")
+            require((outputs["html"]["mode"]!="pending")==installed and
+                    (result["phase"] not in ("install","readback","confirmed") or
+                     outputs["geojson"]["mode"]!="pending"),"Inconsistent atlas output receipt")
         if result["page"] is not None:
             page = result["page"]
             require(result["phase"] == "confirmed" and began <= read_time(page["confirmed"]) <= finished
@@ -157,10 +178,19 @@ def audit(folder, rows, cutoff, historical=False):
             totals["unfinished"] += 1
             continue
         page = result["page"]
+        actions = result.get("outputs")
+        if actions and any(v["waits"] for v in actions.values()):
+            totals["retried"] += 1
+            totals["recovered"] += int(page is not None)
         if not page:
             problem = max(problem or began,read_time(result["finished"]))
-            totals["unconfirmed" if result["phase"]=="readback" else "failed"] += 1
+            if result["phase"]=="readback":
+                totals["recheck" if actions and actions["html"]["mode"]=="unchanged" else "unconfirmed"] += 1
+            else:
+                totals["failed"] += 1
             continue
+        if actions:
+            totals[actions["html"]["mode"]] += 1
         at = read_time(page["confirmed"])
         wind = result["weather"]
         if result["version"] != version:
@@ -191,7 +221,10 @@ def audit(folder, rows, cutoff, historical=False):
     print("Through",stamp(cutoff),"UTC")
     print("Build attempts",totals["refresh"],"refresh and",totals["offline"],"offline")
     print("Unfinished",totals["unfinished"],"failed before replacement",totals["failed"],
-          "unconfirmed after replacement",totals["unconfirmed"],"errors after confirmation",totals["after_install_error"])
+          "unconfirmed after replacement",totals["unconfirmed"],"failed rechecks",totals["recheck"],
+          "errors after confirmation",totals["after_install_error"])
+    print("Recorded page actions. Unchanged",totals["unchanged"],"replaced",totals["replaced"],
+          "builds with file retries",totals["retried"],"confirmed after retry",totals["recovered"])
     print("Verified pages by status",*(k+"="+str(totals[k]) for k in
           ("ready","expired","fallback","map_only","other_roster","unmatched")))
     for init,(at,began,fetched) in sorted(confirmed.items()):

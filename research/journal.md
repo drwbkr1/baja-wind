@@ -148,6 +148,14 @@
 
 77. Confirm bearing units, north reference and timestamp meaning for the [direction study](direction.md). Check the San Felipe and San Quintín contrast under new weather and compare simultaneous readings at two actual camp positions. Include hours when the two neighboring sectors tell the same story.
 
+78. Follow the [build history](atlas_history.md) through scheduled updates. Separate successful retries, failures, unchanged pages and checks on earlier forecasts. Measure the time to open a transferred copy during a trip before making claims about readiness at departure.
+
+## 2026-12-31 UTC · Stage 121 · Keep an open atlas available
+
+Windows denied a local replacement during the previous release. A temporary copy reproduced error 5 with a reader open. The builder now verifies identical outputs without replacing them, waits briefly on Windows access errors and prevents two builds from selecting weather at the same time in the same folder. On a full temporary copy a lock that cleared during the wait allowed replacement. A longer lock preserved the old HTML and recorded a failed attempt. The [recovery guide](operations.md#when-the-atlas-file-is-busy) explains the files and confirmation times.
+
+Adding the full five seconds of programmed waits to [December completion times](build_waits.md) preserved all morning checks. A 30-second delay would have hidden four declines in the forecast advantage of moving for free camps. All relied on one update. A separate count matched all 28 rows of the [comparison](summary/build_waits.csv). [Python exercise](learning.md#121-was-the-update-in-time).
+
 ## 2026-12-31 UTC · Stage 120 · Check one compass turn either way
 
 On one live forecast both maps showed at least 90% ocean upwind at the camp and 10% at the model point. One turn either way removed the contrast. The [Upwind panel](operations.md#compare-the-upwind-shoreline) now labels this case **Varies by direction**. The two extra directions use cached maps. Four offline browser widths reproduced the comparison across the atlas and checked selected hours, scores and saved state.

@@ -11,6 +11,7 @@ from urllib.parse import urlsplit
 from urllib.request import Request, urlopen
 
 from atlas_history import Build
+from atlas_output import BuildBusy, writer
 from atlas_map import read_layers
 from approach import attach as attach_approaches
 from camp_history import refresh_notice
@@ -24,7 +25,7 @@ from evaluate import distance
 from lead_area import attach as attach_lead_shore
 from lead_evidence import attach as attach_lead_evidence
 from map_leads import attach as attach_leads
-from outlook import atomic_write, outlook, previous_issue, request_points
+from outlook import outlook, previous_issue, request_points
 from outings import attach as attach_outings
 from road_notes import attach as attach_road_notes
 from station_context import overlay
@@ -94,7 +95,7 @@ def background(folder):
 
 
 def build(folder=ROOT, refresh=False):
-    with Build(folder,refresh) as run:
+    with writer(folder), Build(folder,refresh) as run:
         return render(folder,refresh,run)
 
 
@@ -151,7 +152,7 @@ def render(folder,refresh,run):
     template = template.replace("__LAYERS__", json.dumps(layers, ensure_ascii=False,
                                 separators=(",", ":")).replace("<", "\\u003c"))
     page = template.replace("__CATALOG__",json.dumps(payload,ensure_ascii=False).replace("<","\\u003c"))
-    atomic_write(folder/"campsites.geojson", json.dumps(
+    run.companion(json.dumps(
         dict(type="FeatureCollection", features=features),ensure_ascii=False,indent=2).encode())
     run.install(page.encode())
     print(len(rows),"locations and",len(stations),"recent stations as of",as_of)
@@ -175,4 +176,10 @@ def render(folder,refresh,run):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--refresh", action="store_true", help="Fetch the latest eligible full IFS cycle")
-    raise SystemExit(build(refresh=parser.parse_args().refresh))
+    try:
+        raise SystemExit(build(refresh=parser.parse_args().refresh))
+    except BuildBusy as error:
+        parser.exit(2,str(error)+"\n")
+    except PermissionError:
+        parser.exit(2,"Atlas build could not finish. Check local file access and run "
+                    "python research/atlas_history.py before relying on the file.\n")

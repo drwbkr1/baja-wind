@@ -806,7 +806,7 @@ With a complete local atlas, Node, Playwright Core and Chromium, run `node resea
 
 Run `python research/atlas_history.py` from the project root to check the installed file. It works offline. For a past cutoff use a complete UTC time, for example `python research/atlas_history.py --by 2026-12-30T20:24:00Z`. A past check considers records completed by the cutoff. It cannot verify what was in another browser or on another device. Times before recording began are unknown.
 
-Every `python research/sites.py` build, including `--refresh`, checks the weather embedded in the HTML before replacement and reads the installed file back to verify its digest. Separate start and finish records go in the private `data/sites/builds` directory. They hold UTC clocks, build mode, a forecast point set identifier, digests and outcome fields. They do not contain names, coordinates, URLs, personal pins or travel decisions. Leave them with the private archive. The records rely on a filesystem that supports hard links. If history storage fails, the builder warns and still attempts to deliver a working map.
+Every `python research/sites.py` build, including `--refresh`, checks the weather embedded in the HTML and reads the installed file back to verify its digest. Separate start and finish records go in the private `data/sites/builds` directory. They hold UTC clocks, build mode, a forecast point set identifier, digests and outcome fields. They do not contain names, coordinates, URLs, personal pins or travel decisions. Leave them with the private archive. The records rely on a filesystem that supports hard links. If history storage fails, the builder warns and still attempts to deliver a working map.
 
 - **First confirmed** means the earliest verified build on record for each issue. A later cached rebuild cannot establish its first publication time. The forecast receipt clock has one-second resolution. Only a receipt stamp after the build started supports the displayed timing bound.
 - **Ready** means the recorded forecast matched the original archive for the current roster and was usable when the file was checked. The report checks its age again at the requested cutoff. A forecast expires 24 hours after initialization. A failed refresh can install an older forecast marked **fallback**. A page without weather is **map_only**.
@@ -814,6 +814,18 @@ Every `python research/sites.py` build, including `--refresh`, checks the weathe
 - **Other roster** and **unmatched** records cannot establish readiness for this request set. The check excludes historical recovery files. If an original was removed or the roster changed, inspect those inputs before interpreting a gap.
 
 Exit code 0 means the last confirmation has a usable matching forecast with no later unresolved attempt. For the live check the file must also match its recorded digest. Code 1 means readiness could not be established. Code 2 indicates a clock, storage or validation error. A successful check does not establish whether newer data are available online. See the [December evidence](atlas_history.md) for the distinction between download, local build and display.
+
+### When the atlas file is busy
+
+The builder verifies identical HTML and GeoJSON files in place. Their modification times stay the same. Use the **Last confirmed file** time from `python research/atlas_history.py` for the latest successful check and the forecast issue time for its age. A fresh local check cannot make yesterday’s forecast current.
+
+For changed output the builder writes a temporary file beside the original and replaces it in one step. It retries Windows access errors 5, 32 and 33 during output inspection, replacement and readback. Each file shares five waits of 0.1, 0.2, 0.4, 0.8 and 1 second across these steps. This can add up to five seconds of sleep for both files together. File operations take additional time. Waiting for the file makes no weather requests.
+
+- If the build finishes, **unchanged** and **replaced** describe what happened to each file. Check the separate weather status for fallback or stale forecasts. The history summary counts actions and retries only where recorded. Older receipts remain valid.
+- If access stays blocked, close any program holding the output open, check local permissions and run `python research/sites.py` with the cached data. Then run `python research/atlas_history.py`. A failed replacement preserves the previous HTML. The separate GeoJSON may already have changed. A failed readback leaves the page unconfirmed.
+- Only one builder can run in a folder at once. A competing command exits before selecting weather or starting a receipt. Let the active build finish. The operating system releases the lock when the process closes. Leave the empty `.atlas-builder.lock` file in place.
+
+See the [replay of delayed departure checks](build_waits.md) for the difference between a computer update and a traveler opening the file.
 
 ### Compare the upwind shoreline
 

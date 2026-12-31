@@ -10,6 +10,7 @@ import unittest
 from unittest.mock import patch
 
 import atlas_history as history
+import atlas_output
 from build_bounds import bounds, openings
 import outlook
 import sites
@@ -123,7 +124,7 @@ class BuildHistory(unittest.TestCase):
         self.build()
         original = self.html.read_bytes()
         self.now += HOUR
-        with patch("outlook.atomic_write",side_effect=PermissionError):
+        with patch("sites.background",return_value={"new":[]}), patch("outlook.atomic_write",side_effect=PermissionError):
             with self.assertRaises(PermissionError):
                 self.build(False)
         self.assertEqual(self.html.read_bytes(),original)
@@ -145,10 +146,113 @@ class BuildHistory(unittest.TestCase):
         self.assertEqual(original,self.html.read_bytes())
         self.assertFalse(self.audit())
 
+    def test_skip_both_files_and_keep_legacy_receipts(self):
+        self.build()
+        log = next(self.logs.glob("*.finish.json"))
+        legacy = json.loads(log.read_bytes())["body"]
+        self.assertEqual(legacy.pop("outputs")["html"],dict(mode="replaced",waits=0))
+        log.write_bytes(history.encode(dict(body=legacy,sha256=outlook.digest(history.encode(legacy)))))
+        self.now += HOUR
+        with patch("outlook.atomic_write") as write:
+            self.assertEqual(self.build(),0)
+            write.assert_not_called()
+        self.assertEqual(self.fetch.call_count,1)
+        self.assertTrue(self.audit())
+        self.assertIn("Unchanged 1 replaced 0",self.output.getvalue())
+        self.assertIn("first confirmed "+history.stamp(FETCH),self.output.getvalue())
+        last = next(p for p in self.logs.glob("*.finish.json") if p!=log)
+        body = json.loads(last.read_bytes())["body"]
+        outputs = body["outputs"]
+        self.assertEqual(outputs["geojson"],dict(mode="unchanged",waits=0))
+        for invalid in [dict(mode="pending",waits=0),dict(mode="unchanged",waits=True),
+                        dict(mode="replaced",waits=6),dict(mode="other",waits=0)]:
+            outputs["html"] = invalid
+            last.write_bytes(history.encode(dict(body=body,sha256=outlook.digest(history.encode(body)))))
+            with self.assertRaises(ValueError):
+                self.audit()
+        self.assertTrue(self.audit(FETCH))
+
+    def test_retries_have_one_receipt_and_no_early_confirmation(self):
+        self.build()
+        original = self.html.read_bytes()
+        self.now += HOUR
+        start = self.now
+        real = atlas_output.os.replace
+        attempts = []
+        def busy(source,target):
+            attempts.append(target.name)
+            if attempts.count(target.name)==1:
+                error = PermissionError("temporary")
+                error.winerror = 5
+                raise error
+            real(source,target)
+        def wait(delay):
+            self.assertEqual(self.html.read_bytes(),original)
+            self.now += timedelta(seconds=delay)
+        self.site["name"] = "Edited example"
+        self.roster()
+        with patch("atlas_output.os.replace",side_effect=busy), patch("atlas_output.sleep",side_effect=wait):
+            self.assertEqual(self.build(),0)
+        self.assertEqual(self.fetch.call_count,1)
+        self.assertEqual(attempts,["campsites.geojson"]*2+["index.html"]*2)
+        self.assertEqual(len(list(self.logs.glob("*.json"))),4)
+        self.assertIn(b"Edited example",self.html.read_bytes())
+        self.assertFalse(self.audit(start))
+        self.assertIn("Unfinished 1",self.output.getvalue())
+        self.assertTrue(self.audit())
+        self.assertIn("builds with file retries 1 confirmed after retry 1",self.output.getvalue())
+        self.assertIn("Last confirmed file "+history.stamp(self.now),self.output.getvalue())
+
+    def test_retry_readback_without_a_second_replace(self):
+        read = Path.read_bytes
+        times = []
+        def readback(path):
+            if path==self.html:
+                times.append(path)
+                if len(times)==1:
+                    error = PermissionError()
+                    error.winerror = 32
+                    raise error
+            return read(path)
+        with patch.object(Path,"read_bytes",readback), patch("atlas_output.sleep") as delay, \
+             patch("outlook.atomic_write",wraps=outlook.atomic_write) as write:
+            self.assertEqual(self.build(),0)
+        delay.assert_called_once()
+        self.assertEqual([c.args[0] for c in write.call_args_list].count(self.html),1)
+        self.assertEqual(len(times),2)
+        self.assertTrue(self.audit())
+        self.assertIn("confirmed after retry 1",self.output.getvalue())
+
+    def test_recheck_damage_remains_unconfirmed(self):
+        self.build()
+        self.now += HOUR
+        read = Path.read_bytes
+        times = []
+        def damaged(path):
+            if path==self.html:
+                times.append(path)
+                if len(times)>1:
+                    return b"damaged"
+            return read(path)
+        with patch.object(Path,"read_bytes",damaged), self.assertRaisesRegex(ValueError,"changed during publication"):
+            self.build(False)
+        self.assertFalse(self.audit())
+        self.assertIn("failed rechecks 1",self.output.getvalue())
+        self.assertIn("later attempt",self.output.getvalue())
+
+    def test_busy_before_weather_requests_and_logging(self):
+        with atlas_output.writer(self.folder),self.assertRaises(atlas_output.BuildBusy):
+            self.build()
+        self.fetch.assert_not_called()
+        self.assertFalse(self.logs.exists())
+        self.assertEqual(self.build(),0)
+        self.assertTrue(self.audit())
+
     def test_damaged_replacement_or_concurrent_writer(self):
         self.build()
         self.now += HOUR
-        with patch("outlook.atomic_write",side_effect=lambda path,content:path.write_bytes(b"other")):
+        with patch("sites.background",return_value={"new":[]}), patch(
+                "outlook.atomic_write",side_effect=lambda path,content,**kw:path.write_bytes(b"other")):
             with self.assertRaisesRegex(ValueError,"changed during publication"):
                 self.build(False)
         self.assertFalse(self.audit())
