@@ -88,7 +88,10 @@ const tripPlanner=(()=>{
     hours:'too few extra hours',consistency:'uneven gains','worse-day':'a worse day away'
   })[alt.misses[0]];
   function stayLines(p,facts){
-    const best=p.alternatives[0],n=facts.days.length;
+    return failedChecks(facts,facts.misses,p.alternatives[0]);
+  }
+  function failedChecks(facts,misses,best=facts){
+    const n=facts.days.length;
     const gap=(label,gain,needed)=>{
       const limit=needed.toFixed(1).replace(/\.0$/,'');
       if(gain.toFixed(1)===needed.toFixed(1))return label+' gain falls just short of '+limit+' points before rounding.';
@@ -101,11 +104,13 @@ const tripPlanner=(()=>{
       destination:'The alternative’s Daytime average falls below 60.',
       daytime:gap('Daytime',best.gain,facts.requiredGain),
       general:gap('General',best.generalGain,10),
+      road:reasons.road,
+      travel:reasons.travel,
       hours:'A move needs at least '+n+' extra comfortable hours.',
       consistency:'Daytime gains '+facts.threshold+'+ points on '+facts.wins+' of '+n+' days. The minimum is '+facts.needed+'.',
-      'worse-day':'Daytime drops more than '+facts.threshold+' points on '+worst.date.split(',')[0]+'.'
+      'worse-day':'If you move, Daytime drops more than '+facts.threshold+' points on '+worst.date.split(',')[0]+'.'
     };
-    return facts.misses.map(k=>explanations[k]);
+    return misses.map(k=>explanations[k]);
   }
   function stayPanel(p,facts){
     const hours=facts.hours;
@@ -1399,6 +1404,28 @@ const tripPlanner=(()=>{
       '<small>Estimates include straight lines to the road and round up. Check actual entrances and access. Fuente: INEGI, Red Nacional de Caminos 2026.</small>'+
       ($('trialKm')?'<button type="button" id="tryRoad" aria-controls="trialKm">Enter road km</button>':'')+'</details>';
   }
+  function changedDays(facts,lines){
+    if(!facts)return '';
+    const {threshold,days,needed}=facts;
+    const cell=gain=>{
+      const win=gain>=threshold,loss=gain< -threshold;
+      const rounded=Math.abs(gain).toFixed(1);
+      const edge=Number(rounded)===threshold&&(gain>0&&!win||loss);
+      const text=Math.abs(gain)<.05?'≈0':(edge?'&lt;':'')+(gain>0?'+':'−')+rounded;
+      return '<td class="'+(win?'win':loss?'loss':'other')+'">'+text+
+        (win?'<span>Meets +'+threshold+'</span>':loss?'<span>Loss &gt;'+threshold+'</span>':'')+'</td>';
+    };
+    const extra=lines.slice(1);
+    return '<details id="changedDays"><summary>Daily gains'+(extra.length?' · '+extra.length+
+      ' more reason'+(extra.length>1?'s':''):'')+'</summary>'+
+      extra.map(line=>'<p>'+esc(line)+'</p>').join('')+
+      '<small>Daytime points from moving instead of staying. You need +'+threshold+' on at least '+
+      needed+' of '+days.length+' days and no drop over '+threshold+'.</small>'+
+      '<table aria-label="Daytime points from moving instead of staying"><thead><tr><th scope="col">Date</th>'+
+      '<th scope="col">Saved</th><th scope="col">Latest</th></tr></thead><tbody>'+
+      days.map(d=>'<tr><th scope="row">'+short(d.date)+'</th>'+cell(d.saved)+cell(d.gain)+'</tr>').join('')+
+      '</tbody></table><small>Rounded after checking each date. Setup affects hours only.</small></details>';
+  }
   function driveResult(p,r){
     if(r.message)return '<p>'+esc(r.message)+(r.state==='same'&&$('trialKm')?
       ' You can still test a road distance or setup time above.':'')+'</p>'+changedCamps(p,r.changes);
@@ -1415,10 +1442,11 @@ const tripPlanner=(()=>{
     const amount=(lo,hi=lo)=>lo===hi?lo+' h':lo+' to '+hi+' h';
     const gain=c=>amount(c.low-c.stay,c.high-c.stay);
     const row=(label,a,b)=>'<tr><th scope="row">'+label+'</th><td>'+a+'</td><td>'+b+'</td></tr>';
+    const lines=r.shortfall?failedChecks(r.shortfall,r.misses):[];
     const why=r.review?'Check the flagged hours before relying on this comparison.':
       trial&&r.misses[0]==='road'?'Your '+trial.km+' km road distance is '+(trial.km-r.roadLimit)+
         ' km over the '+r.roadLimit+' km cutoff for this forecast.':
-      shortfall?reasons[r.misses[0]]:uncertain?'Set up by '+clock(r.setupBy)+' on '+leaveDay(p).split(',')[0]+
+      shortfall?lines[0]||reasons[r.misses[0]]:uncertain?'Set up by '+clock(r.setupBy)+' on '+leaveDay(p).split(',')[0]+
       ' at the destination to gain at least '+r.required+' extra comfortable hours.':
       'The gain meets the '+r.required+'-hour minimum.';
     const cutoffs=!by&&(r.originalSetupBy||r.setupBy)?row('Set up by',
@@ -1439,7 +1467,8 @@ const tripPlanner=(()=>{
       '<tr><th scope="row">Both changes</th><td>'+checkLabel[r.outcome]+'</td></tr></tbody></table>':'';
     return (trial?'<div class="kicker">Trial · '+(trial.same?'Same forecast':'Updated forecast')+'</div>':'')+
       '<div class="drive-title'+(shortfall||r.review||direct&&road?.after.result!=='within'?' caution':'')+'">'+title+'</div>'+
-      '<p>'+esc(why)+'</p>'+roadChange(road,trial?.same)+effects+
+      '<p>'+esc(why)+(trial?.same?r.misses.slice(1).map(k=>' '+esc(reasons[k])).join(''):'')+'</p>'+
+      changedDays(r.shortfall,lines)+roadChange(road,trial?.same)+effects+
       '<strong>'+esc(p.home.name)+' → '+esc(p.alternatives[0].name)+'</strong>'+
       (direct&&!road?'<small>Direct distance only · '+limitText(p.alternatives[0],r.roadLimit)+' Check actual road km.</small>':
        trial&&!road?'<small>'+(trial.same?'Original':'Updated')+' · '+limitText(p.alternatives[0],r.roadLimit,trial.km)+'</small>':

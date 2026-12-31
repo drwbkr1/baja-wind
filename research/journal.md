@@ -184,6 +184,14 @@
 
 95. Separate the 22 direct failures in [the next-issue comparison](road_followup.md) by which wind and comfort requirements changed. Check whether comparing the prior issue adds useful warning information beyond persistence and the 1 mph example on the same trips. Verify that the earlier forecast arrived before the opening decision. Account for unavailable updates, repeated filters and overlapping weather. Keep observed skill and the winter evaluation separate.
 
+96. Design a prospective replication of the [three-forecast comparison](road_history.md) on disjoint travel dates. Check whether the current campsite archive can support a fixed weekly calendar, including receipt delays, roster changes, the saved issue and missing road coverage. Freeze the predictions and decision rules before the first new window. Use a retrospective dry run to demonstrate eligibility and gaps. Keep this separate from station observations, model development and the locked winter study.
+
+## 2026-12-31 UTC · Stage 139 · Which days changed the decision?
+
+The saved trip check explained only the first failed requirement. The [updated view](operations.md#why-a-saved-move-falls-short) now pairs the original and latest Daytime differences by date and lists every failure. A new road trial can fail the entered distance and another requirement together. Verified the table against reconstructed hourly scores for all 22 direct failures, then checked 11 archived scenarios at four screen widths, including an active review and a partial day.
+
+An earlier forecast was available before 96 of 99 proposals. Counting the same drive, issue and departure delay once left 56 comparisons. Adding roads to the earlier wind check caught one extra loss and gave one extra false alarm. Only three disjoint five-day windows were possible. Retained the existing warning rules. [Study and chart](road_history.md) · [Python exercise](learning.md#139-what-does-the-road-check-add).
+
 ## 2026-12-31 UTC · Stage 138 · Recheck the drive before leaving
 
 An offline setup trial said the move still qualified without checking a road distance. The [saved drive check](operations.md#check-the-updated-road-limit) now distinguishes a straight-line pass and compares each of four current estimates against the original and updated limits. The input for a known one-way distance takes precedence. Replayed seven archived changes on four screen sizes, including a lost fit, a recovery, a wind review and a morning with only a partial day.

@@ -6,6 +6,8 @@ The offline atlas compares Daytime and General comfort, accounts for driving and
 
 [Plan a stay](research/operations.md#stable-relocation-plans) · [Check a forecast](research/operations.md#checking-a-saved-forecast) · [Explore the evidence](research/feasibility.md) · [Learn with Python](research/learning.md)
 
+**Stage 139 · [Which days changed the decision?](research/operations.md#why-a-saved-move-falls-short)** When a saved move falls short, **Daily gains** compares each date and shows every reason. In 56 [three-forecast comparisons](research/road_history.md), using earlier disagreement as a warning caught nine losses and raised 14 false alarms. The earlier forecast stays optional. [Explore the trade-off in Python](research/learning.md#139-what-does-the-road-check-add).
+
 **Stage 138 · [Did the next forecast still justify the drive?](research/road_followup.md)** In five of 99 follow-ups, the wind still favored a move at direct distance but every map estimate exceeded the new limit. [Check before leaving](research/operations.md#check-the-updated-road-limit) now compares the two limits on the same roads. [Count false alarms in Python](research/learning.md#138-how-many-false-alarms).
 
 **Stage 137 · [When do unpaved roads change the answer?](research/road_sensitivity.md)** The planner now explains why map estimates disagree. In 19 mixed cases, the surface rule made the difference. With 1 mph less wind here and 1 mph more there, only three still had a road estimate within the limit. [Compare roads](research/operations.md#check-the-drive-before-saving) · [Try the replay in Python](research/learning.md#137-when-does-the-road-change-the-answer).

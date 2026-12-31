@@ -582,6 +582,16 @@ Choose **Rule out this drive** to stay even if the distance is unknown. Neither 
 
 **Save plan** keeps the road details with the decision and includes them in the private JSON export. Before the travel date, **Check before leaving** compares the saved distance with the latest cutoff for a saved move. The result leaves the original decision and alert rules alone. Plans saved without road details still use direct distance.
 
+### Why a saved move falls short
+
+Open a saved move and choose **Check before leaving**. If the updated forecast no longer justifies moving, the first reason appears under the result. Expand **Daily gains** to see any other reasons and compare **Saved** with **Latest** for the same dates. Neither opening the table nor testing a different arrival changes the plan.
+
+Read each number as the Daytime score at the destination minus the score for staying, using that column's forecast. A change from **+12** to **−11** means the other camp used to look better on that date. It now looks worse by 11 points. For five days, at least three must gain 10 points or more. A single loss greater than 10 is enough to rule out the move. The planner checks unrounded values. **<+10.0** falls just short and **<−10.0** loses too much.
+
+Dates before departure are excluded. Travel and setup affect the [hours left](#what-is-left-after-the-drive), while the daily points compare full dates at each camp. A same-forecast trial has no new wind to compare. A wind warning takes priority. Once the first travel date begins at either camp, use the [remaining hours](#check-before-leaving).
+
+The [previous forecast](road_history.md) missed some changes and would also have interrupted people on drives that still qualified. There is no new automatic alert.
+
 ### Check the updated road limit
 
 Open a saved move and choose **Check before leaving**. If you saved without a road distance and a newer forecast still favors the drive at direct distance, look for the one-way limit. A change like **120 → 95 km** means the new wind advantage justifies a shorter drive. Expand the note to see which estimates fit under **Saved** and **Latest**. Both columns use the same current map with the original pins.

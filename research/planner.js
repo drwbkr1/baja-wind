@@ -1532,7 +1532,8 @@ const Planner = (W => {
     const required=dates.length;
     const latest=partial?null:tests(updated[0],updated[1],cost,0);
     const misses=latest?.misses??[];
-    if(km&&misses[0]==='daytime'&&latest.gain>=15+directCost(best))misses[0]='road';
+    if(km&&misses.includes('daytime')&&latest.gain>=15+directCost(best))
+      misses[misses.indexOf('daytime')]='road';
     if(current.high-current.stay<required&&!misses.includes('hours'))misses.push(by?'travel':'hours');
     const outcome=misses.length?'short':current.low-current.stay<required?'conditional':'enough';
     const result={state:partial?'remaining':'full',original,current,required,outcome,misses,
@@ -1549,6 +1550,15 @@ const Planner = (W => {
       }
     }
     if(!review){
+      // One reason can hide a different bad day. Keep all failures and compare
+      // only the travel dates. A setup or road trial never changes daily wind.
+      if(latest&&misses.length&&!same){
+        const saved=dayDifferences(p.home,best,departure(p));
+        const changes=dayDifferences(...updated,0);
+        result.shortfall={gain:latest.gain,generalGain:latest.generalGain,
+          threshold:dayChange,needed:requiredWins(required),requiredGain:15+cost,wins:latest.wins,
+          days:changes.map((gain,i)=>({date:dates[i],saved:saved[i],gain}))};
+      }
       result.daySlots=updated.map((s,i)=>s.daily.map(({date,hours,slots},j)=>({
         date,hours,slots,wind:Object.fromEntries(periods[i][j].hours.filter(h=>h.hour>=9&&h.hour<17)
           .map(({hour,speed,gust})=>[hour,{speed,gust}]))

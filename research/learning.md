@@ -3684,3 +3684,33 @@ for unit in ("cases", "combinations"):
 The persistence rule expects the fit to last. It misses 27 losses and gives zero false warnings. The 1 mph example misses only four but gives 57 false warnings, for 61 errors. Counting the same forecast, route and departure timing once across filters gives **17 versus 36**.
 
 Try `compare("cases", cost_of_miss=3)`. The ordering flips. The example now costs 69 points versus 81 for persistence. Three points for a missed loss is a hypothetical preference. These costs say nothing about actual wind, road safety or how much a journey is worth. [See the study](road_followup.md#which-updates-count).
+
+## 139. What does the road check add?
+
+Two predictions made 21 mistakes each. Did they flag the same trips? Use the [three-forecast table](summary/road_history_prediction.csv) from the project root. Start with one row per prediction rule after duplicate results across search filters have been removed.
+
+```python
+import csv
+from pathlib import Path
+
+def road_effect(unit="combinations"):
+    path = Path("research/summary/road_history_prediction.csv")
+    with path.open(encoding="utf8") as f:
+        rules = {row["method"]: row for row in csv.DictReader(f)
+                 if row["unit"] == unit}
+    wind = rules["previous_direct"]
+    roads = rules["previous_road"]
+    assert wind["matched"] == roads["matched"]
+    for row in (wind, roads):
+        assert int(row["missed_loss"]) + int(row["false_warning"]) == int(row["errors"])
+    extra_hits = int(roads["detected_loss"]) - int(wind["detected_loss"])
+    extra_false = int(roads["false_warning"]) - int(wind["false_warning"])
+    return extra_hits, extra_false
+
+print(road_effect())
+print(road_effect("cases"))
+```
+
+The results are **(1, 1)** and **(2, 2)**. The earlier road rule keeps every warning from the direct test and adds warnings when even the shortest estimate exceeds the earlier limit. This nesting lets us interpret the differences as extra warnings. Two unrelated prediction rules could have the same totals while disagreeing about many individual trips.
+
+Check your answer against `added_by_road` in the [coverage table](summary/road_history_coverage.csv). Why are there only 56 distinct comparisons here when the previous exercise had 59? Three lacked an earlier forecast. Including those as quiet predictions would give the rule credit or blame for evidence it never had. [Read the study](road_history.md#how-much-independent-evidence-is-there).

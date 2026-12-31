@@ -397,6 +397,47 @@ function early(options={},sites=camps,wind={}){
 }
 const byNoon={origin:'a',destination:'b',date:'Jan 1, 2027',hour:12};
 
+test('a delayed move keeps every missed rule and pairs only the selected daily gains',()=>{
+  const entry=early({days:6,wait:true}),before=structuredClone(entry);
+  const dates=entry.plan.dates.slice(1);
+  const m=build(0,issued,{a:t=>W.local(t,'BC').date===dates[2]?5:10,b:8});
+  const r=P.checkMove(entry,camps,m,issued);
+  assert.equal(r.state,'full');
+  assert(!r.review);
+  assert.deepEqual(r.misses,['already-comfortable','daytime','general','worse-day']);
+  assert.equal(r.shortfall.needed,3);
+  assert.equal(r.shortfall.wins,4);
+  assert.deepEqual(r.shortfall.days,dates.map((date,i)=>({date,saved:40,gain:i===2?-15:10})));
+  const justBelow=build(0,issued,{a:10,b:8.001});
+  const near=P.checkMove(entry,camps,justBelow,issued);
+  assert.equal(near.shortfall.wins,0);
+  assert(near.misses.includes('consistency'));
+  assert.deepEqual(entry,before);
+});
+
+test('new daily gains never replace a warning or a partial or unchanged forecast',()=>{
+  const entry=early(),current=build(0,issued),flagged=build(0,issued,{b:25});
+  const alert=P.assess(entry,camps,flagged,issued).entry;
+  assert(alert.flag);
+  const later=issued+12*HOUR;
+  const checks=[P.checkMove(entry,camps,current,issued),
+    P.checkMove(entry,camps,flagged,issued),
+    P.checkMove(entry,camps,build(-1,issued),issued,{...byNoon,km:1000}),
+    P.checkMove(entry,camps,build(1,later,{a:6}),later)];
+  assert.deepEqual(checks.map(r=>r.state),['full','full','full','remaining']);
+  assert(checks[1].review&&checks[2].trial.same&&checks[3].outcome==='short');
+  for(const r of checks)assert.equal(r.shortfall,undefined);
+});
+
+test('a trial can fail road and comfort together even with the original direct gain',()=>{
+  const entry=early(),m=build(0,issued,{a:9,b:5});
+  const r=P.checkMove(entry,camps,m,issued,{...byNoon,km:101});
+  assert.deepEqual(r.misses,['already-comfortable','road','hours']);
+  assert.equal(r.shortfall.requiredGain,15+.05*101);
+  assert.equal(r.shortfall.gain,20);
+  assert.equal(r.shortfall.generalGain,20);
+});
+
 test('the morning check uses the earlier 9 AM at either end and preserves the saved decision',()=>{
   for(const states of [['BC','BCS'],['BCS','BC'],['BC','BC'],['BCS','BCS']]){
     const pair=camps.slice(0,2).map((s,i)=>({...s,state:states[i]}));

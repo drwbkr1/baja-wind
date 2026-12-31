@@ -1,0 +1,15 @@
+unit,rule,failed,alone
+cases,already-comfortable,0,0
+cases,destination,1,0
+cases,daytime,7,4
+cases,general,0,0
+cases,hours,1,1
+cases,consistency,9,8
+cases,worse-day,8,5
+combinations,already-comfortable,0,0
+combinations,destination,1,0
+combinations,daytime,5,3
+combinations,general,0,0
+combinations,hours,1,1
+combinations,consistency,5,4
+combinations,worse-day,5,3
