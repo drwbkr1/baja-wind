@@ -39,6 +39,38 @@ const encode=x=>JSON.stringify(x).replaceAll('<','\\u003c');
 const html=source.slice(0,start)+encode({...catalog,forecast:issue(0)})+';\n'+
   'Date.now=()=>'+(base+10*H)+';layers.previousIssue=null;'+source.slice(end);
 
+// Check each candidate's hourly display against the two original score
+// series. Include late setups that would remove the reason to move.
+function checkTradeoffs(plan,model,counts){
+  const initial=Planner.hourTradeoffs(plan),start=Planner.departure(plan);
+  const days=id=>model.bySite[id].days;
+  const mine=days(plan.home.id),away=days(plan.target);
+  for(let hour=9;hour<=17;hour++){
+    const options={...plan.options,arrival:{origin:plan.home.id,destination:plan.target,date:plan.dates[start],hour}};
+    const chart=Planner.hourTradeoffs({...plan,options});
+    assert.equal(chart.rows.length,plan.dates.length-start);
+    let added=0,lost=0;
+    for(const [i,row] of chart.rows.entries()){
+      assert.equal(row.date,plan.dates[i+start]);
+      const here=mine.find(d=>d.date===row.date).hours,there=away.find(d=>d.date===row.date).hours;
+      const cells=Array.from({length:8},(_,j)=>{
+        const h=j+9;
+        return Number((i>0||h>=hour)&&there.find(t=>t.hour===h).score>=80)-Number(here.find(t=>t.hour===h).score>=80);
+      });
+      assert.deepEqual(row.cells,cells);
+      assert.equal(row.late,null);
+      added+=cells.filter(v=>v===1).length;
+      lost+=cells.filter(v=>v===-1).length;
+    }
+    for(const key of ['early','late'])assert.deepEqual(chart[key],{added,lost});
+    if(hour===9)assert.deepEqual(initial.early,chart.early);
+    if(hour===17)assert.deepEqual(initial.late,chart.late);
+    counts.cases++;
+    if(added&&lost)counts.both++;
+    if(added===lost&&added>0)counts.equal++;
+  }
+}
+
 // At the real receipt, replay all 21 complete windows per eligible origin,
 // scope and direction. Count distinct ordered routes separately from trials.
 function rosterCheck(){
@@ -48,6 +80,7 @@ function rosterCheck(){
   assert.ok(!model.warning,'Expected a complete forecast at receipt');
   const candidates=sites.filter(Planner.eligible),pairs=new Set();
   const totals={stay:0,watch:0,move:0};
+  const counts={cases:0,both:0,equal:0};
   for(const origin of candidates)for(const scope of ['free','beach','all']){
     for(const direction of ['north','south','either'])for(let days=2;days<=7;days++){
       for(let delay=0;delay<=days-2;delay++){
@@ -62,6 +95,7 @@ function rosterCheck(){
         const third=candidates.find(s=>s!==origin&&s!==target);
         assert.ok(target&&third);
         pairs.add(JSON.stringify([origin.id,target.id]));
+        checkTradeoffs(plan,model,counts);
         assert.equal(Planner.savedTrip(review,model,at,origin).checkDrive,true);
         for(const camp of [target,third]){
           const trip=Planner.savedTrip(review,model,at,camp);
@@ -83,6 +117,8 @@ function rosterCheck(){
   const n=totals.move+totals.stay+totals.watch;
   assert.equal(n,candidates.length*21*9);
   console.log('Roster replay',forecast.init,n,'decisions',totals,'distinct routes',pairs.size);
+  assert.equal(counts.cases,9*totals.move);
+  console.log('Hours gained and lost',counts);
   if(!pairs.size)console.log('No moves on this run. Use the synthetic browser check for arrival cases.');
 }
 

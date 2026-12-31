@@ -630,6 +630,12 @@ With setup unknown the asterisk marks times assuming the earliest possible setup
 
 **Totals** shows **Stay**, **Move** and **Gain** through each evening. A lasting lead starts on the first evening when moving is ahead and remains ahead at the end of every later day. A tie resets it.
 
+#### Which hours change?
+
+In **Stay or move?**, open the comfortable hours line and choose **Totals**. Under the running totals, look for **Which hours change?** A teal **+** marks an hour comfortable only if you move. An orange **−** marks one comfortable only if you stay, including time you would spend traveling or setting up. A dot means the same result at both camps. To see whether both camps are comfortable then, switch to **Stretches**.
+
+Each column starts on the hour in each camp's local time. For example, 4 means 4 to 5 PM. Across time zones you are comparing the same part of your day. If setup is unknown and first-day hours depend on it, read either the 9 AM or the 5 PM row for that date. Count the remaining dates once. Enter **Set up by** to see just your scenario. Ten hours gained later and five lost to travel leave five extra hours. The table explains the existing recommendation. The [airport study](airport_turns.md) uses a separate speed threshold.
+
 Saved comparisons keep the original hourly availability in the browser. Older plans without enough detail still show their running totals when available. Under **Check before leaving**, open **Time outside · Latest** for updated stretches and start times or **Time outside · Trial** when trying different travel details. On the departure date it uses only whole hours still ahead at each camp. A wind warning takes precedence over this extra view.
 
 The recommendation above the hours includes wind, distance and direction tests. You might gain time but still see **Stay** because the road is too long. Ruling out a drive or entering an invalid distance hides its gain. Open **Full-day scores** for the Daytime and General scores and hours before driving. See the [historical comparison](lead_study.md) for how often the advantage started later in a stay.

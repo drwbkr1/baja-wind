@@ -6,6 +6,8 @@ The offline atlas compares Daytime and General comfort, accounts for driving and
 
 [Plan a stay](research/operations.md#stable-relocation-plans) · [Check a forecast](research/operations.md#checking-a-saved-forecast) · [Explore the evidence](research/feasibility.md) · [Learn with Python](research/learning.md)
 
+**Stage 123 · [Which hours would I give up?](research/operations.md#which-hours-change)** Open the comfortable hours line and choose **Totals** to see which hours favor staying or moving. In a separate [airport study](research/airport_turns.md), a simple correction improved average error but missed more cases when the usual windier side changed. [Python exercise](research/learning.md#123-would-moving-gain-five-hours).
+
 **Stage 122 · [Which site will be windier?](research/pair_wind.md)** Two camps can share one forecast and have different shorelines. Inspect the water upwind of each pin by hour and open that time on the wind chart. In La Paz, none of the models caught the 19 hours when the SMN station reported winds at least 2 mph stronger than the airport. [Python exercise](research/learning.md#122-which-station-did-the-model-miss).
 
 **Stage 121 · [Can an open file delay a departure check?](research/build_waits.md)** The atlas verifies identical files in place and retries brief Windows access errors. In a December replay, five extra seconds preserved every morning comparison. With 30 seconds added, a single update missed four free-camp checks. [Recovery instructions](research/operations.md#when-the-atlas-file-is-busy) · [Python exercise](research/learning.md#121-was-the-update-in-time).

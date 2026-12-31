@@ -3246,3 +3246,35 @@ for row in rows:
 Precision asks how often a call was right. Recall asks how many actual cases it caught. For stronger airport winds both answers are 50%. For stronger SMN winds the model made zero calls, so precision is undefined. It caught zero of 19 actual cases, giving 0% recall.
 
 Try `"wind"` and `"hour"`. Then check [mean absolute errors](summary/pair_wind.csv) in the `all` rows. Why might a model with the smallest average miss still be a poor choice for detecting a large difference between two locations? [Read the interpretation](pair_wind.md).
+
+## 123. Would moving gain five hours?
+
+The [airport comparison](airport_turns.md) counted hours with reported wind at or below 9 mph. A move adds one if only the destination meets that test and costs one if only home does. A tie adds zero. What can you conclude if you see a gain of ten but eleven hours are missing?
+
+Run this from the repository root. It uses the [public decision table](summary/airport_moves.csv). Pick one method so you count each pair and week once.
+
+```python
+import csv
+from pathlib import Path
+
+with Path("research/summary/airport_moves.csv").open(encoding="utf8") as f:
+    rows = [r for r in csv.DictReader(f)
+            if r["method"] == "raw" and r["a"] == "MMLP"
+            and r["b"] == "MMSL" and r["issue"] == "2026-11-23"]
+
+for row in sorted(rows, key=lambda r: int(r["minutes"])):
+    missing = 40 - int(row["matched"])
+    seen = int(row["gain_seen"])
+    low, high = seen - missing, seen + missing
+    if low >= 5:
+        result = "supported"
+    elif high < 5:
+        result = "below"
+    else:
+        result = "unresolved"
+    print(row["minutes"], low, high, result)
+```
+
+At five minutes the gain could be anywhere from **−1 to +21**. At ten minutes it narrows to **+11 to +13**. The weather forecast stayed the same. You allowed observations farther apart in time to stand in for simultaneous readings. What might that change on a gusty day?
+
+Try `"offset"` and print `row["predicted_gain"]` too. Which numbers depend on the forecast? Which depend on the reports? Check your bounds against `low` and `high` in the table. In the atlas, [Totals](operations.md#which-hours-change) uses the same idea of adding and losing hours with a fuller comfort score and time for setup.

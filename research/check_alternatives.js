@@ -26,7 +26,7 @@ async function check(browser,width){
   p.setDefaultTimeout(5000);
   const tap=s=>touch?p.tap(s):p.click(s);
   const saved=()=>p.evaluate(()=>localStorage.getItem('baja.wind.plans.v1'));
-  const fit=async()=>assert.deepEqual(await p.locator('html,#tripDialog,#driveList,.drive-row,.road-cell,.wind-test,.wind-test :is(td,th),.hour-switch,.outdoor-table,.outdoor-table :is(td,th)')
+  const fit=async()=>assert.deepEqual(await p.locator('html,#tripDialog,#driveList,.drive-row,.road-cell,.wind-test,.wind-test :is(td,th),.hour-switch,.outdoor-table,.outdoor-table :is(td,th),.tradeoffs,.tradeoffs :is(td,th)')
     .evaluateAll(els=>els.filter(e=>e.scrollWidth>e.clientWidth+1).map(e=>e.id||e.className)),[]);
   let version=0;
   await p.route(url,r=>r.fulfill({contentType:'text/html;charset=utf-8',body:snapshots[version]}));
@@ -110,8 +110,20 @@ async function check(browser,width){
   await p.focus('.hour-switch input:checked');
   await p.keyboard.press('ArrowRight');
   assert(await p.isVisible('.hour-totals'));
+  const grid=await p.innerText('.tradeoffs');
+  assert.match(grid,/Which hours change/);
+  assert.equal(await p.locator('.tradeoffs tbody tr').count(),6);
+  assert.equal(await p.locator('.tradeoffs td[aria-label]').count(),48);
+  const signs=()=>p.locator('.tradeoffs tbody tr').evaluateAll(rows=>rows.map(row=>
+    [...row.querySelectorAll('td')].map(td=>td.textContent)));
+  const both=await signs();
+  await fit();
+  await p.selectOption('#settledBy','17');
+  assert.deepEqual(await signs(),both.slice(1));
+  await fit();
   await p.selectOption('#settledBy','9');
   assert(await p.isVisible('.hour-totals'));
+  assert.deepEqual(await signs(),[both[0],...both.slice(2)]);
   await tap('.hour-switch label:first-of-type');
   assert(await p.isVisible('.outdoor-table'));
   await p.selectOption('#settledBy','');
@@ -125,6 +137,12 @@ async function check(browser,width){
   const original=await saved();
   assert(original&&!/road-pair|otherRoads|crossings|road-headline/.test(original));
   const plan=JSON.parse(original)[0].plan;
+  const cells=(i,by)=>Array.from({length:8},(_,t)=>{
+    const home=plan.home.daily[i].slots.includes(t+9);
+    const away=t+9>=by&&plan.alternatives[0].daily[i].slots.includes(t+9);
+    return home===away?'·':home?'−':'+';
+  });
+  assert.deepEqual(both,[cells(0,9),cells(0,17),...[1,2,3,4].map(i=>cells(i,9))]);
   assert.equal(plan.target,later.choices.at(-1).id);
   assert.equal(plan.options.road,undefined);
   assert(Number.isInteger(plan.windTest.split.low));
@@ -133,6 +151,9 @@ async function check(browser,width){
   await tap('#tripButton');
   await tap('#originalTrip .hour-balance summary');
   assert.equal(await p.innerText('#originalTrip .outdoor-table'),display);
+  await tap('#originalTrip .hour-switch label:last-of-type');
+  assert.equal(await p.innerText('#originalTrip .tradeoffs'),grid);
+  await fit();
   await tap('#originalTrip .hour-switch label:nth-of-type(2)');
   assert.equal(await p.innerText('#originalTrip .outdoor-table'),startTable);
   await tap('#originalTrip .hour-switch label:first-of-type');
@@ -173,6 +194,7 @@ async function check(browser,width){
   await tap('#tripButton');
   await tap('#originalTrip .hour-balance summary');
   assert.equal(await p.locator('#originalTrip .outdoor-table').count(),0);
+  assert.equal(await p.locator('#originalTrip .tradeoffs').count(),0);
   assert(await p.isVisible('#originalTrip .hour-totals'));
   await tap('#originalTrip .wind-test summary');
   assert.equal(await p.locator('#originalTrip .wind-test tbody tr').count(),3);

@@ -256,6 +256,28 @@ const Planner = (W => {
     const unknown=hour===undefined&&first[1]<17;
     return {rows,stay,low:high-Number(unknown&&two(rows[0].move)),high,unknown};
   }
+  // Compare the same local clock hour on each date. The first day can
+  // have two alternative setup scenarios, never two contributions to a sum.
+  function hourTradeoffs(p){
+    const times=outdoorTime(p),balance=hourBalance(p);
+    if(!times||!balance)return null;
+    const first=p.alternatives[0].firstComfort;
+    if(first.join()!==p.alternatives[0].daily[departure(p)].slots.join())return null;
+    const difference=(stay,move)=>Array.from({length:8},(_,i)=>
+      Number(move.includes(i+9))-Number(stay.includes(i+9)));
+    const rows=times.rows.map(({date,stay,move},i)=>({
+      date,cells:difference(stay.slots,move.slots),
+      late:!i&&times.unknown&&move.slots.length?difference(stay.slots,[]):null
+    }));
+    const count=late=>{
+      const cells=rows.flatMap(r=>late&&r.late?r.late:r.cells);
+      return {added:cells.filter(v=>v===1).length,lost:cells.filter(v=>v===-1).length};
+    };
+    const early=count(false),late=count(true);
+    if(early.added-early.lost!==balance.high-balance.stay||
+       late.added-late.lost!==balance.low-balance.stay)return null;
+    return {rows,early,late};
+  }
   // Only a time-sensitive wind pick with no supplied setup hour needs a
   // cutoff beside the decision. Never reconstruct a saved one from new wind.
   function setupCutoff(p){
@@ -1304,6 +1326,6 @@ const Planner = (W => {
     return result;
   }
   return {defaults,radii,eligible,evaluate,widen,paidBackup,issue,assess,checkGap,checkMove,destination,valid,validEntry,pin,distance,nearby,searchPoints,boundary,travel,timing,repeatDrive,outing,fromPin,
-    departure,remaining,stayFacts,hourBalance,departureChange,outdoorTime,setupCutoff,readableTest,driveAgreement,agreementRoad,roadLimit,minimumRoad,detourRisk,crossingTest,roadValues,roadTest,surfaceChoices,roadComparison,roadReversal,driveEstimate,daylight,windReview,savedTrip,driveClosed,canTryDrive};
+    departure,remaining,stayFacts,hourBalance,hourTradeoffs,departureChange,outdoorTime,setupCutoff,readableTest,driveAgreement,agreementRoad,roadLimit,minimumRoad,detourRisk,crossingTest,roadValues,roadTest,surfaceChoices,roadComparison,roadReversal,driveEstimate,daylight,windReview,savedTrip,driveClosed,canTryDrive};
 })(typeof module!=='undefined'?require('./wind.js'):Wind);
 if(typeof module!=='undefined')module.exports=Planner;

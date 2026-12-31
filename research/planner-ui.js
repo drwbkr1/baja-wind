@@ -813,6 +813,31 @@ const tripPlanner=(()=>{
     return result?'<details class="updated-outdoors"><summary>Time outside · '+
       (r.trial?.same?'Trial':'Latest')+'</summary>'+outdoorTable(result,true,original)+'</details>':'';
   }
+  function tradeoffs(p){
+    const result=Planner.hourTradeoffs(p);
+    if(!result)return '';
+    const {rows,early,late}=result;
+    if(!early.added&&!late.lost)return '<p>The same hours are comfortable either way.</p>';
+    const range=(lo,hi)=>(lo===hi?lo:lo+'–'+hi)+' h';
+    const header=rows[0].cells.map((_,i)=>'<th scope="col" aria-label="'+clock(9+i)+'">'+
+      ((i+8)%12+1)+'</th>').join('');
+    const row=(date,cells,setup='')=>'<tr><th scope="row">'+short(date)+
+      (setup?'<span>'+setup+' setup</span>':'')+'</th>'+cells.map((v,i)=>{
+        const label=v>0?'Move only':v<0?'Stay only':'No change';
+        const tip=clock(9+i)+' · '+label;
+        return '<td title="'+tip+'" aria-label="'+tip+'" class="'+(v>0?'added':v<0?'lost':'')+'">'+
+          (v>0?'+':v<0?'−':'·')+'</td>';
+      }).join('')+'</tr>';
+    return '<div class="tradeoffs"><strong>Which hours change?</strong>'+
+      '<div><b>+ Move only</b> '+range(late.added,early.added)+' · <b>− Stay only</b> '+
+      range(early.lost,late.lost)+'</div>'+
+      '<table aria-label="Comfortable hours gained or lost by moving"><thead><tr><th scope="col">Start</th>'+
+      header+'</tr></thead><tbody>'+rows.map(r=>r.late?
+        row(r.date,r.cells,'9 AM')+row(r.date,r.late,'5 PM'):row(r.date,r.cells)).join('')+
+      '</tbody></table><small>Compare 9 AM to 5 PM on each camp’s local clock. Dots mean no change.'+
+      (rows[0].late?' The first two rows show different setup times for the same day. Use just one.':'')+
+      '</small></div>';
+  }
   // Sum usable hours through each local evening. A range always runs from
   // late setup to early setup. No full travel day is promised by default.
   function hourComparison(p){
@@ -844,7 +869,8 @@ const tripPlanner=(()=>{
       rows.map(r=>'<tr><th scope="row">'+short(r.date)+'</th><td>'+r.stay+'</td><td>'+range(r.low,r.high)+
         '</td><td>'+gain(r.low-r.stay,r.high-r.stay)+'</td></tr>').join('')+'</tbody></table>'+
       '<small>Running totals from '+short(leaveDay(p))+' · Daytime scores of 80 or more. '+note+
-      ' The move needs at least '+rows.length+' extra hours plus the wind and distance tests.</small></div></details>';
+      ' The move needs at least '+rows.length+' extra hours plus the wind and distance tests.</small>'+
+      tradeoffs(p)+'</div></details>';
   }
   function choice(p,invalidDistance=false,archived=false){
     const best=p.alternatives[0],move=p.kind==='move',saved=p.version!==undefined;

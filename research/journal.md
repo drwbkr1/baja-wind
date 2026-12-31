@@ -152,6 +152,14 @@
 
 79. Find independent pairs and periods with enough large differences in both directions. Compare against local history by hour and against always predicting the more common side. Include same-minute measurements, actual parking positions and comparable instrument exposure. Keep these separate from the existing winter test.
 
+80. Identify where report timing loses the most [five-day comparisons](airport_turns.md). Distinguish missing measurements from reports at incompatible minutes. Seek simultaneous intervals before using extra coverage to evaluate a drive. Verify setup losses against real trips with recorded departure and arrival times.
+
+## 2026-12-31 UTC · Stage 123 · Which hours would moving cost?
+
+Open [Totals](operations.md#which-hours-change) for the local hours gained and lost after setup. At the December 31 12 UTC forecast receipt, 607 of 6,048 settings and origin combinations offered a move before entering setup. Across nine setup times per proposal, 3,625 of 5,463 scenarios both gained and lost hours. In 64, the changes canceled. These are overlapping scenarios on a single issue. They include late arrivals that would stop a move. Use `node research/check_arrival.js --roster` on a local atlas to check every cell against the original scores.
+
+The [airport study](airport_turns.md) tested four pairs on different forecast points. The direction model found 46 of 86 large differences opposite the October order but only 29 of 127 in the usual direction. Nine of twelve trip outcomes remained unresolved under the five-minute clock rule. A separate matching and regression calculation checked all 1,680 target hours and 3,600 site predictions. The winter study and recommendation rules are unchanged. [Python exercise](learning.md#123-would-moving-gain-five-hours).
+
 ## 2026-12-31 UTC · Stage 122 · Inspect the two shorelines by hour
 
 The five-day comparison showed 17 long-range contrasts for one pair but gave no times. [Shared camp comparisons](operations.md#other-camps-with-the-same-forecast) now let you choose any strong contrast and open that hour on the chart. The panel checks one compass step either way. Python independently matched each displayed value in both pin orders across two runs. At 10 km eight of the 17 contrasts held in both neighboring directions.

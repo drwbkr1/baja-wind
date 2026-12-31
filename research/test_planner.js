@@ -604,6 +604,38 @@ test('the best outdoor stretch is recalculated after setup and stays on its loca
   assert.deepEqual(p,saved);
 });
 
+test('moving can swap a morning for an afternoon with no net gain',()=>{
+  const [sites,model,opts]=scenario({a:(d,h)=>h<12?5:16,b:(d,h)=>h>=14?5:16,opts:{days:4,wait:true}});
+  const p=P.issue(sites,model,opts,model.fetched);
+  const before=structuredClone(p);
+  const swaps=P.hourTradeoffs(p);
+  assert.deepEqual(swaps.rows.map(r=>r.date),p.dates.slice(1));
+  assert.deepEqual(swaps.rows[0].cells,[-1,-1,-1,0,0,1,1,1]);
+  assert.deepEqual(swaps.rows[0].late,[-1,-1,-1,0,0,0,0,0]);
+  assert.deepEqual(swaps.early,{added:9,lost:9});
+  assert.deepEqual(swaps.late,{added:6,lost:9});
+  assert.deepEqual(p,before);
+});
+
+test('setup losses include comfortable time at home even when both camps start calm',()=>{
+  const [sites,model,opts]=scenario({a:(d,h)=>h<11?5:16,b:5,opts:{days:5}});
+  const p=P.issue(sites,model,opts,model.fetched);
+  const bounds=P.hourTradeoffs(p);
+  assert.deepEqual(bounds.rows[0].cells,[0,0,1,1,1,1,1,1]);
+  assert.deepEqual(bounds.rows[0].late,[-1,-1,0,0,0,0,0,0]);
+  assert.deepEqual(bounds.early,{added:30,lost:0});
+  assert.deepEqual(bounds.late,{added:24,lost:2});
+  for(let hour=9;hour<=17;hour++){
+    const trip=P.issue(sites,model,{...opts,arrival:{origin:p.home.id,destination:p.target,date:p.dates[0],hour}},model.fetched);
+    const {rows,early,late}=P.hourTradeoffs(trip);
+    assert(rows.every(r=>r.late===null));
+    assert.deepEqual(early,late);
+    assert.deepEqual(early,{added:24+17-Math.max(11,hour),lost:Math.min(2,hour-9)});
+    assert.equal(early.added-early.lost,P.hourBalance(trip).low-P.hourBalance(trip).stay);
+  }
+  assert.equal(P.hourTradeoffs({...p,options:{road:{blocked:true}}}),null);
+});
+
 test('optional outdoor rows must agree with dates, counts and the original planned hours',()=>{
   const [sites,model,opts]=scenario({a:16,b:(d,h)=>h===12?10:5});
   const p=P.issue(sites,model,opts,model.fetched);
@@ -616,6 +648,7 @@ test('optional outdoor rows must agree with dates, counts and the original plann
     const plan=structuredClone(p);
     mutate(plan);
     assert.equal(P.outdoorTime(plan),null);
+    assert.equal(P.hourTradeoffs(plan),null);
     assert(P.valid(plan)&&P.hourBalance(plan));
   }
   assert.equal(P.outdoorTime(p,18),null);
