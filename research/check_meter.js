@@ -79,6 +79,22 @@ async function check(browser,width){
   await tap('#meterGuide summary');
   await p.waitForSelector('#meterSchedule');
   assert(!await p.isVisible('#meterChoose'));
+  const original=await p.evaluate(()=>{
+    const s=sites.find(s=>s.id===$('logCamp').value);
+    const ref=Date.parse(asof+'Z')<=Date.now()&&stations[s.nearest_recent];
+    return ref?{name:ref.name,minute:ref.agency==='SMN'?40:45}:null;
+  });
+  assert.equal(await p.inputValue('#meterMark'),'');
+  assert((await p.innerText('#meterReference')).includes(original?.name??'No station reference'));
+  assert((await p.innerText('#meterTarget')).includes(':'+(original?.minute??45)));
+  await p.selectOption('#meterMark','40');
+  await tick(40);
+  assert.match(await p.innerText('#meterTarget'),/Target minute now .*:40/);
+  assert.match(await p.innerText('#meterStart'),/:30/);
+  await tick(41);
+  assert.match(await p.innerText('#meterTarget'),/Aim for .*:40/);
+  await tick(20);
+  await p.selectOption('#meterMark','45');
   assert.match(await p.innerText('#meterTarget'),/Aim for .*:45/);
   assert.match(await p.innerText('#meterStart'),/:35/);
   assert.equal(await p.inputValue('#meterLength'),'600');
@@ -90,6 +106,8 @@ async function check(browser,width){
   assert(!await p.isVisible('#meterSchedule'));
   const bc=await p.evaluate(()=>sites.find(s=>Planner.eligible(s)&&s.state==='BC').id);
   await p.selectOption('#logCamp',bc);
+  assert.equal(await p.inputValue('#meterMark'),'');
+  await p.selectOption('#meterMark','45');
   const at=async ms=>p.evaluate(t=>{
     window.meterClock=t;
     dispatchEvent(new Event('pageshow'));
@@ -101,6 +119,8 @@ async function check(browser,width){
   await at(Date.UTC(2026,11,31,23,59));
   assert.match(await p.innerText('#meterDay'),/Dec 31, 2026 local .*2027-01-01 00:45 UTC/);
   await p.selectOption('#logCamp',id);
+  assert.equal(await p.inputValue('#meterMark'),'');
+  await p.selectOption('#meterMark','45');
   assert.match(await p.innerText('#meterTarget'),/5:45 PM GMT-7/);
   await tick(20);
   assert.equal((await rows()).length,0);
@@ -184,7 +204,18 @@ async function check(browser,width){
   await tap('#pinSave');await tap('#pinLog');
   await tap('#meterGuide summary');
   await p.waitForSelector('#meterSchedule');
-  assert.match(await p.innerText('#meterTarget'),/:45/);
+  assert.equal(await p.inputValue('#meterMark'),'');
+  const nearest=await p.evaluate(()=>{
+    if(Date.parse(asof+'Z')>Date.now())return null;
+    const pin=Pins.list()[0];
+    return Object.values(stations).sort((a,b)=>Planner.distance(pin,a)-Planner.distance(pin,b))[0]??null;
+  });
+  assert((await p.innerText('#meterReference')).includes(nearest?.name??'No station reference'));
+  assert((await p.innerText('#meterTarget')).includes(nearest?.agency==='SMN'?':40':':45'));
+  await p.selectOption('#meterMark','40');
+  await tick(24*60+5);
+  if(nearest)assert.match(await p.innerText('#meterReference'),/Archived station/);
+  assert.match(await p.innerText('#meterTarget'),/:40/);
   await tick(121);
   await start();
   await p.selectOption('#meterPeriod','120');
@@ -211,6 +242,7 @@ async function check(browser,width){
   assert.equal(four.length,4);
   const report=four.find(r=>r.camp.precision==='pin');
   assert.equal(Date.parse(report.meter.observed),h0+122*60000);
+  assert(!/meterMark|meterReference|station_km|nearest_recent/.test(JSON.stringify(four)));
   assert.equal(Log.meterTiming(report),'unmatched');
   assert(await fit());
   assert.deepEqual(errors,[]);
@@ -224,6 +256,25 @@ async function roster(browser){
   const p=await browser.newPage({offline:true});
   await p.goto(file);
   const {locations,fc}=await p.evaluate(()=>({locations:sites,fc:fileForecast}));
+  const references=await p.evaluate(()=>{
+    const counts={};
+    const now=Date.parse(asof+'Z');
+    for(const s of sites){
+      const ref=WindLog.meterReference(s,stations,asof,now,Planner.distance);
+      const pin=WindLog.meterReference({lat:s.lat,lon:s.lon,precision:'pin'},stations,asof,now,Planner.distance);
+      const actual=stations[s.nearest_recent];
+      if(!actual){
+        if(ref||pin)throw Error('Unexpected station');
+        continue;
+      }
+      if(ref?.name!==actual.name||ref?.agency!==actual.agency||ref?.km!==s.station_km||
+         pin?.name!==actual.name||pin?.km!==s.station_km||pin?.minute!==ref?.minute||
+         ref?.minute!==(actual.agency==='SMN'?40:45))throw Error('Inconsistent site or pin reference');
+      counts[ref.agency]=(counts[ref.agency]??0)+1;
+    }
+    return counts;
+  });
+  console.log('Station references verified for listed and simulated private pins',references);
   await p.close();
   const hour=3600000,first=(Math.floor(Date.parse(fc.fetched)/hour)+1)*hour;
   assert(locations.length&&first+hour<=Date.parse(fc.init)+hour*24&&!fc.failed);

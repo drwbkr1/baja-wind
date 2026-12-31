@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 534" role="img" aria-labelledby="t d">
+<title id="t">Two reading times across three Baja reporting networks</title>
+<desc id="d">At :45, SMN reports tied in 683 hours, while airports had 668 matches. At :40, the SMN matches were exact. SEMAR aligned exactly at :45.</desc>
+<rect width="900" height="534" rx="12" fill="#f6f9f7"/>
+<g font-family="Arial, sans-serif">
+<text x="24" y="39" font-size="26" font-weight="700" fill="#173d42">Which time lines up more often, :40 or :45?</text>
+<text x="24" y="68" font-size="17" font-weight="400" fill="#435f61">December 2026    /    720 daytime hours per network    /    Six stations each</text>
+<rect x="24" y="94" width="17.000" height="17" fill="#12675c" rx="1"/>
+<text x="50" y="108" font-size="15" font-weight="400" fill="#173d42">Exact printed minute</text>
+<rect x="233" y="94" width="17.000" height="17" fill="#8fcbbf" rx="1"/>
+<text x="260" y="108" font-size="15" font-weight="400" fill="#173d42">Other unique matches within five minutes</text>
+<text x="24" y="153" font-size="16" font-weight="700" fill="#173d42">Network</text>
+<text x="130" y="153" font-size="16" font-weight="700" fill="#173d42">Minute</text>
+<text x="234" y="153" font-size="16" font-weight="700" fill="#173d42">Matched hours</text>
+<text x="636" y="153" font-size="16" font-weight="700" fill="#173d42">Total</text>
+<text x="715" y="153" font-size="16" font-weight="700" fill="#173d42">Exact</text>
+<text x="798" y="153" font-size="16" font-weight="700" fill="#173d42">Stable</text>
+<text x="24" y="190" font-size="17" font-weight="700" fill="#173d42">SMN</text>
+<text x="132" y="190" font-size="16" font-weight="700" fill="#12675c">:40 auto</text>
+<rect x="234" y="176" width="378.000" height="17" fill="#e0e7e4" rx="1"/>
+<rect x="234" y="176" width="358.575" height="17" fill="#8fcbbf" rx="1"/>
+<rect x="234" y="176" width="358.575" height="17" fill="#12675c" rx="1"/>
+<text x="636" y="190" font-size="16" font-weight="700" fill="#173d42">683</text>
+<text x="715" y="190" font-size="16" font-weight="700" fill="#173d42">683</text>
+<text x="798" y="190" font-size="16" font-weight="700" fill="#173d42">683</text>
+<text x="132" y="224" font-size="16" font-weight="400" fill="#435f61">:45</text>
+<rect x="234" y="210" width="378.000" height="17" fill="#e0e7e4" rx="1"/>
+<rect x="234" y="210" width="0.525" height="17" fill="#8fcbbf" rx="1"/>
+<text x="636" y="224" font-size="16" font-weight="400" fill="#173d42">1</text>
+<text x="715" y="224" font-size="16" font-weight="400" fill="#173d42">0</text>
+<text x="798" y="224" font-size="16" font-weight="400" fill="#173d42">0</text>
+<text x="24" y="283" font-size="17" font-weight="700" fill="#173d42">SEMAR</text>
+<text x="132" y="283" font-size="16" font-weight="400" fill="#435f61">:40</text>
+<rect x="234" y="269" width="378.000" height="17" fill="#e0e7e4" rx="1"/>
+<rect x="234" y="269" width="376.950" height="17" fill="#8fcbbf" rx="1"/>
+<text x="636" y="283" font-size="16" font-weight="400" fill="#173d42">718</text>
+<text x="715" y="283" font-size="16" font-weight="400" fill="#173d42">0</text>
+<text x="798" y="283" font-size="16" font-weight="400" fill="#173d42">0</text>
+<text x="132" y="317" font-size="16" font-weight="700" fill="#12675c">:45 auto</text>
+<rect x="234" y="303" width="378.000" height="17" fill="#e0e7e4" rx="1"/>
+<rect x="234" y="303" width="376.950" height="17" fill="#8fcbbf" rx="1"/>
+<rect x="234" y="303" width="376.950" height="17" fill="#12675c" rx="1"/>
+<text x="636" y="317" font-size="16" font-weight="700" fill="#173d42">718</text>
+<text x="715" y="317" font-size="16" font-weight="700" fill="#173d42">718</text>
+<text x="798" y="317" font-size="16" font-weight="700" fill="#173d42">718</text>
+<text x="24" y="376" font-size="17" font-weight="700" fill="#173d42">Airports</text>
+<text x="132" y="376" font-size="16" font-weight="400" fill="#435f61">:40</text>
+<rect x="234" y="362" width="378.000" height="17" fill="#e0e7e4" rx="1"/>
+<rect x="234" y="362" width="277.200" height="17" fill="#8fcbbf" rx="1"/>
+<rect x="234" y="362" width="123.900" height="17" fill="#12675c" rx="1"/>
+<text x="636" y="376" font-size="16" font-weight="400" fill="#173d42">528</text>
+<text x="715" y="376" font-size="16" font-weight="400" fill="#173d42">236</text>
+<text x="798" y="376" font-size="16" font-weight="400" fill="#173d42">373</text>
+<text x="132" y="410" font-size="16" font-weight="700" fill="#12675c">:45 auto</text>
+<rect x="234" y="396" width="378.000" height="17" fill="#e0e7e4" rx="1"/>
+<rect x="234" y="396" width="350.700" height="17" fill="#8fcbbf" rx="1"/>
+<rect x="234" y="396" width="40.425" height="17" fill="#12675c" rx="1"/>
+<text x="636" y="410" font-size="16" font-weight="700" fill="#173d42">668</text>
+<text x="715" y="410" font-size="16" font-weight="700" fill="#173d42">77</text>
+<text x="798" y="410" font-size="16" font-weight="700" fill="#173d42">361</text>
+<text x="24" y="457" font-size="16" font-weight="400" fill="#435f61">Stable means every tap within two whole minutes of the target found the same report.</text>
+<text x="24" y="485" font-size="16" font-weight="700" fill="#173d42">At :45, 683 SMN hours had two equally close reports. The study rejected both.</text>
+<text x="24" y="511" font-size="16" font-weight="400" fill="#435f61">A timing match cannot tell us how well a station represents a campsite.</text>
+</g></svg>

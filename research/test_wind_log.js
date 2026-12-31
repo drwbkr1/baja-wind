@@ -26,6 +26,47 @@ test('the suggested meter minute changes only after the target minute ends',()=>
   }
   for(const x of [null,0,45,NaN,'600'])assert.equal(Log.meterTarget(t,x),null);
   assert.equal(Log.meterTarget(Infinity,600),null);
+  for(const m of [null,41,'40',60,NaN])assert.equal(Log.meterTarget(t,600,m),null);
+  for(const minute of [40,45]){
+    const end=t+minute*60000;
+    for(const dt of [-1,0,59999,60000]){
+      const expected=dt===60000?end+H:end;
+      assert.deepEqual(Log.meterTarget(end+dt,1800,minute),
+        {from:expected-1800000,end:expected,now:dt>=0&&dt<60000});
+    }
+  }
+});
+test('private pins use the closest saved station, including ties and aging offline',()=>{
+  const distance=require('./planner.js').distance;
+  const pin={lat:26,lon:-111,precision:'pin'};
+  const a={...pin,name:'Example A',agency:'SMN',receipt_utc:iso(t-H),report_utc:iso(t-2*H)};
+  const b={...a,name:'Example B',agency:'SEMAR'};
+  const ref=(stations,ms)=>Log.meterReference(pin,stations,iso(t).slice(0,19),ms,distance);
+  const chosen={name:a.name,agency:'SMN',km:0,minute:40,archived:false};
+  assert.deepEqual(ref({b,a},t),chosen);
+  assert.deepEqual(ref({b,a},t+22*H),{...chosen,archived:true});
+  assert.equal(ref({b},t).minute,45);
+  assert.equal(ref({a:{...a,agency:'IEM'}},t).minute,45);
+  assert.equal(ref({a:{...a,lon:-110},b},t).name,b.name);
+  assert.equal(ref({a},t-1),null);
+  assert.equal(ref({},t),null);
+  for(const patch of [{lat:NaN},{name:''},{agency:'unknown'},{receipt_utc:iso(t+1)},
+    {report_utc:iso(t)},{report_utc:iso(t-25*H)},{report_utc:'invalid'}]){
+    assert.equal(ref({a:{...a,...patch},b},t),null);
+  }
+});
+test('a roster reference must agree with the original station snapshot',()=>{
+  const distance=require('./planner.js').distance;
+  const asof=iso(t).slice(0,19);
+  const a={name:'Example',agency:'SMN',lat:26,lon:-111,report_utc:iso(t-H),receipt_utc:iso(t)};
+  const site={precision:'area',lat:a.lat,lon:a.lon,nearest_recent:'a',station_km:0,
+    station_check_utc:asof,station_report_utc:a.report_utc,station_receipt_utc:a.receipt_utc};
+  const ref=s=>Log.meterReference(s,{a},asof,t,distance);
+  assert.equal(ref(site).minute,40);
+  for(const patch of [{nearest_recent:'b'},{station_km:.1},{station_check_utc:''},
+    {station_report_utc:iso(t)},{station_receipt_utc:null},{lat:30}]){
+    assert.equal(ref({...site,...patch}),null);
+  }
 });
 test('the live meter hint uses the actual tap, including the repeated local hour',()=>{
   for(const first of [t,Date.UTC(2026,10,1,8),Date.UTC(2026,10,1,9)]){

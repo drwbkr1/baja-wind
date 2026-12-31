@@ -1017,9 +1017,13 @@ With a private atlas, run `node research/check_pin_log.js` for synthetic offline
 
 ### Plan a meter reading
 
-If you have a wind meter, open **Menu → Wind check-in**, select the camp or your private pin and expand **Plan a meter reading**. The guide shows the next 45-minute mark in camp time and UTC. The dates can differ. For a ten-minute average ending at 11:45 AM, have the meter running by 11:35 AM. Change **Example average** to see another start time. The guide sets no alarm, requests no location, downloads nothing and saves no data.
+Open **Menu → Wind check-in**, choose your camp or private pin and expand **Plan a meter reading**. The suggested time is shown at camp and in UTC. The dates can differ. For a ten-minute average ending at 11:40 AM, have the meter running by 11:30 AM. Change **Example average** to see another start time.
 
-That mark often fell near historical daytime airport reports in our [timing study](meter_clock.md). Even a one-minute difference mattered. The guide works outside daytime too, but we only tested report availability from 9 AM to 5 PM. The app has no live link to an airport. Choose the time that fits your visit. If coordinating two meters, agree on one UTC time and averaging period in advance and check both clocks.
+**Target minute → Auto** follows the nearest station in the saved atlas. For SMN it uses :40, since :45 can land exactly between two reports. For SEMAR and airports it uses :45. Choose **:40 past** or **:45 past** yourself if needed. Changing camp or starting a new check-in resets this choice. To coordinate two meters, agree on a single UTC time and averaging period and check both clocks.
+
+The station name and straight-line distance explain the suggestion. The station could be far away or have different exposure. **Archived station** means its last report is at least 24 hours old. The guide keeps the saved reference while offline. If the reference is missing, inconsistent or dated in the future, Auto uses the :45 airport example and shows that no station reference is available. The guide requests no device location, downloads nothing, sets no alarm and saves no data.
+
+The [December comparison](meter_networks.md) used daytime hours from 9 AM to 5 PM at six stations per network. Other stations may follow different schedules. The [airport study](meter_clock.md) found that even a minute could affect matching. Use the actual time of your reading, even when early or late. Wind scores and recommendations are unchanged.
 
 ### Recording a meter reading
 

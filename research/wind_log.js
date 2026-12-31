@@ -15,11 +15,36 @@ const WindLog=(W=>{
   const meterMph=m=>m.speed*kmh[m.unit]/kmh.mph;
   const periods=[null,0,60,120,300,600,900,1800];
   // A clock suggestion only. Never feed this target into capture().
-  function meterTarget(now,seconds){
-    if(!Number.isFinite(now)||!(seconds>0&&periods.includes(seconds)))return null;
+  function meterTarget(now,seconds,minute=45){
+    if(!Number.isFinite(now)||!(seconds>0&&periods.includes(seconds))||![40,45].includes(minute))return null;
     const start=Math.floor(now/hour)*hour;
-    const end=start+45*60000+(now>=start+46*60000?hour:0);
+    const end=start+minute*60000+(now>=start+(minute+1)*60000?hour:0);
     return {from:end-seconds*1000,end,now:now>=end};
+  }
+  // Use only the saved station layer. A private pin never needs a position
+  // lookup outside this file. Never switch networks as an offline file ages.
+  function meterReference(site,stations,asof,now,distance){
+    const point=p=>p&&Number.isFinite(p.lat)&&Math.abs(p.lat)<=90&&Number.isFinite(p.lon)&&Math.abs(p.lon)<=180;
+    if(!point(site)||!stations||!validDate(asof+'Z')||!Number.isFinite(now)||typeof distance!=='function')return null;
+    const checked=Date.parse(asof+'Z');
+    if(checked>now)return null;
+    let id,km=Infinity;
+    for(const key of Object.keys(stations).sort()){
+      const s=stations[key];
+      if(!point(s))return null;
+      const d=distance(site,s);
+      if(d<km){id=key;km=d}
+    }
+    const s=stations[id];
+    if(!id||!s||!Number.isFinite(km)||km<0||typeof s.name!=='string'||!s.name.trim()||
+       !['SMN','SEMAR','IEM'].includes(s.agency)||!validDate(s.report_utc)||!validDate(s.receipt_utc))return null;
+    const report=Date.parse(s.report_utc),receipt=Date.parse(s.receipt_utc);
+    if(report>receipt||receipt>checked||checked-report>24*hour)return null;
+    if(site.precision!=='pin'&&(site.nearest_recent!==id||site.station_check_utc!==asof||
+       site.station_report_utc!==s.report_utc||site.station_receipt_utc!==s.receipt_utc||
+       !Number.isFinite(site.station_km)||Math.abs(site.station_km-km)>.050001))return null;
+    return {name:s.name,agency:s.agency,minute:s.agency==='SMN'?40:45,
+      km:site.precision==='pin'?Math.round(km*10)/10:site.station_km,archived:now-report>=24*hour};
   }
   function meterWindow(observed,seconds,now){
     if(!Number.isFinite(observed)||!Number.isFinite(now)||!(seconds>0&&periods.includes(seconds)))return null;
@@ -174,7 +199,7 @@ const WindLog=(W=>{
     }
     return {read,add,remove};
   }
-  return {feelings,shelter,missing,prefix,valid,capture,spotId,book,validMeter,meterTiming,meterMph,meterTarget,meterWindow};
+  return {feelings,shelter,missing,prefix,valid,capture,spotId,book,validMeter,meterTiming,meterMph,meterTarget,meterWindow,meterReference};
 })(typeof module!=='undefined'?require('./wind.js'):Wind);
 if(typeof module!=='undefined')module.exports=WindLog;
 const WindCheckIn=typeof document==='undefined'?null:(()=>{
@@ -191,6 +216,7 @@ const WindCheckIn=typeof document==='undefined'?null:(()=>{
   // Only the open guide or an unsaved average needs a live clock. Recheck
   // after a suspended tab wakes. The user's actual tap always stays fixed.
   const guide=$('meterGuide'),hint=$('meterHint');
+  const mark=$('meterMark');
   let wake;
   const timeAt=(t,state)=>stampAt(t,state).split(' · ')[1];
   function clockGuide(){
@@ -216,7 +242,21 @@ const WindCheckIn=typeof document==='undefined'?null:(()=>{
       $('meterSchedule').hidden=!site;
       $('meterChoose').hidden=!!site;
       if(!site)return;
-      const slot=WindLog.meterTarget(now,Number($('meterLength').value));
+      const ref=WindLog.meterReference(site,stations,asof,now,Planner.distance);
+      const suggested=ref?.minute??45;
+      const minute=Number(mark.value)||suggested;
+      mark.options[0].textContent='Auto · :'+suggested;
+      $('meterReference').textContent=ref?
+        (ref.archived?'Archived station':'Nearest saved station')+' · '+ref.name+' · '+
+          (ref.agency==='IEM'?'Airport':ref.agency)+' · '+ref.km+' km':
+        'No station reference. Auto uses the airport example.';
+      const reasons={
+        SMN:'At :40, SMN reports often line up. At :45, two can be equally close.',
+        SEMAR:'In the study, SEMAR reports usually landed at :45.',
+        IEM:'More airport reports fell within five minutes of :45. More matched :40 exactly.'
+      };
+      $('meterReason').textContent=reasons[ref?.agency??'IEM'];
+      const slot=WindLog.meterTarget(now,Number($('meterLength').value),minute);
       if(!slot)return;
       const target=(slot.now?'Target minute now':'Aim for')+' · '+timeAt(slot.end,site.state);
       if($('meterTarget').textContent!==target)$('meterTarget').textContent=target;
@@ -228,7 +268,7 @@ const WindCheckIn=typeof document==='undefined'?null:(()=>{
     wake=setTimeout(clockGuide,60000-now%60000+20);
   }
   guide.ontoggle=clockGuide;
-  $('meterLength').onchange=clockGuide;
+  mark.onchange=$('meterLength').onchange=clockGuide;
   $('meterPeriod').onchange=clockGuide;
   dialog.addEventListener('close',()=>clearTimeout(wake));
   document.addEventListener('visibilitychange',clockGuide);
@@ -294,6 +334,7 @@ const WindCheckIn=typeof document==='undefined'?null:(()=>{
       fromDeg:number('meterFrom'),instrument:$('meterName').value.trim()};
   }
   function choice(){
+    mark.value='';
     $('logPinInfo').hidden=!pins.has(selector.value);
     $('logError').hidden=true;
     clockGuide();

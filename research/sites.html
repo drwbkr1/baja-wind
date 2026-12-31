@@ -677,7 +677,10 @@ nav select{min-width:0}
 #logDialog :is(#meterChoose,#meterHint)[hidden]{display:none}
 #meterSchedule small+small{margin-top:6px}
 #meterSchedule label{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px}
-#logDialog #meterLength{width:auto;min-height:36px;margin:0}
+#logDialog :is(#meterLength,#meterMark){width:auto;min-height:36px;margin:0}
+#meterSchedule label+label{margin-top:5px}
+#meterReference{overflow-wrap:anywhere;font-weight:600}
+#meterSchedule #meterStart{margin:5px 0 9px}
 #meterTarget{display:block;color:#104e48;font-size:16px;margin-bottom:4px}
 #logDialog #meterDay{margin:0 0 10px}
 #meterHint{padding:8px;border-radius:6px;margin-top:6px;background:white;color:#13594e}
@@ -1412,13 +1415,16 @@ Regions divide the peninsula at 29.5°, 26.5°, 24.8° and 23.6° N. Reviewed <s
     <small id="meterChoose">Choose a camp above to see its local time.</small>
     <div id="meterSchedule" hidden>
      <b id="meterTarget" role="status"></b><small id="meterDay"></small>
+     <label>Target minute<select id="meterMark" aria-describedby="meterReference meterReason">
+      <option value="">Auto</option><option value="40">:40 past</option><option value="45">:45 past</option>
+     </select></label>
      <label>Example average<select id="meterLength">
       <option value="60">1 min</option><option value="120">2 min</option><option value="300">5 min</option>
       <option value="600" selected>10 min</option><option value="900">15 min</option><option value="1800">30 min</option>
      </select></label>
      <small id="meterStart"></small>
-     <small>Tap <b>Add a meter reading</b> when you read the display, even if early or late. No alarm or automatic recording.</small>
-     <small>Why :45? Daytime reports at six Baja airports often fell within five minutes of that mark. Even a minute later, fewer lined up.</small>
+     <small id="meterReference"></small><small id="meterReason"></small>
+     <small>Timing only. Wind can differ at camp. Tap <b>Add a meter reading</b> when you read the display. No alarm or automatic recording.</small>
     </div>
    </details>
    <fieldset id="meterPanel" hidden disabled>

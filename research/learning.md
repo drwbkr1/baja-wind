@@ -3305,3 +3305,25 @@ for shift in (-2, -1, 0, 1, 2):
 ```
 
 One minute later, 237 opportunities disappeared and 11 appeared. The net change was 226 fewer, leaving **429 of 720**. One minute earlier, only 11 disappeared. Why is the change so uneven? Check the number of reports exactly at :40 in the [study](meter_clock.md). Then restrict `rows` to airport `MMLP` or `MMTJ`. Each airport contributes 120 hours. Does the overall pattern describe both equally well?
+
+## 125. How many matches would change?
+
+If the target moves from :45 to :40, how many hours gain a nearby report and how many lose one? Pair the two choices on the same station and hour. The [grouped table](summary/network_switches.csv) stores those pairs as counts by week.
+
+```python
+import csv
+from pathlib import Path
+
+with Path("research/summary/network_switches.csv").open(encoding="utf8") as f:
+    rows = list(csv.DictReader(f))
+
+changes = {}
+for network in ("SMN", "SEMAR", "IEM"):
+    group = [r for r in rows if r["network"] == network]
+    gained = sum(int(r["only_40"]) for r in group)
+    lost = sum(int(r["only_45"]) for r in group)
+    changes[network] = gained - lost
+    print(network, gained, lost, changes[network])
+```
+
+At SMN you gain 683 matches and lose one. At the airports (IEM) you lose 140 and gain none. The SEMAR count stays the same. Check the `same` and `different` columns. Did the meter time change which SEMAR report would be picked? Next compare the `exact` column in the [weekly results](summary/network_hours.csv) at the two times. Why might an airport observer choose :40 despite fewer matches within five minutes? [Study and chart](meter_networks.md).

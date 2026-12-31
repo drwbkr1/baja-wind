@@ -6,6 +6,8 @@ The offline atlas compares Daytime and General comfort, accounts for driving and
 
 [Plan a stay](research/operations.md#stable-relocation-plans) · [Check a forecast](research/operations.md#checking-a-saved-forecast) · [Explore the evidence](research/feasibility.md) · [Learn with Python](research/learning.md)
 
+**Stage 125 · [Which minute fits the station near camp?](research/meter_networks.md)** The [meter guide](research/operations.md#plan-a-meter-reading) now suggests :40 for SMN and :45 for SEMAR and airports. Choose either time manually. In December, :45 landed halfway between two SMN reports in 683 of 720 hours. [Python exercise](research/learning.md#125-how-many-matches-would-change).
+
 **Stage 124 · [When should I read a wind meter?](research/operations.md#plan-a-meter-reading)** Open **Wind check-in → Plan a meter reading** for a suggested time at camp and in UTC. The form flags averages that cross the hour. In a [timing study](research/meter_clock.md), 655 of 720 airport hours had a report within five printed minutes of :45. A minute later that fell to 429. [Python exercise](research/learning.md#124-what-does-one-minute-cost).
 
 **Stage 123 · [Which hours would I give up?](research/operations.md#which-hours-change)** Open the comfortable hours line and choose **Totals** to see which hours favor staying or moving. In a separate [airport study](research/airport_turns.md), a simple correction improved average error but missed more cases when the usual windier side changed. [Python exercise](research/learning.md#123-would-moving-gain-five-hours).

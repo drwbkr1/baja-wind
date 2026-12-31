@@ -156,6 +156,14 @@
 
 81. Check the [meter minute](meter_clock.md) on later routine reports outside the winter benchmark. Compare :40 and :45 for exact agreement, five-minute proximity and stability against a two-minute error. Use an actual instrument export to confirm averaging periods and measured clock offsets before comparing speeds.
 
+82. Compare planned daytime sampling with actual check-in opportunities. Quantify the effect of missed readings and choosing only calm or windy moments on estimated error and the apparent gain from moving. Keep simulated selection separate from real travel or device behavior.
+
+## 2026-12-31 UTC · Stage 125 · Match the guide to the reporting network
+
+The [December comparison](meter_networks.md) covered 18 stations over 15 daytime dates before winter enrollment. Airport matches held up at :45, but that minute tied between two SMN reports 683 times. A separate parser and minute search agreed on all 4,320 comparisons from 91 receipts. The study covered six SMN sites. Untested stations inherit a suggestion based on their network. No field or model accuracy claim follows.
+
+The [offline meter guide](operations.md#plan-a-meter-reading) now identifies the station, offers two times and keeps the actual tap separate. Checked both suggested times, changing camp, aging offline, a private pin without wind, simulated export, and the saved station assignments for all 62 camps and equivalent test pins. [Python exercise](learning.md#125-how-many-matches-would-change).
+
 ## 2026-12-31 UTC · Stage 124 · Plan a meter reading
 
 **Verification follow-up.** At the top of the hour the browser test correctly displayed a two-minute average crossing the hour, while the test expected an average contained in the new hour. Reload had restored the real device clock. The test now restores its simulated clock on reload, checks one minute past the hour, retakes at two minutes past and verifies the exported tap time. Both cases passed at four widths. This changes the test only.
