@@ -126,6 +126,56 @@ test('road totals use both approaches and keep original distance, sub-km and rou
       [[99000,99001],...values.slice(1)],[null,...values.slice(1)]])assert.equal(call(raw,wrong),null);
 });
 
+function roadPreview(){
+  const sites=['a','b'].map((id,i)=>({id,state:'BCS',coast:'Gulf',lat:25+i,lon:-110}));
+  const [home,dest]=sites.map(s=>({id:s.id,coast:s.coast,pin:P.pin(s)}));
+  const alt={...dest,km:90,gain:20,backtrack:false};
+  const plan={kind:'move',target:'b',home,options:{},alternatives:[alt]};
+  const totals=[[100001,100700],[101000,101002],[99000,100001],[100001,100100]];
+  const layers={otherRoads:{'a|b':[100,101,99,100]},roadGaps:{'a|b':totals}};
+  return {plan,layers,sites,alt,totals,read:()=>P.roadWarning(layers,sites,plan)};
+}
+
+test('the save warning needs four complete estimates strictly over the unrounded gain limit',()=>{
+  const {plan,layers,sites,alt,totals,read}=roadPreview();
+  const before=structuredClone([plan,layers,sites]);
+  assert.deepEqual(read(),{limit:100,shortest:101});
+  assert.deepEqual([plan,layers,sites],before);
+  totals[2][1]=100000; // Just one test fits, exactly at the limit.
+  assert.equal(read(),null);
+  alt.gain=19.999;
+  assert.deepEqual(read(),{limit:99,shortest:100});
+  alt.gain=25;
+  assert.equal(read(),null);
+  alt.backtrack=true;
+  assert.equal(read(),null);
+  totals[2][1]++;
+  assert.deepEqual(read(),{limit:100,shortest:101});
+  alt.gain=24;
+  assert.equal(read(),null);
+});
+
+test('entered roads, changed endpoints and incomplete or reversed evidence suppress the save warning',()=>{
+  for(const change of [
+    ({plan})=>plan.options.road={km:100,blocked:false},
+    ({plan})=>plan.options.road={km:null,blocked:true},
+    ({plan})=>plan.kind='stay',({plan})=>plan.target='c',
+    ({plan})=>plan.alternatives=[],({plan})=>plan.home=null,
+    ({alt})=>alt.km=NaN,({alt})=>alt.gain=Infinity,({alt})=>delete alt.backtrack,
+    ({sites})=>sites[0].lat++,({sites})=>sites[1].lon++,({sites})=>sites[0].state='BC',
+    ({sites})=>sites[1].coast='Pacific',({sites})=>sites.pop(),
+    ({layers})=>delete layers.roadGaps,({layers})=>delete layers.otherRoads,
+    ({layers,totals})=>layers.roadGaps={'b|a':totals},
+    ({totals})=>totals[1][1]=1,
+    ({layers,totals})=>{layers.otherRoads['a|b'][1]='disconnected';totals[1]=null},
+    ({layers,totals})=>{layers.otherRoads['a|b'][2]=0;totals[2]=[400,900]}
+  ]){
+    const setup=roadPreview();
+    change(setup);
+    assert.equal(setup.read(),null,String(change));
+  }
+});
+
 test('the same adjusted totals drive road warnings, surface comparisons and shared forecast limits',()=>{
   const home={id:'a',coast:'Pacific'},alt={id:'b',coast:'Gulf',km:90,gain:20};
   const p={kind:'move',target:'b',home,options:{},alternatives:[alt]};

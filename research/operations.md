@@ -582,6 +582,16 @@ Choose **Rule out this drive** to stay even if the distance is unknown. Neither 
 
 **Save plan** keeps the road details with the decision and includes them in the private JSON export. Before the travel date, **Check before leaving** compares the saved distance with the latest cutoff for a saved move. The result leaves the original decision and alert rules alone. Plans saved without road details still use direct distance.
 
+### Check the drive before saving
+
+If wind favors moving and **all four map estimates exceed the wind limit**, look below the comfortable hours and beside **Save plan**. The wind limit is the longest one-way drive the predicted Daytime gain justifies. The shortest of the four estimates includes both approaches and rounds up to whole kilometres. You may still need to meet a setup deadline.
+
+Choose **Enter road km** to jump to the one-way distance field. Enter the distance between the actual entrances if you have it. Your entry controls the comparison. Clear it to see the map check again. If you save with the field blank, the planner keeps using direct distance. The map never supplies an entry or changes the saved choice. You can try another distance later under **Check before leaving**.
+
+If one estimate fits, even exactly, or a measurement is missing, this warning stays off. A quiet save area does not establish access. Expand the [road table](#compare-road-surfaces) to check surfaces and pin placement. The tests share one road network and can miss a usable entrance or include an impassable stretch.
+
+The [offline check](check_save_road.js) uses the private [approach study](road_gaps.md#scope-and-reproduction) archive and a matching atlas. Run `node research/check_save_road.js` with Playwright Core and Chromium. It repeats the original wind choices, tests both sides of each flagged distance limit and checks that saving and trying a different distance leave earlier plans intact.
+
 ### Compare road surfaces
 
 For any proposed drive, leave **One-way road km** blank and expand the road note. The search radius uses direct distance. The drive can be longer by road and still pass the wind cutoff. **Road surface matters** means the predicted gain can cover the broader road distance but would fall short when unpaved rural roads are restricted. **Check the approaches** means a distance is missing in the tighter endpoint test.

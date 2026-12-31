@@ -178,6 +178,14 @@
 
 92. Recheck the [report delay advisory](report_lag.md#next-check-on-fresh-data) on January receipts after the March 1 outcome lock lifts. In the atlas, review what a camper sees at the point of saving a move when all four road tests exceed its wind limit. A December 31 preview showed the wind pick at the save button without the map caution shown earlier. Keep a verified user distance authoritative and preserve saved decisions.
 
+93. For the 19 moves with mixed road results, separate sensitivity to the surface rule from sensitivity to the pin radius. Check where the planner can tell a camper which assumption to verify. Keep incomplete coverage separate and leave ranking and saved decisions alone.
+
+## 2026-12-31 UTC · Stage 136 · The drive beside Save plan
+
+On a phone, a five-day comparison showed the extra comfortable hours and the wind pick at the end of the form. The road caution had scrolled away. The [new warning](operations.md#check-the-drive-before-saving) shows the shortest map estimate alongside the one-way limit and returns focus to the distance field. The road table and saved drive check now identify the same shortest estimate when all four exceed the limit.
+
+Replayed the [original 181 proposals](road_gaps.md#how-often-did-this-matter-beyond-the-nine). The warning appeared for 14 moves on seven directed routes across six forecast issues. For all 14, entering the limit kept the move eligible and one kilometre more favored staying. Four also had setup deadlines. The other 167 included 19 mixed and nine incomplete results. These checks verify the interface and decision rules. Actual driving distances remain unverified. [Python exercise](learning.md#136-how-many-moves-would-show-a-warning).
+
 ## 2026-12-31 UTC · Stage 135 · The report inside the download
 
 An offline rehearsal on a copy of the archive found three of six core stations outside the 24-hour speed window just before the next daily request. All six report timestamps had been within six hours when downloaded. Added the current speed count to the inspector to keep these situations distinct. The rehearsal left the operational run history untouched.

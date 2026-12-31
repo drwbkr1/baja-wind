@@ -6,6 +6,8 @@ The offline atlas compares Daytime and General comfort, accounts for driving and
 
 [Plan a stay](research/operations.md#stable-relocation-plans) · [Check a forecast](research/operations.md#checking-a-saved-forecast) · [Explore the evidence](research/feasibility.md) · [Learn with Python](research/learning.md)
 
+**Stage 136 · [Is the drive worth the wind gain?](research/operations.md#check-the-drive-before-saving)** When all four map estimates exceed the wind limit, Save plan shows the shortest estimate and lets you enter your own distance. This applied to 14 of 181 archived proposals across seven routes. [Count the warnings in Python](research/learning.md#136-how-many-moves-would-show-a-warning).
+
 **Stage 135 · [How old was the report when it arrived?](research/report_lag.md)** The [archive check](research/operations.md#report-age-at-download) now points out delayed station files. In one December gap this would have given about 20 hours of additional notice. [Compare the timing in Python](research/learning.md#135-how-early-was-the-warning).
 
 **Stage 134 · [Can one station tell us which camp was calmer?](research/operations.md#station-distances-for-a-move)** The wind comparison now flags a shared station and shows the distance from each pin to its station and forecast point. [A three-day reporting gap](research/station_delay.md) persisted through later downloads. [Check the receipts in Python](research/learning.md#134-did-the-missing-hours-come-back).

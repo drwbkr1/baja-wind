@@ -443,6 +443,21 @@ const Planner = (W => {
       states.includes('within')?'mixed':'over';
     return {states,result,km};
   }
+  function samePins(sites,home,alt){
+    return [home,alt].every(s=>{
+      const current=s&&sites.find(site=>site.id===s.id);
+      return !!current&&pin(current)===s.pin&&current.coast===s.coast;
+    });
+  }
+  // A prompt to check the drive, never an input to the ranking or saved plan.
+  function roadWarning(layers,sites,p){
+    const alt=p?.alternatives?.[0];
+    if(p?.kind!=='move'||!alt||p.target!==alt.id||!p.options||p.options.road||
+       !Number.isFinite(alt.gain)||!Number.isFinite(alt.km)||alt.km<0||
+       typeof alt.backtrack!=='boolean'||!samePins(sites,p.home,alt))return null;
+    const limit=roadLimit(alt),check=roadGaps(layers,p.home,alt,limit);
+    return check?.result==='over'?{limit,shortest:Math.min(...check.km)}:null;
+  }
   // A comparison of two forecasts can have less room for a detour than the
   // active run. These distances are deliberately kept out of trip inputs.
   function agreementRoad(layers,p,check){
@@ -1529,7 +1544,7 @@ const Planner = (W => {
       Object.assign(result,windExamples(periods,grids,p.prefs,cost,by));
     return result;
   }
-  return {defaults,radii,eligible,evaluate,widen,paidBackup,issue,assess,checkGap,checkMove,destination,valid,validEntry,pin,distance,nearby,searchPoints,boundary,travel,timing,repeatDrive,outing,fromPin,
+  return {defaults,radii,eligible,evaluate,widen,paidBackup,issue,assess,checkGap,checkMove,destination,valid,validEntry,pin,samePins,roadWarning,distance,nearby,searchPoints,boundary,travel,timing,repeatDrive,outing,fromPin,
     departure,remaining,stayFacts,hourBalance,hourTradeoffs,gainHours,gainDetail,departureChange,outdoorTime,setupCutoff,readableTest,stationPair,windDeadlines,windRoads,driveAgreement,agreementRoad,roadLimit,minimumRoad,detourRisk,crossingTest,roadValues,roadTest,roadTotals,roadGaps,surfaceChoices,roadComparison,roadReversal,driveEstimate,daylight,windReview,savedTrip,driveClosed,canTryDrive};
 })(typeof module!=='undefined'?require('./wind.js'):Wind);
 if(typeof module!=='undefined')module.exports=Planner;

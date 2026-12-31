@@ -3599,3 +3599,30 @@ for rule in ("over_6h", "no_advance", "existing"):
 ```
 
 For the six-hour rule, the lead is 20 hours, 18 minutes and 46 seconds. Why subtract unresolved files? We cannot tell what the next six hours contained without a later receipt. Even the three delayed files with follow-up came from just one station during the same episode. Try `"over_3h"` and `"over_12h"`. How much evidence is there for choosing a precise threshold? [See the study](report_lag.md#how-often-did-the-check-help).
+
+## 136. How many moves would show a warning?
+
+If four map estimates exceed the wind limit for one move, the camper sees one warning. How many moves would trigger it? Run this from the project root using the [grouped trip counts](summary/road_gaps_trips.csv). Use the original forecast before any changes to wind or travel assumptions.
+
+```python
+import csv
+from pathlib import Path
+
+with Path("research/summary/road_gaps_trips.csv").open(encoding="utf8") as f:
+    rows = {r["category"]: r for r in csv.DictReader(f)
+            if r["sample"] == "opening" and r["example"] == "forecast"}
+
+def counts(column):
+    return {name: int(rows[name][column])
+            for name in ("over", "mixed", "within", "missing")}
+
+moves = counts("cases")
+total = int(rows["all"]["cases"])
+assert sum(moves.values()) == total
+print(moves, f"{moves['over'] / total:.1%} warned")
+print(counts("routes"), "distinct routes overall", rows["all"]["routes"])
+```
+
+The warning applies to 14 of 181 moves, or 7.7%. Nine proposals have missing measurements. Counting every quiet result as a fit would also misclassify 19 mixed results.
+
+Why do the four route counts sum to 29 when there are only 21 routes? One route can appear on several forecasts. A stronger predicted wind advantage allows a longer drive, so the same road can fit one week and exceed the limit the next. Try `counts("issues")`. [How the road tests work](road_gaps.md#what-the-road-table-measures).
