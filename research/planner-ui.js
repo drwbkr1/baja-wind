@@ -1294,10 +1294,11 @@ const tripPlanner=(()=>{
   }
   function recoveryOptions(){
     const available=planUpdateAvailable();
-    const request=available?'<small id="planRequest">Open-Meteo receives up to '+layers.windPoints.length+
+    const label=$('failedCheck').textContent;
+    const request=available?'<small id="planRequest">'+(label?esc(label)+'<br>':'')+'Open-Meteo receives up to '+layers.windPoints.length+
       ' forecast points rounded to 0.01°. Your plan stays here.</small>'+
       '<div class="trip-actions"><button id="planWeather" class="main-action" aria-haspopup="dialog" aria-describedby="planRequest">'+
-      (forecast?.failed?'Retry wind update':'Update wind')+'</button>':'';
+      (weather.state.attempt?.older?'Get newer run':forecast?.failed?'Retry wind update':'Update wind')+'</button>':'';
     const reason=forecast?.newerFile&&outlook.stale?'A newer atlas is open in this browser. Switch to that tab or reopen the updated file.':
       available&&forecast?.failed&&weather.state.note?weather.state.note:
       available&&outlook.status==='old'?'Wind forecast is '+outlook.age+' hours old.':$('timingNote').textContent;

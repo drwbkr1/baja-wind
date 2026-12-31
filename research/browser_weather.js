@@ -192,6 +192,24 @@ const BrowserWeather=(planner=>{
       return {copy,active};
     };
     const start=f=>Date.parse(f?.init)||0;
+    // A failed request is neither a receipt nor a change to the model's
+    // clock. Do not guess when an older browser or file made its attempt.
+    function lastFailure(forecast,copy,now=Date.now()){
+      const current=start(forecast),target=eligible(now);
+      const failure=(source,init,at)=>{
+        if(!(init>current&&init<=target))return;
+        const timed=Number.isSafeInteger(at)&&at<=now&&eligible(at)===init&&
+          (!forecast||Date.parse(forecast.fetched)<=at);
+        return {source,init,at:timed?at:null,older:init<target};
+      };
+      const parsed=s=>typeof s==='string'&&Number.isFinite(Date.parse(s))&&utc(Date.parse(s))===s?Date.parse(s):NaN;
+      const update=current===start(file)&&file?.failed&&file.failedUpdate;
+      const disk=update&&failure('File',parsed(update.init),parsed(update.at));
+      const browser=failure('Browser',copy.failedFor,copy.failedAt);
+      if(!browser)return disk;
+      if(disk&&(disk.init>browser.init||disk.init===browser.init&&browser.at&&disk.at>browser.at))return disk;
+      return browser;
+    }
     function apply(record){
       const {copy,active}=record;
       saved=copy;
@@ -215,7 +233,7 @@ const BrowserWeather=(planner=>{
         forecast={...forecast,conflict:true};
         note='Two copies disagree. Wait for the next run.';
       }
-      if(copy.failedFor>start(forecast)){
+      if(copy.failedFor>start(forecast)&&lastFailure(forecast,copy)?.source!=='File'){
         if(forecast)forecast={...forecast,failed:true,missingWind:false};
         note=copy.reason==='missing'?'The new run has missing wind values. Try again later.':
           copy.reason==='conflict'?'Two groups disagree at a shared forecast point. Retry both groups.':
@@ -254,14 +272,14 @@ const BrowserWeather=(planner=>{
       if(incoming<here&&saved.current?.init===here){
         // A peer may have failed after we obtained a newer, tab-only copy.
         record.active=validate(saved.current);
-        record.copy={...saved,failedFor:failed,reason:copy.reason,pending:copy.pending};
+        record.copy={...saved,failedFor:failed,failedAt:copy.failedAt,reason:copy.reason,pending:copy.pending};
       }
       apply(record);
       if(incoming>here&&!state.forecast.conflict&&!state.forecast.failed)
         state.note='Wind updated in another tab. The file and station reports are unchanged.';
       return true;
     }
-    function finish(init,packet,reason,pending){
+    function finish(init,packet,reason,pending,failedAt){
       // A different tab may already have finished the update.
       sync();
       if(start(state.forecast)>=init){
@@ -278,7 +296,7 @@ const BrowserWeather=(planner=>{
         return;
       }
       if(saved.failedFor>init)return;
-      const copy=packet?{binding,current:packet}:{...saved,failedFor:init,reason,pending};
+      const copy=packet?{binding,current:packet}:{...saved,failedFor:init,failedAt,reason,pending};
       if(packet&&saved.current?.init===init-cycle&&!state.forecast?.conflict)copy.previous=saved.current;
       if(packet&&state.forecast?.conflict)copy.conflictFor=start(state.forecast);
       // Preserve active weather and the warning ahead of optional data if space runs out.
@@ -296,24 +314,30 @@ const BrowserWeather=(planner=>{
       state.note=packet?'Wind updated for this tab only. Reopening may restore older weather.':
         'Download failed. This browser could not save the warning.';
     }
-    return {get state(){return state},sync,fileKey:notice.fileKey,
+    return {get state(){
+      const attempt=lastFailure(state.forecast,saved);
+      if(!attempt||state.forecast&&!state.forecast.failed)return state;
+      const note=attempt.older?'A newer run is eligible. Start a fresh update.':state.note;
+      return {...state,attempt,note};
+    },sync,fileKey:notice.fileKey,
       newerFile:now=>notice.newerFile?.(state.forecast,now),
       async update(signal,progress,request){
       sync();
       const init=eligible(Date.now());
       if(!(init>start(state.forecast)))return;
-      let packet,pending,reason,prefix;
+      let packet,pending,reason,prefix,failedAt;
       const retry=saved.failedFor===init?saved.pending:null;
       try{packet=await download(init,signal,progress,request,retry,groups=>{prefix=groups})}
       catch(e){
         if(signal.aborted&&signal.reason!=='timeout')return;
+        failedAt=Date.now();
         reason=signal.aborted?'timeout':e instanceof GridConflict?'conflict':e instanceof MissingWind?'missing':
           e instanceof InvalidWind||e instanceof SyntaxError?'invalid':'interrupted';
         if(prefix&&reason!=='conflict'){
           try{pending={init,batches:prefix,digest:await checksum(init,prefix)}}catch{}
         }
       }
-      if(!signal.aborted||signal.reason==='timeout')finish(init,packet,reason,pending);
+      if(!signal.aborted||signal.reason==='timeout')finish(init,packet,reason,pending,failedAt);
     }};
   }
   return {key,eligible,prepare,open,same};

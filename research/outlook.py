@@ -150,26 +150,32 @@ def download(init, points, pending):
         # A durable marker also covers interruption during the first request.
         atomic_write(pending, pack(empty))
         candidate = dict(empty, batches=[])
-    elif candidate.pop("missing_wind",None) is not None:
-        # A later attempt may fail for another reason. Do not carry the old explanation forward.
+    elif "missing_wind" in candidate or "failed_at" in candidate:
+        # An interrupted retry is not a new receipt. Never publish a failure
+        # timestamp in a later successful snapshot.
+        candidate.pop("missing_wind", None)
+        candidate.pop("failed_at", None)
         atomic_write(pending, pack(candidate))
     batches = candidate["batches"]
     if batches:
         print("Validated forecast batches reused:", len(batches))
     for i in range(len(batches)*BATCH, len(points), BATCH):
         url = request_url(init, points[i:i+BATCH])
-        raw = fetch(url)
-        batches.append(dict(url=url, sha256=digest(raw), body=raw.decode("utf-8"),
-                            fetched=now().isoformat()+"Z"))
         try:
-            decode(candidate, init, points, partial=True)
-        except MissingWind:
-            atomic_write(pending, pack(dict(candidate,batches=batches[:-1],missing_wind=True)))
+            raw = fetch(url)
+            batch = dict(url=url, sha256=digest(raw), body=raw.decode("utf-8"),
+                         fetched=now().isoformat()+"Z")
+            decode(dict(candidate, batches=[*batches, batch]), init, points, partial=True)
+        except Exception as error:
+            # Never persist the rejected group. A disagreement also rules out
+            # reusing the earlier group, so retry both in that case.
+            kept = empty if isinstance(error, GridConflict) else candidate
+            marker = dict(kept, failed_at=now().isoformat()+"Z")
+            if isinstance(error, MissingWind):
+                marker["missing_wind"] = True
+            atomic_write(pending, pack(marker))
             raise
-        except GridConflict:
-            # Neither side of a disagreement is authoritative. Retry both.
-            atomic_write(pending, pack(empty))
-            raise
+        batches.append(batch)
         atomic_write(pending, pack(candidate))
     return candidate
 
@@ -255,6 +261,7 @@ def outlook(folder, rows, refresh=False):
             # Avoid printing request URLs containing the private list of weather points.
             print("Forecast refresh failed:", type(e).__name__)
             failed = True
+    marker = None
     if snapshot is None:
         # An offline rebuild cannot clear a failed or interrupted update. Also
         # retain the warning after rollover until a newer complete issue exists.
@@ -265,7 +272,9 @@ def outlook(folder, rows, refresh=False):
                 continue
             snapshot, grids = read_snapshot(path)
             if snapshot is not None:
-                failed = failed or unfinished>path.name
+                if unfinished > path.name:
+                    failed = True
+                    marker = pending.parent/unfinished
                 break
             failed = True
         if snapshot is None:
@@ -274,12 +283,21 @@ def outlook(folder, rows, refresh=False):
                 raise RuntimeError("No complete matching forecast. Run with --refresh. Previous atlas left intact.")
             return None
     result = project(rows, targets, snapshot, grids, failed)
-    if failed and pending.is_file():
+    if marker:
+        # This evidence belongs to the attempted issue, never to the complete
+        # one being displayed. A rebuild is not an attempt. Older markers have
+        # no time and a file modification date cannot establish one.
         try:
-            prefix = json.loads(gzip.decompress(pending.read_bytes()))
-            decode(prefix,current,points,partial=True)
-            if prefix.get("missing_wind") is True:
+            attempt = datetime.strptime(marker.name[:11], "%Y%m%d_%H")
+            prefix = json.loads(gzip.decompress(marker.read_bytes()))
+            decode(prefix, attempt, points, partial=True)
+            if attempt == current and prefix.get("missing_wind") is True:
                 result["missingWind"] = True
+            at = datetime.strptime(prefix["failed_at"], "%Y-%m-%dT%H:%M:%SZ")
+            if (prefix["failed_at"] == at.isoformat()+"Z" and eligible_run(at) == attempt
+                    and at <= now() and result["fetched"] <= prefix["failed_at"]
+                    and all(batch["fetched"] <= prefix["failed_at"] for batch in prefix["batches"])):
+                result["failedUpdate"] = dict(init=prefix["init"], at=prefix["failed_at"])
         except CACHE_ERRORS:
             pass
     return result

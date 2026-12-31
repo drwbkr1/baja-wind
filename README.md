@@ -6,6 +6,8 @@ The offline atlas compares Daytime and General comfort, accounts for driving and
 
 [Plan a stay](research/operations.md#stable-relocation-plans) · [Check a forecast](research/operations.md#checking-a-saved-forecast) · [Explore the evidence](research/feasibility.md) · [Learn with Python](research/learning.md)
 
+**Stage 118 · [When did the last update fail?](research/operations.md#when-did-the-last-update-fail)** Forecast details now distinguish a failed update from the last complete download. Check the time at camp and see whether the browser can retry the same run or needs a fresh set. [Python exercise](research/learning.md#118-can-i-resume-the-download).
+
 **Stage 117 · [Saved wind at your current camp](research/operations.md#saved-wind-at-your-current-camp)**. If an update fails or the last run gets old, open the saved chart at the camp’s local hour. The chart shows the forecast age and marks the data for reference only. Record a wind check-in without changing the saved plan. [Python exercise](research/learning.md#117-which-1-am-is-in-the-saved-forecast).
 
 **Stage 116 · [When does the drive cost the extra hours?](research/outing_road.md)** Delaying setup from 9 AM to 5 PM erased 415 of 931 gains in a five-day forecast replay. The atlas now shows when the extra time runs out and lets you inspect two road tests between listed camps. [Python exercise](research/learning.md#116-how-many-early-gains-survive-setup).

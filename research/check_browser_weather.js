@@ -193,6 +193,50 @@ async function tabs(browser,width,scenario='retry'){
   await context.close();
   console.log(width,scenario,'shared file, delayed save and fresh comparison passed');
 }
+async function fileFailure(browser,width){
+  const page=await browser.newPage({offline:true,timezoneId:'Asia/Tokyo',hasTouch:width<700,
+    viewport:{width,height:width===320?640:860}});
+  const errors=[];
+  page.setDefaultTimeout(6000);
+  page.on('pageerror',()=>errors.push('Script error'));
+  const at='2026-12-29T18:13:48Z',issue=after.init;
+  const html=snapshot({...before,failed:true,missingWind:true,failedUpdate:{init:issue,at}});
+  await page.route('**/*',route=>{
+    if(route.request().url()===url)return route.fulfill({contentType:'text/html; charset=utf-8',body:html});
+    errors.push('Unexpected request');return route.abort();
+  });
+  await page.addInitScript(t=>{Date.now=()=>t},Date.parse(after.fetched));
+  await page.goto(url);
+  const [north,south]=await page.evaluate(()=>['BC','BCS'].map(k=>sites.find(s=>s.state===k&&Planner.eligible(s)).id));
+  const details=async expected=>{
+    await page.click('#tripButton');
+    assert.match(await page.innerText('#failedCheck'),expected);
+    assert.equal(await page.innerText('#downloadTime'),'2026-12-29 16:40 UTC');
+    assert.equal(await page.innerText('#newerTime'),'2026-12-29 12:00 UTC');
+    assert.equal(await page.innerText('#nextLabel'),'Run to request');
+    assert(await page.evaluate(()=>$('timing').scrollWidth<=$('timing').clientWidth+1));
+    if(width===320)assert(await page.evaluate(()=>[...document.querySelectorAll('#runTimes div')].every(row=>
+      Math.abs(row.firstElementChild.offsetTop-row.lastElementChild.offsetTop)<3)));
+    await page.keyboard.press('Escape');
+  };
+  await details(/File update failed\s+2026-12-29 18:13 UTC/);
+  await page.selectOption('#home',north);
+  await details(/Dec 29, 10:13 AM BC \(GMT-8\)/);
+  await page.selectOption('#home',south);
+  await details(/Dec 29, 11:13 AM BCS \(GMT-7\)/);
+  await page.reload();
+  await page.click('#tripButton');
+  assert.match(await page.innerText('#failedCheck'),/11:13 AM BCS/);
+  await page.evaluate(()=>{Date.now=()=>Date.parse('2026-12-30T06:00Z');checkClock()});
+  assert.equal(await page.innerText('#getWeather'),'Get newer run');
+  assert.equal(await page.innerText('#newerTime'),'2026-12-30 00:00 UTC');
+  assert.doesNotMatch(await page.innerText('#timing'),/Try again later|recheck saved/);
+  assert.match(await page.innerText('#failedCheck'),/Dec 29, 11:13 AM BCS/);
+  assert.equal(await page.locator('.pick-card').count(),0);
+  assert.deepEqual(errors,[]);
+  await page.close();
+  console.log(width,'file failure, two camp clocks, device abroad, receipt and run rollover passed');
+}
 async function check(browser,width){
   const touch=width<700,page=await browser.newPage({offline:true,hasTouch:touch,viewport:{width,height:width===320?640:860}});
   const tap=s=>touch?page.tap(s):page.click(s);
@@ -265,6 +309,7 @@ async function check(browser,width){
   await page.reload();
   await show();
   assert.match(await page.innerText('#weatherSource'),/missing wind values/);
+  assert.match(await page.innerText('#failedCheck'),/Browser update failed\s+Dec 29, (2|3):38 PM BC/);
   assert.equal(await page.innerText('#getWeather'),'Retry wind update');
   await download('fail',[0,1]);
   assert.equal(await page.evaluate(()=>outlook.status),'failed');
@@ -275,6 +320,7 @@ async function check(browser,width){
   await show();
   assert.match(await page.innerText('#weatherSource'),/recheck saved/);
   await download('retry',[1]);
+  assert.equal(await page.textContent('#failedCheck'),'');
   assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem(BrowserWeather.key)).pending),undefined);
   const checked=await stored();
   assert.equal(checked.checked,Date.parse(after.init));
@@ -312,6 +358,7 @@ if(require.main===module)(async()=>{
   const browser=await chromium.launch({headless:true});
   try{
     for(const w of [320,390,768,1366]){
+      await fileFailure(browser,w);
       await check(browser,w);
       await tabs(browser,w);
       await tabs(browser,w,'saved');

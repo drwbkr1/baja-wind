@@ -107,8 +107,10 @@ class ForecastResponse(unittest.TestCase):
             self.assertEqual(fetch.call_count, 2)
             clock.return_value += timedelta(hours=12)
             fetch.side_effect = TimeoutError
-            self.assertEqual(outlook(folder, rows, True), dict(first, failed=True))
-            self.assertEqual(outlook(folder, rows), dict(first, failed=True))
+            expected = dict(first, failed=True, failedUpdate=dict(
+                init="2027-01-01T00:00:00Z", at="2027-01-01T07:00:00Z"))
+            self.assertEqual(outlook(folder, rows, True), expected)
+            self.assertEqual(outlook(folder, rows), expected)
             self.assertEqual(len(list((folder/"forecasts").glob("*.json.gz"))), 1)
             rows[0]["lat"] += 1
             with self.assertRaisesRegex(RuntimeError, "Previous atlas left intact"):
@@ -276,20 +278,25 @@ class RefreshRecovery(unittest.TestCase):
     def test_resume_only_missing_group_across_year_boundary_and_preserve_receipt_times(self):
         first = outlook(self.root,self.rows,True)
         self.time += timedelta(hours=12)
-        self.assertEqual(self.interrupt(),dict(first,failed=True))
-        self.assertEqual(outlook(self.root,self.rows),dict(first,failed=True))
+        expected = dict(first, failed=True, failedUpdate=dict(
+            init="2027-01-01T00:00:00Z", at="2027-01-01T07:00:00Z"))
+        self.assertEqual(self.interrupt(),expected)
+        self.assertEqual(outlook(self.root,self.rows),expected)
         self.assertEqual(len(list(self.cache.glob("*.json.gz"))),1)
         stage = self.pending()
         partial = json.loads(gzip.decompress(stage.read_bytes()))
         self.assertEqual(len(partial["batches"]),1)
         captured = self.time.isoformat()+"Z"
         self.time += timedelta(hours=2)
+        self.assertEqual(outlook(self.root,self.rows),expected)
         updated = outlook(self.root,self.rows,True)
         self.assertEqual(self.requests,[(self.init+timedelta(hours=12),n) for n in (40,1)])
         self.assertFalse(stage.exists())
         self.assertEqual(updated["fetched"],self.time.isoformat()+"Z")
         self.assertTrue(all(r["speed"]==[1]*216 for r in updated["data"].values()))
         complete = json.loads(gzip.decompress((self.cache/stage.name).read_bytes()))
+        self.assertNotIn("failed_at",complete)
+        self.assertNotIn("failedUpdate",updated)
         self.assertEqual(complete["batches"][0],partial["batches"][0])
         self.assertEqual([b["fetched"] for b in complete["batches"]],[captured,updated["fetched"]])
         self.assertEqual(outlook(self.root,self.rows),updated)
@@ -402,17 +409,21 @@ class RefreshRecovery(unittest.TestCase):
 
         with patch("outlook.fetch",side_effect=incomplete):
             latest = outlook(self.root,self.rows,True)
-        self.assertEqual(latest,dict(first,failed=True,missingWind=True))
+        attempt = dict(init="2027-01-01T00:00:00Z", at="2027-01-01T07:00:00Z")
+        self.assertEqual(latest,dict(first,failed=True,missingWind=True,failedUpdate=attempt))
+        self.time += timedelta(minutes=17)
         self.assertEqual(outlook(self.root,self.rows),latest)
         pending = json.loads(gzip.decompress(self.pending().read_bytes()))
         self.assertEqual(len(pending["batches"]),1)
         self.assertNotIn("missing_wind",pending["batches"][0])
+        expected = dict(first,failed=True,failedUpdate=dict(attempt,at="2027-01-01T07:17:00Z"))
         with patch("outlook.fetch",side_effect=TimeoutError):
-            self.assertEqual(outlook(self.root,self.rows,True),dict(first,failed=True))
-        self.assertEqual(outlook(self.root,self.rows),dict(first,failed=True))
+            self.assertEqual(outlook(self.root,self.rows,True),expected)
+        self.assertEqual(outlook(self.root,self.rows),expected)
         updated = outlook(self.root,self.rows,True)
         self.assertFalse(updated["failed"])
         self.assertNotIn("missingWind",updated)
+        self.assertNotIn("failedUpdate",updated)
         self.assertEqual([n for _,n in self.requests],[40,1,1])
 
     def test_missing_values_in_first_group_stop_before_second_request(self):
@@ -427,11 +438,44 @@ class RefreshRecovery(unittest.TestCase):
                     c["hourly"][key][73:] = [None]*(api.HOURS-73)
             return json.dumps(cells).encode()
 
+        failed = dict(first,failed=True,failedUpdate=dict(
+            init="2027-01-01T00:00:00Z", at="2027-01-01T07:00:00Z"))
         with patch("outlook.fetch",side_effect=trailing_gap):
-            self.assertEqual(outlook(self.root,self.rows,True),dict(first,failed=True,missingWind=True))
+            self.assertEqual(outlook(self.root,self.rows,True),dict(failed,missingWind=True))
         self.assertEqual([n for _,n in self.requests],[40])
         self.assertEqual(json.loads(gzip.decompress(self.pending().read_bytes()))["batches"],[])
         self.time += timedelta(hours=12)
+        self.assertEqual(outlook(self.root,self.rows),failed)
+
+    def test_unknown_or_impossible_attempt_times_never_replace_the_pause_or_saved_receipt(self):
+        first = outlook(self.root,self.rows,True)
+        self.time += timedelta(hours=12)
+        self.interrupt()
+        marker = self.pending()
+        prefix = json.loads(gzip.decompress(marker.read_bytes()))
+        self.time += timedelta(minutes=5)
+        for value in [None, "2027-01-01T7:00:00Z", "bad", 0, [], "2027-01-01T05:59:59Z",
+                      "2027-01-01T06:59:59Z", "2027-01-01T07:05:01Z"]:
+            with self.subTest(value=value):
+                changed = dict(prefix,failed_at=value,missing_wind=True)
+                if value is None:
+                    del changed["failed_at"]
+                marker.write_bytes(api.pack(changed))
+                self.assertEqual(outlook(self.root,self.rows),dict(first,failed=True,missingWind=True))
+
+    def test_failed_request_uses_actual_stop_time_and_newer_untimed_marker_wins(self):
+        first = outlook(self.root,self.rows,True)
+        self.time += timedelta(hours=12)
+        def drop(url):
+            self.time += timedelta(seconds=32)
+            raise TimeoutError
+        with patch("outlook.fetch",side_effect=drop):
+            result = outlook(self.root,self.rows,True)
+        self.assertEqual(result,dict(first,failed=True,failedUpdate=dict(
+            init="2027-01-01T00:00:00Z", at="2027-01-01T07:00:32Z")))
+        self.time += timedelta(hours=12)
+        with patch("outlook.fetch",side_effect=KeyboardInterrupt),self.assertRaises(KeyboardInterrupt):
+            outlook(self.root,self.rows,True)
         self.assertEqual(outlook(self.root,self.rows),dict(first,failed=True))
 
     def test_corrupt_final_cache_never_displaces_known_good_fallback(self):
@@ -447,6 +491,17 @@ class RefreshRecovery(unittest.TestCase):
         self.assertFalse(outlook(self.root,self.rows,True)["failed"])
         self.assertEqual([n for _,n in self.requests],[40,1])
 
+    def test_rejected_bytes_are_excluded_from_the_timed_retry(self):
+        previous = outlook(self.root,self.rows,True)
+        self.time += timedelta(hours=12)
+        with patch("outlook.fetch",return_value=b"invalid-forecast"):
+            result = outlook(self.root,self.rows,True)
+        self.assertEqual(result,dict(previous,failed=True,failedUpdate=dict(
+            init="2027-01-01T00:00:00Z", at="2027-01-01T07:00:00Z")))
+        raw = gzip.decompress(self.pending().read_bytes())
+        self.assertNotIn(b"invalid-forecast",raw)
+        self.assertEqual(json.loads(raw)["batches"],[])
+
     def test_conflicting_values_across_batches_require_a_fresh_set(self):
         def overlap(url,conflict):
             cells = json.loads(self.fetch(url))
@@ -457,6 +512,9 @@ class RefreshRecovery(unittest.TestCase):
             return json.dumps(cells).encode()
         with patch("outlook.fetch",side_effect=lambda u:overlap(u,True)),self.assertRaises(RuntimeError):
             outlook(self.root,self.rows,True)
+        marker = json.loads(gzip.decompress(self.pending().read_bytes()))
+        self.assertEqual(marker["batches"],[])
+        self.assertEqual(marker["failed_at"],"2026-12-31T19:00:00Z")
         self.assertFalse(list(self.cache.glob("*.json.gz")))
         self.requests.clear()
         with patch("outlook.fetch",side_effect=lambda u:overlap(u,False)):

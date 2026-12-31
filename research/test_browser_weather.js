@@ -132,6 +132,79 @@ async function attempt(atlas,p=packet(),abort=-1,signal=new AbortController().si
   });
   return {seen,progress};
 }
+test('the failure clock survives a reload and a shared retry, not a cancellation or a success',async t=>{
+  clock(t);
+  const data=store(),load=()=>openFile(old,data),a=load(),b=load();
+  let at=Date.now();
+  Date.now=()=>at;
+  await a.update(new AbortController().signal,()=>{},async()=>{
+    at+=93000;
+    throw Error('Offline');
+  });
+  const wanted={source:'Browser',init,at,older:false};
+  assert.deepEqual(a.state.attempt,wanted);
+  assert.equal(b.sync(),true);
+  assert.deepEqual(b.state.attempt,wanted);
+  at+=11000;
+  const stop=new AbortController();
+  await b.update(stop.signal,()=>{},async()=>{stop.abort();throw Error()});
+  assert.deepEqual(load().state.attempt,wanted);
+  await attempt(b,packet(),1);
+  assert.equal(a.sync(),true);
+  assert.deepEqual(a.state.attempt,{...wanted,at});
+  assert.equal(a.state.forecast.fetched,old.fetched);
+  assert.match(a.state.note,/recheck saved/);
+  await attempt(load());
+  a.sync();
+  assert.equal(a.state.attempt,undefined);
+  assert.equal(JSON.parse(data.getItem(B.key)).failedAt,undefined);
+  assert.equal(a.state.forecast.failed,false);
+});
+test('cycle rollover retires partial group advice even if a tab was left open',async t=>{
+  clock(t);
+  const data=store(),a=openFile(old,data);
+  await attempt(a,packet(),1);
+  const at=Date.now();
+  Date.now=()=>init+18*H;
+  assert.deepEqual(a.state.attempt,{source:'Browser',init,at,older:true});
+  assert.match(a.state.note,/newer run/);
+  assert.doesNotMatch(openFile(old,data).state.note,/recheck saved/);
+  assert.deepEqual((await attempt(a,packet(init+12*H))).seen,[0,1]);
+  assert.equal(a.state.attempt,undefined);
+});
+test('only the latest evidenced failure describes this issue, and success supersedes both clocks',async t=>{
+  clock(t);
+  const data=store(),at=Date.now();
+  await attempt(openFile(old,data),packet(),0);
+  Date.now=()=>at+60000;
+  const file=delta=>({...old,failed:true,missingWind:true,failedUpdate:{
+    init:new Date(init).toISOString().replace('.000Z','Z'),at:new Date(at+delta).toISOString().replace('.000Z','Z')}});
+  const newer=openFile(file(20000),data);
+  assert.deepEqual(newer.state.attempt,{source:'File',init,at:at+20000,older:false});
+  assert.equal(newer.state.forecast.missingWind,true);
+  assert.doesNotMatch(newer.state.note,/interrupted/);
+  const older=openFile(file(-20000),data);
+  assert.deepEqual(older.state.attempt,{source:'Browser',init,at,older:false});
+  assert.equal(older.state.forecast.missingWind,false);
+  assert.match(older.state.note,/interrupted/);
+  await attempt(older);
+  assert.equal(newer.sync(),true);
+  assert.equal(newer.state.attempt,undefined);
+  assert.equal(newer.state.forecast.failed,false);
+});
+test('unknown, future or mismatched failure times never supply a timestamp or reopen picks',async t=>{
+  clock(t);
+  const data=store();
+  await attempt(openFile(old,data),packet(),0);
+  const copy=JSON.parse(data.getItem(B.key));
+  for(const v of [undefined,null,Date.now()+1,init+5*H,'unknown',{},false]){
+    data.setItem(B.key,JSON.stringify({...copy,failedAt:v}));
+    const {forecast,attempt:marker}=openFile(old,data).state;
+    assert.equal(marker.at,null);
+    assert.equal(Wind.freshness(forecast,Date.now()).status,'failed');
+    assert.equal(forecast.fetched,old.fetched);
+  }
+});
 test('a verified first group survives reload and retains its original receipt time',async t=>{
   clock(t);
   const data=store(),load=()=>B.open(sites,points,old,null,()=>data);

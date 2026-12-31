@@ -197,9 +197,11 @@ async function morning(browser,width,snapshot,before,after,batches,warning){
     await tap('#planWeather');
     await page.waitForFunction(()=>$('weatherStop').textContent==='Back to plan');
     assert.match(await page.innerText('#weatherProgress'),/interrupted/);
+    assert.match(await page.innerText('#weatherProgress'),/Browser update failed/);
     await fits();
     await tap('#weatherStop');
     assert.match(await page.innerText('#planWeather'),/Retry/);
+    assert.match(await page.innerText('#planRequest'),/Browser update failed/);
     assert.equal(await page.locator('#beforeDrive').count(),0);
     assert.deepEqual(await history(),original);
     assert.deepEqual(calls,[0,0,1]);

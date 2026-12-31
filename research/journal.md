@@ -142,6 +142,16 @@
 
 74. Check whether the [saved wind label](operations.md#saved-wind-at-your-current-camp) is clear on the travel phone during an outage. Confirm that each camper can distinguish a model run’s age, the time of the forecast sample and a measurement just made at camp.
 
+75. During the next connection loss on the travel device, check whether the [failed update time](operations.md#when-did-the-last-update-fail) remains visible when the file reopens. Record whether the retry still targets the same run and whether the phone kept the first group. Keep the times of the failed request and the first complete receipt separate.
+
+## 2026-12-31 UTC · Stage 118 · Check a failed download before retrying
+
+During an outage the only download time in the menu belonged to the earlier, complete forecast. The menu and paused plan now identify when a file or browser update failed, when that time is available. A later model cycle changes the action to **Get newer run**. Existing warnings with no reliable timestamp stay undated.
+
+In an [offline replay](check_browser_weather.js), we simulated a failed update at 18:13 UTC. A device set to Tokyo showed 10:13 AM for a northern camp and 11:13 AM for a southern one. The original 16:40 UTC receipt stayed unchanged. The [saved plan check](check_reconnect.js) covered an interrupted second request and the return of complete wind. These checks establish how the app handles the clocks. They cannot estimate provider latency or phone connectivity. [Python exercise](learning.md#118-can-i-resume-the-download).
+
+The December 31 12 UTC run subsequently reached the station archive at 18:34:43 UTC and the atlas at 18:34:48 UTC. All three earlier station rejections remain in quarantine. The computer confirmed a complete file with 216 hours for each of 62 locations. Its earlier failed requests predated the new time field and remain undated in the atlas.
+
 ## 2026-12-31 UTC · Stage 117 · Find the current hour when an update fails
 
 The December 31 12 UTC forecast lacked required wind values at three successive attempts. The planner correctly paused, but the current camp’s chart became hard to find behind map filters. **Saved wind** now opens the matching hour of the earlier outlook, with the run age and a reference label. **Wind check-in** stays available. The map, travel plan, alert criteria and research matching rules are unchanged.

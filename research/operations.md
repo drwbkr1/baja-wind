@@ -860,6 +860,16 @@ Success refreshes scores and checks your saved plan without redirecting a trip. 
 
 The browser stores the current response and, when possible, one adjacent response under `baja.wind.weather.v1`. After a failed attempt it can also keep the fully checked groups for a retry. Closing a tab mid-download can lose progress. Reopen the same file in the same browser. If storage or the browser digest is unavailable, expect to request all groups again. The computer has a separate [download cache](#interrupted-forecast-downloads).
 
+### When did the last update fail?
+
+Open **Forecast details** or **Menu → Forecast & updates**. **Download complete** belongs to the saved forecast. **Run to request** identifies the model start the next catalog download would ask for. Eligibility means a request can start. Some hours may still be missing.
+
+**File update failed** records a download or validation failure on the computer that built the atlas. **Browser update failed** records a failed request in the browser. The panel and paused plan show the attempt in your selected camp's time zone, or UTC without a current camp. Copies on separate devices can have different histories. A browser retry checks browser storage only.
+
+If the requested run has changed, choose **Get newer run**. It starts a fresh set of requests. An offline rebuild, reopening a tab or pressing **Cancel** cannot create a new failure time. An older marker, invalid clock, process interruption or storage failure can leave the time unknown. A successful update removes the warning. These labels do not change the saved trip, trigger a request or estimate when missing hours will arrive.
+
+The computer stores `failed_at` in the matching pending forecast. The browser keeps `failedAt` alongside `failedFor`. A time is displayed only when it fits the attempted run and the active forecast's receipt. The station archive records its own requests separately. [Try the Python example](learning.md#118-can-i-resume-the-download).
+
 Reopening rechecks the roster, hourly values and receipt times before using a newer copy. If two copies of the same run disagree, comparisons pause. An unreadable browser copy falls back to the file. A storage warning can mean that closing this tab will discard new weather or a failed attempt. A phone file viewer may block scripts, connections or storage. Keep a current copy from the computer as a fallback.
 
 The [December analysis](daylight_gap.md) measures time without a current file. A browser update can only help if the device has a connection. Run `node --test research/test_browser_weather.js` for synthetic checks. With the matching local archive and Playwright Core, `node research/check_browser_weather.js` replays an interrupted download, retry and saved decision in isolated offline contexts.

@@ -3108,3 +3108,27 @@ for label in local:
 The first 1 AM is 08 UTC, 20 hours into the run. The second is 09 UTC, 21 hours into the run. If you matched by date and hour alone, you could attach the first forecast to the second observation. For other dates, keep the offset from each source or use the relevant time-zone database.
 
 Try changing just the second offset to `-07:00`. Both timestamps now identify the same hour. [Using saved wind at camp](operations.md#saved-wind-at-your-current-camp)
+
+## 118. Can I resume the download?
+
+Suppose the browser saved the first group of points and lost the connection on the second. The atlas requests 00 and 12 UTC runs after a six-hour allowance. Which run would it request when the connection returns?
+
+```python
+from datetime import datetime, timedelta
+
+def target(when):
+    cutoff = when - timedelta(hours=6)
+    return cutoff.replace(hour=12 if cutoff.hour >= 12 else 0,
+                          minute=0, second=0, microsecond=0)
+
+failed = datetime.fromisoformat("2026-12-31T18:13:48+00:00")
+retries = [datetime.fromisoformat("2027-01-01T05:59:00+00:00"),
+           datetime.fromisoformat("2027-01-01T06:00:00+00:00")]
+same_run = [target(t) == target(failed) for t in retries]
+for t, same in zip(retries, same_run):
+    print(t.isoformat(), target(t).isoformat(), same)
+```
+
+At 05:59 UTC the browser can recheck the saved group for the December 31 noon run. At 06:00 UTC the January 1 midnight run becomes eligible and needs a fresh set. The one-minute difference crosses a model boundary. Try moving the second retry one second earlier.
+
+The clock gives only the first check. The points, units, timestamps, values and saved group digest must also pass. A failed attempt has no complete forecast receipt and cannot establish when the provider had every hour ready. [Read the retry panel](operations.md#when-did-the-last-update-fail).

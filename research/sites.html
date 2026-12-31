@@ -36,6 +36,8 @@ article{padding:20px}p{margin:6px 0 11px}a{color:#146458;text-underline-offset:3
 #timing p:last-child{margin-bottom:0}
 #timing code{overflow-wrap:anywhere}
 #weatherSource{color:#375852}
+#failedCheck{color:#873b16;font-size:13px;font-weight:600;margin:6px 0}
+#weatherProgress,#failedCheck,#planRequest{white-space:pre-line}
 #weatherAction{border-top:1px solid #d4e1d9;margin-top:12px}
 #weatherAction p{margin:10px 0;font-size:13px;line-height:1.45}
 #weatherAction button,#weatherStop{min-height:43px;justify-content:center;width:100%;border-radius:8px}
@@ -54,6 +56,10 @@ article{padding:20px}p{margin:6px 0 11px}a{color:#146458;text-underline-offset:3
  #timing dl div{display:flex;align-items:baseline;justify-content:space-between;gap:4px;flex-wrap:wrap}
  #timing dd{font-size:13px}
  #timing code{display:block;font-size:12px;margin-top:5px}
+}
+@media(max-width:359px){
+ #timing{padding-inline:9px}
+ #timing dd{font-size:12px}
 }
 #edition.warn,.wind-warning{color:#9e411d;background:#fcf0dd;padding:6px;border-radius:7px}
 #detail{padding:17px;scrollbar-gutter:stable}
@@ -1166,11 +1172,12 @@ body:has(dialog[open]){overflow:hidden}
 <dl id="runTimes">
  <div><dt>IFS 9 km run</dt><dd id="runTime"></dd></div>
  <div><dt>Download complete</dt><dd id="downloadTime"></dd></div>
- <div><dt>Next run eligible</dt><dd id="newerTime"></dd></div>
+ <div><dt id="nextLabel">Next run eligible</dt><dd id="newerTime"></dd></div>
  <div><dt>24-hour cutoff</dt><dd id="pauseTime"></dd></div>
 </dl>
 <p id="localTimes" hidden></p>
 <strong id="timingNote"></strong>
+<p id="failedCheck" hidden></p>
 <p id="weatherSource"></p>
 <div id="weatherAction" hidden>
 <p>Request up to <span id="weatherCount"></span> forecast points rounded to 0.01° from Open-Meteo. Your current camp choice and plans stay here.</p>
@@ -1463,6 +1470,7 @@ function setHome(id,save=true){
  stationFocus=null;
  const previous=home;
  home=findHome(id);
+ if(previous!==home)edition();
  if(previous!==home)$('campWind').open=false;
  $('home').value=home?.id||'';
  if(save)try{
@@ -1498,8 +1506,23 @@ function showForecastTiming(open){
  $('edition').setAttribute('aria-expanded',String(open));
 }
 $('edition').onclick=()=>showForecastTiming($('timing').hidden);
+function failedCheckLabel(attempt){
+ if(!attempt?.at||!['failed','old','expired','missing'].includes(outlook.status)||
+    forecast?.newerFile||forecast?.conflict)return '';
+ const {source,at}=attempt;
+ const utc=new Date(at).toISOString();
+ let clock=utc.slice(0,16).replace('T',' ')+' UTC';
+ if(home){
+  const t=Wind.local(at,home.state);
+  // Both Baja clocks use whole-hour offsets. Keep the minute of the attempt.
+  clock=t.month+' '+t.day+', '+(t.hour%12||12)+':'+utc.slice(14,16)+(t.hour<12?' AM ':' PM ')+home.state+' ('+t.offset+')';
+ }
+ return source+' update failed\n'+clock;
+}
 function edition(){
  const {status,message,age,init,fetched,next,pause,warning}=outlook;
+ const {attempt,note}=weather?.state||{};
+ const requested=BrowserWeather.eligible(Date.now());
  const stamp=t=>new Date(t).toISOString().slice(0,16).replace('T',' ')+' UTC';
  $('edition').textContent=message+' · '+(warning?'What to do':age+' h old');
  $('edition').setAttribute('aria-label',$('edition').textContent+' · Forecast timing and updates');
@@ -1510,7 +1533,9 @@ function edition(){
  if(init!=null){
   $('runTime').textContent=stamp(init);
   $('downloadTime').textContent=stamp(fetched);
-  $('newerTime').textContent=stamp(next);
+  const ready=requested>init&&weather&&status!=='clock';
+  $('nextLabel').textContent=ready?'Run to request':'Next run eligible';
+  $('newerTime').textContent=stamp(ready?requested:next);
   $('pauseTime').textContent=stamp(pause);
  }
  $('timingNote').textContent={
@@ -1526,13 +1551,16 @@ function edition(){
   missing:'This file has no forecast. The map and campsite notes still work.',
   invalid:'The forecast timing or coverage is incomplete. Rebuild from a complete run.'
  }[status];
+ const label=failedCheckLabel(attempt);
+ $('failedCheck').textContent=label;
+ $('failedCheck').hidden=!label;
  $('weatherSource').textContent=status==='superseded'?'These scores are for reference only. Updating wind here leaves campsite notes unchanged.':
-   weather?.state.note||(init==null?'':'Showing wind from this file.');
+   note||(init==null||label?'':'Showing wind from this file.');
  $('weatherSource').hidden=!$('weatherSource').textContent;
  $('weatherAction').hidden=!weather||status==='clock'||status==='invalid'||
-    !(BrowserWeather.eligible(Date.now())>(init??0));
+    !(requested>(init??0));
  $('weatherCount').textContent=layers.windPoints?.length||0;
- $('getWeather').textContent=status==='failed'?'Retry wind update':'Update wind in this browser';
+ $('getWeather').textContent=attempt?.older?'Get newer run':status==='failed'||attempt?'Retry wind update':'Update wind in this browser';
 }
 edition();
 $('getWeather').onclick=()=>updateWind(false);
@@ -2670,7 +2698,7 @@ function showWeather(completed=false){
  $('weatherHeading').classList.toggle('caution',outlook.warning||warning);
  $('weatherHeading').textContent=outlook.warning?'Check the forecast':
    warning?'Saved plan has a wind warning':'Wind updated';
- $('weatherProgress').textContent=outlook.warning?weather.state.note+' '+$('timingNote').textContent:
+ $('weatherProgress').textContent=outlook.warning?[$('failedCheck').textContent,weather.state.note,$('timingNote').textContent].filter(Boolean).join('\n'):
   'IFS run from '+$('runTime').textContent+'. '+weather.state.note;
 }
 window.addEventListener('resize',draw);
