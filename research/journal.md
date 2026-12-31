@@ -162,6 +162,14 @@
 
 84. Compare forecast agreement on individual hours with simultaneous station evidence at both ends of the autumn drives. Check how often the added hours from both forecasts hold up compared with those from only one. Separate missing readings and winds near the threshold. Keep wind-only findings separate from the gust and travel tests in the atlas.
 
+85. Investigate the reversed-bearing result on the original development panel. Compare each station pair and week once, separate persistent differences between locations from changes within pairs, and compare intended and reversed bearings with speed, direction and local hourly baselines. Preserve the independent winter test.
+
+## 2026-12-31 UTC · Stage 128 · Would staying be calm too?
+
+The [Gains grid](operations.md#which-extra-hours-survived) now explains any hour on touch or keyboard. The panel uses the saved thresholds with active winds and excludes time lost to travel or already underway. Tested an archived update, same-forecast trials, expiring checks, warnings and unknown setup on four screen widths. Confirmed the selected readings and saved decision against the two archived issues.
+
+For 14 [Monday moves](gain_evidence.md), 45.0% of simultaneous readings showed a gain in hours favored by both forecasts, compared with 14.9% for Monday alone. The destination was often calm when staying was calm too. A second parser and direct calculation checked 8,880 scheduled pairs and 72 model errors across all starts and the selected moves. Reversing the geographic bearings outperformed the intended orientation on this panel. No new model or planner rule deployed. [Python exercise](learning.md#128-is-calm-the-same-as-a-gain).
+
 ## 2026-12-31 UTC · Stage 127 · Which extra hours survived?
 
 The [Gains tab](operations.md#which-extra-hours-survived) compares the same setup and remaining hours in both forecasts. It marks changes and shows when one uninterrupted stretch makes the difference. Replayed two archived forecasts on four screen widths. The same net gain of 13 hours concealed four extra hours lost and three added, with one fewer hour favoring staying. The saved plan stayed intact. Tested unknown setup, time passing, warnings, same-forecast trials, storage and older plans. Checked 6,048 preview scenarios on the December 31 12 UTC run.

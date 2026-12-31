@@ -703,6 +703,10 @@ Read across each local day from 9 AM to 5 PM. A **+** means only moving offers a
 
 The heading gives the net difference after subtracting losses. The line below counts original extra hours that still favor moving and any new ones. If missing the longest run of plus signs on one date would take the gain below the minimum, the note shows when that stretch occurs. This is a what-if check. It leaves other hours fixed and gives no odds of a reversal. A trial using only the original forecast shows the balance without claiming a forecast change.
 
+**Select an hour** by tapping a cell, or tab into the grid and use the arrow keys. The panel under the grid gives the local hour and each option’s current score, wind and gust in mph. A dot can mean both camps are comfortable or neither is. The saved comfort settings apply even if you changed your preferences later. A score just under 80 displays as `<80` if it would otherwise round up. The winds shown to one decimal place can also be rounded.
+
+On an updated forecast, the panel shows which option the saved forecast favored when that differed. The original hourly comparison records whether each camp reached 80. The displayed wind values come from the active forecast. Unavailable hours are marked as past, underway or lost to setup. Changing the setup time or rechecking clears the selection. [Compare paired station observations](gain_evidence.md).
+
 Wind warnings take priority. The grid also stays hidden if the original plan lacks the individual hours for a comparison. [See what changed in December](gain_hours.md).
 
 ### Morning Daytime check

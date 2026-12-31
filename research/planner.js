@@ -312,6 +312,29 @@ const Planner = (W => {
     if(check.init===p.init&&rows.some(r=>r.cells.join()!==r.prior.join()))return null;
     return {rows,hour,added,lost,original,kept,longest};
   }
+  // Saved slots preserve the pass/fail decision at both camps. Only the
+  // active forecast provides the wind and gust for this read-only view.
+  function gainDetail(p,check,setup,day,hour){
+    if(!validHour(hour)||hour>=17||!Number.isInteger(day)||day<0)return null;
+    const row=gainHours(p,check,setup)?.rows[day];
+    if(!row)return null;
+    const sides=[];
+    for(const [i,camp] of [p.home,p.alternatives[0]].entries()){
+      if(!day&&hour<check.first[i]){sides.push({status:'elapsed'});continue}
+      if(!day&&i===1&&hour<setup){sides.push({status:'setup'});continue}
+      const item=check.daySlots[i][day];
+      const wind=item.wind?.[hour];
+      if(!wind)return null;
+      const score=W.scoreHour(wind,p.prefs),good=item.slots.includes(hour);
+      const prior=camp.daily[day+departure(p)].slots.includes(hour);
+      if(!Number.isFinite(score)||good!==(score>=W.comfortCutoff))return null;
+      sides.push({status:'available',score,speed:wind.speed,gust:wind.gust,good,prior});
+    }
+    for(const [field,key] of [['cells','good'],['prior','prior']]){
+      if(row[field][hour-9]!==Number(!!sides[1][key])-Number(!!sides[0][key]))return null;
+    }
+    return {date:row.date,hour,setup,sides,updated:check.init>p.init};
+  }
   // Only a time-sensitive wind pick with no supplied setup hour needs a
   // cutoff beside the decision. Never reconstruct a saved one from new wind.
   function setupCutoff(p){
@@ -1333,7 +1356,10 @@ const Planner = (W => {
       }
     }
     if(!review){
-      result.daySlots=updated.map(s=>s.daily.map(({date,hours,slots})=>({date,hours,slots})));
+      result.daySlots=updated.map((s,i)=>s.daily.map(({date,hours,slots},j)=>({
+        date,hours,slots,wind:Object.fromEntries(periods[i][j].hours.filter(h=>h.hour>=9&&h.hour<17)
+          .map(({hour,speed,gust})=>[hour,{speed,gust}]))
+      })));
       // Use the same remaining local hours for the saved and latest cutoff.
       // A full-day deadline cannot be carried into a partial-day comparison.
       const cutoff=(camp,c)=>latestSetup(camp.firstComfort.filter(h=>h>=first[1]),c.high-c.stay,required);
@@ -1360,6 +1386,6 @@ const Planner = (W => {
     return result;
   }
   return {defaults,radii,eligible,evaluate,widen,paidBackup,issue,assess,checkGap,checkMove,destination,valid,validEntry,pin,distance,nearby,searchPoints,boundary,travel,timing,repeatDrive,outing,fromPin,
-    departure,remaining,stayFacts,hourBalance,hourTradeoffs,gainHours,departureChange,outdoorTime,setupCutoff,readableTest,driveAgreement,agreementRoad,roadLimit,minimumRoad,detourRisk,crossingTest,roadValues,roadTest,surfaceChoices,roadComparison,roadReversal,driveEstimate,daylight,windReview,savedTrip,driveClosed,canTryDrive};
+    departure,remaining,stayFacts,hourBalance,hourTradeoffs,gainHours,gainDetail,departureChange,outdoorTime,setupCutoff,readableTest,driveAgreement,agreementRoad,roadLimit,minimumRoad,detourRisk,crossingTest,roadValues,roadTest,surfaceChoices,roadComparison,roadReversal,driveEstimate,daylight,windReview,savedTrip,driveClosed,canTryDrive};
 })(typeof module!=='undefined'?require('./wind.js'):Wind);
 if(typeof module!=='undefined')module.exports=Planner;

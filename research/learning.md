@@ -3387,3 +3387,29 @@ for hour in (9, 12, 15):
 ```
 
 At noon, 71 hours dropped out and 68 appeared. The total fell by just three hours. The overlap was 81.3%. Try calculating the share of the **latest** extra hours that both forecasts supported. Which total belongs in the denominator? The numbers here count hours favoring the move. To work out the net gain you also need the hours favoring staying. [Read the example](gain_hours.md).
+
+## 128. Is calm the same as a gain?
+
+Imagine the destination and your current camp both have mild wind. Did driving gain you a calm interval? Start with the [station counts](summary/evidence_groups.csv). Each matched reading has a speed at both ends of the drive. Keep the 14 moves proposed by Monday’s forecast and compare the four forecast groups separately.
+
+```python
+import csv
+from pathlib import Path
+
+with Path("research/summary/evidence_groups.csv").open(encoding="utf8") as f:
+    rows = list(csv.DictReader(f))
+
+def compare(group):
+    row, = [r for r in rows if r["sample"] == "moves" and r["view"] == "pooled"
+            and r["group"] == group]
+    n = int(row["matched"])
+    gains = int(row["gains"])
+    calm = gains + int(row["both_calm"])
+    return n, calm, gains
+
+for group in ("both", "monday", "tuesday", "neither"):
+    n, calm, gains = compare(group)
+    print(group, n, f"{calm / n:.1%}", f"{gains / n:.1%}")
+```
+
+When both forecasts favored moving, 769 of 1,070 pairs showed a calm destination. In 288 of those pairs the starting point was calm too. That leaves 481 gains. Now subtract `losses` from `gains`. Which groups still favor moving on balance? Check why the denominator is `matched` here and what changes when you include missing minutes in the [analysis](gain_evidence.md).

@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 508" role="img" aria-labelledby="t d">
+<title id="t">Which station was calm at the same minute?</title>
+<desc id="d">When both forecasts favored moving, a calm destination and windy origin occurred more often than when only one favored moving. Both stations were often calm.</desc>
+<rect width="900" height="508" rx="12" fill="#f7f9f6"/>
+<g font-family="Arial, sans-serif">
+<text x="25" y="41" font-size="26" font-weight="700" text-anchor="start" fill="#163e42">Was the destination calm when the starting point was windy?</text>
+<text x="25" y="72" font-size="17" font-weight="400" text-anchor="start" fill="#455e62">14 Monday move proposals    /    Five autumn weeks    /    9 mph wind threshold</text>
+<rect x="25.000" y="101" width="18.000" height="18" fill="#0b665a"/>
+<text x="52" y="116" font-size="16" font-weight="400" text-anchor="start" fill="#163e42">Destination only</text>
+<rect x="264.000" y="101" width="18.000" height="18" fill="#aed8d2"/>
+<text x="291" y="116" font-size="16" font-weight="400" text-anchor="start" fill="#163e42">Both calm</text>
+<rect x="456.000" y="101" width="18.000" height="18" fill="#ffcc96"/>
+<text x="483" y="116" font-size="16" font-weight="400" text-anchor="start" fill="#163e42">Starting point only</text>
+<rect x="690.000" y="101" width="18.000" height="18" fill="#d2dbdf"/>
+<text x="717" y="116" font-size="16" font-weight="400" text-anchor="start" fill="#163e42">Both windy</text>
+<text x="25" y="167" font-size="16" font-weight="700" text-anchor="start" fill="#163e42">Hour favored by</text>
+<text x="203" y="167" font-size="16" font-weight="700" text-anchor="start" fill="#163e42">Share of simultaneous station readings</text>
+<text x="872" y="167" font-size="16" font-weight="700" text-anchor="end" fill="#163e42">Pairs</text>
+<text x="25" y="210" font-size="17" font-weight="700" text-anchor="start" fill="#163e42">Both forecasts</text>
+<text x="872" y="210" font-size="17" font-weight="700" text-anchor="end" fill="#163e42">1,070</text>
+<rect x="203.000" y="185" width="261.179" height="38" fill="#0b665a"/>
+<text x="334" y="210" font-size="16" font-weight="700" text-anchor="middle" fill="white">45.0%</text>
+<rect x="464.179" y="185" width="156.381" height="38" fill="#aed8d2"/>
+<text x="542" y="210" font-size="16" font-weight="700" text-anchor="middle" fill="#163e42">26.9%</text>
+<rect x="620.560" y="185" width="78.734" height="38" fill="#ffcc96"/>
+<text x="660" y="210" font-size="16" font-weight="700" text-anchor="middle" fill="#163e42">13.6%</text>
+<rect x="699.293" y="185" width="84.707" height="38" fill="#d2dbdf"/>
+<text x="742" y="210" font-size="16" font-weight="700" text-anchor="middle" fill="#163e42">14.6%</text>
+<text x="25" y="266" font-size="17" font-weight="400" text-anchor="start" fill="#163e42">Monday only</text>
+<text x="872" y="266" font-size="17" font-weight="700" text-anchor="end" fill="#163e42">208</text>
+<rect x="203.000" y="241" width="86.591" height="38" fill="#0b665a"/>
+<text x="246" y="266" font-size="16" font-weight="700" text-anchor="middle" fill="white">14.9%</text>
+<rect x="289.591" y="241" width="351.952" height="38" fill="#aed8d2"/>
+<text x="466" y="266" font-size="16" font-weight="700" text-anchor="middle" fill="#163e42">60.6%</text>
+<rect x="641.543" y="241" width="142.457" height="38" fill="#ffcc96"/>
+<text x="713" y="266" font-size="16" font-weight="700" text-anchor="middle" fill="#163e42">24.5%</text>
+<text x="25" y="322" font-size="17" font-weight="400" text-anchor="start" fill="#163e42">Tuesday only</text>
+<text x="872" y="322" font-size="17" font-weight="700" text-anchor="end" fill="#163e42">200</text>
+<rect x="203.000" y="297" width="116.200" height="38" fill="#0b665a"/>
+<text x="261" y="322" font-size="16" font-weight="700" text-anchor="middle" fill="white">20.0%</text>
+<rect x="319.200" y="297" width="296.310" height="38" fill="#aed8d2"/>
+<text x="467" y="322" font-size="16" font-weight="700" text-anchor="middle" fill="#163e42">51.0%</text>
+<rect x="615.510" y="297" width="119.105" height="38" fill="#ffcc96"/>
+<text x="675" y="322" font-size="16" font-weight="700" text-anchor="middle" fill="#163e42">20.5%</text>
+<rect x="734.615" y="297" width="49.385" height="38" fill="#d2dbdf"/>
+<text x="759" y="322" font-size="14" font-weight="700" text-anchor="middle" fill="#163e42">8.5%</text>
+<text x="25" y="378" font-size="17" font-weight="400" text-anchor="start" fill="#163e42">Neither</text>
+<text x="872" y="378" font-size="17" font-weight="700" text-anchor="end" fill="#163e42">1,496</text>
+<rect x="203.000" y="353" width="99.811" height="38" fill="#0b665a"/>
+<text x="253" y="378" font-size="16" font-weight="700" text-anchor="middle" fill="white">17.2%</text>
+<rect x="302.811" y="353" width="321.181" height="38" fill="#aed8d2"/>
+<text x="463" y="378" font-size="16" font-weight="700" text-anchor="middle" fill="#163e42">55.3%</text>
+<rect x="623.992" y="353" width="107.190" height="38" fill="#ffcc96"/>
+<text x="678" y="378" font-size="16" font-weight="700" text-anchor="middle" fill="#163e42">18.4%</text>
+<rect x="731.182" y="353" width="52.818" height="38" fill="#d2dbdf"/>
+<text x="758" y="378" font-size="14" font-weight="700" text-anchor="middle" fill="#163e42">9.1%</text>
+<text x="25" y="431" font-size="16" font-weight="700" text-anchor="start" fill="#163e42">Only dark teal indicates calm wind gained by moving. Light teal means staying was calm too.</text>
+<text x="25" y="458" font-size="16" font-weight="400" text-anchor="start" fill="#455e62">Each pair uses one scheduled ten-minute mark. Missing pairs are excluded here.</text>
+<text x="25" y="484" font-size="16" font-weight="400" text-anchor="start" fill="#455e62">The same stations and weather recur. These counts describe wind speed at stations.</text>
+</g></svg>

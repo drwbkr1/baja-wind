@@ -814,21 +814,80 @@ const tripPlanner=(()=>{
     return result?'<details class="updated-outdoors"><summary>Time outside · '+
       (r.trial?.same?'Trial':'Latest')+'</summary>'+outdoorTable(result,true,original,updatedGains(p,r,hour))+'</details>':'';
   }
-  function tradeGrid(rows,first='9 AM'){
+  function tradeGrid(rows,first=9,inspect=false){
     const header=rows[0].cells.map((_,i)=>'<th scope="col" aria-label="'+clock(9+i)+'">'+
       ((i+8)%12+1)+'</th>').join('');
-    const row=(date,cells,prior,setup='')=>'<tr><th scope="row">'+short(date)+
-      (setup?'<span>'+setup+' setup</span>':'')+'</th>'+cells.map((v,i)=>{
+    const row=(index,cells,prior,setup)=>'<tr><th scope="row">'+short(rows[index].date)+
+      (setup?'<span>'+clock(setup)+' setup</span>':'')+'</th>'+cells.map((v,i)=>{
         const label=x=>x>0?'Move only':x<0?'Stay only':'No change';
         const revised=prior&&prior[i]!==v;
         const tip=clock(9+i)+' · '+label(v)+(revised?' · Saved forecast · '+label(prior[i]):'');
-        return '<td title="'+tip+'" aria-label="'+tip+'" class="'+(v>0?'added':v<0?'lost':'')+(revised?' revised':'')+'">'+
-          (v>0?'+':v<0?'−':'·')+'</td>';
+        const sign=v>0?'+':v<0?'−':'·';
+        const text=inspect?'<button type="button" data-day="'+index+'" data-hour="'+(9+i)+
+          '" data-setup="'+(setup||first)+'" aria-pressed="false" aria-controls="gainDetail" tabindex="'+
+          (!index&&!i&&(!setup||setup===first)?0:-1)+'" aria-label="'+short(rows[index].date)+' · '+
+          (setup?clock(setup)+' setup · ':'')+tip+'">'+sign+'</button>':sign;
+        return '<td title="'+tip+'"'+(inspect?'':' aria-label="'+tip+'"')+' class="'+
+          (v>0?'added':v<0?'lost':'')+(revised?' revised':'')+'">'+text+'</td>';
       }).join('')+'</tr>';
     return '<table aria-label="Comfortable hours gained or lost by moving"><thead><tr><th scope="col">Start</th>'+
-      header+'</tr></thead><tbody>'+rows.map(r=>r.late?
-        row(r.date,r.cells,r.prior,first)+row(r.date,r.late,r.priorLate,'5 PM'):row(r.date,r.cells,r.prior)).join('')+
+      header+'</tr></thead><tbody>'+rows.map((r,i)=>r.late?
+        row(i,r.cells,r.prior,first)+row(i,r.late,r.priorLate,17):row(i,r.cells,r.prior)).join('')+
       '</tbody></table>';
+  }
+  function inspectGains(p,r){
+    const panel=$('gainDetail');
+    if(!panel)return;
+    const grid=panel.previousElementSibling;
+    const buttons=Array.from(grid.querySelectorAll('button[data-hour]'));
+    function show(button){
+      checkClock();
+      if(!button.isConnected||!panel.isConnected)return;
+      const {day,hour,setup}=button.dataset;
+      const detail=Planner.gainDetail(p,r,Number(setup),Number(day),Number(hour));
+      for(const b of buttons){
+        b.setAttribute('aria-pressed',String(b===button));
+        b.tabIndex=b===button?0:-1;
+      }
+      if(!detail){panel.textContent='Hour unavailable. Check the drive again.';return}
+      const {date,sides,updated}=detail;
+      const verdict=key=>{
+        const [a,b]=sides;
+        if(a[key]&&b[key])return 'Both comfortable';
+        if(a[key]||b[key])return a[key]?'Stay only':'Move only';
+        if(sides.every(s=>s.status==='available'))return 'Neither comfortable';
+        return sides.some(s=>s.status==='available')?'No comfortable option':'No time available';
+      };
+      const current=verdict('good'),old=verdict('prior');
+      const side=(s,i)=>{
+        const name='<span class="gain-side">'+(i?'Move':'Stay')+'</span>';
+        if(s.status!=='available')return name+'<span class="gain-skip">'+
+          (s.status==='elapsed'?'Past or underway':'Travel or setup')+'</span>';
+        return name+'<span class="'+(s.good?'gain-pass':'gain-low')+'">'+Wind.hourLabel(s.score)+'</span>'+
+          '<span>'+s.speed.toFixed(1)+'</span><span>'+s.gust.toFixed(1)+'</span>';
+      };
+      const title=short(date)+' · '+clock(detail.hour)+'–'+clock(detail.hour+1);
+      panel.innerHTML='<strong>'+title+'</strong><div>'+current+
+        (updated?(old===current?' · Unchanged':'<br>Saved forecast · '+old):'')+'</div>'+
+        '<div class="gain-values"><span></span><span>Score</span><span>Wind</span><span>Gust</span>'+
+        sides.map(side).join('')+'</div><small>Wind and gust in mph · Comfortable at 80+'+
+        (!Number(day)?'<br>Setup by '+clock(detail.setup)+' at the destination':'')+'</small>';
+      if(panel.getBoundingClientRect().bottom>modal.getBoundingClientRect().bottom)
+        panel.scrollIntoView({block:'nearest'});
+    }
+    grid.onclick=e=>{
+      const button=e.target.closest('button[data-hour]');
+      if(button)show(button);
+    };
+    grid.onkeydown=e=>{
+      const index=buttons.indexOf(e.target);
+      if(index<0)return;
+      const step={ArrowRight:1,ArrowLeft:-1,ArrowUp:-8,ArrowDown:8}[e.key];
+      if(!step)return;
+      e.preventDefault();
+      const next=buttons[index+step];
+      if(next){next.focus();show(next)}
+    };
   }
   function updatedGains(p,r,hour){
     const early=Planner.gainHours(p,r,hour??r.first[1]);
@@ -853,7 +912,8 @@ const tripPlanner=(()=>{
       return '<div class="gain-count"><strong>'+times+(net>0?'+':'')+net+' h net</strong>'+update+risk+'</div>';
     };
     return '<div class="hour-totals tradeoffs gain-hours">'+summary(early)+(both?summary(late):'')+
-      '<div><b>+ Move only</b> &nbsp; <b>− Stay only</b></div>'+tradeGrid(rows,clock(early.hour))+
+      '<div><b>+ Move only</b> &nbsp; <b>− Stay only</b></div>'+tradeGrid(rows,early.hour,true)+
+      '<div id="gainDetail" role="status">Select an hour to see scores, wind and gusts.</div>'+
       '<small>9 AM to 5 PM local at each camp. Dots mean no difference.'+
       (revised?' Outlined hours changed since the saved forecast.':'')+
       (r.init>p.init?' Both forecasts use the same setup and hours still ahead.':'')+
@@ -1149,6 +1209,7 @@ const tripPlanner=(()=>{
       const extra=$('remainingOutdoors'),opened=extra.querySelector('details')?.open;
       const view=extra.querySelector('input:checked')?.value;
       extra.innerHTML=updatedOutdoors(p,r,choice?.hour);
+      inspectGains(p,r);
       if(opened&&extra.firstElementChild)extra.firstElementChild.open=true;
       const selected=view&&extra.querySelector('[value="'+view+'"]');
       if(selected)selected.checked=true;
@@ -1468,7 +1529,10 @@ const tripPlanner=(()=>{
       const result=Planner.checkMove(history[0],sites,model,now,trial,home);
       $('driveResult').hidden=false;
       if(result.setups)showRemaining(p,result);
-      else $('driveResult').innerHTML=driveResult(p,result);
+      else{
+        $('driveResult').innerHTML=driveResult(p,result);
+        inspectGains(p,result);
+      }
       if(result.state==='remaining')$('driveResult').dataset.firstHour=firstWholeHour(now);
       else delete $('driveResult').dataset.firstHour;
       $('originalTrip').open=!!result.message&&!result.changes;

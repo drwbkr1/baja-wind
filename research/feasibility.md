@@ -93,6 +93,8 @@ The [8 AM check](daybreak.md) recovered a Daytime comparison for 10 of 29 origin
 
 The [hourly comparison](gain_hours.md) followed 21 free-camp moves with an update by 9 AM at both camps. For noon setup, the two forecasts agreed on 308 of 379 hours originally favoring the move. Every drive still met the five-hour minimum, but every set of extra hours changed. Losing the longest stretch would have mattered more with 3 PM setup. Check persistence and observed wind separately. Overlapping forecasts can agree about the wrong hours.
 
+In the separate [station comparison](gain_evidence.md), both forecasts favored moving in 181 hours after setup. At 481 of 1,070 matched ten-minute marks, only the destination was calm. Both sites were calm at another 288 marks. The advantage of agreement over the newer forecast alone shrank from 25.0 to 8.5 percentage points when comparing within eligible drives and weighting them equally. The upwind model had higher error than the speed model on the signed difference between stations. Keep the direction reversal as a control and check whether the result depends on a few station pairs.
+
 For the [15 expired comparisons](reconnect.md) within 100 km, nine had an original forecast that arrived later the same day. Six depended on a run recovered a week later. Only two covered both camps by 9 AM and both used the same forecast points and run. The wider search included a late update with a major wind warning for the last date. The arrival time of an update and the time left to act on a warning are separate research questions.
 
 ## The next experiment

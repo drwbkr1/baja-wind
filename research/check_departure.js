@@ -75,8 +75,29 @@ async function check(browser,width){
   assert.match(await p.innerText(gains),/3 of 23 extra hours still favor moving/);
   assert.match(await p.innerText(gains),/5 PM setup · 0 h net/);
   assert.equal(await p.locator(gains+' td.revised').count(),20);
+  const slots=p.locator(gains+' button[data-hour]');
+  assert.equal(await slots.count(),32);
+  assert(await slots.evaluateAll(nodes=>nodes.every(b=>b.offsetWidth>=24&&b.offsetHeight>=24)));
+  assert.equal(await p.locator(gains+' [tabindex="0"]').count(),1);
+  await slots.nth(3).click();
+  assert.match(await p.innerText('#gainDetail'),/Move only · Unchanged/);
+  assert.match(await p.innerText('#gainDetail'),/Setup by 10 AM/);
+  assert.deepEqual(await p.locator('#gainDetail .gain-values span').allTextContents(),
+    ['','Score','Wind','Gust','Stay','55','14.0','15.0','Move','90','7.0','15.0']);
+  await p.keyboard.press('ArrowDown');
+  assert.match(await p.innerText('#gainDetail'),/Travel or setup/);
+  assert.match(await p.innerText('#gainDetail'),/Setup by 5 PM/);
+  assert(await slots.nth(11).evaluate(b=>document.activeElement===b));
+  await slots.first().click();
+  assert.equal(await p.locator('#gainDetail .gain-skip').count(),2);
+  await p.keyboard.press('ArrowRight');
+  assert.match(await p.innerText('#gainDetail'),/Neither comfortable/);
+  assert.match(await p.innerText('#gainDetail'),/Saved forecast · Move only/);
+  assert.equal(await p.locator(gains+' [aria-pressed=true]').count(),1);
   await fit();
   await p.selectOption('#readyTime','12');
+  assert.match(await p.innerText('#gainDetail'),/Select an hour/);
+  assert.equal(await p.locator(gains+' [aria-pressed=true]').count(),0);
   assert.match(await p.innerText(gains),/3 of 21 extra hours/);
   assert.equal(await p.locator(gains+' td.added').count(),3);
   assert.equal(await p.locator(gains+' td.revised').count(),18);
@@ -127,6 +148,7 @@ async function check(browser,width){
   assert.equal(await p.locator('#readyTime option').count(),9);
   await advance(18.01);
   assert.equal(await p.locator('#readyTime').count(),0);
+  assert.equal(await p.locator('#gainDetail').count(),0);
   assert.equal(await p.locator('#gainChange').count(),0);
   await p.click('#beforeDrive');
   assert.equal(await p.locator('#readyTime option').count(),8);
@@ -156,6 +178,7 @@ async function check(browser,width){
   await p.click('#beforeDrive');
   assert.match(await p.innerText('#driveResult'),/Review the wind warning/);
   assert.equal(await p.locator(gains).count(),0);
+  assert.equal(await p.locator('#gainDetail').count(),0);
   assert.equal(await p.locator('#driveResult .outdoor-table').count(),0);
   assert.equal(await p.locator('#readyTime').count(),0);
   assert.equal(await p.locator('#gainChange').count(),0);

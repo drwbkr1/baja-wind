@@ -168,6 +168,10 @@ async function check(browser,width){
   assert(await p.isVisible('#driveResult .gain-hours'));
   assert.equal(await p.locator('#driveResult .gain-hours td').count(),40);
   assert.equal(await p.locator('#driveResult .gain-hours td.revised').count(),0);
+  await tap('#driveResult .gain-hours button[data-day="0"][data-hour="11"]');
+  assert.equal(await p.locator('#gainDetail .gain-values span').count(),12);
+  assert.doesNotMatch(await p.innerText('#gainDetail'),/Unchanged|Saved forecast/);
+  assert.match(await p.innerText('#gainDetail'),/Setup by 9 AM/);
   assert.doesNotMatch(await p.innerText('#driveResult .gain-hours'),/still favor|since the saved/);
   await fit();
   await tap('#driveResult .hour-switch label:nth-of-type(2)');

@@ -26,6 +26,46 @@ function start(wind={},opts={}){
 const run=(entry,cycle,wind={},prefs,now=issued+cycle*12*HOUR)=>
   P.assess(entry,camps,build(cycle,now,wind,prefs),now);
 
+test('an inspected hour uses saved thresholds, original slots and unrounded active scores',()=>{
+  const e=start({}, {days:4,wait:true});
+  const t=issued+12*HOUR;
+  const now=build(1,t,{a:9.01,b:9},{wind:12,gust:30,daytime:90});
+  const r=P.checkMove(e,camps,now,t);
+  assert.equal(r.state,'full');
+  const before=JSON.stringify([e,r]);
+  const view=P.gainDetail(e.plan,r,12,0,12);
+  assert.equal(view.date,e.plan.dates[1]);
+  assert(view.updated);
+  assert.deepEqual(view.sides.map(s=>[s.status,s.good,s.prior]),
+    [['available',false,false],['available',true,true]]);
+  assert.equal(W.hourLabel(view.sides[0].score),'&lt;80');
+  assert.equal(view.sides[1].score,80);
+  assert.equal(P.gainDetail(e.plan,r,13,0,12).sides[1].status,'setup');
+  assert.equal(P.gainDetail(e.plan,r,13,1,12).sides[1].status,'available');
+  assert.equal(JSON.stringify([e,r]),before);
+  for(const [setup,day,hour] of [[12,-1,9],[17,3,16],[11,2,17],[12,1,9.5],[18,0,11]])
+    assert.equal(P.gainDetail(e.plan,r,setup,day,hour),null);
+  for(const mutation of [v=>v.review=true,v=>delete v.daySlots[0][0].wind[12],
+                         v=>v.daySlots[0][0].wind[12].gust=NaN,v=>v.daySlots[1][0].wind[12].speed=22]){
+    const copy=structuredClone(r);
+    mutation(copy);
+    assert.equal(P.gainDetail(e.plan,copy,12,0,12),null);
+  }
+});
+test('inspection removes an elapsed hour before considering setup and distinguishes both from neither',()=>{
+  const e=start(),t=base+29.5*HOUR;
+  const model=build(1,t,{a:6,b:6});
+  const r=P.checkMove(e,camps,model,t);
+  assert.equal(r.state,'remaining');
+  assert.equal(P.gainDetail(e.plan,r,9,0,9),null);
+  const old=P.gainDetail(e.plan,r,12,0,9);
+  assert.deepEqual(old.sides,[{status:'elapsed'},{status:'elapsed'}]);
+  const both=P.gainDetail(e.plan,r,12,0,12);
+  assert.deepEqual(both.sides.map(s=>[s.good,s.prior]),[[true,false],[true,true]]);
+  const windy=P.checkMove(e,camps,build(1,t,{a:10,b:10}),t);
+  assert.deepEqual(P.gainDetail(e.plan,windy,12,0,12).sides.map(s=>s.good),[false,false]);
+});
+
 test('record only gaps between completed checks, retaining the decision and warning rules',()=>{
   const entry=start({}, {days:6}),first=run(entry,1).entry;
   assert.equal(P.checkGap(entry),null);

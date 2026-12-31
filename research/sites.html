@@ -324,6 +324,23 @@ button.from-here{padding:4px 8px;color:#116458;background:#edf4ee;margin:6px 0 0
 #tripContent .tradeoffs td.added.revised{background:#cdebe4;color:#064b40}
 #driveResult .gain-hours{border:0;padding-top:0}
 #driveResult .gain-count strong{font-family:inherit;font-size:14px;font-weight:700;line-height:1.5}
+#driveResult .gain-hours td{padding:0;position:relative;height:33px}
+#driveResult .gain-hours td button{position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:4px;padding:0;background:none;font:inherit;color:inherit}
+#driveResult .gain-hours button:is([aria-pressed=true],:focus-visible){outline:2px solid #173d42;box-shadow:inset 0 0 0 2px #ffe0a0;z-index:1}
+#gainDetail{border:1px solid #c6d8d1;background:#fffefa;padding:8px 10px;border-radius:8px;line-height:1.4}
+#driveResult #gainDetail strong{font:600 14px/1.5 system-ui}
+#driveResult #gainDetail small{margin:5px 0 0}
+.gain-values{display:grid;grid-template-columns:1.1fr repeat(3,1fr);gap:4px;text-align:right;font-variant-numeric:tabular-nums;margin:5px 0}
+.gain-values span:nth-child(-n+4){font-size:12px;color:#486562}
+.gain-values .gain-side{text-align:left}
+.gain-values .gain-skip{grid-column:2/-1;color:#486562}
+.gain-pass{color:#096053;font-weight:700}
+.gain-low{color:#923c12;font-weight:700}
+@media(max-width:365px){
+ .drive-check{padding-inline:6px}
+ #driveResult .gain-hours table{border-spacing:1px 3px}
+ #driveResult .gain-hours tr>:first-child{width:42px;white-space:normal}
+}
 #driveResult .spell-note{color:#814117;background:#fff1dd;padding:5px 7px;border-radius:5px;margin:4px 0}
 .hour-switch{display:flex;border:1px solid #b4cdc4;border-radius:9px;margin:3px 0 12px;padding:3px;min-width:0;background:#ffffff70}
 .hour-switch legend,.hour-switch input{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
