@@ -14,7 +14,7 @@ async function check(browser,width){
   await p.goto(pathToFileURL(resolve(__dirname,'../data/sites/index.html')).href);
   const key='baja.wind.plans.v1';
   const saved=()=>p.evaluate(key=>localStorage.getItem(key),key);
-  const fit=async()=>assert(await p.locator('html,#tripDialog,#tripContent,.drive-check,#driveResult,#remainingTable,#gainChange')
+  const fit=async()=>assert(await p.locator('html,#tripDialog,#tripContent,.drive-check,#driveResult,#remainingTable,#gainChange,.gain-hours,.gain-hours table')
     .evaluateAll(nodes=>nodes.every(n=>n.scrollWidth<=n.clientWidth+1)));
   const setup=async mode=>p.evaluate(({key,mode})=>{
     const H=3600000,init=Date.parse('2026-12-29T00:00Z');
@@ -70,8 +70,23 @@ async function check(browser,width){
   await p.click('#remainingOutdoors summary');
   assert.equal(await p.locator('#remainingOutdoors .hour-strip').count(),6);
   assert.match(await p.innerText('#remainingOutdoors'),/12 PM–3 PM\*/);
+  const gains='#remainingOutdoors .gain-hours';
   await p.click('#remainingOutdoors .hour-switch label:last-of-type');
-  const firstChoice='#remainingOutdoors tbody tr:first-child td:last-child';
+  assert.match(await p.innerText(gains),/3 of 23 extra hours still favor moving/);
+  assert.match(await p.innerText(gains),/5 PM setup · 0 h net/);
+  assert.equal(await p.locator(gains+' td.revised').count(),20);
+  await fit();
+  await p.selectOption('#readyTime','12');
+  assert.match(await p.innerText(gains),/3 of 21 extra hours/);
+  assert.equal(await p.locator(gains+' td.added').count(),3);
+  assert.equal(await p.locator(gains+' td.revised').count(),18);
+  assert.match(await p.innerText(gains+' .spell-note'),/12 PM–3 PM.*0 h/);
+  await p.selectOption('#readyTime','13');
+  assert.match(await p.innerText(gains),/2 of 20 extra hours/);
+  assert.equal(await p.locator(gains+' .spell-note').count(),0);
+  await p.selectOption('#readyTime','');
+  await p.click('#remainingOutdoors .hour-switch label:nth-of-type(2)');
+  const firstChoice='#remainingOutdoors .outdoor-table tbody tr:first-child td:last-child';
   assert.equal(await p.innerText(firstChoice+' .start-now'),'12 or 1 PM*');
   // At 9:30 AM the earliest whole hour left in either forecast is 10 AM.
   assert.equal(await p.innerText(firstChoice+' .prior-starts'),'Saved 10 AM–3 PM*');
@@ -95,12 +110,12 @@ async function check(browser,width){
     const loss=33-hour-Math.min(3,Math.max(0,15-hour));
     assert.deepEqual(await factors(),['0 h','−'+loss+' h']);
     assert.match(await p.innerText('#hoursLeft'),/set up by noon/);
-    const atCamp=p.locator('#remainingOutdoors tbody tr:first-child td:last-child');
+    const atCamp=p.locator(firstChoice);
     assert.equal(await atCamp.locator('i.good').count(),Math.min(3,Math.max(0,15-hour)));
     assert.equal(await atCamp.locator('i.away').count(),hour-9);
     assert.equal(await atCamp.innerText(),hour>=17?'No time left':hour>=15?'None at 80+':
       (hour<=12?'12':String(hour-12))+' PM–3 PM');
-    assert(await p.isVisible('#remainingOutdoors table'));
+    assert(await p.isVisible('#remainingOutdoors .outdoor-table table'));
     await fit();
   }
   await p.focus('#readyTime');
@@ -117,7 +132,7 @@ async function check(browser,width){
   assert.equal(await p.locator('#readyTime option').count(),8);
   await p.click('#driveResult > details > summary');
   await p.click('#remainingOutdoors summary');
-  await p.click('#remainingOutdoors .hour-switch label:last-of-type');
+  await p.click('#remainingOutdoors .hour-switch label:nth-of-type(2)');
   assert.equal(await p.innerText(firstChoice+' .prior-starts'),'Saved 11 AM–3 PM*');
   await advance(24);
   assert.equal(await p.locator('#readyTime').count(),0);
@@ -128,7 +143,7 @@ async function check(browser,width){
   assert.equal(await p.inputValue('#readyTime'),'12');
   await p.click('#driveResult > details > summary');
   await p.click('#remainingOutdoors summary');
-  await p.click('#remainingOutdoors .hour-switch label:last-of-type');
+  await p.click('#remainingOutdoors .hour-switch label:nth-of-type(2)');
   assert.equal(await p.innerText(firstChoice+' .prior-starts'),'Saved 12–3 PM');
   await p.selectOption('#readyTime','11');
   assert.equal(await p.innerText(firstChoice+' .prior-starts'),'Saved 11 AM–3 PM');
@@ -140,6 +155,7 @@ async function check(browser,width){
   await p.click('#tripButton');
   await p.click('#beforeDrive');
   assert.match(await p.innerText('#driveResult'),/Review the wind warning/);
+  assert.equal(await p.locator(gains).count(),0);
   assert.equal(await p.locator('#driveResult .outdoor-table').count(),0);
   assert.equal(await p.locator('#readyTime').count(),0);
   assert.equal(await p.locator('#gainChange').count(),0);

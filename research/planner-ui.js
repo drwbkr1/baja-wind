@@ -758,14 +758,15 @@ const tripPlanner=(()=>{
       '<span class="stretch">Longest at 80+</span></div>'+rows.map(row).join('')+
       '<small>Bold scores reach 80. Times show the longest stretch at 80+ each day. '+travel+'</small></details>';
   }
-  function outdoorTable(result,updated=false,original=null){
+  function outdoorTable(result,updated=false,original=null,gains=''){
     if(!result)return '';
     const {rows,stay,low,high,unknown}=result;
     const count=(n,max=n)=>(n===max?n:n+'–'+max)+(n===max&&n===1?' day':' days');
     const option=(value,label)=>'<label><input type="radio" name="'+(updated?'checkHourView':'hourView')+
       '" value="'+value+'"'+(value==='stretches'?' checked':'')+'>'+label+'</label>';
     const controls='<fieldset class="hour-switch"><legend>Compare comfortable hours</legend>'+
-      option('stretches','Stretches')+option('starts','2h starts')+(updated?'':option('totals','Totals'))+'</fieldset>';
+      option('stretches','Stretches')+option('starts','2h starts')+
+      (!updated?option('totals','Totals'):gains?option('totals','Gains'):'')+'</fieldset>';
     const starts=slots=>Wind.twoHourStarts(slots).map(({first,last})=>{
       const left=first<12&&last>=12?clock(first):String(first%12||12);
       return (first===last?'':left+(last===first+1?' or ':'–'))+clock(last);
@@ -805,13 +806,58 @@ const tripPlanner=(()=>{
       '<span class="show-starts">Start on any whole hour through the last shown. Both hours score 80+.'+
       (changed?' Changes use the same hours after setup in both forecasts.':'')+
       (earliest?' * Earliest setup shown. Later setup can limit your options.':'')+'</span>'+
-      ' Wind can vary within an hour.</small></div>';
+      ' Wind can vary within an hour.</small></div>'+gains;
   }
   function updatedOutdoors(p,r,hour){
     const result=Planner.outdoorTime(p,hour,r);
     const original=result&&r.init>p.init?Planner.outdoorTime(p,hour):null;
     return result?'<details class="updated-outdoors"><summary>Time outside · '+
-      (r.trial?.same?'Trial':'Latest')+'</summary>'+outdoorTable(result,true,original)+'</details>':'';
+      (r.trial?.same?'Trial':'Latest')+'</summary>'+outdoorTable(result,true,original,updatedGains(p,r,hour))+'</details>':'';
+  }
+  function tradeGrid(rows,first='9 AM'){
+    const header=rows[0].cells.map((_,i)=>'<th scope="col" aria-label="'+clock(9+i)+'">'+
+      ((i+8)%12+1)+'</th>').join('');
+    const row=(date,cells,prior,setup='')=>'<tr><th scope="row">'+short(date)+
+      (setup?'<span>'+setup+' setup</span>':'')+'</th>'+cells.map((v,i)=>{
+        const label=x=>x>0?'Move only':x<0?'Stay only':'No change';
+        const revised=prior&&prior[i]!==v;
+        const tip=clock(9+i)+' · '+label(v)+(revised?' · Saved forecast · '+label(prior[i]):'');
+        return '<td title="'+tip+'" aria-label="'+tip+'" class="'+(v>0?'added':v<0?'lost':'')+(revised?' revised':'')+'">'+
+          (v>0?'+':v<0?'−':'·')+'</td>';
+      }).join('')+'</tr>';
+    return '<table aria-label="Comfortable hours gained or lost by moving"><thead><tr><th scope="col">Start</th>'+
+      header+'</tr></thead><tbody>'+rows.map(r=>r.late?
+        row(r.date,r.cells,r.prior,first)+row(r.date,r.late,r.priorLate,'5 PM'):row(r.date,r.cells,r.prior)).join('')+
+      '</tbody></table>';
+  }
+  function updatedGains(p,r,hour){
+    const early=Planner.gainHours(p,r,hour??r.first[1]);
+    if(!early)return '';
+    const late=hour===undefined&&early.hour<17?Planner.gainHours(p,r,17):null;
+    const rows=early.rows.map(row=>({...row}));
+    const changed=(a,b)=>a.cells.join()!==b.cells.join()||a.prior.join()!==b.prior.join();
+    const both=late&&changed(rows[0],late.rows[0]);
+    if(both)Object.assign(rows[0],{late:late.rows[0].cells,priorLate:late.rows[0].prior});
+    const revised=[early,late].some(s=>s?.rows.some(row=>row.cells.join()!==row.prior.join()));
+    const summary=g=>{
+      const times=both?clock(g.hour)+' setup · ':'';
+      const held=g.original?g.kept+' of '+g.original+' extra '+(g.original===1?'hour':'hours')+
+        ' still '+(g.kept===1?'favors':'favor')+' moving.':'The saved forecast showed no extra hours.';
+      const fresh=g.added-g.kept;
+      const update=r.init>p.init?'<div>'+held+(fresh?' '+fresh+' new.':'')+'</div>':'';
+      const net=g.added-g.lost,block=g.longest;
+      const left=block?net-(block.end-block.start):0;
+      const risk=block&&net>=r.required&&left<r.required?
+        '<div class="spell-note">Without '+short(block.date)+' · '+clock(block.start)+'–'+clock(block.end)+
+        ', the net gain is '+left+' h. Need '+r.required+' h.</div>':'';
+      return '<div class="gain-count"><strong>'+times+(net>0?'+':'')+net+' h net</strong>'+update+risk+'</div>';
+    };
+    return '<div class="hour-totals tradeoffs gain-hours">'+summary(early)+(both?summary(late):'')+
+      '<div><b>+ Move only</b> &nbsp; <b>− Stay only</b></div>'+tradeGrid(rows,clock(early.hour))+
+      '<small>9 AM to 5 PM local at each camp. Dots mean no difference.'+
+      (revised?' Outlined hours changed since the saved forecast.':'')+
+      (r.init>p.init?' Both forecasts use the same setup and hours still ahead.':'')+
+      (both?' The first two rows are alternatives for the same date.':'')+'</small></div>';
   }
   function tradeoffs(p){
     const result=Planner.hourTradeoffs(p);
@@ -819,22 +865,10 @@ const tripPlanner=(()=>{
     const {rows,early,late}=result;
     if(!early.added&&!late.lost)return '<p>The same hours are comfortable either way.</p>';
     const range=(lo,hi)=>(lo===hi?lo:lo+'–'+hi)+' h';
-    const header=rows[0].cells.map((_,i)=>'<th scope="col" aria-label="'+clock(9+i)+'">'+
-      ((i+8)%12+1)+'</th>').join('');
-    const row=(date,cells,setup='')=>'<tr><th scope="row">'+short(date)+
-      (setup?'<span>'+setup+' setup</span>':'')+'</th>'+cells.map((v,i)=>{
-        const label=v>0?'Move only':v<0?'Stay only':'No change';
-        const tip=clock(9+i)+' · '+label;
-        return '<td title="'+tip+'" aria-label="'+tip+'" class="'+(v>0?'added':v<0?'lost':'')+'">'+
-          (v>0?'+':v<0?'−':'·')+'</td>';
-      }).join('')+'</tr>';
     return '<div class="tradeoffs"><strong>Which hours change?</strong>'+
       '<div><b>+ Move only</b> '+range(late.added,early.added)+' · <b>− Stay only</b> '+
-      range(early.lost,late.lost)+'</div>'+
-      '<table aria-label="Comfortable hours gained or lost by moving"><thead><tr><th scope="col">Start</th>'+
-      header+'</tr></thead><tbody>'+rows.map(r=>r.late?
-        row(r.date,r.cells,'9 AM')+row(r.date,r.late,'5 PM'):row(r.date,r.cells)).join('')+
-      '</tbody></table><small>Compare 9 AM to 5 PM on each camp’s local clock. Dots mean no change.'+
+      range(early.lost,late.lost)+'</div>'+tradeGrid(rows)+
+      '<small>Compare 9 AM to 5 PM on each camp’s local clock. Dots mean no change.'+
       (rows[0].late?' The first two rows show different setup times for the same day. Use just one.':'')+
       '</small></div>';
   }
@@ -1113,10 +1147,11 @@ const tripPlanner=(()=>{
     function update(){
       const choice=input?times.find(t=>t.hour===Number(input.value)):times[0];
       const extra=$('remainingOutdoors'),opened=extra.querySelector('details')?.open;
-      const showStarts=extra.querySelector('[value=starts]:checked');
+      const view=extra.querySelector('input:checked')?.value;
       extra.innerHTML=updatedOutdoors(p,r,choice?.hour);
       if(opened&&extra.firstElementChild)extra.firstElementChild.open=true;
-      if(showStarts&&extra.firstElementChild)extra.querySelector('[value=starts]').checked=true;
+      const selected=view&&extra.querySelector('[value="'+view+'"]');
+      if(selected)selected.checked=true;
       const counts=(key,stay)=>{
         const low=(choice||times.at(-1))[key],high=(choice||times[0])[key];
         return {stay,move:range(low,high),gain:range(low-stay,high-stay),lo:low-stay,hi:high-stay};

@@ -256,6 +256,8 @@ const Planner = (W => {
     const unknown=hour===undefined&&first[1]<17;
     return {rows,stay,low:high-Number(unknown&&two(rows[0].move)),high,unknown};
   }
+  const difference=(stay,move)=>Array.from({length:8},(_,i)=>
+    Number(move.includes(i+9))-Number(stay.includes(i+9)));
   // Compare the same local clock hour on each date. The first day can
   // have two alternative setup scenarios, never two contributions to a sum.
   function hourTradeoffs(p){
@@ -263,8 +265,6 @@ const Planner = (W => {
     if(!times||!balance)return null;
     const first=p.alternatives[0].firstComfort;
     if(first.join()!==p.alternatives[0].daily[departure(p)].slots.join())return null;
-    const difference=(stay,move)=>Array.from({length:8},(_,i)=>
-      Number(move.includes(i+9))-Number(stay.includes(i+9)));
     const rows=times.rows.map(({date,stay,move},i)=>({
       date,cells:difference(stay.slots,move.slots),
       late:!i&&times.unknown&&move.slots.length?difference(stay.slots,[]):null
@@ -277,6 +277,40 @@ const Planner = (W => {
     if(early.added-early.lost!==balance.high-balance.stay||
        late.added-late.lost!==balance.low-balance.stay)return null;
     return {rows,early,late};
+  }
+  // Reapply a single setup time and each camp's own elapsed-hour cutoff
+  // to both issues. A travel change must not look like a forecast revision.
+  function gainHours(p,check,hour){
+    if(p?.kind!=='move'||!valid(p)||!validHour(hour)||check?.review!==false||
+       !['full','remaining'].includes(check.state)||!timestamp(check.init)||!check.daySlots||
+       !(check.init>p.init||check.init===p.init&&check.trial?.same))return null;
+    const now=outdoorTime(p,hour,check),before=outdoorTime(p,hour);
+    if(!now||!before||hour<check.first[1]||now.rows.length!==check.required)return null;
+    for(const camp of [p.home,p.alternatives[0]]){
+      if(!validSlots(camp.firstComfort)||camp.firstComfort.join()!==camp.daily[departure(p)].slots.join()||
+         camp.daily.slice(departure(p)).reduce((n,d)=>n+d.hours,0)!==camp.hours)return null;
+    }
+    let added=0,lost=0,original=0,kept=0,longest=null;
+    const rows=now.rows.map(({stay,move,date},i)=>{
+      const old=before.rows[i];
+      const prior=difference(old.stay.slots.filter(h=>h>=stay.from),old.move.slots.filter(h=>h>=move.from));
+      const cells=difference(stay.slots,move.slots);
+      const extra=[];
+      for(const [j,v] of cells.entries()){
+        if(v===1)extra.push(j+9);
+        if(v===-1)lost++;
+        if(prior[j]===1){
+          original++;
+          if(v===1)kept++;
+        }
+      }
+      added+=extra.length;
+      const block=W.longestStretch(extra);
+      if(block&&(!longest||block.end-block.start>longest.end-longest.start))longest={date,...block};
+      return {date,cells,prior};
+    });
+    if(check.init===p.init&&rows.some(r=>r.cells.join()!==r.prior.join()))return null;
+    return {rows,hour,added,lost,original,kept,longest};
   }
   // Only a time-sensitive wind pick with no supplied setup hour needs a
   // cutoff beside the decision. Never reconstruct a saved one from new wind.
@@ -1326,6 +1360,6 @@ const Planner = (W => {
     return result;
   }
   return {defaults,radii,eligible,evaluate,widen,paidBackup,issue,assess,checkGap,checkMove,destination,valid,validEntry,pin,distance,nearby,searchPoints,boundary,travel,timing,repeatDrive,outing,fromPin,
-    departure,remaining,stayFacts,hourBalance,hourTradeoffs,departureChange,outdoorTime,setupCutoff,readableTest,driveAgreement,agreementRoad,roadLimit,minimumRoad,detourRisk,crossingTest,roadValues,roadTest,surfaceChoices,roadComparison,roadReversal,driveEstimate,daylight,windReview,savedTrip,driveClosed,canTryDrive};
+    departure,remaining,stayFacts,hourBalance,hourTradeoffs,gainHours,departureChange,outdoorTime,setupCutoff,readableTest,driveAgreement,agreementRoad,roadLimit,minimumRoad,detourRisk,crossingTest,roadValues,roadTest,surfaceChoices,roadComparison,roadReversal,driveEstimate,daylight,windReview,savedTrip,driveClosed,canTryDrive};
 })(typeof module!=='undefined'?require('./wind.js'):Wind);
 if(typeof module!=='undefined')module.exports=Planner;

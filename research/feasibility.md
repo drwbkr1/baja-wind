@@ -91,6 +91,8 @@ The [five-day stay replay](stay.md) found six additional moves in 576 searches w
 
 The [8 AM check](daybreak.md) recovered a Daytime comparison for 10 of 29 original moves within 100 km. Five used the next forecast that arrived too late for a full overnight comparison. All ten still offered the required hours after noon setup. One missed the Daytime checks. The same weather example accounts for both conflicts in the wider search. At 100 km, 15 forecasts had expired and four mornings fell outside the archive. A field study should record when updates reach the traveler.
 
+The [hourly comparison](gain_hours.md) followed 21 free-camp moves with an update by 9 AM at both camps. For noon setup, the two forecasts agreed on 308 of 379 hours originally favoring the move. Every drive still met the five-hour minimum, but every set of extra hours changed. Losing the longest stretch would have mattered more with 3 PM setup. Check persistence and observed wind separately. Overlapping forecasts can agree about the wrong hours.
+
 For the [15 expired comparisons](reconnect.md) within 100 km, nine had an original forecast that arrived later the same day. Six depended on a run recovered a week later. Only two covered both camps by 9 AM and both used the same forecast points and run. The wider search included a late update with a major wind warning for the last date. The arrival time of an update and the time left to act on a warning are separate research questions.
 
 ## The next experiment

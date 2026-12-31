@@ -6,6 +6,8 @@ The offline atlas compares Daytime and General comfort, accounts for driving and
 
 [Plan a stay](research/operations.md#stable-relocation-plans) · [Check a forecast](research/operations.md#checking-a-saved-forecast) · [Explore the evidence](research/feasibility.md) · [Learn with Python](research/learning.md)
 
+**Stage 127 · [Which extra hours survived?](research/gain_hours.md)** On a saved move, open [Check before leaving → Time outside → Gains](research/operations.md#which-extra-hours-survived). See which hours still favor the drive and whether missing one stretch would erase the margin. The original plan stays put. [Try the comparison in Python](research/learning.md#127-did-the-same-hours-survive).
+
 **Stage 126 · [Why check in now?](research/report_choice.md)** The [private wind log](research/operations.md#wind-check-ins) can now separate readings planned in advance from ones prompted by the weather. In an airport replay, favoring windy moments at home reversed the apparent benefit of moving. The planner is unchanged. [Try a five-day sample in Python](research/learning.md#126-how-often-does-a-short-log-disagree).
 
 **Stage 125 · [Which minute fits the station near camp?](research/meter_networks.md)** The [meter guide](research/operations.md#plan-a-meter-reading) now suggests :40 for SMN and :45 for SEMAR and airports. Choose either time manually. In December, :45 landed halfway between two SMN reports in 683 of 720 hours. [Python exercise](research/learning.md#125-how-many-matches-would-change).

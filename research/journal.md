@@ -160,6 +160,14 @@
 
 83. Compare what the planner promises before departure with the hours actually available after driving and setup. Find cases where an apparent gain depends on one narrow spell of calm. Check how often the gain survives a later forecast and a delayed arrival. Keep the issued plan stable during this review.
 
+84. Compare forecast agreement on individual hours with simultaneous station evidence at both ends of the autumn drives. Check how often the added hours from both forecasts hold up compared with those from only one. Separate missing readings and winds near the threshold. Keep wind-only findings separate from the gust and travel tests in the atlas.
+
+## 2026-12-31 UTC · Stage 127 · Which extra hours survived?
+
+The [Gains tab](operations.md#which-extra-hours-survived) compares the same setup and remaining hours in both forecasts. It marks changes and shows when one uninterrupted stretch makes the difference. Replayed two archived forecasts on four screen widths. The same net gain of 13 hours concealed four extra hours lost and three added, with one fewer hour favoring staying. The saved plan stayed intact. Tested unknown setup, time passing, warnings, same-forecast trials, storage and older plans. Checked 6,048 preview scenarios on the December 31 12 UTC run.
+
+The [December replay](gain_hours.md) checked 2,432 searches against independent selection in Python. Of 31 free-camp move proposals for tomorrow, six lacked the next issue and four had a late receipt. At noon setup, the 21 comparable moves retained 308 of 379 extra hours. This measures agreement on forecasts, with no campsite observations. [Python exercise](learning.md#127-did-the-same-hours-survive).
+
 ## 2026-12-31 UTC · Stage 126 · Why check in now?
 
 The [private log](operations.md#wind-check-ins) can save an optional reason. Older reports and skips remain unspecified. Checked normal saves, private pins, missing wind, meter readings, reload, concurrent tabs, storage failures and export with simulated entries at four widths. The Python summary separates first impressions from first meter readings. A reason alone cannot identify missed visits.

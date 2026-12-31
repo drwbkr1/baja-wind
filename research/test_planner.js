@@ -604,6 +604,55 @@ test('the best outdoor stretch is recalculated after setup and stays on its loca
   assert.deepEqual(p,saved);
 });
 
+test('an unchanged net gain can conceal a complete change of hours',()=>{
+  const [sites,m,opts]=scenario({a:18,b:(_,h)=>h>=9&&h<13?6:10,opts:{days:4,wait:true}});
+  const p=P.issue(sites,m,opts,m.fetched);
+  const day=slots=>p.dates.slice(1).map(date=>({date,slots,hours:slots.length}));
+  const check={init:p.init+43200000,review:false,state:'full',daySlots:[day([]),day([13,14,15,16])],
+    first:[9,9],required:3};
+  const before=JSON.stringify([p,check]);
+  const result=P.gainHours(p,check,9);
+  assert.deepEqual([result.original,result.kept,result.added,result.lost],[12,0,12,0]);
+  assert.deepEqual(result.rows[0],{date:p.dates[1],cells:[0,0,0,0,1,1,1,1],prior:[1,1,1,1,0,0,0,0]});
+  assert.deepEqual(result.longest,{date:p.dates[1],start:13,end:17});
+  for(const hour of [9,10,11,12,13,14,15,16,17]){
+    const g=P.gainHours(p,check,hour);
+    assert.equal(g.original,8+Math.max(0,13-hour));
+    assert.equal(g.added,8+Math.min(4,17-hour));
+    assert.equal(g.longest.date,p.dates[hour>13?2:1]);
+  }
+  assert.equal(before,JSON.stringify([p,check]));
+});
+
+test('gains exclude elapsed hours at each end and keep losses at home during setup',()=>{
+  const [sites,m,opts]=scenario({a:(_,h)=>h<12?6:19,b:5});
+  const p=P.issue(sites,m,opts,m.fetched);
+  const days=s=>s.daily.map(({date,hours,slots})=>({date,hours,slots}));
+  const check={init:p.init+43200000,review:false,state:'remaining',first:[10,11],
+    required:3,daySlots:[days(p.home),days(p.alternatives[0])]};
+  assert.equal(P.gainHours(p,check,10),null);
+  const result=P.gainHours(p,check,14);
+  assert.deepEqual(result.rows[0].cells,[0,-1,-1,0,0,1,1,1]);
+  assert.deepEqual(result.rows[0].prior,result.rows[0].cells);
+  assert.deepEqual([result.original,result.kept,result.added,result.lost],[13,13,13,2]);
+  assert.deepEqual(result.longest,{date:p.dates[1],start:12,end:17});
+  const empty={...check,daySlots:[days(p.home),days(p.home)]};
+  assert.equal(P.gainHours(p,empty,14).longest,null);
+  for(const change of [{state:'same'},{review:true},{init:p.init},{daySlots:null},{first:[10,18]},
+                       {required:4},{init:Infinity},{init:p.init,trial:{same:true},daySlots:empty.daySlots}])
+    assert.equal(P.gainHours(p,{...check,...change},14),null);
+  for(const mutate of [
+    q=>delete q.home.daily[2].slots,
+    q=>q.home.firstComfort=[10,11,12],
+    q=>q.alternatives[0].daily[0].slots.pop(),
+    q=>q.home.hours++,
+  ]){
+    const q=structuredClone(p);
+    mutate(q);
+    assert.equal(P.gainHours(q,check,14),null);
+  }
+});
+
 test('moving can swap a morning for an afternoon with no net gain',()=>{
   const [sites,model,opts]=scenario({a:(d,h)=>h<12?5:16,b:(d,h)=>h>=14?5:16,opts:{days:4,wait:true}});
   const p=P.issue(sites,model,opts,model.fetched);

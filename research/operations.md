@@ -695,6 +695,16 @@ A check never dismisses a wind warning or changes the saved decision. Expand **O
 
 The optional [departure check](check_departure.js) uses synthetic forecasts in fresh, offline browser contexts. Run `node research/check_departure.js` with a local atlas, Playwright Core and Chromium available.
 
+#### Which extra hours survived?
+
+On a saved move, select **Check before leaving → Time outside → Gains** after an update. Use **Set up by** to try a different time. Before the travel date press **Check before leaving** again after editing. On the travel date the grid updates as you choose. The original plan stays unchanged.
+
+Read across each local day from 9 AM to 5 PM. A **+** means only moving offers a comfortable hour. A **−** means only staying does. A dot means neither option has an advantage. Outlines mark changes since the saved forecast, using the same setup time and excluding elapsed hours at each camp. Two first-day rows are alternative setup times. Read one of them and count the later days once.
+
+The heading gives the net difference after subtracting losses. The line below counts original extra hours that still favor moving and any new ones. If missing the longest run of plus signs on one date would take the gain below the minimum, the note shows when that stretch occurs. This is a what-if check. It leaves other hours fixed and gives no odds of a reversal. A trial using only the original forecast shows the balance without claiming a forecast change.
+
+Wind warnings take priority. The grid also stays hidden if the original plan lacks the individual hours for a comparison. [See what changed in December](gain_hours.md).
+
 ### Morning Daytime check
 
 Open **View plan → Check before leaving** on the travel date with a newer forecast. If neither camp has passed 9 AM local time, look above **Set up by** for **Daytime checks still pass** or **Daytime falls short**. Check early when crossing a time zone. Once either camp has started using its first daytime hour, the atlas compares the whole hours left.

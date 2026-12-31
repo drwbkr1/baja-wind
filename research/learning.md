@@ -3359,3 +3359,31 @@ for plan in ("random", "fixed"):
 ```
 
 The scheduled hours and all available hours disagree in 18.6% of the nonempty random schedules and 18.7% of the nonempty fixed schedules. An empty schedule gives no answer. Try `compare("random", 5)` to keep only complete schedules. Did the disagreement rate change? What fraction of the original schedules survived? Remember that all these combinations come from the same 12 comparisons. [Explore the experiment](report_choice.md).
+
+## 127. Did the same hours survive?
+
+The saved forecast has 379 extra comfortable hours across 21 comparisons. The next forecast has 376. How many of those hours are the same? Try to answer before looking at the overlap column in the [public table](summary/gain_persistence.csv).
+
+Run this from the repository root. Keep the search and departure date fixed. Each setup time is a separate scenario.
+
+```python
+import csv
+from pathlib import Path
+
+with Path("research/summary/gain_persistence.csv").open(encoding="utf8") as f:
+    rows = list(csv.DictReader(f))
+
+def compare(hour):
+    row, = [r for r in rows if r["scope"] == "free" and r["first_day"] == "1"
+            and int(r["setup"]) == hour]
+    saved = int(row["original"])
+    kept = int(row["kept"])
+    new = int(row["new"])
+    return saved, kept + new, kept, saved - kept
+
+for hour in (9, 12, 15):
+    saved, latest, kept, gone = compare(hour)
+    print(hour, saved, latest, gone, f"{kept / saved:.1%}")
+```
+
+At noon, 71 hours dropped out and 68 appeared. The total fell by just three hours. The overlap was 81.3%. Try calculating the share of the **latest** extra hours that both forecasts supported. Which total belongs in the denominator? The numbers here count hours favoring the move. To work out the net gain you also need the hours favoring staying. [Read the example](gain_hours.md).
