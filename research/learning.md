@@ -3517,3 +3517,28 @@ for radius in (1, 3):
 ```
 
 At 1 km, two drives fit either way. At 3 km, three look short enough on roads alone and two remain. Why can matching farther from a pin make the trip look shorter? Try `"opening"` and `"forecast"` in place of `"shorter"` and `"split"`. Check `endpoint` too. A larger radius can turn a missing measurement into a usable one. [Read what the atlas can infer](road_gaps.md#what-the-road-table-measures).
+
+## 133. Can one station count twice?
+
+If both camps have a station nearby, can we tell which camp was calmer? Start with the [grouped distances](summary/drive_stations_distance.csv). Run this from the project root. Use the same 13 routes in every comparison.
+
+```python
+import csv
+from pathlib import Path
+
+with Path("research/summary/drive_stations_distance.csv").open(encoding="utf8") as f:
+    rows = [r for r in csv.DictReader(f)
+            if r["sample"] == "fit" and r["inventory"] == "catalog"]
+
+def compare(km):
+    row, = [r for r in rows if r["radius"] == str(km)]
+    return int(row["both"]), int(row["paired"]), int(row["possible"])
+
+for km in (10, 25, 50):
+    both, separate, possible = compare(km)
+    print(f"{km} km | both near {both} | separate groups {separate} | best possible {possible}")
+```
+
+At 10 km both ends of one route have a station nearby. Why is the second count zero? The same station cannot measure a difference between two places. We also group neighboring stations and those sharing a forecast point.
+
+At 50 km, how much does trying every station pairing help? Compare seven with eight. Now try the `"timed"` inventory. It includes only the 18 stations in the earlier clock study. What else would you check before trusting a station 50 km away? [See the shoreline and timing results](drive_stations.md#matching-the-weather-to-the-pin).

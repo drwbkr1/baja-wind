@@ -172,6 +172,14 @@
 
 89. For the trips that pass every road check, identify whether wind evidence at both ends is adequate to judge the decision. Check station exposure, simultaneous reports and forecast point separation. Prioritize gaps that could actually change a relocation decision. Keep the winter evaluation closed.
 
+90. The [paired coverage study](drive_stations.md) found seven routes with a nearby station only at the destination. Investigate the three-day gap at the reference shared by three routes. Distinguish a late report from an absent one using receipt timing, with a fixed historical cutoff and no winter outcomes. Make it easy to see when two camps share a reference while reviewing a trip.
+
+## 2026-12-31 UTC · Stage 133 · Wind at the camp we left
+
+Replayed the road comparisons and checked both ends of 13 qualifying routes against 33 stations. No route had two separate station groups within 10 km. At 50 km, seven routes in the 18-station timing study relied on four station pairs. Compared the shoreline upwind of each camp with that of the nearest station and checked historical reporting times separately from the proposed travel dates.
+
+The [one-meter follow-up](drive_stations_field.md) found that a meter in the van would leave the less covered end unmeasured on all seven routes with one nearby station. We have no paired campsite outcomes here. The winter evaluation, scoring rules and saved plans remain unchanged. [Study and figure](drive_stations.md) · [Python lesson](learning.md#133-can-one-station-count-twice).
+
 ## 2026-12-31 UTC · Stage 132 · Count the gaps to the road
 
 Recomputed 1,472 directed road tests from the pinned national map and checked each independently in reverse. The [road comparison](operations.md#compare-road-surfaces) now includes both gaps in the displayed total. Verified the same basis across the expanded card, travel alternatives, paid backup and saved plans. Map evidence stays advisory. There is no change to scoring, saved decisions or warnings about actual wind deterioration.

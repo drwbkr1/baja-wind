@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 420" role="img" aria-labelledby="t d">
+<title id="t">Can we measure the wind at both camps?</title>
+<desc id="d">Each mark counts one of 13 routes. The nearest stations belong to separate groups at both ends of zero routes at 10 km, two at 25 km, and seven at 50 km.</desc>
+<rect width="920" height="420" rx="12" fill="#f4f8f6"/>
+<g font-family="Arial, sans-serif">
+<text x="28" y="45" font-size="30" font-weight="700" fill="#143d42">Can we measure the wind at both camps?</text>
+<text x="28" y="79" font-size="18" font-weight="400" fill="#405f63">139 proposals reduced to 13 routes. Each mark counts one route at that search radius.</text>
+<text x="28" y="123" font-size="17" font-weight="700" fill="#143d42">Radius</text>
+<text x="155" y="123" font-size="17" font-weight="700" fill="#006b60">Separate station groups</text>
+<text x="474" y="123" font-size="17" font-weight="700" fill="#a54324">Same group</text>
+<text x="663" y="123" font-size="17" font-weight="700" fill="#143d42">Missing at either end</text>
+<text x="28" y="171" font-size="21" font-weight="700" fill="#143d42">10 km</text>
+<text x="155" y="171" font-size="22" font-weight="700" fill="#006b60">0</text>
+<text x="474" y="171" font-size="22" font-weight="700" fill="#a54324">1</text>
+<text x="663" y="171" font-size="22" font-weight="700" fill="#143d42">12</text>
+<path d="M523 153l11 11 -11 11 -11 -11Z" fill="#a54324"/>
+<rect x="706" y="154" width="9" height="20" rx="2" fill="#829292"/>
+<rect x="721" y="154" width="9" height="20" rx="2" fill="#829292"/>
+<rect x="736" y="154" width="9" height="20" rx="2" fill="#829292"/>
+<rect x="751" y="154" width="9" height="20" rx="2" fill="#829292"/>
+<rect x="766" y="154" width="9" height="20" rx="2" fill="#829292"/>
+<rect x="781" y="154" width="9" height="20" rx="2" fill="#829292"/>
+<rect x="796" y="154" width="9" height="20" rx="2" fill="#829292"/>
+<rect x="811" y="154" width="9" height="20" rx="2" fill="#829292"/>
+<rect x="826" y="154" width="9" height="20" rx="2" fill="#829292"/>
+<rect x="841" y="154" width="9" height="20" rx="2" fill="#829292"/>
+<rect x="856" y="154" width="9" height="20" rx="2" fill="#829292"/>
+<rect x="871" y="154" width="9" height="20" rx="2" fill="#829292"/>
+<text x="28" y="229" font-size="21" font-weight="700" fill="#143d42">25 km</text>
+<text x="155" y="229" font-size="22" font-weight="700" fill="#006b60">2</text>
+<text x="474" y="229" font-size="22" font-weight="700" fill="#a54324">2</text>
+<text x="663" y="229" font-size="22" font-weight="700" fill="#143d42">9</text>
+<circle cx="201" cy="222" r="10" fill="#006b60"/>
+<circle cx="229" cy="222" r="10" fill="#006b60"/>
+<path d="M523 211l11 11 -11 11 -11 -11Z" fill="#a54324"/>
+<path d="M550 211l11 11 -11 11 -11 -11Z" fill="#a54324"/>
+<rect x="706" y="212" width="9" height="20" rx="2" fill="#829292"/>
+<rect x="721" y="212" width="9" height="20" rx="2" fill="#829292"/>
+<rect x="736" y="212" width="9" height="20" rx="2" fill="#829292"/>
+<rect x="751" y="212" width="9" height="20" rx="2" fill="#829292"/>
+<rect x="766" y="212" width="9" height="20" rx="2" fill="#829292"/>
+<rect x="781" y="212" width="9" height="20" rx="2" fill="#829292"/>
+<rect x="796" y="212" width="9" height="20" rx="2" fill="#829292"/>
+<rect x="811" y="212" width="9" height="20" rx="2" fill="#829292"/>
+<rect x="826" y="212" width="9" height="20" rx="2" fill="#829292"/>
+<text x="28" y="287" font-size="21" font-weight="700" fill="#143d42">50 km</text>
+<text x="155" y="287" font-size="22" font-weight="700" fill="#006b60">7</text>
+<text x="474" y="287" font-size="22" font-weight="700" fill="#a54324">3</text>
+<text x="663" y="287" font-size="22" font-weight="700" fill="#143d42">3</text>
+<circle cx="201" cy="280" r="10" fill="#006b60"/>
+<circle cx="229" cy="280" r="10" fill="#006b60"/>
+<circle cx="257" cy="280" r="10" fill="#006b60"/>
+<circle cx="285" cy="280" r="10" fill="#006b60"/>
+<circle cx="313" cy="280" r="10" fill="#006b60"/>
+<circle cx="341" cy="280" r="10" fill="#006b60"/>
+<circle cx="369" cy="280" r="10" fill="#006b60"/>
+<path d="M523 269l11 11 -11 11 -11 -11Z" fill="#a54324"/>
+<path d="M550 269l11 11 -11 11 -11 -11Z" fill="#a54324"/>
+<path d="M577 269l11 11 -11 11 -11 -11Z" fill="#a54324"/>
+<rect x="706" y="270" width="9" height="20" rx="2" fill="#829292"/>
+<rect x="721" y="270" width="9" height="20" rx="2" fill="#829292"/>
+<rect x="736" y="270" width="9" height="20" rx="2" fill="#829292"/>
+<path d="M28 319H892" stroke="#bbcfc9"/>
+<text x="28" y="350" font-size="19" font-weight="700" fill="#143d42">The only route with a station near both camps at 10 km used the same one twice.</text>
+<text x="28" y="378" font-size="17" font-weight="400" fill="#405f63">Nearest of 33 stations per camp. Groups link stations within 10 km or on the same forecast point.</text>
+<text x="28" y="402" font-size="16" font-weight="400" fill="#405f63">A larger radius can reach more stations, even across a ridge or bay.</text>
+</g></svg>

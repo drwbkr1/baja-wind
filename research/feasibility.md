@@ -103,6 +103,8 @@ In the [wind and distance replay](wind_distance.md), a hypothetical 25 km detour
 
 Only two of these nine cases fit [all four national road tests](road_gaps.md) after accounting for both approaches. They shared a route with an area pin. Three of 181 original proposals changed from over the limit to within it when the road search could omit 3 km instead of 1 km around each endpoint. None of the three changes survived counting the gaps. The straight-line allowance cannot establish the actual distance or prove access.
 
+The 139 proposals that fit all four map tests on the original forecast represent only 13 routes. [Station coverage at both ends](drive_stations.md) is the limiting factor for checking actual travel benefits. No route has separate station groups within 10 km of the two pins. Seven have a nearby station only at the destination. Before evaluating a local correction, check that station against a meter at the overnight spot and arrange simultaneous measurements back at the starting camp. A meter carried between sites cannot supply both outcomes.
+
 For the [15 expired comparisons](reconnect.md) within 100 km, nine had an original forecast that arrived later the same day. Six depended on a run recovered a week later. Only two covered both camps by 9 AM and both used the same forecast points and run. The wider search included a late update with a major wind warning for the last date. The arrival time of an update and the time left to act on a warning are separate research questions.
 
 ## The next experiment

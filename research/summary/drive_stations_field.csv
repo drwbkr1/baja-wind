@@ -1,0 +1,6 @@
+step,routes,windows,sensitive,stations,near_destination,hours,skipped,opposed,matching_routes,matching_stations,matching_hours,matching_reports,matching_empty_days
+one_near,7,64,44,2,7,2560,2,220,3,1,120,96,3
+enrolled,7,64,44,2,7,2560,2,220,3,1,120,96,3
+six_daily,4,40,32,1,4,1600,2,151,0,0,0,0,0
+same_point,0,0,0,0,0,0,0,0,0,0,0,0,0
+both_specific,0,0,0,0,0,0,0,0,0,0,0,0,0

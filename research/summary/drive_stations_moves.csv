@@ -1,0 +1,9 @@
+sample,inventory,routes,proposals,windows,issues,unordered,pins,area_routes,area_pins,separate_grids,stations,single_station,one_grid_match,two_grid_matches,wind_losses,road_losses,before_cutoff,hours,skipped,opposed,flagged,repeated
+fit,catalog,13,139,86,16,13,14,12,9,13,8,3,3,0,104,5,0,11120,6,1917,12,11
+fit,timed,13,139,86,16,13,14,12,9,13,7,3,3,0,104,5,0,11120,6,2226,12,10
+sensitive,catalog,13,109,65,15,13,14,12,9,13,8,3,3,0,104,5,0,8720,5,1459,12,11
+sensitive,timed,13,109,65,15,13,14,12,9,13,7,3,3,0,104,5,0,8720,5,1809,12,10
+retained,catalog,5,30,21,8,5,7,5,5,5,6,1,2,0,0,0,0,2400,1,458,4,3
+retained,timed,5,30,21,8,5,7,5,5,5,5,1,2,0,0,0,0,2400,1,417,4,2
+other,catalog,15,42,28,14,15,18,13,12,15,8,7,2,0,0,0,0,3360,0,849,15,12
+other,timed,15,42,28,14,15,18,13,12,15,8,7,2,0,0,0,0,3360,0,583,15,10
