@@ -6,6 +6,8 @@ The offline atlas compares Daytime and General comfort, accounts for driving and
 
 [Plan a stay](research/operations.md#stable-relocation-plans) · [Check a forecast](research/operations.md#checking-a-saved-forecast) · [Explore the evidence](research/feasibility.md) · [Learn with Python](research/learning.md)
 
+**Stage 113 · [Check in at your own camp](research/operations.md#checking-in-at-a-private-pin)**. Save how the wind feels directly from a private camp pin, even offline. The log uses only that pin’s earlier forecast and keeps different spots separate after a move. [Python exercise](research/learning.md#113-which-check-ins-count-after-a-pin-moves).
+
 **Stage 112 · [Can we spot a windy day?](research/day_flag.md)** At six stations, the raw speed forecast caught 13 of 30 days with at least one reading over 9 mph in every daytime hour. Eleven of the 17 misses came from Cabo Pulmo. The models remain experimental. [Station chart](research/summary/day_flag.svg) · [Python exercise](research/learning.md#112-where-did-the-improvement-come-from).
 
 **Stage 111 · [Spot a windy day in a longer stay](research/operations.md#days-below-80)**. Multi-day picks now flag dates when no daytime hour reaches 80. Expand the camp and tap a gust to see the peak hour. In a [five-day replay](research/low_days.md), 57 of 186 top free beach picks displaying 80 or higher had at least one such date. [Python exercise](research/learning.md#111-can-a-strong-average-hide-a-windy-day).

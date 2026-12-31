@@ -132,6 +132,14 @@
 
 69. Check whether the [Cabo Pulmo misses](day_flag.md) recur in separate weather episodes and at other exposed sites. Separate persistent speed bias from timing and exposure. Preserve the winter test and keep any adjustment local until transfer is demonstrated.
 
+70. Review [private pin check-ins](operations.md#checking-in-at-a-private-pin) after field use, including unmatched reports, repeat visits, shelter and the hours sampled. Keep weather measurements and impressions separate. Establish coverage before considering any adjustment.
+
+## 2026-12-31 UTC · Stage 113 · Check in at a private camp
+
+The check-in selector listed 32 eligible camps and left out every personal pin. The [form](operations.md#checking-in-at-a-private-pin) now also opens from a private camp. It records an impression even offline, keeps the pin's own forecast history separate from the catalog and leaves visit verification unchanged.
+
+At four screen widths we checked moves within the same rounded point, deletion and exports. Additional mobile checks covered an edit in another tab and unavailable storage. A separate replay used the December 31 00 UTC forecast for 62 locations. Python checked 186 simulated records across the receipt hour, next hour and expiry. No field observations entered the study. [Python exercise](learning.md#113-which-check-ins-count-after-a-pin-moves).
+
 ## 2026-12-31 UTC · Stage 112 · Checking windy days against station reports
 
 Only two of 16 eligible free beach camps had a recent reporting station within 10 km in the December 31 atlas. We tested the speed part of the daytime flag at six stations using 8,364 readings. The [station comparison](day_flag.md) found 17 misses, including 11 at Cabo Pulmo, and 11 false flags, seven at La Paz.

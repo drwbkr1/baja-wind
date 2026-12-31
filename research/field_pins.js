@@ -322,6 +322,25 @@ const Pins=typeof document==='undefined'?null:(()=>{
     }
     return cache.get(p.id);
   }
+  // A check-in uses just the camp selected in the form. Re-read it even in
+  // browsers without tab notifications. Never copy the pin's notes or photo.
+  async function logWeather(p){
+    await ready;
+    const same=r=>r&&p.id===r.id&&samePoint(p,r)&&p.state===r.state&&p.name===r.name;
+    if(!tabOnly){
+      const current=await new Promise((resolve,reject)=>{
+        const tx=db.transaction('points','readonly');
+        const get=tx.objectStore('points').get(p.id);
+        tx.oncomplete=()=>resolve(get.result);
+        tx.onabort=()=>reject(tx.error);
+      });
+      if(!same(current))return null;
+    }
+    if(!same(records.get(p.id)))return null;
+    const engine=controller(p);
+    engine.sync();
+    return engine.state;
+  }
   function wind(p,fetchNow){
     const engine=controller(p),button=$('pinUpdate'),panel=$('pinWind');
     let day=1,view='comfort',model,lastState,profile;
@@ -379,16 +398,18 @@ const Pins=typeof document==='undefined'?null:(()=>{
     display(p.name,status(v)+' · '+p.lat+', '+p.lon+' · '+p.state+
       '<p>'+p.setting+' · '+p.fee+' '+esc(p.cost)+'</p>'+
       '<div class="pin-actions"><button id="pinMap">On map</button><button id="pinEdit">Edit pin</button>'+
-      '<button id="pinCheck">'+(v?'Review photo':'Verify camp')+'</button></div>'+
+      '<button id="pinCheck">'+(v?'Review photo':'Verify camp')+'</button>'+
+      '<button id="pinLog" aria-haspopup="dialog">Wind check-in</button></div>'+
       (p.access||p.notes?'<p class="pin-text">'+esc([p.access,p.notes].filter(Boolean).join('\n'))+'</p>':'')+
       (v?'<details><summary>Verification photo &amp; notes</summary>'+evidence(v)+'</details>':'')+
       '<hr><div class="pin-actions"><button class="main-action" id="pinUpdate">Get wind</button>'+
       '<small role="status" id="pinRun"></small></div>'+terms+'<div id="pinWind"></div>'+
       '<hr><div class="pin-actions"><button id="pinMenu">All pins</button><button id="pinDelete">Delete pin</button></div>');
     on('pinMap',()=>{map();focus(p)});
+    on('pinLog',()=>WindCheckIn.open(p));
     on('pinMenu',menu);on('pinEdit',()=>edit(p));on('pinCheck',()=>verify(p));
     on('pinDelete',async()=>{
-      if(!confirm('Delete this private pin, its saved forecast and any verification photo?'))return;
+      if(!confirm('Delete this private pin, its saved forecast and any verification photo? Past wind check-ins stay in your log.'))return;
       try{await save([[p,null]]);menu()}catch(error){notice(error.message)}
     });
     wind(p,fetchNow);
@@ -462,6 +483,6 @@ const Pins=typeof document==='undefined'?null:(()=>{
       if(aim&&e.key==='Escape'&&!document.querySelector('dialog[open]'))endAim(true);
     });
   }
-  return {bind,position,placing:()=>!!aim,list,verified,place,show,water,
+  return {bind,position,placing:()=>!!aim,list,verified,place,show,water,logWeather,
     ready:()=>ready,refresh:now=>openWind?.refresh(now)};
 })();

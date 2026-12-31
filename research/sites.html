@@ -636,6 +636,9 @@ nav select{min-width:0}
 #logDialog{width:min(446px,96vw);max-width:96vw;overflow-wrap:anywhere}
 #logDialog .site-head{justify-content:space-between}
 #logDialog small{display:block;line-height:1.4}
+#logDialog #logPinInfo[hidden],#logDialog #logError[hidden]{display:none}
+#logPinInfo{margin-bottom:10px;color:#155b52}
+#logError{padding:8px;border-radius:7px;background:#fff0dd;color:#833809}
 #logDialog select{width:100%;font-size:16px;min-width:0;margin:4px 0 8px}
 #logDialog fieldset{padding:0;min-width:0;border:0;margin:4px 0 12px}
 #logDialog legend{padding:0;margin:0 0 3px;font-size:16px;font-weight:650}
@@ -1315,6 +1318,7 @@ Regions divide the peninsula at 29.5°, 26.5°, 24.8° and 23.6° N. Reviewed <s
   <form id="logForm">
    <label for="logCamp"><b>Where are you now?</b></label>
    <select required id="logCamp"></select>
+   <small id="logPinInfo" hidden>Uses this pin’s saved wind only. You can check in without a forecast. This won’t verify the pin.</small>
    <fieldset><legend>How does the wind feel outside?</legend>
     <label><input type="radio" name="feel" value="comfortable" required><span><b>Comfortable</b><small>I’m happy to stay outside.</small></span></label>
     <label><input type="radio" name="feel" value="tolerable" required><span><b>Tolerable</b><small>I’d prefer less wind.</small></span></label>
@@ -1324,6 +1328,7 @@ Regions divide the peninsula at 29.5°, 26.5°, 24.8° and 23.6° N. Reviewed <s
    <select id="logShelter"><option value="unknown">Unsure or skip</option><option value="open">Out in the open</option>
     <option value="partial">Some shelter</option><option value="sheltered">Well sheltered</option></select>
    <small>Records this camp and the time you save. Stays in this browser. No GPS. Leaves your plan and scores alone.</small>
+   <small id="logError" role="alert" hidden></small>
    <button class="main-action" id="saveLog">Save check-in</button>
   </form>
   <div id="logResult" role="status" hidden></div>
@@ -1331,7 +1336,7 @@ Regions divide the peninsula at 29.5°, 26.5°, 24.8° and 23.6° N. Reviewed <s
   <small id="logStorage" role="status"></small>
   <details id="logHistory"><summary id="logCount">Past check-ins</summary>
    <button id="logExport">Export private JSON</button>
-   <small>Includes camps, times and any matched forecasts. Keep this file private. Export before changing devices or clearing browser data.</small>
+   <small>Includes camp and pin names, times and any matched forecasts. Keep this file private. Export before changing devices or clearing browser data.</small>
    <div id="logEntries"></div>
   </details>
  </div>

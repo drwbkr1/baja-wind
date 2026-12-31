@@ -395,6 +395,8 @@ Select **Pins** in the map toolbar. Choose **Place on map** to tap a spot or dra
 
 Name the camp. You can add setting, fee, cost, access and notes. **Auto** uses BC at or north of 28° N and BCS farther south for local forecast time. Choose a state explicitly near the boundary. **Save offline** keeps an unverified pin without making a network request. Open it from **Pins**, the purple map marker or **Layers → My pins** and **Find a place**. Use **Edit pin** to correct coordinates. Moving a camp clears its old wind, visit photo and verification. Deleting a pin removes its local record and weather copy.
 
+Use **Wind check-in** on the camp pin to [record how it feels](#checking-in-at-a-private-pin). Past reports stay in the separate wind log when you edit or delete the pin.
+
 **Save & get wind** or **Get wind** requests the selected point, rounded to 0.01° in each direction, from [Open-Meteo](https://open-meteo.com/en/docs/single-runs-api). The provider sees the approximate location and connection details. Pin names, notes, photos and identifiers stay out of the request. Each pin has its own saved forecast. Open the pin and use **Update wind** when a new run is eligible. The normal atlas refresh only updates the catalog. The pin uses the same hourly checks, Daytime and General preferences, seven full local dates, gust display and freshness warnings as listed camps. Neighboring sites can share a forecast cell. Private pins stay out of wind rankings, travel recommendations and study data.
 
 An open pin keeps the selected date, hour and **Wind** or **Comfort** view when the clock advances or a new forecast arrives. If the hour has passed, a current forecast opens at the first remaining hour. An old run shows **Saved hours** for reference. These clock checks make no network requests.
@@ -911,7 +913,7 @@ Exit 0 means every expected slot has a verified original or complete historical 
 
 ## Wind check-ins
 
-Open **Menu → Wind check-in** or expand **Camp forecast** at your current camp. Choose the listed camp where you are, rate the wind outside and optionally describe your shelter. Select **Save check-in** while you are there. The time comes from the device clock at save. The selected camp controls the local time zone. Picking a different camp in this form leaves your current camp and saved plan alone.
+Open **Menu → Wind check-in** or expand **Camp forecast** at your current camp. Choose the listed camp or private pin where you are, rate the wind outside and optionally describe your shelter. Select **Save check-in** while you are there. The time comes from the device clock at save. The selected camp controls the local time zone. Picking a different camp in this form leaves your current camp and saved plan alone.
 
 For a useful record, try checking in at similar times on calm and windy days. Answer before looking at the score when possible. The report describes a moment at your spot. The score covers a model hour and the gust can reflect a longer period. A report cannot tell you what another camp felt like.
 
@@ -930,6 +932,18 @@ python research/checkins.py first-export.json later-export.json
 The summary checks each record and recomputes scores from unrounded wind and the saved thresholds. Overlapping files count identical IDs once. Conflicting copies stop the summary. Use a fresh export alone if you have deleted entries. The first check-in per camp and UTC hour counts, even without a forecast. Exact time ties use the entry ID. The table separates 9 AM–5 PM local from other hours. Counts describe self-selected reports. They do not calibrate the model, change the planner or enter the station study.
 
 For testing, run `node --test research/test_wind_log.js` and `python -m unittest discover -s research -p test_checkins.py`. With a current private atlas, Playwright Core and Chromium, run `node research/check_wind_log.js` for offline tests in fresh browser contexts.
+
+### Checking in at a private pin
+
+1. Open your saved camp in **Pins** and tap **Wind check-in**. The form selects that pin. Alternatively, use **Menu → Wind check-in → My private camps** to record your impression before looking at the forecast. Water stops and unexplored areas are separate. Save a camp pin at your actual spot first.
+2. Rate the wind and save. This works offline even with no forecast. Only that pin’s saved wind can supply a match, subject to the same cutoff as a listed camp. If you tap **Get wind** at 11:05, the new forecast cannot count as an advance prediction for 11 AM. A check-in never downloads wind or verifies a visit. **Verify camp** still requires a photo.
+3. Open **Past check-ins** to review or export reports. A pin backup and a check-in export serve different purposes. Keep both private. After removing a pin, delete individual reports separately if you want them gone.
+
+Each saved position gets a local identifier derived from the random pin ID and exact coordinates. Renaming the pin preserves the identifier. Moving the pin changes it even within one rounded forecast point. Restoring the same backup at the same position preserves it. Recreating the pin from scratch gives it a new identity. If another tab changes the name, state or position while you fill out the form, reopen the updated pin before saving.
+
+The check-in export includes the name as entered, the position identifier, the time, and any matched model point. It omits the original pin ID, exact coordinate fields, photos and pin notes. The exported details can still reveal your location. Use the current atlas and [summary script](checkins.py) for records with `precision="pin"`. Older builds may skip those rows or reject a mixed export. Python prints separate tables for private pins and listed camps. [Try three invented check-ins](learning.md#113-which-check-ins-count-after-a-pin-moves).
+
+With a private atlas, run `node research/check_pin_log.js` for synthetic offline checks. Add `--roster` to replay the embedded camp forecasts through simulated private pin downloads. This requires a forecast with at least one full hour remaining after the receipt hour and before expiry. Neither test sends coordinates or records a real check-in.
 
 ## Wind comfort
 

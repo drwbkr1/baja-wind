@@ -36,7 +36,13 @@ def validate(row):
     check(re.fullmatch(r"[a-f0-9]{32}", row["id"]))
     site = row["camp"]
     check(all(isinstance(site[k], str) and site[k] for k in ("name", "id")))
-    check(site["state"] in ("BC", "BCS") and site["precision"] in ("site", "area"))
+    check(site["state"] in ("BC", "BCS") and site["precision"] in ("site", "area", "pin"))
+    if site["precision"] == "pin":
+        check(re.fullmatch(r"spot-[a-f0-9]{64}", site["id"]) and
+              set(site) == {"id","name","state","precision"} and site["name"].strip() and
+              len(site["name"].encode("utf-16-le")) <= 180)
+    else:
+        check(not site["id"].startswith("spot-"))
     check(row["feel"] in FEEL and row["shelter"] in COVER)
     when = utc(row["recorded"])
     start = when.replace(minute=0, second=0, microsecond=0)
@@ -64,7 +70,7 @@ def validate(row):
     return when
 
 
-def summarize(exports):
+def first_reports(exports):
     """Keep the first entry per camp and UTC hour, including reports without a match."""
     seen, first = {}, {}
     for export in exports:
@@ -76,20 +82,36 @@ def summarize(exports):
             order = when, row["id"]
             if key not in first or order < first[key]:
                 first[key] = order
+    return len(seen), [seen[record_id] for _,record_id in first.values()]
+
+
+def tally(rows):
     counts, matches = Counter(), Counter()
-    for _, record_id in first.values():
-        r = seen[record_id]
+    for r in rows:
         period = "day" if 9 <= r["localHour"] < 17 else "other"
         band = "unmatched" if r["wind"] is None else "80+" if r["wind"]["score"] >= 80 else "below 80"
         counts[period, band, r["feel"]] += 1
         matches[r["match"]] += 1
-    return len(seen), counts, matches
+    return counts, matches
+
+
+def summarize(exports):
+    total, rows = first_reports(exports)
+    return total, *tally(rows)
 
 
 def report(exports):
-    total, counts, matches = summarize(exports)
-    print(f"{total} unique check-ins. {sum(matches.values())} first reports per camp and UTC hour.")
+    total, rows = first_reports(exports)
+    print(f"{total} unique check-ins. {len(rows)} first reports per camp and UTC hour.")
     print("Day covers 9 AM to 5 PM at camp. Counts describe these reports only.")
+    for pin, title in ((False, "Listed camps"), (True, "Private pins")):
+        group = [r for r in rows if (r["camp"]["precision"] == "pin") == pin]
+        if group:
+            print(f"\n{title} · First reports {len(group)}")
+            print_table(*tally(group))
+
+
+def print_table(counts, matches):
     print("Period   Hourly score  Comfortable  Tolerable  Too windy")
     for period in ("day", "other"):
         for band in ("80+", "below 80", "unmatched"):

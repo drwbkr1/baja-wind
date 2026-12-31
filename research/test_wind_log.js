@@ -75,6 +75,29 @@ function fake(){
   return {get length(){return map.size},key:i=>[...map.keys()][i],getItem:k=>map.get(k)??null,
     setItem:(k,v)=>map.set(k,v),removeItem:k=>map.delete(k)};
 }
+test('a private check-in follows the exact spot and leaves pin data out of the log',async()=>{
+  const p={id:'camp-'+'b'.repeat(32),name:'Test',lat:26.113,lon:-112.259,state:'BCS',
+    precision:'pin',notes:'Private notes',verification:{photo:'private photo'}};
+  const tag=await Log.spotId(p);
+  assert.match(tag,/^spot-[0-9a-f]{64}$/);
+  assert.equal(await Log.spotId({...p,name:'Other name',state:'BC'}),tag);
+  assert.notEqual(await Log.spotId({...p,lat:26.114}),tag);
+  assert.notEqual(await Log.spotId({...p,id:'camp-'+'c'.repeat(32)}),tag);
+  await assert.rejects(Log.spotId({...p,id:'water:1,2'}));
+  const fc=issue();
+  fc.data[p.id]={...fc.data.a,speed:Array(216).fill(15)};
+  const log=(active,spot=tag)=>Log.capture('d'.repeat(32),p,'comfortable','partial',t+19*H,{},active,null,spot);
+  const r=log(fc);
+  assert.deepEqual(r.camp,{id:tag,name:'Test',state:'BCS',precision:'pin'});
+  assert.equal(r.wind.speedKmh,15);
+  for(const value of [p.id,p.notes,p.verification.photo,String(p.lat),String(p.lon)])
+    assert(!JSON.stringify(r).includes(value));
+  assert.equal(log(issue()).match,'invalid');
+  assert.equal(log(null).match,'missing');
+  assert(!Log.valid({...r,camp:{...r.camp,lat:26}}));
+  assert(!Log.valid({...r,camp:{...r.camp,precision:'area'}}));
+  assert.throws(()=>log(fc,p.id));
+});
 test('two tabs preserve one another, unrelated records and damaged entries',()=>{
   const store=fake(),a=Log.book(()=>store),b=Log.book(()=>store);
   const row=capture(),other={...row,id:'b'.repeat(32)};

@@ -24,6 +24,7 @@
 !/research/morning.js
 !/research/test_wind_log.js
 !/research/check_wind_log.js
+!/research/check_pin_log.js
 !/research/checkin_coverage.js
 !/research/browser_weather.js
 !/research/test_browser_weather.js

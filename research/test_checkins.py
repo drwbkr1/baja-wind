@@ -22,6 +22,26 @@ def export(*rows):
 
 
 class CheckIns(unittest.TestCase):
+    def test_moves_renames_and_private_counts(self):
+        def pin(k, site, name):
+            return dict(sample(k,k),camp=dict(id="spot-"+site*64,name=name,precision="pin",state="BC"))
+        a,b,c = pin(1,"a","Example"),pin(2,"a","Renamed"),pin(3,"b","Renamed")
+        reports = [export(a,b,c),export(c,sample(4))]
+        total,rows = checkins.first_reports(reports)
+        self.assertEqual(total,4)
+        self.assertEqual([r["id"] for r in rows],[a["id"],c["id"],sample(4)["id"]])
+        out = io.StringIO()
+        with redirect_stdout(out):
+            checkins.report(iter(reports))
+        self.assertIn("Private pins · First reports 2",out.getvalue())
+        self.assertIn("Listed camps · First reports 1",out.getvalue())
+        self.assertNotIn("spot-",out.getvalue())
+        self.assertNotIn("Renamed",out.getvalue())
+        for field,value in [("id","spot-a"),("id","camp-"+"a"*32),("lat",26),("precision","site"),
+                            ("photo","private"),("name","  "),("name","x"*91)]:
+            with self.assertRaises(ValueError):
+                checkins.validate(dict(a,camp={**a["camp"],field:value}))
+
     def test_newer_file_leaves_the_report_unmatched(self):
         report = dict(sample(), match="superseded", wind=None)
         _, counts, matches = checkins.summarize([export(report)])

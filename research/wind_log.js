@@ -44,9 +44,13 @@ const WindLog=(W=>{
   function valid(r){
     if(!r||r.scoreVersion!==1||typeof r.id!=='string'||!/^[a-f0-9]{32}$/.test(r.id)||!validDate(r.recorded)||
        !r.camp||![r.camp.id,r.camp.name].every(v=>typeof v==='string'&&v.length>0)||
-       !['BC','BCS'].includes(r.camp.state)||!['site','area'].includes(r.camp.precision)||
+       !['BC','BCS'].includes(r.camp.state)||!['site','area','pin'].includes(r.camp.precision)||
        typeof r.feel!=='string'||typeof r.shelter!=='string'||typeof r.match!=='string'||
        !Object.hasOwn(feelings,r.feel)||!Object.hasOwn(shelter,r.shelter))return false;
+    if(r.camp.precision==='pin'){
+      if(!/^spot-[a-f0-9]{64}$/.test(r.camp.id)||!r.camp.name.trim()||r.camp.name.length>90||
+         Object.keys(r.camp).some(k=>!['id','name','state','precision'].includes(k)))return false;
+    }else if(r.camp.id.startsWith('spot-'))return false;
     const stamp=Date.parse(r.recorded),start=Math.floor(stamp/hour)*hour;
     const local=W.local(stamp,r.camp.state);
     if(local.hour!==r.localHour||local.offset!==r.offset)return false;
@@ -56,14 +60,24 @@ const WindLog=(W=>{
     return ['active','previous'].includes(r.match)&&sound(r.wind,start)&&
       (r.match!=='previous'||start>=Date.parse(r.wind.init)+18*hour)&&r.wind.score===score(r.wind,settings);
   }
-  function capture(id,site,feel,cover,now,prefs,active,previous){
-    const {id:campId,name,state,precision}=site;
+  function capture(id,site,feel,cover,now,prefs,active,previous,spot){
+    const {name,state,precision}=site;
+    const campId=precision==='pin'?spot:site.id;
     const local=W.local(now,state);
     const row={id,camp:{id:campId,name,state,precision},feel,shelter:cover,recorded:new Date(now).toISOString(),
       localHour:local.hour,offset:local.offset,scoreVersion:1,prefs:W.settings(prefs),...match(site,now,active,previous)};
     if(row.wind)row.wind.score=score(row.wind,row.prefs);
     if(!valid(row))throw Error('Check camp, clock and entry');
     return row;
+  }
+  // Keep separate positions separate even within one rounded forecast point.
+  // The export omits the random source ID and exact position. It is still private.
+  async function spotId(pin){
+    if(!/^camp-[a-f0-9]{32}$/.test(pin.id)||![pin.lat,pin.lon].every(Number.isFinite))
+      throw Error('Invalid camp pin');
+    const bytes=new TextEncoder().encode(JSON.stringify([pin.id,pin.lat,pin.lon]));
+    const hash=await crypto.subtle.digest('SHA-256',bytes);
+    return 'spot-'+Array.from(new Uint8Array(hash),v=>v.toString(16).padStart(2,'0')).join('');
   }
   // A separate key for every observation avoids read/replace races across tabs.
   function book(storage){
@@ -119,19 +133,20 @@ const WindLog=(W=>{
     }
     return {read,add,remove};
   }
-  return {feelings,shelter,missing,prefix,valid,capture,book};
+  return {feelings,shelter,missing,prefix,valid,capture,spotId,book};
 })(typeof module!=='undefined'?require('./wind.js'):Wind);
 if(typeof module!=='undefined')module.exports=WindLog;
-else (()=>{
+const WindCheckIn=typeof document==='undefined'?null:(()=>{
   const {feelings,shelter,missing,prefix}=WindLog;
   const book=WindLog.book(()=>localStorage),dialog=$('logDialog'),form=$('logForm');
-  let lastId=null;
+  const selector=$('logCamp'),pins=new Map();
+  let lastId=null,origin='',generation=0;
   function describe(row){
     const date=new Date(row.recorded),h=row.localHour;
     const time=(h%12||12)+':'+String(date.getUTCMinutes()).padStart(2,'0')+(h<12?' AM':' PM');
     const stamp=Wind.local(+date,row.camp.state).date+' · '+time+' '+row.offset;
     const f=row.wind;
-    return '<b>'+esc(row.camp.name)+'</b><small>'+esc(stamp)+'</small><p>'+
+    return '<b>'+(row.camp.precision==='pin'?'Private pin · ':'')+esc(row.camp.name)+'</b><small>'+esc(stamp)+'</small><p>'+
       feelings[row.feel]+' · '+shelter[row.shelter]+'</p>'+
       (f?'<small>Hourly forecast · Score '+Wind.hourLabel(f.score)+' · Wind '+Wind.num(f.speedKmh/1.609344)+
         ' mph · gusts to '+Wind.num(f.gustKmh/1.609344)+' mph</small><small>'+
@@ -139,10 +154,18 @@ else (()=>{
         ' UTC · Downloaded before the hour</small>':
         '<small>Feeling only · '+missing[row.match]+'</small>');
   }
+  function choice(){
+    $('logPinInfo').hidden=!pins.has(selector.value);
+    $('logError').hidden=true;
+  }
+  selector.onchange=choice;
   function reset(){
+    generation++;
     lastId=null;
     form.reset();
-    $('logCamp').value=home?.id||'';
+    form.inert=false;
+    selector.value=origin||home?.id||'';
+    choice();
     $('logResult').hidden=$('newLog').hidden=true;
     $('logResult').replaceChildren();
     $('logHistory').open=false;
@@ -163,27 +186,64 @@ else (()=>{
     if(lastId&&!unavailable&&!rows.some(r=>r.id===lastId))reset();
     return rows;
   }
-  function open(){
+  function open(pin){
     $('guide').open=false;
-    $('logCamp').innerHTML=$('home').innerHTML;
-    $('logCamp').options[0].textContent='Choose your camp';
+    selector.innerHTML=$('home').innerHTML;
+    selector.options[0].textContent='Choose your camp';
+    pins.clear();
+    origin=pin?.id||'';
+    function addPins(){
+      const camps=Pins.list();
+      if(!camps.length)return;
+      const group=document.createElement('optgroup');
+      group.label='My private camps';
+      for(const {id,name,lat,lon,state} of camps){
+        pins.set(id,{id,name,lat,lon,state,precision:'pin'});
+        const duplicate=camps.some(p=>p.id!==id&&p.name===name&&p.state===state);
+        const label='Private · '+name+' · '+state+(duplicate?' · '+lat+', '+lon:'');
+        group.append(new Option(label,id));
+      }
+      selector.options[0].after(group);
+    }
+    addPins();
     reset();
     refresh();
     dialog.showModal();
+    // A slow IndexedDB open should never block a catalog check-in.
+    const view=generation;
+    if(!pins.size)Pins.ready().then(()=>{
+      if(view===generation&&dialog.open&&!pins.size)addPins();
+    });
   }
-  $('openLog').onclick=$('campLog').onclick=open;
+  $('openLog').onclick=$('campLog').onclick=()=>open();
   $('closeLog').onclick=()=>dialog.close();
   $('newLog').onclick=()=>{reset();$('logCamp').focus()};
-  form.onsubmit=e=>{
+  form.onsubmit=async e=>{
     e.preventDefault();
-    if(form.hidden)return;
-    const site=findHome($('logCamp').value);
+    if(form.hidden||form.inert)return;
+    const pin=pins.get(selector.value);
+    const site=pin||findHome(selector.value);
     if(!site)return;
+    const view=generation,live=()=>view===generation&&dialog.open;
+    function problem(text){
+      $('logError').textContent=text;
+      $('logError').hidden=false;
+    }
+    form.inert=true;
     try{
       checkClock();
+      const now=Date.now(),profile=prefs,feel=form.elements.feel.value,cover=$('logShelter').value;
+      let active=forecast,previous=layers.previousIssue,spot;
+      if(pin){
+        spot=await WindLog.spotId(pin);
+        const data=await Pins.logWeather(pin);
+        if(!live())return;
+        if(!data)return problem('This pin changed. Close the check-in and reopen the pin before saving.');
+        active=data.forecast;
+        previous=data.previous;
+      }
       const id=Array.from(crypto.getRandomValues(new Uint8Array(16)),v=>v.toString(16).padStart(2,'0')).join('');
-      const row=WindLog.capture(id,site,form.elements.feel.value,$('logShelter').value,
-        Date.now(),prefs,forecast,layers.previousIssue);
+      const row=WindLog.capture(id,site,feel,cover,now,profile,active,previous,spot);
       const saved=book.add(row);
       lastId=id;
       form.hidden=true;
@@ -193,7 +253,10 @@ else (()=>{
       refresh();
       $('newLog').focus();
       dialog.scrollTop=0;
-    }catch{$('logStorage').textContent='Could not record this check-in. Check the camp and device clock.'}
+    }catch{
+      if(live())problem(pin?'Could not check this private pin. Reopen it and check browser storage.':
+        'Could not record this check-in. Check the camp and device clock.');
+    }finally{if(view===generation)form.inert=false}
   };
   $('logEntries').onclick=e=>{
     const b=e.target.closest('[data-remove-log]');
@@ -220,4 +283,5 @@ else (()=>{
   window.addEventListener('storage',e=>{
     if(dialog.open&&(e.key===null||e.key.startsWith(prefix)))refresh();
   });
+  return {open};
 })();

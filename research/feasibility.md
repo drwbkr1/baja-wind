@@ -112,6 +112,8 @@ The [coastal station screen](station_screen.md) found scope for a later northern
 
 ### Testing the relocation planner
 
+[Private pin check-ins](operations.md#checking-in-at-a-private-pin) can pair a self-reported impression with a forecast that was available before the hour. The location key separates positions even inside one forecast point. Keep unmatched impressions, log both calm and windy periods and record shelter before inspecting scores. These voluntary reports describe the visited spot only. They cannot tell us how the alternative camp felt or replace measured wind in the station benchmark.
+
 The [station-day study](day_flag.md) checked sustained speed at six stations. The raw forecast caught 13 of 30 dates with at least one reading above 9 mph in every daytime hour. Adding upwind terrain and sea exposure to speed and direction increased Brier error from 0.1138 to 0.1664. A station-specific speed adjustment reduced classification errors by four, three of them at Cabo Pulmo. Test local measurements on later visits before generalizing that result to a camp.
 
 In the [five-day replay](low_days.md), 57 of 186 leading free beach picks displaying 80 or higher included a day when every daytime hour scored below 80. Across free beach picks of **all** scores, 125 of 139 distinct flagged dates with timely updates kept the flag. Only eight forecast points contributed. Forecast agreement cannot establish whether the day actually felt windy. A field check should retain the original forecast and compare all eight daytime hours against observations at the parked van, including dates that carried no flag.
