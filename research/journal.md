@@ -130,6 +130,14 @@
 
 68. Test the [daytime flags](low_days.md) against observations if a portable station becomes available. Keep the original dates, instrument exposure, actual parking position, average wind and gust interval. Include unflagged dates and record missing hours separately.
 
+69. Check whether the [Cabo Pulmo misses](day_flag.md) recur in separate weather episodes and at other exposed sites. Separate persistent speed bias from timing and exposure. Preserve the winter test and keep any adjustment local until transfer is demonstrated.
+
+## 2026-12-31 UTC · Stage 112 · Checking windy days against station reports
+
+Only two of 16 eligible free beach camps had a recent reporting station within 10 km in the December 31 atlas. We tested the speed part of the daytime flag at six stations using 8,364 readings. The [station comparison](day_flag.md) found 17 misses, including 11 at Cabo Pulmo, and 11 false flags, seven at La Paz.
+
+We froze predictions before joining the 180 evaluation dates. Adding terrain and water exposure increased probability error under all 64 assignments of unresolved outcomes. The [follow-up](day_flag_followup.md) found that excluding Cabo Pulmo cut the gain from local history to one fewer error. We kept the original atlas scores and reserved winter evaluation. [Python exercise](learning.md#112-where-did-the-improvement-come-from).
+
 ## 2026-12-31 UTC · Stage 111 · Windy days inside a longer stay
 
 A five-day score of 79 hid a first day scoring 3. The [wind picks](operations.md#days-below-80) now show when a date has no daytime hour reaching 80. Expanding the camp gives a shortcut to that day's highest daytime gust. We checked all 896 eligible camp and date combinations at each of four widths and opened the 1 PM peak in the original example.

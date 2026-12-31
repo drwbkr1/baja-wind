@@ -214,6 +214,8 @@ The check uses your wind and gust preferences for the eight hours beginning at 9
 
 This is a planning aid for [reading a multi-day average](low_days.md). It leaves card order, saved plans and the criteria for a major change in the forecast alone.
 
+Before relying on an unmarked day, check whether the higher scores fall after you arrive. In a [six-station check](day_flag.md), some days the speed forecast left unmarked had a reading over 9 mph in every daytime hour. The study could check sustained wind only. Gust intervals and conditions at the van remain uncertain.
+
 ### Other camps with the same forecast
 
 **Same forecast as your camp** on a numbered card means the wind, gusts, direction and UTC times match your current camp for every hour of the selected dates, including nights. The card still checks your current camp when a browsing filter hides it. A shared forecast gives no wind advantage for moving between those two camps.

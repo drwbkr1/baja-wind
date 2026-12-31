@@ -2947,3 +2947,30 @@ print(f"{rounded_up} flagged picks reached 80 by rounding")
 Expect 57 of 186 (30.6%). Rounding accounts for six of those picks. Change `scope` to `"all"` and check whether the fraction grows or shrinks. You should find 75 of 281 (26.7%). Why can the count increase as the fraction drops?
 
 Then open the [follow-up table](summary/low_days_follow.csv). For `beach`, divide `next_flag` by `timely` for the `near` and `below75` rows. The first gives 8 / 14, the second 117 / 125. Here we count a forecast point and target daytime just once per original issue. These fractions tell you how often a flag persisted in the next forecast. To check actual wind you would need observations.
+
+## 112. Where did the improvement come from?
+
+The [station study](day_flag.md) compared a raw wind forecast with one adjusted using each station's October readings. Each missed windy day or false flag counts as one error. The adjusted rule made four fewer errors overall. Was the gain spread evenly across Baja?
+
+In the [local results](summary/day_flag_local.csv), `only` keeps a station by itself and `without` removes it. The forecasts stay fixed. You can check the subtraction two ways.
+
+```python
+import csv
+
+with open("research/summary/day_flag_local.csv", encoding="utf8") as file:
+    rows = {(r["sample"], r["station"]): r for r in csv.DictReader(file)}
+
+def avoided(row):
+    return int(row["raw_errors"]) - int(row["adjusted_errors"])
+
+station = "CABOPULMO"
+total = avoided(rows["all", "all"])
+here = avoided(rows["only", station])
+elsewhere = avoided(rows["without", station])
+assert total == here + elsewhere
+print(total, here, elsewhere)
+```
+
+Expect `4 3 1`. Now use `"PLAYASROSARITO"`. You should see `4 -1 5`. The negative value means the correction added an error there. Removing the station makes the pooled improvement look bigger.
+
+For a second check, compare `speed` and `raw` in the [model table](summary/day_flag_methods.csv) with `issue`, `sector` and `donors` all set to `all`. Which has the lower Brier score? Which catches more of the 30 events? The first question uses the entire probability forecast. The second depends on whether each probability reaches the flag threshold.

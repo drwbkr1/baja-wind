@@ -1,0 +1,14 @@
+sample,station,days,unknown,raw_errors,adjusted_errors,fixed,added_errors,changed_unknown,change,low,high
+all,all,180,6,28,24,6,2,0,-4,-4,-4
+only,CABOPULMO,30,0,11,8,4,1,0,-3,-3,-3
+without,CABOPULMO,150,6,17,16,2,1,0,-1,-1,-1
+only,LA_PAZ,30,3,7,7,0,0,0,0,0,0
+without,LA_PAZ,150,3,21,17,6,2,0,-4,-4,-4
+only,PLAYASROSARITO,30,0,1,2,0,1,0,1,1,1
+without,PLAYASROSARITO,150,6,27,22,6,1,0,-5,-5,-5
+only,SANQUINTIN,30,0,4,4,0,0,0,0,0,0
+without,SANQUINTIN,150,6,24,20,6,2,0,-4,-4,-4
+only,SAN_FELIPE,30,3,3,1,2,0,0,-2,-2,-2
+without,SAN_FELIPE,150,3,25,23,4,2,0,-2,-2,-2
+only,TODOSSANTOS_EMA,30,0,2,2,0,0,0,0,0,0
+without,TODOSSANTOS_EMA,150,6,26,22,6,2,0,-4,-4,-4

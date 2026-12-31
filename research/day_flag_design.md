@@ -1,0 +1,21 @@
+# Was there an hour with six wind readings at or below 9 mph?
+
+December 31, 2026 UTC. The [multi-day cards](low_days.md) prompted this retrospective study. The [station weeks](week_match.md) have been used before, including for two-hour activity windows and trip comparisons. Set the new daily outcome, models and comparisons before counting results. Freeze the predictions before joining evaluation readings. Keep the [winter study](protocol.md), Ensenada, private camps and any travel records outside this analysis.
+
+## Which day gets a flag?
+
+- With the default preferences, 9 mph at most is necessary for an hourly score of 80. A gust can lower the score even at lower speeds. We have no verified common gust interval. **Use sustained speed alone at the station.** The raw forecast flags a date when the lowest of eight forecast speeds is strictly above 9 mph. The main station outcome is that every daytime hour had at least one report over 9 mph. A single full set of six passing reports in one hour rules it out. Keep unknowns when gaps could change the answer.
+- Use the original six stations and Monday 00 UTC IFS forecasts from November 9 through December 14, 2026. Target Tuesday through Saturday at 9 AM through 4 PM local, six scheduled reports per hour at minutes 00 to 50. Check grid, dates, units, station identity, original receipts and prediction fingerprints with the week comparison. The first five runs were retrieved retrospectively. Require the last before its targets and use reports received before December 21 UTC with the original revision rules. No interpolation of missing reports, refetches or substitution.
+- For a sampling check use only dates with all 48 readings. Compare the raw flags against three outcomes on those same dates, requiring at least one, at least four or all six readings over 9 mph in **each** hour. The last two demand more persistent wind. These are reports at scheduled times with uncertain averaging periods. Even complete days do not establish continuous conditions.
+
+## What would we have forecast?
+
+Train only on complete dates from the October 5, 12, 19 and 26 Monday runs. Skip November 2. Use the original local clock checks, including the November clock change in the north. Compare each rule over the same six evaluation weeks.
+
+1. Never flag, raw land IFS and the opposite region's observed October event frequency.
+2. Opposite-region logistic models using the daily minimum forecast speed alone, then adding the daily mean east and north components, then adding the daily mean of the two speed-weighted upwind anomalies (horizon and sea fraction). Also reverse just the two geographic bearings. Use the [existing geography](exposure.md), training-only scaling and [fixed ridge penalty](local_hours_design.md) of 0.01. No station labels, observed winds, fitted local rates or tuning at test locations. Withhold logistic predictions for a fold without both classes. Repeat the northern comparison omitting Cabo Pulmo as a donor.
+3. As local references, use the station's own October event frequency and the original local hourly speed offset applied to the daily minimum. These require history at the target. Keep them out of transfer claims.
+
+Use a fixed probability of 0.5 or above for a flag. Show prediction and outcome counts, agreement, misses and false flags, with flagged and unflagged unknowns separate. Give mean squared probability error (Brier score) on resolved dates. Show both regions, the pooled results and individual weeks. For the primary model comparison, report geography minus direction error, including bounds over **all dates** by assigning each unresolved day its same outcome in both models before differencing. Also compare direction with minimum speed alone and count flags added or removed. Do not tune or select a production model.
+
+Report the raw comparison by station and check the practical cost of looking only at five-day stays. For each station and issue, did any day get a flag and was there any observed event? Separate a matching date from flags and events on different dates. Keep indeterminate matches unresolved. Results describe these dependent development weeks. They cannot establish accuracy at a campsite, representativeness, independence from forecast inputs, subjective comfort or a reason to move.
