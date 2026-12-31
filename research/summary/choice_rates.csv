@@ -1,0 +1,6 @@
+rule,windows,paired,expected,mean_gain40,above,up,down,supported,below,unresolved
+available,12,299,299.000000,-1.817190,3,0,0,0,3,9
+uniform,12,299,149.500000,-1.817190,3,0,0,0,3,9
+calm,12,299,181.000000,-8.338283,1,0,2,0,3,9
+windy,12,299,118.000000,6.950030,5,2,0,0,3,9
+forecast,12,299,110.200000,0.562917,4,1,0,0,3,9

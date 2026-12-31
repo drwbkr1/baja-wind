@@ -65,12 +65,15 @@ async function check(browser,width){
   assert(await p.isVisible('#logForm'));
   await p.click('#logForm [value=tolerable]');
   await p.selectOption('#logShelter','partial');
+  await p.selectOption('#logReason','windy');
   await p.click('#saveLog');
+  assert.match(await p.innerText('#logResult'),/I noticed how windy it was/);
   assert.match(await p.innerText('#logResult'),/Saved in this browser/);
   assert.equal(await before()===first,true);
   await p.click('#logHistory summary');
   assert(await fit());
   const [row]=await download(p);
+  assert.equal(row.reason,'windy');
   assert(row.camp.id===b&&row.camp.state==='BCS'&&row.feel==='tolerable'&&row.shelter==='partial');
   assert(!('lat' in row.camp||'lon' in row.camp));
   assert(await p.evaluate(r=>{
@@ -83,6 +86,8 @@ async function check(browser,width){
   await p.reload();
   await open(p);
   assert.equal(await p.locator('#logEntries .log-row').count(),1);
+  assert.equal(await p.inputValue('#logReason'),'');
+  assert.match(await p.textContent('#logEntries'),/I noticed how windy it was/);
   const q=await context.newPage();
   await q.goto(file);
   await open(q);
@@ -95,6 +100,7 @@ async function check(browser,width){
   const rows=await download(p);
   assert.equal(rows.length,2);
   assert(rows[0].wind===null&&rows[0].match==='failed'&&rows[1].id===row.id);
+  assert(!Object.hasOwn(rows[0],'reason'));
   await p.click('#logEntries button');
   assert.equal(await p.locator('#logEntries button').count(),2);
   await p.click('#logEntries [data-confirm]');

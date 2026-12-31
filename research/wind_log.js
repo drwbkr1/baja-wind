@@ -4,6 +4,8 @@ const WindLog=(W=>{
   const hour=3600000,prefix='baja.wind.checkin.v1.';
   const feelings={comfortable:'Comfortable',tolerable:'Tolerable',too_windy:'Too windy'};
   const shelter={unknown:'Shelter unknown',open:'Open',partial:'Some shelter',sheltered:'Well sheltered'};
+  const reasons={planned:'I picked this time in advance',free:'I had a moment',
+    calm:'I noticed how calm it was',windy:'I noticed how windy it was',forecast:'The forecast prompted me'};
   const missing={late:'No usable forecast from before that hour.',invalid:'Incomplete forecast.',
     superseded:'A newer atlas had already opened in this browser.',
     conflict:'Forecasts disagree.',clock:'Check the device clock.',missing:'No forecast available.',
@@ -111,6 +113,7 @@ const WindLog=(W=>{
        !['BC','BCS'].includes(r.camp.state)||!['site','area','pin'].includes(r.camp.precision)||
        typeof r.feel!=='string'||typeof r.shelter!=='string'||typeof r.match!=='string'||
        !Object.hasOwn(feelings,r.feel)||!Object.hasOwn(shelter,r.shelter))return false;
+    if(Object.hasOwn(r,'reason')&&(typeof r.reason!=='string'||!Object.hasOwn(reasons,r.reason)))return false;
     if(r.camp.precision==='pin'){
       if(!/^spot-[a-f0-9]{64}$/.test(r.camp.id)||!r.camp.name.trim()||r.camp.name.length>90||
          Object.keys(r.camp).some(k=>!['id','name','state','precision'].includes(k)))return false;
@@ -125,7 +128,7 @@ const WindLog=(W=>{
     return ['active','previous'].includes(r.match)&&sound(r.wind,start)&&
       (r.match!=='previous'||start>=Date.parse(r.wind.init)+18*hour)&&r.wind.score===score(r.wind,settings);
   }
-  function capture(id,site,feel,cover,now,prefs,active,previous,spot,meter){
+  function capture(id,site,feel,cover,now,prefs,active,previous,spot,meter,reason){
     const {name,state,precision}=site;
     const campId=precision==='pin'?spot:site.id;
     const local=W.local(now,state);
@@ -133,6 +136,7 @@ const WindLog=(W=>{
       localHour:local.hour,offset:local.offset,scoreVersion:1,prefs:W.settings(prefs),...match(site,now,active,previous)};
     if(row.wind)row.wind.score=score(row.wind,row.prefs);
     if(meter!==undefined)row.meter={...meter};
+    if(reason!==undefined)row.reason=reason;
     if(!valid(row))throw Error('Check camp, clock and entry');
     return row;
   }
@@ -199,11 +203,12 @@ const WindLog=(W=>{
     }
     return {read,add,remove};
   }
-  return {feelings,shelter,missing,prefix,valid,capture,spotId,book,validMeter,meterTiming,meterMph,meterTarget,meterWindow,meterReference};
+  return {feelings,shelter,reasons,missing,prefix,valid,capture,spotId,book,validMeter,meterTiming,meterMph,meterTarget,meterWindow,meterReference};
 })(typeof module!=='undefined'?require('./wind.js'):Wind);
 if(typeof module!=='undefined')module.exports=WindLog;
 const WindCheckIn=typeof document==='undefined'?null:(()=>{
-  const {feelings,shelter,missing,prefix}=WindLog;
+  const {feelings,shelter,reasons,missing,prefix}=WindLog;
+  for(const [key,label] of Object.entries(reasons))$('logReason').add(new Option(label,key));
   const book=WindLog.book(()=>localStorage),dialog=$('logDialog'),form=$('logForm');
   const selector=$('logCamp'),pins=new Map();
   const panel=$('meterPanel');
@@ -291,7 +296,8 @@ const WindCheckIn=typeof document==='undefined'?null:(()=>{
     const stamp=stampAt(row.recorded,row.camp.state);
     const f=row.wind;
     return '<b>'+(row.camp.precision==='pin'?'Private pin · ':'')+esc(row.camp.name)+'</b><small>'+esc(stamp)+'</small><p>'+
-      feelings[row.feel]+' · '+shelter[row.shelter]+'</p>'+showMeter(row)+
+      feelings[row.feel]+' · '+shelter[row.shelter]+'</p>'+
+      (row.reason?'<small>'+reasons[row.reason]+'</small>':'')+showMeter(row)+
       (f?'<small>Hourly forecast · Score '+Wind.hourLabel(f.score)+' · Wind '+Wind.num(f.speedKmh/1.609344)+
         ' mph · gusts to '+Wind.num(f.gustKmh/1.609344)+' mph</small><small>'+
         (row.match==='previous'?'Earlier IFS run':'IFS run')+' · '+f.init.slice(0,13).replace('T',' ')+
@@ -414,6 +420,7 @@ const WindCheckIn=typeof document==='undefined'?null:(()=>{
     try{
       checkClock();
       const now=Date.now(),profile=prefs,feel=form.elements.feel.value,cover=$('logShelter').value;
+      const reason=$('logReason').value||undefined;
       const meter=reading?readMeter():undefined;
       if(meter){
         if(reading.site!==site.id||Date.parse(meter.observed)>now)
@@ -436,7 +443,7 @@ const WindCheckIn=typeof document==='undefined'?null:(()=>{
         previous=data.previous;
       }
       const id=Array.from(crypto.getRandomValues(new Uint8Array(16)),v=>v.toString(16).padStart(2,'0')).join('');
-      const row=WindLog.capture(id,site,feel,cover,now,profile,active,previous,spot,meter);
+      const row=WindLog.capture(id,site,feel,cover,now,profile,active,previous,spot,meter,reason);
       const saved=book.add(row);
       lastId=id;
       clearTimeout(wake);

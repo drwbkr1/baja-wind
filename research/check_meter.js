@@ -154,8 +154,11 @@ async function check(browser,width){
   await tick(19);await tap('#saveLog');
   assert.match(await p.innerText('#meterHint'),/earlier than the reading/);
   assert.match(await p.innerText('#logError'),/clock changed/);
+  assert.equal(await p.inputValue('#logReason'),'');
+  await p.selectOption('#logReason','planned');
   await tick(23);await save();
   const [first]=await rows();
+  assert.equal(first.reason,'planned');
   assert.equal(Log.meterTiming(first),'within_hour');
   assert.equal(Date.parse(first.recorded),h0+23*60000);
   assert.deepEqual(first.meter,{version:1,speed:4.1,unit:'m/s',observed:new Date(h0+20*60000).toISOString(),

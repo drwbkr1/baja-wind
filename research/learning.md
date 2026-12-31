@@ -3327,3 +3327,35 @@ for network in ("SMN", "SEMAR", "IEM"):
 ```
 
 At SMN you gain 683 matches and lose one. At the airports (IEM) you lose 140 and gain none. The SEMAR count stays the same. Check the `same` and `different` columns. Did the meter time change which SEMAR report would be picked? Next compare the `exact` column in the [weekly results](summary/network_hours.csv) at the two times. Why might an airport observer choose :40 despite fewer matches within five minutes? [Study and chart](meter_networks.md).
+
+## 126. How often does a short log disagree?
+
+Suppose you choose one hour each day for five days. How often would that short log change whether the destination looks likely to gain five calm hours per 40? The [public table](summary/choice_appointments.csv) groups hypothetical schedules by outcome. Each row can stand for thousands of schedules.
+
+Run this from the repository root. Predict which rows should go into the denominator before running it.
+
+```python
+import csv
+from pathlib import Path
+
+with Path("research/summary/choice_appointments.csv").open(encoding="utf8") as f:
+    rows = list(csv.DictReader(f))
+
+def compare(plan, minimum):
+    usable = 0
+    changed = 0
+    for row in rows:
+        if row["plan"] != plan or int(row["matched"]) < minimum:
+            continue
+        count = int(row["schedules"])
+        usable += count
+        if row["apparent"] != row["reference"]:
+            changed += count
+    return changed, usable
+
+for plan in ("random", "fixed"):
+    changed, usable = compare(plan, 1)
+    print(plan, changed, usable, f"{changed / usable:.1%}")
+```
+
+The scheduled hours and all available hours disagree in 18.6% of the nonempty random schedules and 18.7% of the nonempty fixed schedules. An empty schedule gives no answer. Try `compare("random", 5)` to keep only complete schedules. Did the disagreement rate change? What fraction of the original schedules survived? Remember that all these combinations come from the same 12 comparisons. [Explore the experiment](report_choice.md).

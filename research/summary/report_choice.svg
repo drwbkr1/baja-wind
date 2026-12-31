@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 488" role="img" aria-labelledby="t d">
+<title id="t">The same airport hours can tell opposite stories</title>
+<desc id="d">Recording windy conditions more often favors moving. Recording calm conditions more often favors staying. These are simulated rates.</desc>
+<rect width="900" height="488" rx="12" fill="#f6f9f7"/>
+<g font-family="Arial, sans-serif">
+<text x="24" y="40" font-size="28" font-weight="700" text-anchor="start" fill="#173d42">Would moving look worthwhile?</text>
+<text x="24" y="70" font-size="17" font-weight="400" text-anchor="start" fill="#435f61">Same 299 matched airport hours  /  12 five-day comparisons  /  November 2026</text>
+<text x="24" y="117" font-size="16" font-weight="700" text-anchor="start" fill="#173d42">Reporting rule</text>
+<text x="447" y="117" font-size="16" font-weight="700" text-anchor="middle" fill="#173d42">Extra calm hours at the destination per 40</text>
+<text x="798" y="117" font-size="16" font-weight="700" text-anchor="middle" fill="#173d42">At least +5</text>
+<text x="217" y="147" font-size="15" font-weight="400" text-anchor="middle" fill="#435f61">-10</text>
+<path d="M217 157v222" stroke="#cbd9d7"/>
+<text x="332" y="147" font-size="15" font-weight="400" text-anchor="middle" fill="#435f61">-5</text>
+<path d="M332 157v222" stroke="#cbd9d7"/>
+<text x="447" y="147" font-size="15" font-weight="400" text-anchor="middle" fill="#435f61">0</text>
+<path d="M447 157v222" stroke="#435f61"/>
+<text x="562" y="147" font-size="15" font-weight="400" text-anchor="middle" fill="#435f61">+5</text>
+<path d="M562 157v222" stroke="#cbd9d7"/>
+<text x="677" y="147" font-size="15" font-weight="400" text-anchor="middle" fill="#435f61">+10</text>
+<path d="M677 157v222" stroke="#cbd9d7"/>
+<text x="24" y="186" font-size="17" font-weight="400" text-anchor="start" fill="#173d42">All matched hours</text>
+<rect x="405.20" y="169" width="41.80" height="22" rx="2" fill="#9c462a"/>
+<text x="396" y="186" font-size="17" font-weight="700" text-anchor="end" fill="#9c462a">-1.8</text>
+<text x="798" y="186" font-size="17" font-weight="700" text-anchor="middle" fill="#173d42">3 of 12</text>
+<text x="24" y="231" font-size="17" font-weight="400" text-anchor="start" fill="#173d42">Half at random</text>
+<rect x="405.20" y="214" width="41.80" height="22" rx="2" fill="#9c462a"/>
+<text x="396" y="231" font-size="17" font-weight="700" text-anchor="end" fill="#9c462a">-1.8</text>
+<text x="798" y="231" font-size="17" font-weight="700" text-anchor="middle" fill="#173d42">3 of 12</text>
+<text x="24" y="276" font-size="17" font-weight="400" text-anchor="start" fill="#173d42">Calm at home</text>
+<rect x="255.22" y="259" width="191.78" height="22" rx="2" fill="#9c462a"/>
+<text x="264" y="276" font-size="17" font-weight="700" text-anchor="start" fill="white">-8.3</text>
+<text x="798" y="276" font-size="17" font-weight="700" text-anchor="middle" fill="#173d42">1 of 12</text>
+<text x="24" y="321" font-size="17" font-weight="400" text-anchor="start" fill="#173d42">Windy at home</text>
+<rect x="447.00" y="304" width="159.85" height="22" rx="2" fill="#12675c"/>
+<text x="598" y="321" font-size="17" font-weight="700" text-anchor="end" fill="white">+7.0</text>
+<text x="798" y="321" font-size="17" font-weight="700" text-anchor="middle" fill="#173d42">5 of 12</text>
+<text x="24" y="366" font-size="17" font-weight="400" text-anchor="start" fill="#173d42">Windy forecast</text>
+<rect x="447.00" y="349" width="12.95" height="22" rx="2" fill="#12675c"/>
+<text x="469" y="366" font-size="17" font-weight="700" text-anchor="start" fill="#12675c">+0.6</text>
+<text x="798" y="366" font-size="17" font-weight="700" text-anchor="middle" fill="#173d42">4 of 12</text>
+<text x="24" y="414" font-size="16" font-weight="400" text-anchor="start" fill="#435f61">The last three rules make a report four times as likely when the condition holds.</text>
+<text x="24" y="441" font-size="16" font-weight="400" text-anchor="start" fill="#435f61">Each comparison gets equal weight. Calm means wind at or below 9 mph.</text>
+<text x="24" y="468" font-size="16" font-weight="700" text-anchor="start" fill="#173d42">No comparison guaranteed five extra calm hours once missing hours were included.</text>
+</g></svg>

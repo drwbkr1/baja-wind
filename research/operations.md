@@ -987,6 +987,8 @@ Open **Menu → Wind check-in** or expand **Camp forecast** at your current camp
 
 For a useful record, try checking in at similar times on calm and windy days. Answer before looking at the score when possible. The report describes a moment at your spot. The score covers a model hour and the gust can reflect a longer period. A report cannot tell you what another camp felt like.
 
+**Why now?** Pick the main reason if you like. Choose the first option after Skip if you picked the time in advance. You can also record that you had a moment, noticed the calm or wind, or checked because of the forecast. Opening the meter guide never chooses a reason. Every new form starts at **Skip**. The reason stays with the private entry, including in history and the JSON export. It leaves the forecast, scores and saved plan alone.
+
 **Forecast match.** A usable run must have arrived strictly before the hour began. If the current run arrived during the hour, the atlas can use the immediately preceding full issue while it remains current. For a failed update, disagreement, stale file or missing match, you can still save your impression. The log never fills an earlier gap from a later download. [December coverage](checkin_coverage.md) · [Python example](learning.md#85-which-forecast-came-first)
 
 **Private storage.** The browser saves each entry separately, including the camp name, identifier, pin precision, UTC time, local clock, shelter, rating and preferences. A matched entry includes the IFS grid location, initialization, receipt, target hour, speed and gust in km/h, direction in degrees and unrounded version 1 score. The grid represents the forecast area. The atlas never requests a GPS reading. Keep the export private because it reveals where and when you stayed.
@@ -1000,6 +1002,8 @@ python research/checkins.py first-export.json later-export.json
 ```
 
 The summary checks each record and recomputes scores from unrounded wind and the saved thresholds. Overlapping files count identical IDs once. Conflicting copies stop the summary. Use a fresh export alone if you have deleted entries. The first check-in per camp and UTC hour counts, even without a forecast. Exact time ties use the entry ID. The table separates 9 AM–5 PM local from other hours. Counts describe self-selected reports. They do not calibrate the model, change the planner or enter the station study.
+
+The **Why now?** table splits those first reports by reason and feeling, across all hours. The last column counts entries with no forecast at save. Those entries also count toward the feeling totals. Earlier entries and skipped answers appear as **Unspecified**. The optional JSON field `reason` accepts `planned`, `free`, `calm`, `windy` or `forecast`. A second table covers the independently selected first meter readings. The two tables can include the same check-in. Read them separately. Neither records times you meant to check in but missed. [See how selective timing affected an airport comparison](report_choice.md).
 
 For testing, run `node --test research/test_wind_log.js` and `python -m unittest discover -s research -p test_checkins.py`. With a current private atlas, Playwright Core and Chromium, run `node research/check_wind_log.js` for offline tests in fresh browser contexts.
 

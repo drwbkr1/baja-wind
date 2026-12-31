@@ -111,8 +111,10 @@ async function exercise(browser,width){
   await tap('#pinLog');
   assert.equal(await p.inputValue('#logCamp'),id);
   assert(await p.isVisible('#logPinInfo'));
+  await p.selectOption('#logReason','calm');
   await save(env);
   const first=(await read())[0];
+  assert.equal(first.reason,'calm');
   assert.equal(first.match,'missing');
   assert.equal(first.localHour,8);
   assert.equal(first.camp.precision,'pin');

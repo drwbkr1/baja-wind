@@ -14,6 +14,17 @@ const capture=(fc=issue(),previous=null,now=t+19.5*H,site=camp,prefs={})=>
 
 const meter=(patch={})=>({version:1,observed:iso(t+19.4*H),seconds:600,unit:'m/s',speed:4,
   peak:8,heightM:2,fromDeg:0,instrument:'Meter A',...patch});
+test('reasons are explicit and do not affect the original meter or forecast',()=>{
+  const take=reason=>Log.capture('a'.repeat(32),camp,'comfortable','partial',t+19.5*H,
+    {},issue(),null,undefined,meter(),reason);
+  assert(!Object.hasOwn(take(),'reason'));
+  for(const reason of ['planned','free','calm','windy','forecast'])
+    assert.deepEqual(take(reason),{...capture(),meter:meter(),reason});
+  for(const reason of [null,'',false,0,{},['planned'],'unknown','__proto__','toString']){
+    assert.throws(()=>take(reason));
+    assert.equal(Log.valid({...capture(),reason}),false);
+  }
+});
 test('the suggested meter minute changes only after the target minute ends',()=>{
   const mark=Date.UTC(2026,11,31,23,45);
   for(const seconds of [60,120,300,600,900,1800]){

@@ -13,6 +13,8 @@ KMH = {"mph":1.609344, "km/h":1, "m/s":3.6, "kn":1.852}
 SECONDS = (0, 60, 120, 300, 600, 900, 1800)
 FEEL = ("comfortable", "tolerable", "too_windy")
 COVER = ("open", "partial", "sheltered", "unknown")
+REASONS = {"planned": "Planned", "free": "Had time", "calm": "Felt calm",
+           "windy": "Felt windy", "forecast": "Forecast"}
 GAPS = ("missing", "invalid", "late", "clock", "old", "expired", "failed", "conflict", "superseded")
 
 
@@ -87,6 +89,8 @@ def validate(row):
     else:
         check(not site["id"].startswith("spot-"))
     check(row["feel"] in FEEL and row["shelter"] in COVER)
+    if "reason" in row:
+        check(isinstance(row["reason"], str) and row["reason"] in REASONS)
     when = utc(row["recorded"])
     if "meter" in row:
         validate_meter(row["meter"],when)
@@ -161,6 +165,17 @@ def summarize(exports):
     return total, *tally(rows)
 
 
+def print_reasons(rows):
+    print("Why now?          Total  Comfortable  Tolerable  Too windy  No forecast")
+    for key, label in [*REASONS.items(), (None, "Unspecified")]:
+        group = [r for r in rows if r.get("reason") == key]
+        if group:
+            a, b, c = (sum(r["feel"] == feel for r in group) for feel in FEEL)
+            gaps = sum(r["wind"] is None for r in group)
+            print(f"{label:<16}{len(group):>7}{a:>13}{b:>11}{c:>11}{gaps:>13}")
+    print("No forecast is a subset of total. Missed opportunities are unknown.")
+
+
 def report(exports):
     unique = unique_reports(exports)
     rows = first_by_hour(unique)
@@ -172,6 +187,7 @@ def report(exports):
         if group:
             print(f"\n{title} · First reports {len(group)}")
             print_table(*tally(group))
+            print_reasons(group)
         readings = [r for r in meters if (r["camp"]["precision"]=="pin")==pin]
         if readings:
             timing = Counter(meter_timing(r) for r in readings)
@@ -180,6 +196,7 @@ def report(exports):
                   "· Outside check-in hour",timing["cross_hour"])
             print("Instant",timing["instant"],"· Unknown period",timing["unknown"])
             print("Clock coverage alone cannot establish sensor comparability.")
+            print_reasons(readings)
 
 
 def print_table(counts, matches):

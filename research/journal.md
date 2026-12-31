@@ -158,6 +158,14 @@
 
 82. Compare planned daytime sampling with actual check-in opportunities. Quantify the effect of missed readings and choosing only calm or windy moments on estimated error and the apparent gain from moving. Keep simulated selection separate from real travel or device behavior.
 
+83. Compare what the planner promises before departure with the hours actually available after driving and setup. Find cases where an apparent gain depends on one narrow spell of calm. Check how often the gain survives a later forecast and a delayed arrival. Keep the issued plan stable during this review.
+
+## 2026-12-31 UTC · Stage 126 · Why check in now?
+
+The [private log](operations.md#wind-check-ins) can save an optional reason. Older reports and skips remain unspecified. Checked normal saves, private pins, missing wind, meter readings, reload, concurrent tabs, storage failures and export with simulated entries at four widths. The Python summary separates first impressions from first meter readings. A reason alone cannot identify missed visits.
+
+In a [retrospective test](report_choice.md) on 299 matched airport hours, recording windy conditions at home four times as often reversed the apparent average benefit of moving. With one randomly scheduled check each day, 71,499 of 385,023 nonempty schedules disagreed with the fuller comparison. A separate calculation repeated rows by weight and enumerated all schedules to check the results. No travel logs, winter outcomes or changes to move rules. [Python exercise](learning.md#126-how-often-does-a-short-log-disagree).
+
 ## 2026-12-31 UTC · Stage 125 · Match the guide to the reporting network
 
 The [December comparison](meter_networks.md) covered 18 stations over 15 daytime dates before winter enrollment. Airport matches held up at :45, but that minute tied between two SMN reports 683 times. A separate parser and minute search agreed on all 4,320 comparisons from 91 receipts. The study covered six SMN sites. Untested stations inherit a suggestion based on their network. No field or model accuracy claim follows.

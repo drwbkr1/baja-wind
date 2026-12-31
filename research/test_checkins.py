@@ -28,6 +28,30 @@ def reading(**fields):
 
 
 class CheckIns(unittest.TestCase):
+    def test_reasons_preserve_first_report_and_separate_meter(self):
+        early = dict(sample(2, 1), wind=None, match="missing")
+        later = dict(reading(), reason="planned")
+        other = dict(sample(3), reason="calm", camp=dict(sample()["camp"], id="b"))
+        bundle = export(later, other, early)
+        out = io.StringIO()
+        with redirect_stdout(out):
+            checkins.report([bundle, bundle])
+        lines = [s.split() for s in out.getvalue().splitlines() if s.strip()]
+        self.assertEqual([s for s in lines if s[0] in ("Unspecified", "Planned", "Felt")],
+                         [["Felt","calm","1","0","1","0","0"],
+                          ["Unspecified","1","0","1","0","1"],
+                          ["Planned","1","0","1","0","0"]])
+        self.assertNotIn("Example",out.getvalue())
+
+    def test_reason_codes_and_conflicting_exports(self):
+        for reason in ("planned","free","calm","windy","forecast"):
+            checkins.validate(dict(sample(), reason=reason))
+        for reason in (None, "", "unknown", "Unspecified", False, ["planned"], {}, 5):
+            with self.assertRaises(ValueError):
+                checkins.validate(dict(sample(), reason=reason))
+        with self.assertRaises(ValueError):
+            checkins.unique_reports([export(sample()), export(dict(sample(), reason="free"))])
+
     def test_meter_intervals_and_units(self):
         for unit,speed in [("mph",10),("m/s",4.4704),("km/h",16.09344),("kn",16.09344/1.852)]:
             row = reading(unit=unit,speed=speed,peak=None)
