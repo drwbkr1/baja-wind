@@ -96,8 +96,19 @@ def background(folder):
 
 
 def build(folder=ROOT, refresh=False):
-    with writer(folder), Build(folder,refresh) as run:
-        return render(folder,refresh,run)
+    with writer(folder):
+        with Build(folder,refresh) as run:
+            result = render(folder,refresh,run)
+        # Capture only after successful readback and completion of the build
+        # receipt, still holding the writer lock. Research never blocks use.
+        if result==0:
+            try:
+                import weekly
+                weekly.capture(folder,run)
+            except Exception as error:
+                print("Weekly campsite capture unavailable.",type(error).__name__,
+                      "Check weekly_review.py. The atlas build succeeded.")
+        return result
 
 
 def render(folder,refresh,run):

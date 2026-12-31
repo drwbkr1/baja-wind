@@ -186,6 +186,14 @@
 
 96. Design a prospective replication of the [three-forecast comparison](road_history.md) on disjoint travel dates. Check whether the current campsite archive can support a fixed weekly calendar, including receipt delays, roster changes, the saved issue and missing road coverage. Freeze the predictions and decision rules before the first new window. Use a retrospective dry run to demonstrate eligibility and gaps. Keep this separate from station observations, model development and the locked winter study.
 
+97. Audit whether a camper can tell how recent the station evidence is when comparing camps offline, particularly near the daily download boundary. Distinguish the observation time, retrieval time, station snapshot and forecast issue. Exercise the boundary on a saved plan and check the existing recency indicators before changing them. Monitor the [weekly enrollment](weekly.md) for timely receipts and preserve the outcome locks.
+
+## 2026-12-31 UTC · Stage 140 · Record predictions before the update
+
+The original comparisons had only three disjoint five-day windows. Froze eight Monday openings, the cohort, map estimates, planner and four predictions for the [weekly study](weekly_protocol.md). The existing builder records predictions after verifying the HTML, with a separate deadline for the update. The first opening is January 11. The weekly scorer stays closed until March 2 at 04 UTC. There are no prospective results yet.
+
+The [December rehearsal](weekly.md) matched 896 searches against the planner. Six dates had all three weather files in time. An isolated replay of December 30 confirmed 128 opening predictions before adding the update file. Checked changed eligibility inputs, duplicate builds, interrupted writes, deadlines, damaged receipts and a synthetic evaluation covering multiple weeks. No additional weather requests or alerts. [Python exercise](learning.md#140-which-forecasts-arrived-on-time).
+
 ## 2026-12-31 UTC · Stage 139 · Which days changed the decision?
 
 The saved trip check explained only the first failed requirement. The [updated view](operations.md#why-a-saved-move-falls-short) now pairs the original and latest Daytime differences by date and lists every failure. A new road trial can fail the entered distance and another requirement together. Verified the table against reconstructed hourly scores for all 22 direct failures, then checked 11 archived scenarios at four screen widths, including an active review and a partial day.

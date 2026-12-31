@@ -1,0 +1,14 @@
+issue,by_12h,by_16h,searches,watch,stay,move,missing,no_entry,over,fits,duplicates,no_update,reviews,no_prior,matched,routes,losses,persist_errors,split_errors,previous_direct_errors,previous_road_errors
+2026-12-18,late_opening,triple,128,18,102,8,0,0,0,8,4,0,0,0,4,3,3,3,2,0,0
+2026-12-19,late_opening,triple,128,18,105,5,0,0,0,5,1,0,0,0,4,4,2,2,2,4,4
+2026-12-20,late_opening,triple,128,18,91,19,0,0,2,17,7,0,1,0,9,6,2,2,7,5,5
+2026-12-21,triple,triple,128,18,92,18,0,0,0,18,8,0,2,0,8,5,0,0,6,0,0
+2026-12-22,late_opening,late_opening,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,,,,
+2026-12-23,missing_opening,missing_opening,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,,,,
+2026-12-24,missing_opening,missing_opening,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,,,,
+2026-12-25,missing_opening,missing_opening,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,,,,
+2026-12-26,missing_opening,missing_opening,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,,,,
+2026-12-27,triple,triple,128,18,107,3,0,0,0,3,0,0,1,0,2,2,1,1,2,2,2
+2026-12-28,missing_update,missing_update,128,18,105,5,0,0,0,5,1,4,0,0,0,0,0,,,,
+2026-12-29,late_opening,late_opening,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,,,,
+2026-12-30,late_opening,triple,128,18,99,11,0,0,2,9,4,0,0,0,5,5,3,3,2,1,2

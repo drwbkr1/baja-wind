@@ -3714,3 +3714,38 @@ print(road_effect("cases"))
 The results are **(1, 1)** and **(2, 2)**. The earlier road rule keeps every warning from the direct test and adds warnings when even the shortest estimate exceeds the earlier limit. This nesting lets us interpret the differences as extra warnings. Two unrelated prediction rules could have the same totals while disagreeing about many individual trips.
 
 Check your answer against `added_by_road` in the [coverage table](summary/road_history_coverage.csv). Why are there only 56 distinct comparisons here when the previous exercise had 59? Three lacked an earlier forecast. Including those as quiet predictions would give the rule credit or blame for evidence it never had. [Read the study](road_history.md#how-much-independent-evidence-is-there).
+
+## 140. Which forecasts arrived on time?
+
+The [weekly study](weekly.md) needs three forecasts for the same drive. Can a later opening hour make enough difference to study? Try the [December rehearsal table](summary/weekly_rehearsal.csv) from the project root.
+
+```python
+import csv
+from pathlib import Path
+
+with Path("research/summary/weekly_rehearsal.csv").open(encoding="utf8") as f:
+    dates = list(csv.DictReader(f))
+
+def ready(hours):
+    field = f"by_{hours}h"
+    return {row["issue"] for row in dates if row[field] == "triple"}
+
+early, later = ready(12), ready(16)
+print(len(early), len(later))
+print(sorted(later - early))
+
+matched = [r for r in dates if int(r["matched"]) > 0]
+def excess(row):
+    return int(row["previous_road_errors"]) - int(row["persist_errors"])
+
+rates = [excess(r) / int(r["matched"]) for r in matched]
+equal_dates = sum(rates) / len(rates)
+pooled = sum(excess(r) for r in matched) / sum(int(r["matched"]) for r in matched)
+print(round(equal_dates * 100, 2), round(pooled * 100, 2))
+```
+
+Two dates had all three files by the earlier deadlines. Six did by the later ones. Set subtraction identifies December 18, 19, 20 and 30. Missing files stay missing.
+
+The last line gives **6.39** and **6.25** percentage points. Both describe additional errors from the prior road rule compared with persistence. The first gives each contributing opening date the same influence. The second gives a day with nine comparisons more influence than one with two. Which value would change if you duplicated every row from a single day's underlying trips?
+
+The prospective study gives each contributing **week** equal influence. The December dates overlap and are only a rehearsal. Empty dates stay in the coverage table. Giving them zero errors in a mean rate would reward missing evidence.

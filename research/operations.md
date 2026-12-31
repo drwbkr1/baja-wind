@@ -14,6 +14,20 @@ Run `python research/collect.py` from the project root. The command is designed 
 - A station gets a flag if it lacks a valid speed in 24 hours or its valid speeds in 48 hours are all zero. These checks do not establish calibration or site quality. Collector errors, pending forecast gaps and flags on any of the six pilot sites cause nonzero exit. Other station flags remain visible in `status.json`.
 - Retrying skips completed keys and reattempts missing ones. Avoid simultaneous writers. Run `python research/collect.py --verify` to check the database, downloads, [forecast values](#checking-forecast-values) and [observation history](#checking-observation-history). Use SQLite's backup API for a consistent backup when a writer might be active.
 
+## Weekly campsite study
+
+The [study](weekly.md) uses the normal atlas refresh. It makes no additional weather requests and has no separate schedule. The original installation has already frozen its inputs. The public checkout can run synthetic tests without the private data. The one-time command `python -S research/weekly_review.py --prepare` requires the matching December roster, roads, cache and release sources. Enrollment closes January 10, 2027 at 12 UTC.
+
+Run `python -S research/weekly_review.py` to inspect the eight Monday issues, January 11 through March 1, 2027. The first status is the opening, the second is the update. The optional last status describes prior evidence.
+
+* **Pending** means no capture yet and time remains. **Ready** requires a private receipt linked to the confirmed build. **Roster** or **grid** excludes an issue with changed inputs. New sites can appear in the atlas without joining the fixed sample.
+* **Unsealed** means an incomplete record exists. A fresh confirmed build can still capture within the window. Leave earlier files intact. **Missing** means the deadline passed without a seal. A second line distinguishes a late receipt, a late build, a timely build without a seal, or no matching build evidence. Those labels describe recorded build history and cannot establish why a device missed a refresh.
+* A difference in live map estimates is reported separately. Both forecast checks use the frozen map. The normal app keeps its current map and all personal settings.
+
+The ordinary builder records Monday 00 issues from 06 until strictly before 16 UTC. It records Monday 12 issues from 18 until strictly before 04 UTC Tuesday. A failed optional capture leaves the installed atlas usable. If capture fails, check storage and the build log with `python research/atlas_history.py`. Within the time window a normal rebuild can retry recording a complete cached issue. Never copy a recovered forecast into a missed slot or edit a receipt.
+
+Keep `data/experiments/weekly-camps-v1/`, `data/sites/forecasts/` and `data/sites/builds/` private and together in backups. The study needs the original batches and completion records. After March 2, 2027 at 04 UTC, run `python -S research/weekly_review.py --score` with Node available. This checks the committed predictions against the frozen planner and writes a private, write-once result. A mismatch stops evaluation. Preserve the original files for diagnosis.
+
 ## Is collection due?
 
 Run `python research/inspect_archive.py --check` from the project root. The check reads a consistent snapshot of `wind.sqlite3` and the current UTC clock. It needs no connection, skips the hourly coverage calculation and leaves the database and `status.json` untouched. Use `--folder PATH` to inspect another archive. The full inspector shows the same summary before the coverage results.
