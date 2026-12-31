@@ -14,6 +14,20 @@ const WindLog=(W=>{
   const kmh={mph:1.609344,'km/h':1,'m/s':3.6,kn:1.852};
   const meterMph=m=>m.speed*kmh[m.unit]/kmh.mph;
   const periods=[null,0,60,120,300,600,900,1800];
+  // A clock suggestion only. Never feed this target into capture().
+  function meterTarget(now,seconds){
+    if(!Number.isFinite(now)||!(seconds>0&&periods.includes(seconds)))return null;
+    const start=Math.floor(now/hour)*hour;
+    const end=start+45*60000+(now>=start+46*60000?hour:0);
+    return {from:end-seconds*1000,end,now:now>=end};
+  }
+  function meterWindow(observed,seconds,now){
+    if(!Number.isFinite(observed)||!Number.isFinite(now)||!(seconds>0&&periods.includes(seconds)))return null;
+    const from=observed-seconds*1000,start=Math.floor(observed/hour)*hour;
+    const until=start+hour;
+    const state=now<observed?'rollback':from<start?'split':now>=until?'late':'fits';
+    return {from,until,state};
+  }
   const meterFields=['version','observed','speed','unit','seconds','peak','heightM','fromDeg','instrument'];
   function validMeter(m,when){
     return !!m&&m.version===1&&Object.keys(m).length===meterFields.length&&
@@ -160,7 +174,7 @@ const WindLog=(W=>{
     }
     return {read,add,remove};
   }
-  return {feelings,shelter,missing,prefix,valid,capture,spotId,book,validMeter,meterTiming,meterMph};
+  return {feelings,shelter,missing,prefix,valid,capture,spotId,book,validMeter,meterTiming,meterMph,meterTarget,meterWindow};
 })(typeof module!=='undefined'?require('./wind.js'):Wind);
 if(typeof module!=='undefined')module.exports=WindLog;
 const WindCheckIn=typeof document==='undefined'?null:(()=>{
@@ -174,6 +188,52 @@ const WindCheckIn=typeof document==='undefined'?null:(()=>{
     const time=(h%12||12)+':'+String(date.getUTCMinutes()).padStart(2,'0')+(h<12?' AM':' PM');
     return local.date+' · '+time+' '+local.offset;
   }
+  // Only the open guide or an unsaved average needs a live clock. Recheck
+  // after a suspended tab wakes. The user's actual tap always stays fixed.
+  const guide=$('meterGuide'),hint=$('meterHint');
+  let wake;
+  const timeAt=(t,state)=>stampAt(t,state).split(' · ')[1];
+  function clockGuide(){
+    clearTimeout(wake);
+    if(!dialog.open||form.hidden||document.hidden||(!reading&&!guide.open))return;
+    const site=pins.get(selector.value)||findHome(selector.value);
+    const now=Date.now();
+    if(reading){
+      const observed=Date.parse(reading.observed);
+      const span=WindLog.meterWindow(observed,Number($('meterPeriod').value),now);
+      hint.hidden=!span||!site;
+      if(hint.hidden){hint.textContent='';return}
+      const messages={
+        rollback:'Check your device clock. It is earlier than the reading.',
+        split:'This average began in the previous hour. You can save it as a reading only.',
+        late:'The hour ended after you took this reading. You can still save it as a reading only.',
+        fits:'Average from '+timeAt(span.from,site.state)+'. Save before '+timeAt(span.until,site.state)+
+          ' to keep the reading and check-in in the same hour.'
+      };
+      if(hint.textContent!==messages[span.state])hint.textContent=messages[span.state];
+      hint.classList.toggle('caution',span.state!=='fits');
+    }else{
+      $('meterSchedule').hidden=!site;
+      $('meterChoose').hidden=!!site;
+      if(!site)return;
+      const slot=WindLog.meterTarget(now,Number($('meterLength').value));
+      if(!slot)return;
+      const target=(slot.now?'Target minute now':'Aim for')+' · '+timeAt(slot.end,site.state);
+      if($('meterTarget').textContent!==target)$('meterTarget').textContent=target;
+      const utc=new Date(slot.end).toISOString();
+      $('meterDay').textContent=Wind.local(slot.end,site.state).date+' local · '+utc.slice(0,16).replace('T',' ')+' UTC';
+      $('meterStart').textContent='Average from '+timeAt(slot.from,site.state)+'.'+
+        (now>=slot.from?' If the meter was off then, try next hour.':'');
+    }
+    wake=setTimeout(clockGuide,60000-now%60000+20);
+  }
+  guide.ontoggle=clockGuide;
+  $('meterLength').onchange=clockGuide;
+  $('meterPeriod').onchange=clockGuide;
+  dialog.addEventListener('close',()=>clearTimeout(wake));
+  document.addEventListener('visibilitychange',clockGuide);
+  window.addEventListener('pageshow',clockGuide);
+  window.addEventListener('focus',clockGuide);
   function showMeter(row){
     const m=row.meter;
     if(!m)return '';
@@ -200,6 +260,10 @@ const WindCheckIn=typeof document==='undefined'?null:(()=>{
   }
   function clearMeter(){
     reading=null;
+    clearTimeout(wake);
+    guide.open=guide.hidden=false;
+    hint.hidden=true;
+    hint.textContent='';
     selector.disabled=$('addMeter').hidden=false;
     panel.hidden=panel.disabled=true;
     for(const input of panel.querySelectorAll('input,select'))input.value='';
@@ -208,6 +272,9 @@ const WindCheckIn=typeof document==='undefined'?null:(()=>{
     const site=pins.get(selector.value)||findHome(selector.value);
     if(!site){selector.reportValidity();return}
     reading={site:site.id,observed:new Date(Date.now()).toISOString()};
+    guide.open=false;
+    guide.hidden=true;
+    clearTimeout(wake);
     $('meterTime').textContent='Taken '+stampAt(reading.observed,site.state).replace(' · ','\n');
     panel.hidden=panel.disabled=false;
     selector.disabled=$('addMeter').hidden=true;
@@ -219,7 +286,7 @@ const WindCheckIn=typeof document==='undefined'?null:(()=>{
     $('logError').hidden=true;
     $('addMeter').focus();
   };
-  panel.oninput=()=>{$('logError').hidden=true};
+  panel.oninput=()=>{$('logError').hidden=true;clockGuide()};
   function readMeter(){
     const number=id=>$(id).value===''?null:Number($(id).value);
     return {version:1,observed:reading.observed,unit:$('meterUnit').value,speed:number('meterSpeed'),
@@ -229,6 +296,7 @@ const WindCheckIn=typeof document==='undefined'?null:(()=>{
   function choice(){
     $('logPinInfo').hidden=!pins.has(selector.value);
     $('logError').hidden=true;
+    clockGuide();
   }
   selector.onchange=choice;
   function reset(){
@@ -330,6 +398,7 @@ const WindCheckIn=typeof document==='undefined'?null:(()=>{
       const row=WindLog.capture(id,site,feel,cover,now,profile,active,previous,spot,meter);
       const saved=book.add(row);
       lastId=id;
+      clearTimeout(wake);
       form.hidden=true;
       $('logHistory').open=false;
       $('logResult').innerHTML='<h3>'+(saved?'Saved in this browser':'Kept in this tab only')+'</h3>'+describe(row);

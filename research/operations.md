@@ -1015,6 +1015,12 @@ The check-in export includes the name as entered, the position identifier, the t
 
 With a private atlas, run `node research/check_pin_log.js` for synthetic offline checks. Add `--roster` to replay the embedded camp forecasts through simulated private pin downloads. This requires a forecast with at least one full hour remaining after the receipt hour and before expiry. Neither test sends coordinates or records a real check-in.
 
+### Plan a meter reading
+
+If you have a wind meter, open **Menu → Wind check-in**, select the camp or your private pin and expand **Plan a meter reading**. The guide shows the next 45-minute mark in camp time and UTC. The dates can differ. For a ten-minute average ending at 11:45 AM, have the meter running by 11:35 AM. Change **Example average** to see another start time. The guide sets no alarm, requests no location, downloads nothing and saves no data.
+
+That mark often fell near historical daytime airport reports in our [timing study](meter_clock.md). Even a one-minute difference mattered. The guide works outside daytime too, but we only tested report availability from 9 AM to 5 PM. The app has no live link to an airport. Choose the time that fits your visit. If coordinating two meters, agree on one UTC time and averaging period in advance and check both clocks.
+
 ### Recording a meter reading
 
 1. Open **Wind check-in**, choose your actual camp and rate the wind. Without a meter, save as usual.
@@ -1023,7 +1029,7 @@ With a private atlas, run `node research/check_pin_log.js` for synthetic offline
 4. If known, enter the sensor height in meters above ground and the direction the wind comes from in degrees true. Leave direction blank if the reference is uncertain. An optional short meter label helps distinguish devices across visits. Keep personal details out of the label.
 5. Select **Save check-in**. The result shows the reading in the original units and a conversion to mph. The forecast still belongs to the hour you saved the check-in. The log uses no device connection, GPS or background sampling.
 
-**Which hour counts?** Suppose you tap at 11:08 AM and save at 11:12 AM. A ten-minute average began at 10:58 AM, so the meter record is outside the check-in hour. A five-minute average would fit. A reading taken at 10:59 and saved after 11 also stays separate. The forecast shown for the check-in still needs to have arrived before 11 AM. [Try the timing check in Python](learning.md#114-does-the-whole-meter-reading-fit-in-the-hour).
+**Which hour counts?** The example period in the planning guide never fills in the actual reading. Choose the meter's real averaging period. The form shows when to save or explains why the average falls outside the check-in hour. You can still record it. Suppose you tap at 11:08 AM and save at 11:12 AM. A ten-minute average began at 10:58 AM, so the meter record is outside the check-in hour. A five-minute average would fit. A reading taken at 10:59 and saved after 11 also stays separate. The forecast shown for the check-in still needs to have arrived before 11 AM. [Try the timing check in Python](learning.md#114-does-the-whole-meter-reading-fit-in-the-hour).
 
 **Average within the forecast hour** describes time coverage only. Near the van, sensor height and obstructions can change wind substantially. The [forecast gust interval](gust_timing.md) is unresolved. Neither measured speed nor peak changes scores, verifies a visit or triggers a relocation.
 

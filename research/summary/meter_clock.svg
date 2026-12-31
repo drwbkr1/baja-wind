@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 504" role="img" aria-labelledby="t d">
+<title id="t">Airport report times and the planned meter minute</title>
+<desc id="d">655 of 720 station hours had a report within five printed minutes of :45. At :46 the count fell to 429. Only 347 retained the same report across all five tap minutes.</desc>
+<rect width="900" height="504" rx="12" fill="#f6f9f7"/>
+<g font-family="Arial, sans-serif">
+<text x="25" y="39" font-size="26" font-weight="700" fill="#173d42">A minute later, 226 fewer hours had a nearby report</text>
+<text x="25" y="69" font-size="17" font-weight="400" fill="#465e60">Six Baja airports  /  15 daytime dates in November 2026  /  Within five printed minutes</text>
+<text x="25" y="118" font-size="19" font-weight="700" fill="#173d42">At 45 past the hour</text>
+<text x="25" y="144" font-size="15" font-weight="400" fill="#465e60">120 opportunities per airport</text>
+<text x="566" y="118" font-size="17" font-weight="700" fill="#173d42">What if the tap comes early or late?</text>
+<text x="566" y="144" font-size="15" font-weight="400" fill="#465e60">720 opportunities at each minute</text>
+<text x="25" y="183" font-size="16" font-weight="400" fill="#173d42">La Paz</text>
+<rect x="174" y="169" width="240.00" height="17" fill="#e0e7e4" rx="2"/>
+<rect x="174" y="169" width="232.00" height="17" fill="#89c9b9" rx="2"/>
+<rect x="174" y="169" width="48.00" height="17" fill="#11695c" rx="2"/>
+<text x="426" y="183" font-size="15" font-weight="400" fill="#173d42">24 / 116</text>
+<text x="25" y="220" font-size="16" font-weight="400" fill="#173d42">Loreto</text>
+<rect x="174" y="206" width="240.00" height="17" fill="#e0e7e4" rx="2"/>
+<rect x="174" y="206" width="214.00" height="17" fill="#89c9b9" rx="2"/>
+<rect x="174" y="206" width="136.00" height="17" fill="#11695c" rx="2"/>
+<text x="426" y="220" font-size="15" font-weight="400" fill="#173d42">68 / 107</text>
+<text x="25" y="257" font-size="16" font-weight="400" fill="#173d42">Mexicali</text>
+<rect x="174" y="243" width="240.00" height="17" fill="#e0e7e4" rx="2"/>
+<rect x="174" y="243" width="226.00" height="17" fill="#89c9b9" rx="2"/>
+<rect x="174" y="243" width="110.00" height="17" fill="#11695c" rx="2"/>
+<text x="426" y="257" font-size="15" font-weight="400" fill="#173d42">55 / 113</text>
+<text x="25" y="294" font-size="16" font-weight="400" fill="#173d42">San José del Cabo</text>
+<rect x="174" y="280" width="240.00" height="17" fill="#e0e7e4" rx="2"/>
+<rect x="174" y="280" width="168.00" height="17" fill="#89c9b9" rx="2"/>
+<rect x="174" y="280" width="122.00" height="17" fill="#11695c" rx="2"/>
+<text x="426" y="294" font-size="15" font-weight="400" fill="#173d42">61 / 84</text>
+<text x="25" y="331" font-size="16" font-weight="400" fill="#173d42">Cabo San Lucas</text>
+<rect x="174" y="317" width="240.00" height="17" fill="#e0e7e4" rx="2"/>
+<rect x="174" y="317" width="232.00" height="17" fill="#89c9b9" rx="2"/>
+<rect x="174" y="317" width="84.00" height="17" fill="#11695c" rx="2"/>
+<text x="426" y="331" font-size="15" font-weight="400" fill="#173d42">42 / 116</text>
+<text x="25" y="368" font-size="16" font-weight="400" fill="#173d42">Tijuana</text>
+<rect x="174" y="354" width="240.00" height="17" fill="#e0e7e4" rx="2"/>
+<rect x="174" y="354" width="238.00" height="17" fill="#89c9b9" rx="2"/>
+<rect x="174" y="354" width="194.00" height="17" fill="#11695c" rx="2"/>
+<text x="426" y="368" font-size="15" font-weight="400" fill="#173d42">97 / 119</text>
+<text x="566" y="183" font-size="17" font-weight="400" fill="#173d42">:43</text>
+<rect x="609" y="169" width="210.00" height="17" fill="#e0e7e4" rx="2"/>
+<rect x="609" y="169" width="182.88" height="17" fill="#749492" rx="2"/>
+<text x="829" y="183" font-size="16" font-weight="400" fill="#173d42">627</text>
+<text x="566" y="220" font-size="17" font-weight="400" fill="#173d42">:44</text>
+<rect x="609" y="206" width="210.00" height="17" fill="#e0e7e4" rx="2"/>
+<rect x="609" y="206" width="187.83" height="17" fill="#749492" rx="2"/>
+<text x="829" y="220" font-size="16" font-weight="400" fill="#173d42">644</text>
+<text x="566" y="257" font-size="17" font-weight="700" fill="#173d42">:45</text>
+<rect x="609" y="243" width="210.00" height="17" fill="#e0e7e4" rx="2"/>
+<rect x="609" y="243" width="191.04" height="17" fill="#11695c" rx="2"/>
+<text x="829" y="257" font-size="16" font-weight="700" fill="#173d42">655</text>
+<text x="566" y="294" font-size="17" font-weight="400" fill="#173d42">:46</text>
+<rect x="609" y="280" width="210.00" height="17" fill="#e0e7e4" rx="2"/>
+<rect x="609" y="280" width="125.12" height="17" fill="#aa4625" rx="2"/>
+<text x="829" y="294" font-size="16" font-weight="400" fill="#173d42">429</text>
+<text x="566" y="331" font-size="17" font-weight="400" fill="#173d42">:47</text>
+<rect x="609" y="317" width="210.00" height="17" fill="#e0e7e4" rx="2"/>
+<rect x="609" y="317" width="114.33" height="17" fill="#aa4625" rx="2"/>
+<text x="829" y="331" font-size="16" font-weight="400" fill="#173d42">392</text>
+<rect x="25" y="393" width="17.00" height="17" fill="#11695c" rx="2"/>
+<text x="51" y="407" font-size="15" font-weight="400" fill="#173d42">Same report at every minute from :43 to :47</text>
+<rect x="398" y="393" width="17.00" height="17" fill="#89c9b9" rx="2"/>
+<text x="423" y="407" font-size="15" font-weight="400" fill="#173d42">Other matches at :45</text>
+<text x="25" y="445" font-size="17" font-weight="700" fill="#173d42">Of 655 matches at :45, only 347 kept the same report across all five tap times.</text>
+<text x="25" y="475" font-size="16" font-weight="400" fill="#465e60">Times describe historical reporting schedules. No campsite meter was used.</text>
+</g></svg>

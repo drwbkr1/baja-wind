@@ -14,6 +14,31 @@ const capture=(fc=issue(),previous=null,now=t+19.5*H,site=camp,prefs={})=>
 
 const meter=(patch={})=>({version:1,observed:iso(t+19.4*H),seconds:600,unit:'m/s',speed:4,
   peak:8,heightM:2,fromDeg:0,instrument:'Meter A',...patch});
+test('the suggested meter minute changes only after the target minute ends',()=>{
+  const mark=Date.UTC(2026,11,31,23,45);
+  for(const seconds of [60,120,300,600,900,1800]){
+    for(const delta of [-1,0,1,59999,60000]){
+      const end=delta===60000?mark+H:mark;
+      assert.deepEqual(Log.meterTarget(mark+delta,seconds),{
+        from:end-seconds*1000,end,now:delta>=0&&delta<60000
+      });
+    }
+  }
+  for(const x of [null,0,45,NaN,'600'])assert.equal(Log.meterTarget(t,x),null);
+  assert.equal(Log.meterTarget(Infinity,600),null);
+});
+test('the live meter hint uses the actual tap, including the repeated local hour',()=>{
+  for(const first of [t,Date.UTC(2026,10,1,8),Date.UTC(2026,10,1,9)]){
+    for(const seconds of [60,120,300,600,900,1800]){
+      const tap=first+1000*seconds;
+      assert.equal(Log.meterWindow(tap,seconds,tap-1).state,'rollback');
+      assert.equal(Log.meterWindow(tap-1,seconds,tap).state,'split');
+      assert.deepEqual(Log.meterWindow(tap,seconds,first+H-1),{state:'fits',from:first,until:first+H});
+      assert.equal(Log.meterWindow(tap,seconds,first+H).state,'late');
+    }
+  }
+  for(const x of [null,0,45,NaN,'600'])assert.equal(Log.meterWindow(t,x,t),null);
+});
 test('meter units are kept as entered with an independent mph reference',()=>{
   for(const [unit,speed] of [['mph',10],['km/h',16.09344],['m/s',4.4704],['kn',16.09344/1.852]]){
     const m=meter({unit,speed,peak:null});

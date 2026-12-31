@@ -671,6 +671,17 @@ nav select{min-width:0}
 #logDialog fieldset label:has(:checked){background:#edf6f2;border-color:#136458}
 #logDialog input[type=radio]{accent-color:#136458;width:18px;height:18px;flex:none}
 #addMeter{padding:7px 0;margin:0 0 7px;color:#126255;background:transparent;border:0;font-weight:650}
+#meterGuide{margin:-4px 0 10px;font-size:14px}
+#logDialog #meterGuide summary{padding:5px 0;font-size:13px}
+#meterGuide>div{padding:11px;background:#eff6f2;border-radius:10px}
+#logDialog :is(#meterChoose,#meterHint)[hidden]{display:none}
+#meterSchedule small+small{margin-top:6px}
+#meterSchedule label{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px}
+#logDialog #meterLength{width:auto;min-height:36px;margin:0}
+#meterTarget{display:block;color:#104e48;font-size:16px;margin-bottom:4px}
+#logDialog #meterDay{margin:0 0 10px}
+#meterHint{padding:8px;border-radius:6px;margin-top:6px;background:white;color:#13594e}
+#meterHint.caution{background:#fff0dd;color:#813908}
 #logDialog #meterPanel{padding:10px;background:#eff6f2;border:1px solid #c4dcd1;border-radius:10px}
 #meterPanel .meter-head{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:8px}
 #meterTime{font-weight:600;white-space:pre-line}
@@ -1396,6 +1407,20 @@ Regions divide the peninsula at 29.5°, 26.5°, 24.8° and 23.6° N. Reviewed <s
    <select id="logShelter"><option value="unknown">Unsure or skip</option><option value="open">Out in the open</option>
     <option value="partial">Some shelter</option><option value="sheltered">Well sheltered</option></select>
    <button type="button" id="addMeter" aria-controls="meterPanel">+ Add a meter reading taken now</button>
+   <details id="meterGuide">
+    <summary>Plan a meter reading</summary>
+    <small id="meterChoose">Choose a camp above to see its local time.</small>
+    <div id="meterSchedule" hidden>
+     <b id="meterTarget" role="status"></b><small id="meterDay"></small>
+     <label>Example average<select id="meterLength">
+      <option value="60">1 min</option><option value="120">2 min</option><option value="300">5 min</option>
+      <option value="600" selected>10 min</option><option value="900">15 min</option><option value="1800">30 min</option>
+     </select></label>
+     <small id="meterStart"></small>
+     <small>Tap <b>Add a meter reading</b> when you read the display, even if early or late. No alarm or automatic recording.</small>
+     <small>Why :45? Daytime reports at six Baja airports often fell within five minutes of that mark. Even a minute later, fewer lined up.</small>
+    </div>
+   </details>
    <fieldset id="meterPanel" hidden disabled>
     <legend>Wind meter</legend>
     <div class="meter-head"><small id="meterTime"></small><button type="button" id="dropMeter">Remove</button></div>
@@ -1403,7 +1428,7 @@ Regions divide the peninsula at 29.5°, 26.5°, 24.8° and 23.6° N. Reviewed <s
      <label>Wind speed<input id="meterSpeed" type="number" inputmode="decimal" min="0" step="any" required></label>
      <label>Units<select id="meterUnit" required><option value="">Choose</option>
       <option>mph</option><option>km/h</option><option>m/s</option><option value="kn">knots</option></select></label>
-     <label>Average over<select id="meterPeriod"><option value="">Unsure</option><option value="0">Instant</option>
+     <label>Average over<select id="meterPeriod" aria-describedby="meterHint"><option value="">Unsure</option><option value="0">Instant</option>
       <option value="60">1 min</option><option value="120">2 min</option><option value="300">5 min</option>
       <option value="600">10 min</option><option value="900">15 min</option><option value="1800">30 min</option></select></label>
      <label>Peak in period<input id="meterPeak" type="number" inputmode="decimal" min="0" step="any" placeholder="Optional"></label>
@@ -1412,6 +1437,7 @@ Regions divide the peninsula at 29.5°, 26.5°, 24.8° and 23.6° N. Reviewed <s
     </div>
     <label>Meter label<input id="meterName" maxlength="40" placeholder="Optional, e.g. handheld A" autocomplete="off"></label>
     <small>Enter a peak only for the same averaging period. Height is above ground. Remove to change camp or retake the time.</small>
+    <small id="meterHint" role="status" hidden></small>
    </fieldset>
    <small>Records this camp and the time you save. Stays in this browser. No GPS. Leaves your plan and scores alone.</small>
    <small id="logError" role="alert" hidden></small>

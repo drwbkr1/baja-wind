@@ -3278,3 +3278,30 @@ for row in sorted(rows, key=lambda r: int(r["minutes"])):
 At five minutes the gain could be anywhere from **−1 to +21**. At ten minutes it narrows to **+11 to +13**. The weather forecast stayed the same. You allowed observations farther apart in time to stand in for simultaneous readings. What might that change on a gusty day?
 
 Try `"offset"` and print `row["predicted_gain"]` too. Which numbers depend on the forecast? Which depend on the reports? Check your bounds against `low` and `high` in the table. In the atlas, [Totals](operations.md#which-hours-change) uses the same idea of adding and losing hours with a fuller comfort score and time for setup.
+
+## 124. What does one minute cost?
+
+If you tap at 11:45, a report stamped 11:40 is within five printed minutes. At 11:46 that report drops out. Some new reports enter the window too. How do these two effects combine?
+
+Run this from the repository root with the [grouped timing counts](summary/meter_taps.csv). Each row covers one airport, one week and one shift from the planned minute. Keep the November check weeks separate from October, when the minute was chosen.
+
+```python
+import csv
+from pathlib import Path
+
+with Path("research/summary/meter_taps.csv").open(encoding="utf8") as f:
+    rows = [r for r in csv.DictReader(f) if r["phase"] == "check"]
+
+def total(column, shift):
+    return sum(int(r[column]) for r in rows if int(r["shift"]) == shift)
+
+baseline = total("matched", 0)
+for shift in (-2, -1, 0, 1, 2):
+    lost = total("lost", shift)
+    new = total("new", shift)
+    matches = baseline - lost + new
+    assert matches == total("matched", shift)
+    print(45 + shift, lost, new, matches)
+```
+
+One minute later, 237 opportunities disappeared and 11 appeared. The net change was 226 fewer, leaving **429 of 720**. One minute earlier, only 11 disappeared. Why is the change so uneven? Check the number of reports exactly at :40 in the [study](meter_clock.md). Then restrict `rows` to airport `MMLP` or `MMTJ`. Each airport contributes 120 hours. Does the overall pattern describe both equally well?

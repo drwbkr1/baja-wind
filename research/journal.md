@@ -154,6 +154,14 @@
 
 80. Identify where report timing loses the most [five-day comparisons](airport_turns.md). Distinguish missing measurements from reports at incompatible minutes. Seek simultaneous intervals before using extra coverage to evaluate a drive. Verify setup losses against real trips with recorded departure and arrival times.
 
+81. Check the [meter minute](meter_clock.md) on later routine reports outside the winter benchmark. Compare :40 and :45 for exact agreement, five-minute proximity and stability against a two-minute error. Use an actual instrument export to confirm averaging periods and measured clock offsets before comparing speeds.
+
+## 2026-12-31 UTC · Stage 124 · Plan a meter reading
+
+The [optional guide](operations.md#plan-a-meter-reading) shows the local time, UTC and example interval. An actual reading retains the tap time even when the average or save crosses an hour boundary. Checked four widths in a Tokyo device zone, the northern repeated hour, a year boundary, a suspended tab event, storage failure, private pins and all 5,952 simulated reading cases. These are software checks. No physical instrument has been tested.
+
+The [clock study](meter_clock.md) found no usable alternative for the 181 missing airport comparisons. The October schedule picked :45 even when we omitted each airport in turn. In November 655 of 720 airport hours had a report within five printed minutes. Only 347 kept the same report for every tap minute from :43 to :47. A separate search verified 20,160 tap comparisons and both sets of 1,120 pair hours. Forecast outcomes, the winter protocol and move rules remain unchanged. [Python exercise](learning.md#124-what-does-one-minute-cost).
+
 ## 2026-12-31 UTC · Stage 123 · Which hours would moving cost?
 
 Open [Totals](operations.md#which-hours-change) for the local hours gained and lost after setup. At the December 31 12 UTC forecast receipt, 607 of 6,048 settings and origin combinations offered a move before entering setup. Across nine setup times per proposal, 3,625 of 5,463 scenarios both gained and lost hours. In 64, the changes canceled. These are overlapping scenarios on a single issue. They include late arrivals that would stop a move. Use `node research/check_arrival.js --roster` on a local atlas to check every cell against the original scores.

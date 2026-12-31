@@ -47,7 +47,10 @@ async function check(browser,width){
   p.on('request',r=>{if(/^https?:/.test(r.url()))errors.push('Network request')});
   const tap=q=>touch?p.tap(q):p.click(q);
   const open=async()=>{await tap('#guide > summary');await tap('#openLog')};
-  const tick=minute=>p.evaluate(m=>{window.meterClock=window.h0+m*60000;checkClock()},minute);
+  const tick=minute=>p.evaluate(m=>{
+    window.meterClock=window.h0+m*60000;
+    document.dispatchEvent(new Event('visibilitychange'));
+  },minute);
   const fit=()=>p.evaluate(()=>['logDialog','meterPanel','logForm','logResult','logEntries'].every(k=>
     $(k).scrollWidth<=$(k).clientWidth+1));
   const rows=()=>p.evaluate(()=>WindLog.book(()=>localStorage).read().rows);
@@ -73,7 +76,43 @@ async function check(browser,width){
   const baseline=await before();
   await open();
   assert(!await p.isVisible('#meterPanel'));
+  await tap('#meterGuide summary');
+  await p.waitForSelector('#meterSchedule');
+  assert(!await p.isVisible('#meterChoose'));
+  assert.match(await p.innerText('#meterTarget'),/Aim for .*:45/);
+  assert.match(await p.innerText('#meterStart'),/:35/);
+  assert.equal(await p.inputValue('#meterLength'),'600');
+  await p.selectOption('#meterLength','1800');
+  assert.match(await p.innerText('#meterStart'),/:15 .*try next hour/);
+  assert(await fit());
+  await p.selectOption('#logCamp','');
+  assert(await p.isVisible('#meterChoose'));
+  assert(!await p.isVisible('#meterSchedule'));
+  const bc=await p.evaluate(()=>sites.find(s=>Planner.eligible(s)&&s.state==='BC').id);
+  await p.selectOption('#logCamp',bc);
+  const at=async ms=>p.evaluate(t=>{
+    window.meterClock=t;
+    dispatchEvent(new Event('pageshow'));
+  },ms);
+  await at(Date.UTC(2026,10,1,8,45,59));
+  assert.match(await p.innerText('#meterTarget'),/Target minute now .*1:45 AM GMT-7/);
+  await at(Date.UTC(2026,10,1,8,46));
+  assert.match(await p.innerText('#meterTarget'),/Aim for .*1:45 AM GMT-8/);
+  await at(Date.UTC(2026,11,31,23,59));
+  assert.match(await p.innerText('#meterDay'),/Dec 31, 2026 local .*2027-01-01 00:45 UTC/);
+  await p.selectOption('#logCamp',id);
+  assert.match(await p.innerText('#meterTarget'),/5:45 PM GMT-7/);
+  await tick(20);
+  assert.equal((await rows()).length,0);
   await start();
+  assert(!await p.isVisible('#meterGuide'));
+  assert(!await p.isVisible('#meterHint'));
+  assert.equal(await p.inputValue('#meterPeriod'),'');
+  await p.selectOption('#meterPeriod','1800');
+  assert.match(await p.innerText('#meterHint'),/previous hour/);
+  await p.selectOption('#meterPeriod','0');
+  assert(!await p.isVisible('#meterHint'));
+  await p.selectOption('#meterPeriod','');
   assert(await p.isDisabled('#logCamp'));
   assert(await fit());
   await p.fill('#meterSpeed','4.1');
@@ -84,6 +123,7 @@ async function check(browser,width){
   await tap('#saveLog');
   assert.match(await p.innerText('#logError'),/period/);
   await p.selectOption('#meterPeriod','600');
+  assert.match(await p.innerText('#meterHint'),/Average from .*:10 .*Save before/);
   await p.fill('#meterPeak','3');
   await tap('#saveLog');
   assert.match(await p.innerText('#logError'),/lower/);
@@ -92,6 +132,7 @@ async function check(browser,width){
   await p.fill('#meterFrom','330');
   await p.fill('#meterName','Meter <img>');
   await tick(19);await tap('#saveLog');
+  assert.match(await p.innerText('#meterHint'),/earlier than the reading/);
   assert.match(await p.innerText('#logError'),/clock changed/);
   await tick(23);await save();
   const [first]=await rows();
@@ -115,7 +156,9 @@ async function check(browser,width){
   assert.equal(await p.inputValue('#meterUnit'),'');
   await p.fill('#meterSpeed','0');await p.selectOption('#meterUnit','kn');
   await p.selectOption('#meterPeriod','60');
-  await tick(61);await save();
+  await tick(61);
+  assert.match(await p.innerText('#meterHint'),/hour ended/);
+  await save();
   assert.match(await p.innerText('#logResult'),/Outside the check-in hour/);
   assert.equal(Log.meterTiming((await rows())[0]),'cross_hour');
   await tap('#newLog');await start();await p.fill('#meterSpeed','12');
@@ -130,7 +173,11 @@ async function check(browser,width){
   await tap('#closeLog');await tap('#myPins');await tap('#pinType');
   for(const [k,v] of Object.entries({name:'Offline test',lat:'26.2',lon:'-112'}))
     await p.fill('#pinBody [name='+k+']',v);
-  await tap('#pinSave');await tap('#pinLog');await start();
+  await tap('#pinSave');await tap('#pinLog');
+  await tap('#meterGuide summary');
+  await p.waitForSelector('#meterSchedule');
+  assert.match(await p.innerText('#meterTarget'),/:45/);
+  await start();
   await p.fill('#meterSpeed','16');await p.selectOption('#meterUnit','km/h');
   await p.selectOption('#meterPeriod','120');
   await p.evaluate(()=>{
