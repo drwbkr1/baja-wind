@@ -309,6 +309,18 @@ With the private build, run `node research/check_camp_hours.js --roster` to repl
 
 Run `node research/check_camp_hours.js` with Playwright Core and Chromium for an offline simulation across four screen widths, including the second 1 AM at the fall clock change. `node research/check_field_pins.js` checks the same shortcuts on a synthetic private camp.
 
+### Saved wind at your current camp
+
+When comparisons pause, you can still reach **Wind check-in** beside your selected camp. To record an impression without seeing the forecast, use that button first. The wind log keeps the impression separate from any failed or old forecast. [How check-ins work](#wind-check-ins).
+
+When the update failed or the last run is old, **Saved wind** opens the chart at the hour underway at that camp, even if filters hide the camp from the map. The button gives the local date, local hour and model age. The age starts at initialization, so a freshly downloaded forecast can already be many hours old. The chart keeps the date and **Reference only** beside the wind and gust values as you browse. These are earlier predictions. Actual conditions can differ.
+
+The link appears only when the saved chart includes that exact UTC hour. It disappears if the hour is outside the displayed dates, the clock is suspect, copies conflict, a newer file supersedes this one or the forecast cannot be matched. At a repeated hour the UTC offset identifies which occurrence you are opening. The [Python example](learning.md#117-which-1-am-is-in-the-saved-forecast) shows why.
+
+The shortcut makes no request. It cannot resume picks, check a saved move or replace your decision. Use **Forecast details** or **Menu → Forecast & updates** to retry. With usable wind, **Camp forecast** returns.
+
+With a private build, Playwright Core and Chromium, run `node research/check_saved_hour.js` for offline browser checks. Add `--roster` to simulate a failed update using the file's full hourly series and compare each link with the original wind, gust, direction and camp clock through expiration.
+
 ### Daytime by hour
 
 **Stay** means the comparison did not justify the proposed drive. You can still have a windy day. When a stay or watch has no daytime hours scoring 80 or higher across the entire window, the current camp card and saved banner turn amber. An access or forecast review takes precedence.

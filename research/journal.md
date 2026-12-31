@@ -140,6 +140,14 @@
 
 73. For the [road and setup comparison](outing_road.md), check the actual entrances, road surfaces and odometer distance on a trip where the two map tests differ. Record the first full hour available outside. Keep the original two predictions separate from the measured drive.
 
+74. Check whether the [saved wind label](operations.md#saved-wind-at-your-current-camp) is clear on the travel phone during an outage. Confirm that each camper can distinguish a model run’s age, the time of the forecast sample and a measurement just made at camp.
+
+## 2026-12-31 UTC · Stage 117 · Find the current hour when an update fails
+
+The December 31 12 UTC forecast lacked required wind values at three successive attempts. The planner correctly paused, but the current camp’s chart became hard to find behind map filters. **Saved wind** now opens the matching hour of the earlier outlook, with the run age and a reference label. **Wind check-in** stays available. The map, travel plan, alert criteria and research matching rules are unchanged.
+
+We [simulated an outage](check_saved_hour.js) on the December 31 00 UTC issue for all 62 locations. From lead 18 through 215, 11,247 location-hours matched the saved chart. The remaining 1,029 fell beyond its displayed dates and received no link. This tests timestamp handling only. Four screen widths covered midnight, both occurrences of 1 AM, a hidden current camp, recording an unmatched impression and recovery with the chart open. [Python exercise](learning.md#117-which-1-am-is-in-the-saved-forecast).
+
 ## 2026-12-31 UTC · Stage 116 · How late can we arrive?
 
 The expanded camp card showed a short direct distance beside a forecast gain. It omitted the effect of restricting unpaved roads. [Compare with staying](operations.md#comparing-an-outing-with-staying) now shows both directed road tests and the last setup hour that preserves any extra time. Private pins show the time only. Rankings, travel penalties, saved decisions and alerts are unchanged.

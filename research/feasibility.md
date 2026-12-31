@@ -112,6 +112,8 @@ The [coastal station screen](station_screen.md) found scope for a later northern
 
 ### Testing the relocation planner
 
+The [saved wind shortcut](operations.md#saved-wind-at-your-current-camp) matches the camp’s displayed forecast to the current UTC hour during an outage. It can show what the last run predicted even after the 24-hour pause. Keep these views outside the [prospective benchmark](protocol.md). The time a prediction was viewed cannot substitute for its original receipt, and the check-in log continues to exclude failed and stale forecasts from matched observations.
+
 In a [five-day replay](outing_road.md), 931 of 1,980 ordered comparisons offered at least one extra comfortable hour with a 9 AM setup. Only 516 still offered it at 5 PM. Both 1 km map tests exceeded an illustrative 100 km road budget for 201 of those 516 comparisons. Repeated forecasts and drives are dependent. Collect actual setup and travel times before interpreting any mapped distance as a likely arrival hour.
 
 The [five-day pin comparison](operations.md#comparing-five-days-from-a-private-pin) uses two forecasts available at the time of comparison. Its range varies the setup hour only. Replaying a listed forecast as a simulated pin checks the calculation across real wind patterns. It cannot establish which site would have felt calmer. Testing that claim would require independent observations at both spots over the same dates. The comparison does not enroll private pins in the station study.

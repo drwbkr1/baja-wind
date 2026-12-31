@@ -919,3 +919,81 @@ test('suppress current guidance when data are stale, shifted, missing or in conf
   assert.equal(Wind.campRemainder(m(),{...sites[0],state:'BCS'}),null);
   assert.equal(Wind.campLinks(null),'');
 });
+
+test('saved wind jumps to the local hour, including different dates on the two coasts',()=>{
+  const fc={...example('2026-12-31'),failed:true},init=Date.parse(fc.init);
+  for(const age of [18.9,19,19.99,20,23.999,24,25,65.75,121,166]){
+    const clock=init+age*HOUR,m=Wind.build(fc,sites,clock);
+    for(const s of sites.slice(0,2)){
+      const target=Wind.savedHour(m,s,fc,clock);
+      assert.equal(target.utc,init+Math.floor(age)*HOUR);
+      const shift=s.state==='BC'?4:5;
+      const index=age<24?0:Math.floor((age+shift)/24);
+      assert.equal(target.age,Math.floor(age));
+      assert.equal(target.offset,index);
+      const date=m.bySite[s.id].days[target.offset];
+      const hour=date.hours.find(h=>h.utc===target.utc);
+      assert.equal(hour.hour,(Math.floor(age)+shift)%24);
+      assert.equal(hour.speed,fc.data[s.id].speed[Math.floor(age)]/1.609344);
+      assert.equal(Wind.campRemainder(m,s),null);
+      assert.equal(Wind.campWindow(m,s.id),null);
+      if(age===19)assert.equal(target.label,s.state==='BC'?'Dec 31 · 11 PM':'Jan 1 · 12 AM');
+    }
+  }
+});
+
+test('reference only follows the displayed dates and never borrows a hidden eighth date',()=>{
+  const fc=example(),s=sites[0],init=Date.parse(fc.init);
+  const seek=age=>Wind.savedHour(Wind.build(fc,sites,init+age*HOUR),s,fc,init+age*HOUR);
+  assert.equal(seek(187).offset,7);
+  assert.equal(seek(188),null);
+  assert.equal(seek(215),null);
+  assert.equal(seek(216),null);
+  assert.equal(seek(23.999),null);
+  assert.equal(seek(24).offset,1);
+  assert.equal(seek(1),null);
+});
+
+test('saved fall hours stay distinct and a skipped spring hour has no link',()=>{
+  const s=sites[0];
+  for(const [date,leads,expected] of [
+    ['2026-10-31',[20,21],['Nov 1 · 1 AM GMT-7','Nov 1 · 1 AM GMT-8']],
+    ['2026-03-07',[21,22],['Mar 8 · 1 AM','Mar 8 · 3 AM']],
+    ['2026-10-30',[44,45],['Nov 1 · 1 AM GMT-7','Nov 1 · 1 AM GMT-8']]]){
+    const fc={...example(date),failed:true};
+    for(const [i,h] of leads.entries()){
+      const clock=Date.parse(fc.init)+h*HOUR,m=Wind.build(fc,sites,clock);
+      const t=Wind.savedHour(m,s,fc,clock);
+      assert.equal(t.utc,clock);
+      assert.equal(t.label,expected[i]);
+    }
+  }
+});
+
+test('saved links exclude conflicting, replaced, incomplete and mismatched inputs even after expiry of picks',()=>{
+  const fc={...example(),failed:true},s=sites[0],init=Date.parse(fc.init);
+  for(const lead of [19,42]){
+    const clock=init+lead*HOUR;
+    const model=Wind.build(fc,sites,clock);
+    const seek=(f=fc,m=model,site=s,now=clock)=>Wind.savedHour(m,site,f,now);
+    assert.ok(seek());
+    assert.equal(seek({...fc,fetched:new Date(init+17*HOUR).toISOString()}),null);
+    for(const flags of [{newerFile:init+12*HOUR},{conflict:true},{data:{}},{hours:215}]){
+      const f={...fc,...flags};
+      assert.equal(seek(f),null);
+      assert.equal(seek(f,Wind.build(f,sites,clock)),null);
+    }
+    assert.equal(seek(fc,model,s,clock+HOUR),null);
+    assert.equal(seek(fc,model,sites[3]),null);
+    assert.equal(seek(fc,model,{...s,state:'BCS'}),null);
+    for(const bad of [{speed:NaN},{score:null},{direction:null},{gust:0},{date:'Jan 1'},{utc:clock+1}]){
+      const m=structuredClone(model);
+      const row=m.bySite[s.id].days.flatMap(d=>d.hours).find(h=>h.utc===clock);
+      Object.assign(row,bad);
+      assert.equal(seek(fc,m),null);
+    }
+    const other=structuredClone(fc);
+    other.data.north.speed[lead]++;
+    assert.equal(seek(other),null);
+  }
+});

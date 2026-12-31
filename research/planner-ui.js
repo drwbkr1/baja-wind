@@ -331,6 +331,10 @@ const tripPlanner=(()=>{
         title.textContent=outlook.status==='superseded'?'Newer atlas opened':'New plans paused';
         status.textContent=outlook.status==='clock'?'Check the device clock before comparing camps.':
           outlook.status==='superseded'?'Use the newer tab or reopen the updated file to compare camps.':
+          outlook.status==='failed'&&forecast?.missingWind?'New wind data are incomplete. Saved wind is for reference only.':
+          outlook.status==='old'?'The saved forecast is too old for comparisons. Check for an update.':
+          outlook.status==='expired'?'All saved forecast hours have passed. Check for an update.':
+          outlook.status==='conflict'?'Forecasts disagree. Wait for the next complete run.':
           'The map and access notes still work. Check forecast details for update options.';
         open.textContent='Forecast details';
         assessment=review=null;

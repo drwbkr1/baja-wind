@@ -81,6 +81,13 @@ const Wind = (() => {
     return {date:p.month+' '+p.day+', '+p.year,weekday:p.weekday,day:p.day,month:p.month,
       hour:Number(p.hour),offset:p.timeZoneName};
   }
+  // The other occurrence can already have rolled off the visible chart.
+  function repeatedHour(h,state){
+    return [-HOUR,HOUR].some(delta=>{
+      const other=local(h.utc+delta,state);
+      return other.date===h.date&&other.hour===h.hour;
+    });
+  }
   // The device can be in another time zone. Label both clocks for cross-state trips.
   function localCutoff(ms,state) {
     const states=Object.hasOwn(zones,state)?[state]:Object.keys(zones);
@@ -132,11 +139,7 @@ const Wind = (() => {
       d.hours.some(h=>!Number.isFinite(h?.score))))return null;
     const {comfortable,longest}=stretches(daytime);
     const start=daytime.find(h=>h.hour===longest?.start)??daytime[0];
-    const repeated=[-HOUR,HOUR].some(delta=>{
-      const other=local(peak.utc+delta,site.state);
-      return other.date===peak.date&&other.hour===peak.hour;
-    });
-    const peakTime=time(peak.hour)+(repeated?' '+peak.offset:'');
+    const peakTime=time(peak.hour)+(repeatedHour(peak,site.state)?' '+peak.offset:'');
     const peakCount=night.filter(h=>h.gust===peak.gust).length;
     return {first,daytime,comfortable,longest,start,night,peak,peakTime,peakCount};
   }
@@ -270,6 +273,28 @@ const Wind = (() => {
       bySite[s.id]={days:days.slice(0,8),extraDate:days[8],km:g.km,cell:key,shares:groups.get(key)};
     }
     return {...timing,bySite,prefs};
+  }
+
+  // Reference only. An old chart starts at receipt, which can be several
+  // local dates before this hour. Never substitute its first or noon sample.
+  function savedHour(model,site,fc,now=Date.now()){
+    if(!site||!Object.hasOwn(zones,site.state)||!model?.warning||!fc||fc.conflict)return null;
+    const t=freshness(fc,now);
+    if(!['failed','old'].includes(t.status)||t.status!==model.status||t.hour!==model.hour||
+       t.fetched!==model.fetched||t.init!==model.init||t.fetched>now||fc.newerFile>t.init)return null;
+    const grid=model.bySite?.[site.id],g=fc.data[site.id];
+    if(!Array.isArray(grid?.days)||!g||grid.cell!==g.lat+','+g.lon)return null;
+    const utc=t.hour*HOUR,stamp=local(utc,site.state);
+    const offset=grid.days.findIndex(d=>d?.date===stamp.date);
+    const hours=grid.days[offset]?.hours;
+    if(offset<0||offset>7||!Array.isArray(hours)||!hours.length||
+       !hours.every((h,i)=>h&&h.utc===t.init+h.lead*HOUR&&(!i||h.utc===hours[i-1].utc+HOUR)&&
+         Number.isFinite(h.score)&&h.score===scoreHour(h,model.prefs)&&h.speed===mph(g.speed?.[h.lead])&&
+         h.gust===mph(g.gust?.[h.lead])&&Number.isFinite(h.direction)&&h.direction===g.direction?.[h.lead]))return null;
+    const sample=hours.find(h=>h.utc===utc);
+    if(!sample||sample.date!==stamp.date||sample.hour!==stamp.hour||sample.offset!==stamp.offset)return null;
+    const repeated=repeatedHour(sample,site.state);
+    return {offset,utc,age:t.age,label:stamp.month+' '+stamp.day+' · '+time(stamp.hour)+(repeated?' '+stamp.offset:'')};
   }
 
   const camping = s=>s.kind==='campground'||s.kind==='dispersed';
@@ -709,12 +734,15 @@ const Wind = (() => {
       for(const button of comparisons)button.setAttribute('aria-pressed',String(Number(button.dataset.match)===h.utc));
       plot.querySelector('#cursor').innerHTML='<path stroke="#748c87" d="M'+x+' 8V117"/>'+
         '<circle cx="'+x+'" cy="'+y(h.speed)+'" r="4" fill="#08736b"/><circle cx="'+x+'" cy="'+y(h.gust)+'" r="3.5" fill="#b4532c"/>';
-      const label=time(h.hour)+(offsets===h.offset?'':' '+h.offset);
+      const label=time(h.hour)+(offsets!==h.offset||repeatedHour(h,site.state)?' '+h.offset:'');
       const note=coarse?stepNote(h.lead):'';
-      panel.querySelector('.readout').innerHTML='<strong>'+label+'</strong> <span>'+decimal(h.speed)+' mph from '+direction(h.direction)+'</span> <span>Gust '+decimal(h.gust)+'</span> <b>Score '+hourLabel(h.score)+'</b>'+
+      const saved=model.warning?'Reference only · '+h.date+
+        (Number.isFinite(model.age)?' · Run '+model.age+' h old':' · '+model.message):'';
+      panel.querySelector('.readout').innerHTML=(saved?'<small class="saved-label">'+saved+'</small>':'')+
+        '<strong>'+label+'</strong> <span>'+decimal(h.speed)+' mph from '+direction(h.direction)+'</span> <span>Gust '+decimal(h.gust)+'</span> <b>Score '+hourLabel(h.score)+'</b>'+
         (note?'<small class="step-note">'+note+'</small>':'');
       if(box)showUpwind(box,model,site,pair,h,label,other);
-      slider.value=i;slider.setAttribute('aria-valuetext',time(h.hour)+' '+h.offset+(note?', '+note:''));
+      slider.value=i;slider.setAttribute('aria-valuetext',(saved?saved+', ':'')+time(h.hour)+' '+h.offset+(note?', '+note:''));
     }
     slider.disabled=hours.length===1;
     slider.oninput=()=>pick(Number(slider.value));
@@ -726,7 +754,7 @@ const Wind = (() => {
     const target=hours.findIndex(h=>h.utc===focusUtc);
     pick(target>=0?target:offset===0?0:Math.max(0,hours.findIndex(h=>h.hour===12)));
   }
-  return {freshness,build,show,upwind,num,direction,local,localCutoff,defaults,settings,scoreHour,comfort,comfortCutoff,stretches,longestStretch,twoHourStarts,hourLabel,
+  return {freshness,build,savedHour,show,upwind,num,direction,local,localCutoff,defaults,settings,scoreHour,comfort,comfortCutoff,stretches,longestStretch,twoHourStarts,hourLabel,
     heat,hourly,modelStep,dayAgreement,campWindow,campRemainder,campLinks,bindCampLinks,camping,freeBeach,feeFilters,beachSummary,complete,period,lowDays,scoredCamps,sharedCamps,peerShore,shortlist};
 })();
 if(typeof module!=='undefined')module.exports=Wind;

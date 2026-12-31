@@ -3085,3 +3085,26 @@ print(f"{noon / early:.1%} of early gains remained at noon")
 The result is **712 of 931**, or **76.5%**. Dividing by 1,980 instead includes 1,049 cases that never had a gain. Try changing `"all"` to `"neither"` to see how many gains persist even where both map tests exceed the example road budget.
 
 The [study](outing_road.md) counts opportunities to compare two forecasts. A larger count can reflect repeated weather at the same pair of camps.
+
+## 117. Which 1 AM is in the saved forecast?
+
+A northern Baja camp has two forecast samples labeled 1 AM when the clock goes back. They have different UTC offsets. The atlas matches the UTC timestamp before opening the chart. The same rule matters for comparing forecasts against instrument readings.
+
+These sample strings use the offsets on the atlas's northern clock for November 1, 2026. They already contain all the time-zone information Python needs for these two moments. You can run the example offline.
+
+```python
+from datetime import datetime, timezone
+
+run = datetime.fromisoformat("2026-10-31T12:00:00+00:00")
+local = ["2026-11-01T01:00:00-07:00", "2026-11-01T01:00:00-08:00"]
+leads = []
+for label in local:
+    utc = datetime.fromisoformat(label).astimezone(timezone.utc)
+    lead = int((utc - run).total_seconds() / 3600)
+    leads.append(lead)
+    print(utc.isoformat(), lead)
+```
+
+The first 1 AM is 08 UTC, 20 hours into the run. The second is 09 UTC, 21 hours into the run. If you matched by date and hour alone, you could attach the first forecast to the second observation. For other dates, keep the offset from each source or use the relevant time-zone database.
+
+Try changing just the second offset to `-07:00`. Both timestamps now identify the same hour. [Using saved wind at camp](operations.md#saved-wind-at-your-current-camp)

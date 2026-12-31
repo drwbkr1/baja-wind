@@ -75,6 +75,7 @@ article{padding:20px}p{margin:6px 0 11px}a{color:#146458;text-underline-offset:3
 .forecast-key:has(.step-key){flex-wrap:wrap;row-gap:3px}
 .step-key{font-weight:500;color:#385854}
 .readout .step-note{flex-basis:100%;font-size:12px;text-align:center;color:#385854;font-weight:500}
+.readout .saved-label{flex-basis:100%;font-size:12px;color:#873b16;background:#fff1db;padding:5px 7px;border-radius:5px}
 .week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:6px 0 14px}
 .week button{display:grid;justify-items:center;padding:6px 0;border:1px solid #dce2d8;line-height:1.35;font-size:12px}
 .week button b{color:#09685d;font-size:19px;margin-top:4px;font-variant-numeric:tabular-nums}
@@ -512,6 +513,11 @@ button.access-alert{width:100%;border-color:#eed1a6}
 #campWind summary::marker{color:#19685d}
 #campWhen{font-weight:500}
 #campWind[data-dip] #campWhen{color:#874416}
+#campOffline:not([hidden]){order:4;display:flex;align-items:center;gap:7px;flex-wrap:wrap;border-top:1px solid #754d1a30;width:100%;padding-top:8px}
+#trip #campOffline button{font-size:13px;min-height:40px;padding:6px 10px}
+#trip #savedCampHour{text-align:left;color:#713917;border-color:#dbb990}
+#savedCampHour span{display:block;font-size:12px;font-weight:500}
+#trip #offlineLog{color:#13574f}
 #campHours{margin:10px 0 2px;display:grid;grid-template-columns:minmax(240px,1fr) minmax(330px,1.2fr);gap:15px}
 .here-copy{align-self:center}
 .here-copy h3{font-size:15px;margin:0 0 6px}
@@ -1020,6 +1026,8 @@ body:has(dialog[open]){overflow:hidden}
  #guide>summary{gap:4px}
  #home{flex-basis:150px;font-size:12px}
  #trip #tripButton{padding:7px 5px}
+ #trip #campOffline button{font-size:12px;padding-inline:6px}
+ #trip #campOffline #savedCampHour{flex:1}
  .map-bar{gap:1px}
  #nearby{gap:2px;padding:5px}
  #tools button{padding:4px 6px}
@@ -1208,6 +1216,10 @@ We show up to three picks, one per forecast point. A tie favors free beach camps
  <div id="campHours"></div>
  <button id="campLog" aria-haspopup="dialog">Wind check-in</button>
 </details>
+<div id="campOffline" hidden>
+ <button id="savedCampHour" aria-haspopup="dialog" hidden>Saved wind ›<span></span></button>
+ <button id="offlineLog" aria-haspopup="dialog">Wind check-in</button>
+</div>
 </section>
 <section id="recommend" aria-labelledby="pickTitle">
 <div class="pick-tools"><h2 id="pickTitle">Top wind picks</h2>
@@ -2235,6 +2247,11 @@ function showStay(p){
 }
 function showCampWind(){
  const box=$('campWind'),body=$('campHours');
+ const saved=Wind.savedHour(outlook,home,forecast);
+ const jump=$('savedCampHour');
+ $('campOffline').hidden=!home||!outlook.warning;
+ jump.hidden=!saved;
+ jump.querySelector('span').textContent=saved?saved.label+' · Run '+saved.age+' h old':'';
  const forecastWindow=home&&Wind.campWindow(outlook,home.id);
  box.hidden=!forecastWindow;
  if(!forecastWindow){box.open=false;body.replaceChildren();$('campWhen').textContent='';return}
@@ -2291,6 +2308,18 @@ function showCampWind(){
   if(b.isConnected)seeMore('wind',offset,home,days[offset].hours.find(h=>h.hour===Number(b.dataset.start)).utc);
  };
 }
+$('savedCampHour').onclick=()=>{
+ const camp=home;
+ checkClock();
+ if(home!==camp)return;
+ const target=Wind.savedHour(outlook,home,forecast);
+ if(target)seeMore('wind',target.offset,home,target.utc);
+};
+$('offlineLog').onclick=()=>{
+ const camp=home;
+ checkClock();
+ if(home&&home===camp)WindCheckIn.open();
+};
 function stationAge(now=Date.now()){
  const s=stations[detailSite?.nearest_recent];
  if(!s)return;
