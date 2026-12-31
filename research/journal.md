@@ -117,6 +117,13 @@
 61. For [changes from the usual choice](reversals.md), seek additional northern pairs with complete October or other prior history and simultaneous later reports. Measure how changing the length of that history affects the starting choice before scoring any new weather. Retain dates with no reversal and estimate the cost of unnecessary moves. Keep future data collection separate from reserved winter outcomes.
 
 62. For [stays with extra comfortable hours elsewhere](stay.md), collect simultaneous reports on distinct routes, preserve the forecast available before departure and check the worst day as well as total hours. Measure whether either station would have lost a planned outing. Keep late receipts and destinations without adequate access evidence visible in the accounting.
+63. Measure how often [morning updates](daybreak.md) actually reach the van before 9 AM at both camps. Distinguish a late delivery from an expired forecast and record whether the traveler could act on the update. Keep overlapping trips together when counting independent examples.
+
+## 2026-12-31 UTC · Stage 106 · Before the first daytime hour
+
+At 8 AM a newer forecast can still cover the whole 9 AM to 5 PM window at both camps. [Check before leaving](operations.md#morning-daytime-check) now shows whether Daytime still clears the saved driving cost and daily requirements. It keeps setup time separate and leaves General unchecked once the night has begun. All 6,048 relocation previews and saved plans matched Stage 105.
+
+Of 29 original moves within 100 km, [ten had a usable update](daybreak.md). One offered eight extra hours after noon setup but fell short for the distance and lost nearly 13 points on one date. The wider search repeated the same weather example. Independent calculations checked all 74 saved moves across both radii. No observed camping outcomes entered this replay. [Python exercise](learning.md#106-when-can-extra-hours-hide-a-poor-drive).
 
 ## 2026-12-30 UTC · Stage 105 · Why stay here?
 

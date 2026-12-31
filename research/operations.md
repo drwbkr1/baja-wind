@@ -604,12 +604,20 @@ The table compares **Saved** and **Latest** for the same two camps. **Move minus
 
 - **Before the travel date**, the check repeats the wind and travel tests using the original comfort preferences, distance cost and direction. If the saved time was unknown and timing matters, **Set up by** shows the last qualifying whole hour. The check never ranks a third campsite. See the [worked example](learning.md#7-is-the-saved-trip-still-worth-it).
 - **Once the travel date begins at either camp**, look for **Comfortable hours left**. With a newer forecast, use **Set up by** to try the first whole hour you expect to be free at the destination, in local time. Open **Compare forecasts** to see both estimates for that time and the last qualifying hour for each. Elapsed hours and the hour in progress no longer count, even in the saved column. If only 5 PM remains, the atlas shows the result directly.
-- **Read a partial day as an hours estimate.** The minimum is still one extra comfortable hour per destination date on average. The partial day cannot support a full comparison of wind scores and distance. In [one example](departure_study.md), moving gained three hours at noon and none at 3 PM. If the result expires, choose **Check again**. Trying an estimate never extends the original deadline. The check closes after the saved setup hour or at 5 PM at either camp, whichever comes first.
+- **Read the setup cutoff as an hours estimate.** The minimum is still one extra comfortable hour per destination date on average. In [one example](departure_study.md), moving gained three hours at noon and none at 3 PM. The [morning check](#morning-daytime-check) can also tell you whether the Daytime gain justifies the distance. If the result expires, choose **Check again**. Trying an estimate never extends the original deadline. The check closes after the saved setup hour or at 5 PM at either camp, whichever comes first.
 - **If access or weather data are in doubt**, the atlas can hide the button or explain why no result is available. The comparison requires both original model points, matching forecast hours and unchanged site details. An older plan that lacks access or first-day information requires a new comparison. A newer file with the same initialization as the original forecast cannot show an update.
 
 A check never dismisses a wind warning or changes the saved decision. Expand **Original comparison** to see the original evidence and options. Choose **New comparison** to start over. Only **Replace saved plan** adopts a new decision.
 
 The optional [departure check](check_departure.js) uses synthetic forecasts in fresh, offline browser contexts. Run `node research/check_departure.js` with a local atlas, Playwright Core and Chromium available.
+
+### Morning Daytime check
+
+Open **View plan → Check before leaving** on the travel date with a newer forecast. If neither camp has passed 9 AM local time, look above **Set up by** for **Daytime checks still pass** or **Daytime falls short**. Check early when crossing a time zone. Once either camp has started using its first daytime hour, the atlas compares the whole hours left.
+
+The Daytime scores cover 9 AM to 5 PM on each destination date, before allowing for travel. The required gain uses your saved distance and any backtracking penalty. The check also looks for enough days with a clear improvement and flags a loss over ten points on any day. Changing the setup hour in destination time changes the available hours while leaving these scores alone.
+
+In [one morning update](daybreak.md), moving still offered eight extra hours after noon setup. The average gain fell just short for the distance and one day lost nearly 13 points. General needs the whole night, so a morning update cannot repeat the full comparison. The saved plan stays in place. A wind warning takes priority.
 
 ### Why the gain changed
 

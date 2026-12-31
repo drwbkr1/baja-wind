@@ -1,0 +1,7 @@
+radius,receipt,moves,routes,updates,dates,windows,conflict_windows,outside,expired,same,warning,eligible,hours,daytime_pass,both,conflict,late_next,same_late_issue,distance_only,already_comfortable,destination,daytime,consistency,worse_day
+100,all,29,5,4,4,7,1,4,15,0,0,10,10,9,9,1,5,5,0,0,0,1,0,1
+100,travel_date,10,5,4,4,7,1,0,0,0,0,10,10,9,9,1,5,5,0,0,0,1,0,1
+100,earlier,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+200,all,45,9,5,5,10,1,5,23,0,0,17,16,14,14,2,9,9,0,0,0,3,1,3
+200,travel_date,17,9,5,5,10,1,0,0,0,0,17,16,14,14,2,9,9,0,0,0,3,1,3
+200,earlier,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0

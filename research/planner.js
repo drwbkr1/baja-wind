@@ -360,22 +360,55 @@ const Planner = (W => {
   const requiredWins=days=>Math.floor(days/2)+1;
   const dayDifferences=(home,away,start)=>away.daily.slice(start).map((d,i)=>
     d.daytime-home.daily[start+i].daytime);
-  function tests(home,away,cost,start){
+  function daytimeTests(home,away,cost,start){
     const days=home.daily.length-start;
     const gain=away.daytime-home.daytime;
     const changes=dayDifferences(home,away,start);
     const wins=changes.filter(x=>x>=dayChange).length;
-    const hours=away.hours-home.hours;
-    const general=away.general-home.general;
-    const misses=[];
+    const misses=[],pattern=[];
     if(home.daytime>=80)misses.push('already-comfortable');
     if(away.daytime<60)misses.push('destination');
     if(gain<15+cost)misses.push('daytime');
+    if(wins<requiredWins(days))pattern.push('consistency');
+    const worst=Math.min(...changes);
+    if(worst< -dayChange)pattern.push('worse-day');
+    return {gain,wins,misses,pattern,worst,index:changes.indexOf(worst)};
+  }
+  function tests(home,away,cost,start){
+    const days=home.daily.length-start;
+    const {gain,wins,misses,pattern}=daytimeTests(home,away,cost,start);
+    const hours=away.hours-home.hours;
+    const general=away.general-home.general;
     if(general<10)misses.push('general');
     if(hours<days)misses.push('hours');
-    if(wins<requiredWins(days))misses.push('consistency');
-    if(Math.min(...changes)<-dayChange)misses.push('worse-day');
+    misses.push(...pattern);
     return {gain,hoursGained:hours,generalGain:general,wins,misses};
+  }
+  // A partial night says nothing about the full General score. Before the
+  // first 9 AM slot begins, all eight Daytime hours can still be compared.
+  function morningCheck(p,periods,endpoints,now){
+    const alt=p.alternatives[0],n=remaining(p);
+    if(typeof alt.backtrack!=='boolean'||alt.km<0||alt.km>p.options.radius)return null;
+    const scores=[];
+    for(const [i,days] of periods.entries()){
+      const daily=[];
+      for(const d of days){
+        const hs=d.hours.filter(h=>h.hour>=9&&h.hour<17);
+        if(hs.length!==8||hs.some((h,j)=>{
+          const local=W.local(h.utc,endpoints[i].state);
+          return h.utc<now||h.hour!==j+9||local.hour!==h.hour||local.date!==d.date;
+        }))return null;
+        daily.push({daytime:avg(hs.map(h=>h.score))});
+      }
+      scores.push({daily,daytime:avg(daily.map(d=>d.daytime))});
+    }
+    const [home,away]=scores;
+    const {gain,wins,misses,pattern,worst,index}=daytimeTests(home,away,alt.cost,0);
+    if(p.options.road&&misses.includes('daytime')&&gain>=15+directCost(alt))
+      misses[misses.indexOf('daytime')]='road';
+    return {here:home.daytime,there:away.daytime,gain,wins,needed:requiredWins(n),
+      worst,worstDate:periods[0][index].date,requiredGain:15+alt.cost,
+      threshold:dayChange,limit:roadLimit(alt,gain),misses:[...misses,...pattern]};
   }
   // Explain the ranked alternative in a live stay preview. Saved and road-checked
   // plans have their own reasons. Waiting dates do not count towards a move.
@@ -1196,6 +1229,10 @@ const Planner = (W => {
       // On the drive date, compare hours at the same setup time under both
       // forecasts. No full-day verdict, road trial or new plan is implied.
       if(partial){
+        if(first.every(h=>h===9)){
+          const daylight=morningCheck(p,periods,endpoints,now);
+          if(daylight)result.morning=daylight;
+        }
         result.setups=[];
         for(let hour=first[1];hour<=17;hour++){
           const saved=count(best,1,hour),latest=count(updated[1],1,hour);

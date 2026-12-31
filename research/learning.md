@@ -2796,3 +2796,29 @@ for row in selected:
 There were 83 such cases in 403 stays, or 20.6%. The first reason in 33 of those 83 was `daytime`. The average Daytime gain was too small for the distance. In six it was `consistency`. Too few individual days improved by ten points.
 
 Try 200 km. Each stay appears under its first failed check, and a drive can fail several. At this larger radius, five leading alternatives failed the consistency check first but relaxing that requirement added only four moves. Use the [drive table](summary/stay_drives.csv) and [study](stay.md) to check how many distinct routes those four covered. Why would counting four independent examples overstate the evidence?
+
+## 106. When can extra hours hide a poor drive?
+
+On departure morning, you still expect eight extra comfortable hours by moving. Does that mean the Daytime gain covers the distance? Count how many saved moves we could check and how many gave conflicting answers. Run this from the project root with the [morning results](summary/daybreak.csv).
+
+```python
+import csv
+
+with open("research/summary/daybreak.csv", encoding="utf8") as file:
+    for row in csv.DictReader(file):
+        if row["receipt"] != "all":
+            continue
+        moves = int(row["moves"])
+        eligible = int(row["eligible"])
+        hours = int(row["hours"])
+        both = int(row["both"])
+        conflict = hours - both
+        assert conflict == int(row["conflict"])
+        print(row["radius"], "km", eligible, "of", moves, "checked")
+        print(conflict, "of", eligible, "checks disagreed")
+        print("Distinct weather examples with a conflict", row["conflict_windows"])
+```
+
+At 100 km we could check 10 of 29 moves. Ten offered enough extra hours, but only nine passed both tests. Why would dividing one conflict by 29 be misleading? Print `row["expired"]` and `row["outside"]` inside the loop to account for the other mornings.
+
+At 200 km, two of 17 checks disagreed. The [replay](daybreak.md) shows why both came from the same weather example as the one at 100 km. Try counting how many updates arrived too late to check the whole night but still arrived in time to check the day.

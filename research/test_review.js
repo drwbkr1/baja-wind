@@ -357,6 +357,79 @@ function early(options={},sites=camps,wind={}){
 }
 const byNoon={origin:'a',destination:'b',date:'Jan 1, 2027',hour:12};
 
+test('the morning check uses the earlier 9 AM at either end and preserves the saved decision',()=>{
+  for(const states of [['BC','BCS'],['BCS','BC'],['BC','BC'],['BCS','BCS']]){
+    const pair=camps.slice(0,2).map((s,i)=>({...s,state:states[i]}));
+    const entry=early({},pair),saved=JSON.stringify(entry);
+    const hour=states.includes('BCS')?16:17;
+    const first=Date.UTC(2027,0,1,hour);
+    for(const now of [first-9*HOUR,first-1,first,first+1,first+HOUR]){
+      const m=build(1,now,{},undefined,pair);
+      const result=P.checkMove(entry,pair,m,now);
+      const started=states.includes('BCS')||now>=Date.UTC(2027,0,1,8);
+      if(!started){assert.equal(result.state,'full');continue}
+      assert.equal(result.state,'remaining');
+      assert.equal(!!result.morning,now<=first);
+      if(result.morning){
+        const z=result.morning;
+        assert.deepEqual([z.here,z.there,z.gain,z.wins,z.needed,z.misses],[55,95,40,3,2,[]]);
+        assert.equal(result.scores,null);
+        assert.equal(z.limit,500);
+      }
+    }
+    assert.equal(JSON.stringify(entry),saved);
+  }
+});
+
+test('daytime honors saved road, direction, preferences and date limits even when hours look good',()=>{
+  const now=Date.UTC(2027,0,1,15),road={...byNoon,km:100,blocked:false};
+  delete road.hour;
+  const m=build(1,now,{a:12.6,b:9},{wind:2,gust:10,daytime:90});
+  const trip=early({road,arrival:byNoon});
+  const r=P.checkMove(trip,camps,m,now);
+  assert.equal(r.state,'remaining');
+  assert.equal(r.current.high-r.current.stay,21);
+  assert.deepEqual(r.morning.misses,['road']);
+  assert.equal(r.morning.requiredGain,20);
+  assert.ok(Math.abs(r.morning.gain-18)<1e-8);
+  assert.equal(r.morning.limit,P.roadLimit(trip.plan.alternatives[0],r.morning.gain));
+  assert.deepEqual(P.checkMove(early(),camps,m,now).morning.misses,[]);
+  const reverse=P.checkMove(early({direction:'north'}),camps,m,now);
+  assert.deepEqual(reverse.morning.misses,['daytime']);
+  assert.equal(reverse.morning.limit,null);
+  const later=early({days:5,wait:2});
+  const third=Date.UTC(2027,0,3,16);
+  const after=build(5,third,{a:t=>new Date(t-8*HOUR).getUTCDate()===4?5:14,b:8});
+  const x=P.checkMove(later,camps,after,third);
+  assert.equal(x.morning.worstDate,'Jan 4, 2027');
+  assert.equal(x.morning.gain,15);
+  assert.deepEqual([x.morning.worst,x.morning.wins,x.morning.needed,x.morning.misses],
+                   [-15,2,2,['daytime','worse-day']]);
+});
+
+test('morning comparisons cannot outlive a warning, missing hour or conflicting point',()=>{
+  const entry=early(),t=Date.UTC(2027,0,1,14);
+  const read=model=>P.checkMove(entry,camps,model,t).morning;
+  const original=build(1,t);
+  assert.ok(read(original));
+  for(const m of [build(1,t,{b:25}),{...original,warning:true},{...original,stale:true},null])
+    assert.equal(read(m),undefined);
+  for(const id of ['a','b']){
+    for(const change of [d=>d.hours.splice(4,1),d=>d.hours[4].hour++,d=>d.hours[4].gust=null]){
+      const m=structuredClone(original);
+      change(m.bySite[id].days[0]);
+      assert.equal(read(m),undefined);
+    }
+    const m=structuredClone(original);
+    m.bySite[id].cell='changed';
+    assert.equal(read(m),undefined);
+  }
+  const checked=P.assess(entry,camps,original,t).entry;
+  assert.equal(P.checkMove(checked,camps,build(1,t,{a:5}),t).morning,undefined);
+  const warning=P.assess(entry,camps,build(1,t,{b:25}),t).entry;
+  assert.equal(P.checkMove(warning,camps,original,t).morning,undefined);
+});
+
 test('only a matching destination ID and pin identify the current camp as the saved destination',()=>{
   const entry=early({arrival:byNoon}),copy=structuredClone(entry);
   const model=build(0,issued),review=P.assess(entry,camps,model,issued);

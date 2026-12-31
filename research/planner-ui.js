@@ -974,6 +974,32 @@ const tripPlanner=(()=>{
       (trial?'<button id="resetTrial" hidden>Clear estimates</button>':'')+'</div>'+
       '<div id="driveResult" aria-live="polite" hidden></div></section>';
   }
+  function morningSummary(p,m){
+    if(!m)return '<small class="hours-only">Hours only · No distance or full-day test</small>';
+    const alt=p.alternatives[0],km=p.options.road?.km;
+    const distance=km?km+' km by road':Math.round(alt.km)+' km direct';
+    const caption=m.misses.length?'Daytime falls short':'Daytime checks still pass';
+    const points=n=>n.toFixed(1).replace('-','−');
+    const gap=m.gain<m.requiredGain&&points(m.gain)===points(m.requiredGain)?
+      'Gain just below '+points(m.requiredGain)+' points before rounding.':
+      'Gain '+points(m.gain)+' points · Need '+points(m.requiredGain);
+    const rule=k=>{
+      if(k==='consistency')return 'Only '+m.wins+' of '+Planner.remaining(p)+' days gain '+
+        m.threshold+'+ points. The minimum is '+m.needed+'.';
+      if(k==='worse-day')return short(m.worstDate).replace(' ','&nbsp;')+' loses '+(points(-m.worst)===points(m.threshold)?
+        'over '+m.threshold:points(-m.worst))+' Daytime points.';
+      if(k==='daytime')return 'Too little gain for this drive.';
+      if(k==='road')return 'Too little gain for the saved road distance.';
+      return reasons[k];
+    };
+    return '<section id="morningCheck" aria-label="Daytime before travel"'+
+      (m.misses.length?' class="caution"':'')+'><b>'+caption+'</b>'+
+      (m.misses.length?'<div>'+m.misses.map(rule).join(' ')+'</div>':'')+
+      '<div>Before travel · Stay '+Wind.num(m.here)+' · Move '+Wind.num(m.there)+'</div>'+
+      '<small>'+gap+'</small><small>'+distance+(m.limit===null?
+        (alt.backtrack?' · Includes backtracking':''):' · '+limitText(alt,m.limit,km))+'</small>'+
+      '<small>General needs a full day. Saved plan unchanged.</small></section>';
+  }
   // After either local midnight, only compare whole hours. An estimate uses
   // the same destination clock in both forecasts and never edits the plan.
   function showRemaining(p,r){
@@ -990,7 +1016,7 @@ const tripPlanner=(()=>{
       times.map(({hour})=>'<option value="'+hour+'"'+(saved===hour?' selected':'')+'>'+
         time(hour)+(saved===hour?' · saved':'')+'</option>').join('')+'</select></label>':
       '<small>No full daytime hours left at the destination on '+short(leaveDay(p))+'.</small>';
-    box.innerHTML='<small class="hours-only">Hours only · No distance or full-day test</small>'+
+    box.innerHTML=morningSummary(p,r.morning)+
       select+'<div id="hoursLeft"></div>'+
       '<details><summary>Compare forecasts</summary><div id="gainChange"></div><div id="remainingTable"></div>'+
       '<small>Only whole hours ahead scoring 80+ count. Saved plan unchanged.<br>'+
@@ -1033,6 +1059,7 @@ const tripPlanner=(()=>{
         enough?'Enough hours even with late setup':'Setup time matters';
       const minimum=r.required+' extra '+unit(r.required);
       const note=cutoff&&cutoff<17?
+        r.morning?.misses.length?'For hours alone, '+time(cutoff)+' is the setup cutoff for '+minimum+'.':
         'For at least '+minimum+', set up by '+(cutoff===12?'noon':time(cutoff))+'.':
         cutoff?'Later dates alone provide at least '+minimum+'.':
         'No remaining setup time gives you '+minimum+'.';
