@@ -6,6 +6,8 @@ The offline atlas compares Daytime and General comfort, accounts for driving and
 
 [Plan a stay](research/operations.md#stable-relocation-plans) · [Check a forecast](research/operations.md#checking-a-saved-forecast) · [Explore the evidence](research/feasibility.md) · [Learn with Python](research/learning.md)
 
+**Stage 131 · [Would a shorter drive help?](research/wind_distance.md)** The [wind examples](research/operations.md#what-if-the-wind-is-off-by-2-mph) show when the gain is too small at any distance and when a shorter one-way drive could work. In one replay, shortening the drive alone could rescue 9 of 124 moves that fell short. [Try another detour in Python](research/learning.md#131-would-a-shorter-drive-help).
+
 **Stage 130 · [Would later setup change the drive?](research/setup_wind.md)** Open [What if the wind forecast is off?](research/operations.md#what-if-the-wind-is-off-by-2-mph) to see how early you need to be ready at the destination under each wind example. A late arrival and a small change in wind can matter together. The trial leaves saved plans alone. [Explore the tradeoff in Python](research/learning.md#130-should-we-skip-the-drive).
 
 **Stage 129 · [Why did looking downwind score better?](research/bearing_control.md)** One station pair accounted for 69% of Tuesday’s error reduction. The reversed model changed three travel decisions and lost calm time compared with the upwind model. The planner stays unchanged. [Separate the effects in Python](research/learning.md#129-where-did-the-error-fall).

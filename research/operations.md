@@ -658,6 +658,14 @@ Open **What if the wind forecast is off?** below **Set up by** when the planner 
 
 **By 1 PM** means the drive still passes that row’s tests if you are ready at 1 PM local time at the destination. Later setup loses too many hours. **Needed by 1 PM** means your selected time is already too late for that example. If another test rules out moving at any hour, the row explains why. If all rows can pass, the summary gives the earliest of their deadlines when one matters.
 
+If the hours look good but the move still falls short, look at **Move test**. The Daytime score must improve by 15 points plus one point per 20 km. Backtracking adds five more points. The planner uses unrounded scores.
+
+* **Daytime gain under 15** means even a very short drive would fall short. **Too far even in a straight line** means the gain clears the fixed minimum but cannot cover the distance between the pins.
+* **Drive too long** with **60 km max** means that example allows a one-way drive of up to 60 km. If a setup deadline appears too, both limits apply. Check the actual distance between entrances. The limit says nothing about which roads exist or are open.
+* **Too far and setup too late** means a shorter drive alone cannot help at the chosen time. If another test also fails, the row names it. **No whole km fits** means even the shortest whole-kilometre entry exceeds the limit.
+
+The optional `windDistance` details stay with each new saved move. Older plans can still show **Daytime gain too small**. Changing a trial leaves the original limits and review time alone. [See the distance replay](wind_distance.md).
+
 Saved plans keep the original examples. A [trial before leaving](#checking-a-saved-forecast) uses its own setup and wind information. Older examples without the supporting hours can still say **Depends on arrival**. The atlas never fills in an original deadline from a newer forecast. [See the wind and setup replay](setup_wind.md).
 
 The first row uses the forecast. Each example starts from that same forecast.

@@ -1012,6 +1012,22 @@ test('a forecast update and a later setup recompute deadlines without changing t
   assert.equal(JSON.stringify(entry),old);
 });
 
+test('wind distance uses the trial kilometres, matching forecast and saved settings without changing the plan',()=>{
+  const wind={a:13,b:7},entry=start(wind,{arrival:byNoon}),p=entry.plan;
+  const copy=structuredClone(entry);
+  assert.deepEqual(P.windRoads(p),{});
+  for(const newer of [false,true]){
+    const now=newer?base+18*HOUR:issued,cap=newer?200:100;
+    const model=newer?build(1,now,{a:14,b:7},{wind:11,gust:20,daytime:85}):build(0,now,wind);
+    for(const km of [cap,cap+1]){
+      const r=P.checkMove(entry,camps,model,now,{...byNoon,km});
+      assert.equal(r.outcome,'enough');
+      assert.deepEqual(P.windRoads(p,r).calmer,km===cap?undefined:{reason:'road',km:cap,by:17});
+    }
+  }
+  assert.deepEqual(entry,copy);
+});
+
 test('suppress new examples for a warning, shortfall, incomplete data or a partial travel day',()=>{
   const entry=early();
   const later=issued+12*HOUR;
@@ -1025,6 +1041,7 @@ test('suppress new examples for a warning, shortfall, incomplete data or a parti
     const result=P.checkMove(saved,camps,model,now);
     assert.equal(result.windTest,undefined);
     assert.equal(result.windSetup,undefined);
+    assert.equal(result.windDistance,undefined);
   }
 });
 

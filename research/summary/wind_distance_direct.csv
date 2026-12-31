@@ -1,0 +1,10 @@
+scope,example,starts,floor,distance,other,no_entry,pass_direct
+both,calmer,181,61,36,48,0,36
+both,windier,181,64,30,43,0,44
+both,split,181,62,33,44,0,42
+free,calmer,71,23,16,20,0,12
+free,windier,71,26,13,16,0,16
+free,split,71,25,15,17,0,14
+beach_all,calmer,110,38,20,28,0,24
+beach_all,windier,110,38,17,27,0,28
+beach_all,split,110,37,18,27,0,28

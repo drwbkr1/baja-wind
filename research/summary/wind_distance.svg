@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 408" role="img" aria-labelledby="t d">
+<title id="t">Would a shorter drive be enough?</title>
+<desc id="d">Of 157 proposed moves, shortening the drive alone could rescue seven with calmer wind here, ten with stronger wind there and nine with a change at both camps.</desc>
+<rect width="940" height="408" rx="12" fill="#f7faf8"/>
+<g font-family="Arial, sans-serif">
+<text x="26" y="42" fill="#153c42" font-size="29" font-weight="700" text-anchor="start">Would a shorter drive be enough?</text>
+<text x="26" y="75" fill="#446065" font-size="18" font-weight="400" text-anchor="start">157 moves still qualify under the original forecast with a hypothetical 25 km detour and noon setup.</text>
+<rect x="26" y="105" width="16" height="16" fill="#006b63"/>
+<text x="50" y="119" fill="#153c42" font-size="16" font-weight="700" text-anchor="start">Still passes</text>
+<rect x="240" y="105" width="16" height="16" fill="#ffbd61"/>
+<text x="264" y="119" fill="#153c42" font-size="16" font-weight="700" text-anchor="start">Shorter drive would work</text>
+<rect x="509" y="105" width="16" height="16" fill="#d9e3e3"/>
+<text x="533" y="119" fill="#153c42" font-size="16" font-weight="700" text-anchor="start">Shorter drive would still fail</text>
+<text x="26" y="178" fill="#153c42" font-size="17" font-weight="400" text-anchor="start">2 mph calmer here</text>
+<rect x="235" y="153" width="124.7" height="40" fill="#006b63"/>
+<text x="297.35" y="179" fill="white" font-size="17" font-weight="700" text-anchor="middle">29</text>
+<rect x="359.7" y="153" width="30.1" height="40" fill="#ffbd61"/>
+<text x="374.75" y="179" fill="#153c42" font-size="17" font-weight="700" text-anchor="middle">7</text>
+<rect x="389.8" y="153" width="520.3" height="40" fill="#d9e3e3"/>
+<text x="649.95" y="179" fill="#153c42" font-size="17" font-weight="700" text-anchor="middle">121</text>
+<text x="26" y="237" fill="#153c42" font-size="17" font-weight="400" text-anchor="start">2 mph windier there</text>
+<rect x="235" y="212" width="146.2" height="40" fill="#006b63"/>
+<text x="308.1" y="238" fill="white" font-size="17" font-weight="700" text-anchor="middle">34</text>
+<rect x="381.2" y="212" width="43.0" height="40" fill="#ffbd61"/>
+<text x="402.7" y="238" fill="#153c42" font-size="17" font-weight="700" text-anchor="middle">10</text>
+<rect x="424.2" y="212" width="485.9" height="40" fill="#d9e3e3"/>
+<text x="667.15" y="238" fill="#153c42" font-size="17" font-weight="700" text-anchor="middle">113</text>
+<text x="26" y="296" fill="#153c42" font-size="17" font-weight="400" text-anchor="start">1 mph change at each</text>
+<rect x="235" y="271" width="141.9" height="40" fill="#006b63"/>
+<text x="305.95" y="297" fill="white" font-size="17" font-weight="700" text-anchor="middle">33</text>
+<rect x="376.9" y="271" width="38.7" height="40" fill="#ffbd61"/>
+<text x="396.25" y="297" fill="#153c42" font-size="17" font-weight="700" text-anchor="middle">9</text>
+<rect x="415.6" y="271" width="494.5" height="40" fill="#d9e3e3"/>
+<text x="662.85" y="297" fill="#153c42" font-size="17" font-weight="700" text-anchor="middle">115</text>
+<text x="26" y="351" fill="#446065" font-size="16" font-weight="400" text-anchor="start">A change at each camp means 1 mph calmer here and 1 mph windier there. Each row reuses the same moves.</text>
+<text x="26" y="380" fill="#446065" font-size="16" font-weight="400" text-anchor="start">The nine moves in the last orange segment cover four routes. Actual road lengths are unknown.</text>
+</g></svg>

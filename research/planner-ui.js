@@ -702,6 +702,9 @@ const tripPlanner=(()=>{
     const t=snapshot.windTest;
     if(!Planner.readableTest(p,t))return '';
     const limits=Planner.windDeadlines(p,t,snapshot.windSetup,by);
+    const roads=Planner.windRoads(p,snapshot,by);
+    const reasons=Object.values(roads||{});
+    const capped=reasons.some(x=>x.reason==='road');
     const timed=limits&&Object.values(limits).some(h=>h<17);
     const shared=timed&&Object.keys(limits).length===4?Math.min(...Object.values(limits)):null;
     const labels={passes:'Meets tests',conditional:'Depends on arrival',travel:'Too few hours after travel',
@@ -711,6 +714,9 @@ const tripPlanner=(()=>{
     const fallsShort=r=>!['passes','conditional'].includes(r.result);
     const examples=[t.calmer,t.windier,...(t.split?[t.split]:[])];
     const heading=shared&&(!by||by<=shared)?'Set up by '+clock(shared)+' to pass every example.':
+      examples.every(fallsShort)&&capped?'Every example falls short. A shorter drive could help.':
+      reasons.length===3&&reasons.every(x=>['floor','backtrack','direct'].includes(x.reason))?
+        'All three wind changes rule out this move at any road distance.':
       examples.every(fallsShort)?'The move falls short in every example.':
       t.split&&fallsShort(t.split)?'The move falls short with a 1 mph change at each camp.':
       fallsShort(t.calmer)&&fallsShort(t.windier)?'Only the change at both camps leaves a possible move.':
@@ -719,10 +725,18 @@ const tripPlanner=(()=>{
       examples.some(r=>r.result==='conditional')?'The outcome depends on arrival time.':
       'The move still qualifies in every example.';
     const signed=n=>n>0?'+'+n:n<0?'−'+(-n):'0';
+    function roadStatus(d){
+      if(d.reason==='road')return 'Drive too long<b class="wind-cap">'+d.km+' km max</b>'+
+        (!by&&d.by<17?'<b class="wind-cap">By '+clock(d.by)+'</b>':'');
+      if(d.reason==='also')return 'Too far. '+labels[d.other];
+      return {floor:'Daytime gain under 15',backtrack:'Backtracking needs 20 points',
+        direct:'Too far even in a straight line',whole:'No whole km fits',
+        setup:'Too far and setup too late'}[d.reason];
+    }
     const row=(label,key)=>{
       const r=t[key],last=limits?.[key];
       const deadline=last<17?'<b class="wind-by">'+(r.result==='travel'?'Needed by ':'By ')+clock(last)+'</b>':'';
-      const status=deadline&&r.result==='conditional'?'':labels[r.result];
+      const status=roads?.[key]?roadStatus(roads[key]):deadline&&r.result==='conditional'?'':labels[r.result];
       return '<tr><th scope="row">'+label+'</th><td>'+signed(r.low)+
         (r.high!==r.low?' to '+signed(r.high):'')+'&nbsp;h</td><td>'+status+deadline+'</td></tr>';
     };
@@ -733,7 +747,9 @@ const tripPlanner=(()=>{
       '<table aria-label="Wind scenarios for this move"><thead><tr><th>Scenario</th><th>Move − stay</th><th>Move test</th></tr></thead><tbody>'+
       row(latest?'Latest forecast':'Forecast','forecast')+row('2 mph calmer here','calmer')+row('2 mph windier there','windier')+
       (t.split?row('1 mph calmer here,<br>1 mph windier there','split'):'')+'</tbody></table>'+
-      (timed?'<p>Setup deadlines are local to the destination on '+short(leaveDay(p))+
+      (reasons.length?'<p>A move needs a Daytime gain of '+(p.alternatives[0].backtrack?'20 points when backtracking':'15 points')+
+        ' plus 1 per 20 km.'+(capped?' Check the actual one-way drive against the limit.':'')+'</p>':'')+
+      (timed||reasons.some(x=>!by&&x.by<17)?'<p>Setup deadlines are local to the destination on '+short(leaveDay(p))+
         '. After a cutoff, that row gains fewer than '+Planner.remaining(p)+' hours.</p>':'')+
       '<p>Positive hours favor moving. Negative hours favor staying. '+(by?'Setup by '+clock(by)+'.':
         'Ranges show late (5 PM) to early (9 AM) setup.')+' All move tests still apply.</p>'+

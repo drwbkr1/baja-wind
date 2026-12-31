@@ -166,7 +166,15 @@
 
 86. The [setup and wind experiment](setup_wind.md) found two combined failures on the same ordered beach route. Check how these deadlines hold up on new weather before changing any recommendation rule.
 
-87. In examples that fail regardless of setup, distinguish the effect of road distance from the underlying wind difference. Check whether a shorter actual drive could help and how often every feasible road length would still fall short. Use the same pins and travel date, and keep map estimates separate from driver input.
+87. The [distance replay](wind_distance.md) separates fixed Daytime, straight-line and one-way limits. Keep route feasibility separate from the wind comparison.
+
+88. Test the four repeated routes where distance alone could change the two-camp wind example. Check whether the existing road evidence can rule out a short enough drive, distinguish uncertain entrances and disconnected roads, and preserve cases where no inference is possible. Keep estimates out of saved decisions.
+
+## 2026-12-31 UTC · Stage 131 · Would a shorter drive help?
+
+The [wind table](operations.md#what-if-the-wind-is-off-by-2-mph) now distinguishes a small Daytime gain from a drive that is too long. It shows a one-way limit only when a shorter entry can work, with any required setup deadline. Checked inclusive limits, backtracking, other failed tests, later forecasts, trial changes, offline reloads and older saved plans. The recommendation and review rules are unchanged.
+
+Replayed 2,432 searches, 1,629 distance and setup trials and 602 boundary checks. With noon setup and a hypothetical 25 km detour, 157 moves still passed under the forecast. In the two-camp wind example, a shorter drive could restore nine of the 124 failures. These covered four ordered routes. [Research](wind_distance.md) · [Python exercise](learning.md#131-would-a-shorter-drive-help).
 
 ## 2026-12-31 UTC · Stage 130 · When does the drive stop paying off?
 

@@ -3466,3 +3466,29 @@ for hour in (13, 15):
 ```
 
 Positive minutes favor staying. At 1 PM, skipping one drive saved 20.25 minutes on average over all 40 starts. At 3 PM, skipping two drives cost 5.25 minutes per start. Try multiplying each average by 40 and dividing by 60. Why did the sign change? [Compare the two trips](setup_wind.md#would-skipping-those-moves-have-helped).
+
+## 131. Would a shorter drive help?
+
+Suppose it's 1 mph calmer here and 1 mph windier there. Of the moves that now fall short, how many could still work if the road was shorter? Use the [public distance trials](summary/wind_distance_detours.csv) from the project root. Keep setup at noon.
+
+```python
+import csv
+from pathlib import Path
+
+with Path("research/summary/wind_distance_detours.csv").open(encoding="utf8") as f:
+    rows = list(csv.DictReader(f))
+
+def compare(extra):
+    row, = [r for r in rows if r["scope"] == "both" and r["example"] == "split"
+            and r["setup"] == "12" and int(r["extra"]) == extra]
+    failed = int(row["proposed"]) - int(row["pass_road"])
+    return failed, int(row["shorter"]), int(row["shorter_routes"])
+
+for extra in (10, 25, 50):
+    failed, shorter, routes = compare(extra)
+    print(f"{extra} extra km. A shorter drive could help {shorter} of {failed} failures on {routes} routes.")
+```
+
+For 25 extra kilometres, 157 moves still qualified under the original forecast. The changed wind left 33, so 124 failed. Nine could work on a shorter road. Those nine covered only four ordered routes. Try changing `"split"` to `"windier"` to test 2 mph more wind at the destination alone.
+
+Why does the number of proposals change with the detour? Look at `starts` and `proposed` in each row. The longer drive can already rule out a move before we try any wind change. [Read the comparison](wind_distance.md#a-detour-and-a-change-in-wind).

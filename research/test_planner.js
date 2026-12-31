@@ -1224,6 +1224,48 @@ test('wind examples keep a deadline through gaps, a delayed departure and a late
   }
 });
 
+test('wind examples distinguish the fixed floor, direct cost, backtracking and whole entries',()=>{
+  const check=opts=>P.windRoads(P.evaluate(...scenario(opts)));
+  assert.deepEqual(check({a:13,b:8}),{calmer:{reason:'direct'},windier:{reason:'floor'},split:{reason:'floor'}});
+  const south=check({a:14,b:8,opts:{direction:'south'}});
+  assert.deepEqual(south.calmer,{reason:'direct'});
+  assert.deepEqual(south.windier,{reason:'backtrack'});
+  const road={...arrival,km:34,blocked:false};
+  assert.deepEqual(check({a:13.3375,b:8,dest:{lat:30.303},opts:{road}}).calmer,{reason:'whole'});
+  assert.deepEqual(check({a:13.3375,b:8,dest:{lat:30.3},opts:{road}}).calmer,{reason:'road',km:33,by:17});
+  assert.deepEqual(check({a:14,b:7,opts:{direction:'south',road:{...road,km:101}}}).calmer,
+    {reason:'road',km:100,by:17});
+});
+
+test('a shorter road must still meet the hour and setup tests, with unrounded inclusive limits',()=>{
+  const get=(km,hour)=>P.evaluate(...scenario({a:15.5,b:(d,h)=>d===1&&h<13?6:7,
+    opts:{road:{...arrival,km,blocked:false},arrival:hour?{...arrival,hour}:undefined}}));
+  assert.equal(get(336,10).windTest.windier.result,'passes');
+  assert.equal(get(336,11).windTest.windier.result,'travel');
+  for(const hour of [undefined,9,10])
+    assert.deepEqual(P.windRoads(get(337,hour)).windier,{reason:'road',km:336,by:10});
+  assert.deepEqual(P.windRoads(get(337,11)).windier,{reason:'setup'});
+  const p=P.evaluate(...scenario({opts:{road:{...arrival,km:101,blocked:false}}}));
+  assert.deepEqual(P.windRoads(p).windier,{reason:'also',other:'hours'});
+  assert.deepEqual(P.windRoads(p).calmer,{reason:'road',km:100,by:17});
+});
+
+test('missing or inconsistent road details degrade to the original label without losing a saved plan',()=>{
+  const [s,m,o]=scenario({opts:{road:{...arrival,km:101,blocked:false}}});
+  const source=P.issue(s,m,o,m.fetched);
+  for(const edit of [p=>delete p.windDistance,p=>delete p.windDistance.split,p=>delete p.windSetup,
+      p=>p.windDistance.calmer.other='unknown',p=>p.windDistance.windier.other=null,
+      p=>p.windDistance.calmer.slots=[9,9],p=>p.windDistance.windier.gain='12',
+      p=>p.windDistance.split.gain=40,p=>p.windDistance.calmer.gain=20.05,p=>p.windDistance.calmer.hours--]){
+    const p=JSON.parse(JSON.stringify(source));
+    edit(p);
+    const old=structuredClone(p);
+    assert.equal(P.windRoads(p),null);
+    assert(P.valid(p));
+    assert.deepEqual(p,old);
+  }
+});
+
 test('optional setup details cannot supply a deadline for an old, damaged or ineligible wind example',()=>{
   const [sites,model,options]=scenario({a:15,b:(d,h)=>[10,14].includes(h)?6:7});
   const plan=P.issue(sites,model,options,model.fetched);

@@ -29,7 +29,7 @@ async function check(browser,width,index){
   await p.goto(url);
   const saved=()=>p.evaluate(()=>localStorage.getItem('baja.wind.plans.v1'));
   const tap=s=>width<=390?p.tap(s):p.click(s);
-  const fit=async()=>assert(await p.locator('html,#tripDialog,.wind-test,.wind-test :is(td,th,.wind-by)')
+  const fit=async()=>assert(await p.locator('html,#tripDialog,.wind-test,.wind-test :is(td,th,.wind-by,.wind-cap)')
     .evaluateAll(els=>els.every(e=>e.scrollWidth<=e.clientWidth+1)));
   const id=await p.evaluate(([wait,i])=>{
     for(const s of sites.filter(Planner.eligible)){
@@ -54,10 +54,47 @@ async function check(browser,width,index){
   let box=await toggle();
   if(index===2){
     assert.deepEqual(await box.locator('.wind-by').allTextContents(),['By 2 PM','By 1 PM','By 12 PM']);
-    assert.match(await box.innerText(),/Daytime gain too small/);
+    assert.match(await box.innerText(),/Too far even in a straight line/);
     await p.selectOption('#settledBy','13');
     box=await toggle();
     assert.match(await box.innerText(),/Needed by 12 PM/);
+    const direct=await p.evaluate(()=>Math.ceil(Planner.evaluate(sites,outlook,
+      {origin:document.querySelector('#origin').value,days:5,scope:'beach_all'}).alternatives[0].km));
+    const split=b=>b.locator('tbody tr').last().locator('td').last();
+    await p.fill('#roadKm',String(direct+25));
+    assert.match(await split(await toggle()).innerText(),/Too far and setup too late/);
+    await p.selectOption('#settledBy','');
+    const caps=await split(await toggle()).locator('.wind-cap').allTextContents();
+    const limit=parseInt(caps[0],10);
+    assert(limit>=direct&&limit<direct+25);
+    assert.match(await box.locator('summary').innerText(),/A shorter drive could help/);
+    assert.deepEqual(caps,[limit+' km max','By 12 PM']);
+    await p.selectOption('#settledBy','12');
+    await p.fill('#roadKm',String(limit));
+    assert.match(await split(await toggle()).innerText(),/Meets tests/);
+    await p.fill('#roadKm',String(limit+1));
+    assert.equal(await split(await toggle()).locator('.wind-cap').textContent(),limit+' km max');
+    await tap('#savePlan');
+    const original=await saved();
+    await p.reload();
+    await tap('#tripButton');
+    assert.equal(await split(await toggle('#originalTrip ')).locator('.wind-cap').textContent(),limit+' km max');
+    await p.fill('#trialKm',String(limit));
+    await tap('#beforeDrive');
+    assert.match(await split(await toggle('#driveResult ')).innerText(),/Meets tests/);
+    await p.fill('#trialKm',String(limit+1));
+    await tap('#beforeDrive');
+    assert.equal(await split(await toggle('#driveResult ')).locator('.wind-cap').textContent(),limit+' km max');
+    assert.equal(await saved(),original);
+    const old=JSON.parse(original);
+    delete old[0].plan.windDistance;
+    await p.evaluate(data=>localStorage.setItem('baja.wind.plans.v1',JSON.stringify(data)),old);
+    await p.reload();
+    await tap('#tripButton');
+    const fallback=await toggle('#originalTrip ');
+    assert.match(await split(fallback).innerText(),/Daytime gain too small/);
+    assert.equal(await fallback.locator('.wind-cap').count(),0);
+    assert.equal(await saved(),JSON.stringify(old));
     assert.deepEqual(errors,[]);
     await p.close();
     return;
@@ -104,7 +141,7 @@ async function check(browser,width,index){
   try{
     for(const width of [320,390,768,1366]){
       for(let i=0;i<snapshots.length;i++)await check(browser,width,i);
-      console.log(width,'setup limits, combined failures, timing trials, offline reload and legacy plans passed');
+      console.log(width,'setup and road limits, combined failures, trials, offline reload and legacy plans passed');
     }
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
