@@ -1,0 +1,174 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="700" viewBox="0 0 860 700" role="img" aria-labelledby="title desc" font-family="Arial, sans-serif">
+<title id="title">La Paz reporting breaks and winter training coverage</title>
+<desc id="desc">The 16 UTC report was absent seven times. All dates matched from 20 UTC. Dec 21, 790 minutes between reports, 3 missing target hours. Dec 22, 470 minutes between reports, 0 missing target hours. Dec 23, 500 minutes between reports, 0 missing target hours. Dec 24, 580 minutes between reports, 1 missing target hours. Dec 25, 690 minutes between reports, 1 missing target hours. Dec 26, 700 minutes between reports, 1 missing target hours. Dec 27, 640 minutes between reports, 4 missing target hours. Dec 28, 510 minutes between reports, 0 missing target hours. Dec 29, 650 minutes between reports, 1 missing target hours. Dec 30, 670 minutes between reports, 4 missing target hours.</desc>
+<rect width="860" height="700" rx="14" fill="#fbfcf8"/>
+<text x="28" y="33" font-size="14" font-weight="700" fill="#0a7066" text-anchor="start">LA PAZ    /    WINTER TRAINING     •     21–30 DEC 2026</text>
+<text x="28" y="73" font-size="30" font-weight="700" fill="#123e41" text-anchor="start">The first hour was missing on seven of ten days</text>
+<text x="28" y="104" font-size="17" font-weight="400" fill="#476069" text-anchor="start">Every date had a long break between reports. Three breaks ended in time for all eight hours.</text>
+<rect x="28" y="125" width="18" height="18" rx="4" fill="#c7e7dd"/>
+<text x="55" y="140" font-size="15" font-weight="400" fill="#123e41" text-anchor="start">Matched</text>
+<rect x="147" y="125" width="18" height="18" rx="4" fill="#fae2c3"/>
+<text x="156" y="140" font-size="17" font-weight="700" fill="#98400d" text-anchor="middle">×</text>
+<text x="174" y="140" font-size="15" font-weight="400" fill="#123e41" text-anchor="start">Missing</text>
+<text x="832" y="140" font-size="14" font-weight="400" fill="#476069" text-anchor="end">Spacing between reports, rounded to the nearest minute</text>
+<text x="28" y="183" font-size="15" font-weight="700" fill="#476069" text-anchor="start">Date</text>
+<text x="122" y="183" font-size="16" font-weight="700" fill="#123e41" text-anchor="middle">16</text>
+<text x="171" y="183" font-size="16" font-weight="700" fill="#123e41" text-anchor="middle">17</text>
+<text x="220" y="183" font-size="16" font-weight="700" fill="#123e41" text-anchor="middle">18</text>
+<text x="269" y="183" font-size="16" font-weight="700" fill="#123e41" text-anchor="middle">19</text>
+<text x="318" y="183" font-size="16" font-weight="700" fill="#123e41" text-anchor="middle">20</text>
+<text x="367" y="183" font-size="16" font-weight="700" fill="#123e41" text-anchor="middle">21</text>
+<text x="416" y="183" font-size="16" font-weight="700" fill="#123e41" text-anchor="middle">22</text>
+<text x="465" y="183" font-size="16" font-weight="700" fill="#123e41" text-anchor="middle">23</text>
+<text x="493" y="183" font-size="14" font-weight="700" fill="#476069" text-anchor="start">UTC</text>
+<text x="556" y="183" font-size="15" font-weight="700" fill="#476069" text-anchor="start">Longest break on that date</text>
+<text x="28" y="216" font-size="16" font-weight="400" fill="#123e41" text-anchor="start">Dec 21</text>
+<rect x="100" y="195" width="44" height="31" rx="5" fill="#fae2c3"/>
+<text x="122" y="217" font-size="21" font-weight="700" fill="#98400d" text-anchor="middle">×</text>
+<rect x="149" y="195" width="44" height="31" rx="5" fill="#fae2c3"/>
+<text x="171" y="217" font-size="21" font-weight="700" fill="#98400d" text-anchor="middle">×</text>
+<rect x="198" y="195" width="44" height="31" rx="5" fill="#fae2c3"/>
+<text x="220" y="217" font-size="21" font-weight="700" fill="#98400d" text-anchor="middle">×</text>
+<rect x="247" y="195" width="44" height="31" rx="5" fill="#c7e7dd"/>
+<rect x="296" y="195" width="44" height="31" rx="5" fill="#c7e7dd"/>
+<rect x="345" y="195" width="44" height="31" rx="5" fill="#c7e7dd"/>
+<rect x="394" y="195" width="44" height="31" rx="5" fill="#c7e7dd"/>
+<rect x="443" y="195" width="44" height="31" rx="5" fill="#c7e7dd"/>
+<rect x="556" y="205" width="188" height="11" rx="5" fill="#e4ebe7"/>
+<rect x="556" y="205" width="177" height="11" rx="5" fill="#477b80"/>
+<text x="832" y="216" font-size="16" font-weight="400" fill="#123e41" text-anchor="end">13 h 10</text>
+<text x="28" y="253" font-size="16" font-weight="400" fill="#123e41" text-anchor="start">Dec 22</text>
+<rect x="100" y="232" width="44" height="31" rx="5" fill="#c7e7dd"/>
+<rect x="149" y="232" width="44" height="31" rx="5" fill="#c7e7dd"/>
+<rect x="198" y="232" width="44" height="31" rx="5" fill="#c7e7dd"/>
+<rect x="247" y="232" width="44" height="31" rx="5" fill="#c7e7dd"/>
+<rect x="296" y="232" width="44" height="31" rx="5" fill="#c7e7dd"/>
+<rect x="345" y="232" width="44" height="31" rx="5" fill="#c7e7dd"/>
+<rect x="394" y="232" width="44" height="31" rx="5" fill="#c7e7dd"/>
+<rect x="443" y="232" width="44" height="31" rx="5" fill="#c7e7dd"/>
+<rect x="556" y="242" width="188" height="11" rx="5" fill="#e4ebe7"/>
+<rect x="556" y="242" width="105" height="11" rx="5" fill="#477b80"/>
+<text x="832" y="253" font-size="16" font-weight="400" fill="#123e41" text-anchor="end">7 h 50</text>
+<text x="28" y="290" font-size="16" font-weight="400" fill="#123e41" text-anchor="start">Dec 23</text>
+<rect x="100" y="269" width="44" height="31" rx="5" fill="#c7e7dd"/>
+<rect x="149" y="269" width="44" height="31" rx="5" fill="#c7e7dd"/>
+<rect x="198" y="269" width="44" height="31" rx="5" fill="#c7e7dd"/>
+<rect x="247" y="269" width="44" height="31" rx="5" fill="#c7e7dd"/>
+<rect x="296" y="269" width="44" height="31" rx="5" fill="#c7e7dd"/>
+<rect x="345" y="269" width="44" height="31" rx="5" fill="#c7e7dd"/>
+<rect x="394" y="269" width="44" height="31" rx="5" fill="#c7e7dd"/>
+<rect x="443" y="269" width="44" height="31" rx="5" fill="#c7e7dd"/>
+<rect x="556" y="279" width="188" height="11" rx="5" fill="#e4ebe7"/>
+<rect x="556" y="279" width="112" height="11" rx="5" fill="#477b80"/>
+<text x="832" y="290" font-size="16" font-weight="400" fill="#123e41" text-anchor="end">8 h 20</text>
+<text x="28" y="327" font-size="16" font-weight="400" fill="#123e41" text-anchor="start">Dec 24</text>
+<rect x="100" y="306" width="44" height="31" rx="5" fill="#fae2c3"/>
+<text x="122" y="328" font-size="21" font-weight="700" fill="#98400d" text-anchor="middle">×</text>
+<rect x="149" y="306" width="44" height="31" rx="5" fill="#c7e7dd"/>
+<rect x="198" y="306" width="44" height="31" rx="5" fill="#c7e7dd"/>
+<rect x="247" y="306" width="44" height="31" rx="5" fill="#c7e7dd"/>
+<rect x="296" y="306" width="44" height="31" rx="5" fill="#c7e7dd"/>
+<rect x="345" y="306" width="44" height="31" rx="5" fill="#c7e7dd"/>
+<rect x="394" y="306" width="44" height="31" rx="5" fill="#c7e7dd"/>
+<rect x="443" y="306" width="44" height="31" rx="5" fill="#c7e7dd"/>
+<rect x="556" y="316" width="188" height="11" rx="5" fill="#e4ebe7"/>
+<rect x="556" y="316" width="130" height="11" rx="5" fill="#477b80"/>
+<text x="832" y="327" font-size="16" font-weight="400" fill="#123e41" text-anchor="end">9 h 40</text>
+<text x="28" y="364" font-size="16" font-weight="400" fill="#123e41" text-anchor="start">Dec 25</text>
+<rect x="100" y="343" width="44" height="31" rx="5" fill="#fae2c3"/>
+<text x="122" y="365" font-size="21" font-weight="700" fill="#98400d" text-anchor="middle">×</text>
+<rect x="149" y="343" width="44" height="31" rx="5" fill="#c7e7dd"/>
+<rect x="198" y="343" width="44" height="31" rx="5" fill="#c7e7dd"/>
+<rect x="247" y="343" width="44" height="31" rx="5" fill="#c7e7dd"/>
+<rect x="296" y="343" width="44" height="31" rx="5" fill="#c7e7dd"/>
+<rect x="345" y="343" width="44" height="31" rx="5" fill="#c7e7dd"/>
+<rect x="394" y="343" width="44" height="31" rx="5" fill="#c7e7dd"/>
+<rect x="443" y="343" width="44" height="31" rx="5" fill="#c7e7dd"/>
+<rect x="556" y="353" width="188" height="11" rx="5" fill="#e4ebe7"/>
+<rect x="556" y="353" width="154" height="11" rx="5" fill="#477b80"/>
+<text x="832" y="364" font-size="16" font-weight="400" fill="#123e41" text-anchor="end">11 h 30</text>
+<text x="28" y="401" font-size="16" font-weight="400" fill="#123e41" text-anchor="start">Dec 26</text>
+<rect x="100" y="380" width="44" height="31" rx="5" fill="#fae2c3"/>
+<text x="122" y="402" font-size="21" font-weight="700" fill="#98400d" text-anchor="middle">×</text>
+<rect x="149" y="380" width="44" height="31" rx="5" fill="#c7e7dd"/>
+<rect x="198" y="380" width="44" height="31" rx="5" fill="#c7e7dd"/>
+<rect x="247" y="380" width="44" height="31" rx="5" fill="#c7e7dd"/>
+<rect x="296" y="380" width="44" height="31" rx="5" fill="#c7e7dd"/>
+<rect x="345" y="380" width="44" height="31" rx="5" fill="#c7e7dd"/>
+<rect x="394" y="380" width="44" height="31" rx="5" fill="#c7e7dd"/>
+<rect x="443" y="380" width="44" height="31" rx="5" fill="#c7e7dd"/>
+<rect x="556" y="390" width="188" height="11" rx="5" fill="#e4ebe7"/>
+<rect x="556" y="390" width="157" height="11" rx="5" fill="#477b80"/>
+<text x="832" y="401" font-size="16" font-weight="400" fill="#123e41" text-anchor="end">11 h 40</text>
+<text x="28" y="438" font-size="16" font-weight="400" fill="#123e41" text-anchor="start">Dec 27</text>
+<rect x="100" y="417" width="44" height="31" rx="5" fill="#fae2c3"/>
+<text x="122" y="439" font-size="21" font-weight="700" fill="#98400d" text-anchor="middle">×</text>
+<rect x="149" y="417" width="44" height="31" rx="5" fill="#fae2c3"/>
+<text x="171" y="439" font-size="21" font-weight="700" fill="#98400d" text-anchor="middle">×</text>
+<rect x="198" y="417" width="44" height="31" rx="5" fill="#fae2c3"/>
+<text x="220" y="439" font-size="21" font-weight="700" fill="#98400d" text-anchor="middle">×</text>
+<rect x="247" y="417" width="44" height="31" rx="5" fill="#fae2c3"/>
+<text x="269" y="439" font-size="21" font-weight="700" fill="#98400d" text-anchor="middle">×</text>
+<rect x="296" y="417" width="44" height="31" rx="5" fill="#c7e7dd"/>
+<rect x="345" y="417" width="44" height="31" rx="5" fill="#c7e7dd"/>
+<rect x="394" y="417" width="44" height="31" rx="5" fill="#c7e7dd"/>
+<rect x="443" y="417" width="44" height="31" rx="5" fill="#c7e7dd"/>
+<rect x="556" y="427" width="188" height="11" rx="5" fill="#e4ebe7"/>
+<rect x="556" y="427" width="143" height="11" rx="5" fill="#477b80"/>
+<text x="832" y="438" font-size="16" font-weight="400" fill="#123e41" text-anchor="end">10 h 40</text>
+<text x="28" y="475" font-size="16" font-weight="400" fill="#123e41" text-anchor="start">Dec 28</text>
+<rect x="100" y="454" width="44" height="31" rx="5" fill="#c7e7dd"/>
+<rect x="149" y="454" width="44" height="31" rx="5" fill="#c7e7dd"/>
+<rect x="198" y="454" width="44" height="31" rx="5" fill="#c7e7dd"/>
+<rect x="247" y="454" width="44" height="31" rx="5" fill="#c7e7dd"/>
+<rect x="296" y="454" width="44" height="31" rx="5" fill="#c7e7dd"/>
+<rect x="345" y="454" width="44" height="31" rx="5" fill="#c7e7dd"/>
+<rect x="394" y="454" width="44" height="31" rx="5" fill="#c7e7dd"/>
+<rect x="443" y="454" width="44" height="31" rx="5" fill="#c7e7dd"/>
+<rect x="556" y="464" width="188" height="11" rx="5" fill="#e4ebe7"/>
+<rect x="556" y="464" width="114" height="11" rx="5" fill="#477b80"/>
+<text x="832" y="475" font-size="16" font-weight="400" fill="#123e41" text-anchor="end">8 h 30</text>
+<text x="28" y="512" font-size="16" font-weight="400" fill="#123e41" text-anchor="start">Dec 29</text>
+<rect x="100" y="491" width="44" height="31" rx="5" fill="#fae2c3"/>
+<text x="122" y="513" font-size="21" font-weight="700" fill="#98400d" text-anchor="middle">×</text>
+<rect x="149" y="491" width="44" height="31" rx="5" fill="#c7e7dd"/>
+<rect x="198" y="491" width="44" height="31" rx="5" fill="#c7e7dd"/>
+<rect x="247" y="491" width="44" height="31" rx="5" fill="#c7e7dd"/>
+<rect x="296" y="491" width="44" height="31" rx="5" fill="#c7e7dd"/>
+<rect x="345" y="491" width="44" height="31" rx="5" fill="#c7e7dd"/>
+<rect x="394" y="491" width="44" height="31" rx="5" fill="#c7e7dd"/>
+<rect x="443" y="491" width="44" height="31" rx="5" fill="#c7e7dd"/>
+<rect x="556" y="501" width="188" height="11" rx="5" fill="#e4ebe7"/>
+<rect x="556" y="501" width="145" height="11" rx="5" fill="#477b80"/>
+<text x="832" y="512" font-size="16" font-weight="400" fill="#123e41" text-anchor="end">10 h 50</text>
+<text x="28" y="549" font-size="16" font-weight="400" fill="#123e41" text-anchor="start">Dec 30</text>
+<rect x="100" y="528" width="44" height="31" rx="5" fill="#fae2c3"/>
+<text x="122" y="550" font-size="21" font-weight="700" fill="#98400d" text-anchor="middle">×</text>
+<rect x="149" y="528" width="44" height="31" rx="5" fill="#fae2c3"/>
+<text x="171" y="550" font-size="21" font-weight="700" fill="#98400d" text-anchor="middle">×</text>
+<rect x="198" y="528" width="44" height="31" rx="5" fill="#fae2c3"/>
+<text x="220" y="550" font-size="21" font-weight="700" fill="#98400d" text-anchor="middle">×</text>
+<rect x="247" y="528" width="44" height="31" rx="5" fill="#fae2c3"/>
+<text x="269" y="550" font-size="21" font-weight="700" fill="#98400d" text-anchor="middle">×</text>
+<rect x="296" y="528" width="44" height="31" rx="5" fill="#c7e7dd"/>
+<rect x="345" y="528" width="44" height="31" rx="5" fill="#c7e7dd"/>
+<rect x="394" y="528" width="44" height="31" rx="5" fill="#c7e7dd"/>
+<rect x="443" y="528" width="44" height="31" rx="5" fill="#c7e7dd"/>
+<rect x="556" y="538" width="188" height="11" rx="5" fill="#e4ebe7"/>
+<rect x="556" y="538" width="150" height="11" rx="5" fill="#477b80"/>
+<text x="832" y="549" font-size="16" font-weight="400" fill="#123e41" text-anchor="end">11 h 10</text>
+<rect x="28" y="568" width="804" height="1" rx="0" fill="#c9d7d1"/>
+<text x="28" y="595" font-size="15" font-weight="700" fill="#123e41" text-anchor="start">Days</text>
+<text x="122" y="596" font-size="19" font-weight="700" fill="#98400d" text-anchor="middle">3</text>
+<text x="171" y="596" font-size="19" font-weight="700" fill="#0a7066" text-anchor="middle">7</text>
+<text x="220" y="596" font-size="19" font-weight="700" fill="#0a7066" text-anchor="middle">7</text>
+<text x="269" y="596" font-size="19" font-weight="700" fill="#0a7066" text-anchor="middle">8</text>
+<text x="318" y="596" font-size="19" font-weight="700" fill="#0a7066" text-anchor="middle">10</text>
+<text x="367" y="596" font-size="19" font-weight="700" fill="#0a7066" text-anchor="middle">10</text>
+<text x="416" y="596" font-size="19" font-weight="700" fill="#0a7066" text-anchor="middle">10</text>
+<text x="465" y="596" font-size="19" font-weight="700" fill="#0a7066" text-anchor="middle">10</text>
+<text x="556" y="595" font-size="15" font-weight="400" fill="#476069" text-anchor="start">One break can span several hours.</text>
+<rect x="28" y="612" width="804" height="38" rx="5" fill="#e6f0ec"/>
+<text x="43" y="637" font-size="17" font-weight="700" fill="#123e41" text-anchor="start">At 16 UTC, La Paz needs 17 of the remaining 18 dates if the earlier gaps persist.</text>
+<text x="28" y="678" font-size="14" font-weight="400" fill="#476069" text-anchor="start">SMN, CONAGUA  ·  Modified ECMWF IFS via Open-Meteo  ·  Files received before 31 Dec at 00:10 UTC</text>
+</svg>

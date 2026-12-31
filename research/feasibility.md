@@ -95,7 +95,7 @@ For the [15 expired comparisons](reconnect.md) within 100 km, nine had an origin
 
 ## The next experiment
 
-The [December 30 coverage check](fit_coverage.md) found that the 16 UTC hour at La Paz needs 17 of the 19 remaining training dates if current gaps persist. Losing a Monday issue could remove two of four pairs from the common comparison while leaving the transfer comparison possible. This is a conditional check on sample availability. The winter test remains sealed.
+The [December 31 source check](fit_gaps.md) traced 15 missing La Paz hours to seven breaks between reports. One more 16 UTC gap since the [December 30 audit](fit_coverage.md) leaves the station needing 17 of the remaining 18 dates if the gaps persist. Two additional misses at that hour would leave at most two of four station pairs within 200 km for the full comparison. Regional transfer could still cover all four. Check whether longer station downloads fill the gaps before the fitting cutoff. The winter test remains sealed.
 
 The first prospective step is the [winter station benchmark](protocol.md). Its schedule and baselines remain fixed. The [autumn replay](learning.md#2-does-a-better-wind-estimate-change-the-choice) and [directional exposure experiment](exposure.md) are exploratory. Upwind features proved sensitive to one training station and offered little evidence for anticipating changes in the usual station order. Expand independent geographic coverage before testing a more complex model.
 

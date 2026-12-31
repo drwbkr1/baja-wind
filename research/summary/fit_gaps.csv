@@ -1,0 +1,7 @@
+station,files,elapsed,matched,gap,awaiting,uncovered,excluded,appeared_later,same_file,repeat_days,min_days,max_days,near_both,over_hour,intervals,simultaneous,dates,dates_with_break,dates_with_gap
+CABOPULMO,8,80,79,0,1,0,0,0,0,0,0,0,0,0,0,0,10,0,0
+LA_PAZ,8,80,65,15,0,0,0,0,15,11,1,6,0,15,7,0,10,10,7
+PLAYASROSARITO,8,80,79,0,1,0,0,0,0,0,0,0,0,0,0,0,10,1,0
+SANQUINTIN,8,80,77,1,2,0,0,0,1,1,5,5,0,1,1,0,10,1,1
+SAN_FELIPE,8,80,80,0,0,0,0,0,0,0,0,0,0,0,0,0,10,0,0
+TODOSSANTOS_EMA,8,80,79,0,1,0,0,0,0,0,0,0,0,0,0,0,10,0,0

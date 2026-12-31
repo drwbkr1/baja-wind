@@ -122,6 +122,14 @@
 
 64. Check how often [late warnings](reconnect.md) would still leave time to respond. Compare the first affected hour with the actual receipt and the first time the traveler viewed the warning. Keep skipped checks and missed updates visible and preserve the original forecast cutoffs.
 
+65. [Trace the 16 original gaps](operations.md#tracing-gaps-in-winter-training) after the first longer January station download and at the training cutoff. Record whether the files span each hour, whether a timestamp appears and whether its speed qualifies. Keep the original snapshot for comparison.
+
+## 2026-12-31 UTC · Stage 108 · Missing mornings at La Paz
+
+The nearest station panel showed a recent report. Could that station still miss most mornings? The [training calendar](summary/fit_lapaz.svg) shows that La Paz matched just three of ten dates at 16 UTC. Its 15 missing hours fell inside seven breaks in the source files. Adding up all hours hid how few mornings remained to reach the minimum.
+
+The [source check](fit_gaps.md) accounted for all 480 elapsed targets, including five still awaiting later reports. We checked the conditional station pair counts against the benchmark using synthetic winds. No changes to training rules or atlas decisions. [Python exercise](learning.md#108-can-a-recent-station-miss-the-morning).
+
 ## 2026-12-31 UTC · Stage 107 · Update a paused plan
 
 On a phone, following the forecast link closed the saved plan. [Update wind](operations.md#updating-a-paused-plan) now keeps the plan open. In an offline browser replay, a retry reused the first checked group and restored a 13-hour comparison. A different update carried a warning for a later day. The update screen now calls out that warning immediately. Both tests kept the saved decisions and map view.

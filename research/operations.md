@@ -75,9 +75,17 @@ Run `python research/fit_coverage.py` for [matched days at each study hour](fit_
 
 For January 4 and 11, check the 00 UTC run after it becomes eligible at 06 UTC and before the strict 12 UTC deadline. Use the [collection queue](#capture-and-recovery) to check for missing runs or rejected responses. The existing schedule remains responsible for routine downloads. A catch-up after noon cannot qualify that week's training forecast.
 
+### Tracing gaps in winter training
+
+Run `python -S research/fit_gaps.py --verify` to reproduce the [December 31 morning check](fit_gaps.md) at 00:10 UTC. It checks the diagnostic design and the original training history, then compares both public tables and the figure. If the fingerprint changes, investigate source history and identity holds before relying on the comparison.
+
+Run `python -S research/fit_gaps.py --save` after a later download to follow the original 16 missing hours by station and target time. This reads only the training inputs. The default stops at the earlier of now and January 25 at 00 UTC. To replay an earlier check, pass an exclusive UTC receipt cutoff such as `--cutoff 2026-12-31T12:00:00`. New private records under `data/experiments/fit-gaps-v1` preserve earlier results.
+
+The collector requests a longer history on the first UTC day of the month. In the follow-up, count original gaps at a station with a later long response, those spanned by such a file and those with a timestamp in the target minute. A timestamp can still lack a qualifying speed. Check the current match status separately, including revisions from shorter downloads. Retain the original receipt times and the training deadline.
+
 ### Checking observation history
 
-The same `--verify` command reads every accepted daily observation download. The second output line counts first reports, revisions, unchanged repeats and excluded conflicts. A report here is a station and exact UTC timestamp, even when some measurements are missing.
+Run `python research/collect.py --verify` to check every accepted daily observation download. The second output line counts first reports, revisions, unchanged repeats and excluded conflicts. A report here is a station and exact UTC timestamp, even when some measurements are missing.
 
 | What the collector receives | What the audit expects |
 |---|---|

@@ -2849,3 +2849,29 @@ print("Distinct comparisons by nine", total["received_windows"])
 The counts are 2, 7 and 6. The two timely checks share one weather comparison. For the other 13 checks the computer had no new file by the cutoff. Receiving a forecast on a computer also leaves open when someone actually saw it on a phone.
 
 Try 200 km. Why do the 23 expired checks yield only 22 ordinary hours comparisons? Print `total["warning"]` and read the [December 29 example](reconnect.md). Count the warning separately before deciding how many comparisons cleared both thresholds.
+
+## 108. Can a recent station miss the morning?
+
+La Paz reported 65 of 80 study hours. Would you count on having enough data to learn its usual wind at 16 UTC? Open the [ten-day calendar](summary/fit_lapaz.svg) and count **down** that hour's column. The benchmark needs 20 days at each hour over four weeks.
+
+```python
+import csv
+
+hour = "h16"
+with open("research/summary/fit_lapaz.csv", encoding="utf8") as file:
+    days = list(csv.DictReader(file))
+
+matched = sum(day[hour] == "matched" for day in days)
+gaps = sum(day[hour] == "gap" for day in days)
+assert matched + gaps == len(days)
+remaining = 28 - len(days)
+needed = 20 - matched
+margin = remaining - needed
+print("Days matched", matched)
+print("Days still needed", needed, "of", remaining)
+print("Extra misses we can absorb", margin)
+```
+
+The comparison inside `sum` gives one for a match and zero otherwise. At 16 UTC we have 3 matches and need 17 of the 18 dates left. We can miss one more if earlier gaps persist and earlier matches hold.
+
+Try `"h20"`. The margin rises to eight days. Extra reports at 20 UTC cannot fill the 16 UTC column. Now compare `breaks` and `gaps` on December 27. One long break between consecutive timestamps on the same UTC date covered four study hours. [See how that affects the station comparisons](fit_gaps.md#how-much-room-remains).

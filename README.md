@@ -6,6 +6,8 @@ The offline atlas compares Daytime and General comfort, accounts for driving and
 
 [Plan a stay](research/operations.md#stable-relocation-plans) · [Check a forecast](research/operations.md#checking-a-saved-forecast) · [Explore the evidence](research/feasibility.md) · [Learn with Python](research/learning.md)
 
+**Stage 108 · Where did the morning reports go?** La Paz matched every study hour from 20 through 23 UTC but only three of ten mornings at 16 UTC. The [station audit](research/fit_gaps.md) traced 15 missing hours to seven breaks in the reports. [Daily calendar](research/summary/fit_lapaz.svg) · [Python exercise](research/learning.md#108-can-a-recent-station-miss-the-morning).
+
 **Stage 107 · Update a paused plan**. Open [Review plan → Update wind](research/operations.md#updating-a-paused-plan) to refresh the forecast without leaving a saved decision. A [late December update](research/reconnect.md) carried a warning even after 9 AM. The update screen now shows that warning before you return to the plan. [Python exercise](research/learning.md#107-when-was-the-forecast-actually-available).
 
 **Stage 106 · Is the drive still worth it this morning?** Open [Check before leaving](research/operations.md#morning-daytime-check) while all eight daytime hours are ahead at both camps. A newer forecast can show why the drive falls short even if it still offers extra time outside. Only 10 of 29 moves within 100 km had a usable 8 AM update in the [December replay](research/daybreak.md). [Python exercise](research/learning.md#106-when-can-extra-hours-hide-a-poor-drive).
