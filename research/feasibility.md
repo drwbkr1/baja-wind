@@ -112,6 +112,8 @@ The [coastal station screen](station_screen.md) found scope for a later northern
 
 ### Testing the relocation planner
 
+The [comparison of two forecasts with one drive](drive_maps.md) shows how a map warning can coexist with wind agreement. For departures tomorrow, both map distances were below the shared limit for all ten free-camp agreements and 14 of 15 beach agreements at any fee. A 3 PM setup still worked in ten and 13 cases respectively. These searches overlap. Measure one-way distances and actual time available outside before interpreting map fit as travel feasibility.
+
 The [atlas failure time](operations.md#when-did-the-last-update-fail) records a local attempt. Browser requests, computer downloads and station collection can fail independently. A later success tells us when that client received a usable forecast. The interval between attempts mixes connectivity, user timing and provider availability. Keep it out of estimates of model publication delay and preserve the original receipt cutoffs in every replay.
 
 The [saved wind shortcut](operations.md#saved-wind-at-your-current-camp) matches the camp’s displayed forecast to the current UTC hour during an outage. It can show what the last run predicted even after the 24-hour pause. Keep these views outside the [prospective benchmark](protocol.md). The time a prediction was viewed cannot substitute for its original receipt, and the check-in log continues to exclude failed and stale forecasts from matched observations.

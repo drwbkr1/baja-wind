@@ -131,7 +131,9 @@ async function delayed(browser,width){
           const arrival={origin:s.id,destination:p.target,date:p.dates[1],hour:t.shared.setup};
           const q=Planner.evaluate(sites,outlook,{...p.options,arrival});
           const prev=Planner.repeatDrive(q,outlook,earlier);
-          return {home:s.id,...t,net:[prev.net,Planner.travel(q.alternatives[0],5,arrival.hour).net]};
+          const link=s.id+'|'+p.target;
+          const layer=[s.coast,p.alternatives[0].coast].sort().join('/')==='Gulf/Pacific'?'crossings':'otherRoads';
+          return {home:s.id,link,layer,...t,net:[prev.net,Planner.travel(q.alternatives[0],5,arrival.hour).net]};
         }
       }
     });
@@ -143,7 +145,8 @@ async function delayed(browser,width){
     await page.selectOption('#duration','date2-5');
     await page.click('#tripOptions summary');await page.selectOption('#planScope','beach_all');
     const panel=page.locator('.repeat-check'),summary=panel.locator('summary');
-    assert.equal(await summary.innerText(),'Both forecasts allow up to '+km+' km · Set up by '+clock(setup));
+    const original='Both forecasts allow up to '+km+' km · Set up by '+clock(setup);
+    assert.equal(await summary.innerText(),original);
     await summary.click();
     const cells=()=>panel.locator('.drive-limits tbody td').allTextContents();
     const raw=await cells();
@@ -168,6 +171,48 @@ async function delayed(browser,width){
     await page.fill('#roadKm','');assert.deepEqual(await cells(),raw);
     await page.selectOption('#settledBy',String(b.setup+1));assert.equal(await panel.count(),0);
     assert.equal(await page.evaluate(()=>localStorage.getItem('baja.wind.plans.v1')),null);
+    // Hold the original forecasts fixed. Change only the optional map evidence.
+    const title=await page.innerText('#tripChoice h3');
+    const simulate=async values=>{
+      await page.evaluate(({layer,link,values})=>{
+        layers[layer][link]=values;
+        $('settledBy').value='';
+        $('settledBy').dispatchEvent(new Event('change'));
+      },{layer:trial.layer,link:trial.link,values});
+      assert.deepEqual(await cells(),raw);
+      assert.equal(await page.inputValue('#roadKm'),'');
+      assert.equal(await panel.locator('.wind-limit').textContent(),original);
+      await fit();
+    };
+    await simulate([km-1,km+1,km-1,km+1]);
+    const movement=await page.innerText('#tripChoice h3');
+    assert.notEqual(movement,title);
+    assert.match(await summary.innerText(),/exceeds the earlier limit/);
+    if(!(await panel.evaluate(n=>n.open)))await summary.click();
+    assert.match(await panel.innerText(),/only the previous/);
+    await page.fill('#roadKm',String(km));
+    assert.equal(await panel.locator('.repeat-road,.map-caution').count(),0);
+    await page.fill('#roadKm','');
+    await page.selectOption('#settledBy',String(setup+1));
+    assert.equal(await panel.locator('.repeat-road,.map-caution').count(),0);
+    await simulate([km,km,km,km]);
+    assert.match(await summary.innerText(),/At the limit/);
+    await simulate([b.km+4,b.km+6,km-2,km-1]);
+    assert.match(await summary.innerText(),/Road tests differ/);
+    assert.match(await panel.innerText(),/3 km around each pin/);
+    await simulate(['endpoint','endpoint',0,0]);
+    assert.match(await summary.innerText(),/uncertain/);
+    await simulate(null);
+    assert.equal(await panel.locator('.repeat-road,.map-caution').count(),0);
+    await simulate([b.km+7,b.km+10,b.km+2,b.km+3]);
+    assert.match(await summary.innerText(),/Road tests exceed this limit/);
+    assert.match(await page.innerText('#roadNote'),/7 km over the cutoff/);
+    assert.equal(await page.innerText('#tripChoice h3'),movement);
+    await page.click('#savePlan');
+    const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('baja.wind.plans.v1'))[0].plan);
+    assert.equal(saved.kind,'move');
+    assert.equal(saved.options.road,undefined);
+    assert.doesNotMatch(JSON.stringify(saved),/earlierOnly|repeat-road|map-caution/);
     assert.deepEqual(errors,[]);
     console.log(width,'two setup deadlines, travel ranges, combined limits and over-limit edits passed');
   }finally{await page.close()}

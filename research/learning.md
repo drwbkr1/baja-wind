@@ -3132,3 +3132,29 @@ for t, same in zip(retries, same_run):
 At 05:59 UTC the browser can recheck the saved group for the December 31 noon run. At 06:00 UTC the January 1 midnight run becomes eligible and needs a fresh set. The one-minute difference crosses a model boundary. Try moving the second retry one second earlier.
 
 The clock gives only the first check. The points, units, timestamps, values and saved group digest must also pass. A failed attempt has no complete forecast receipt and cannot establish when the provider had every hour ready. [Read the retry panel](operations.md#when-did-the-last-update-fail).
+
+## 119. Where did the moves drop out?
+
+Suppose you want to leave tomorrow for a beach, and you can consider a paid camp. How often did an earlier forecast, a road test or a late setup change the picture? Start with the [grouped counts](summary/drive_maps.csv) and run this from the repository root.
+
+```python
+import csv
+from pathlib import Path
+
+path = Path("research/summary/drive_maps.csv")
+with path.open(encoding="utf8", newline="") as f:
+    rows = list(csv.DictReader(f))
+
+cases = {r["category"]: int(r["cases"]) for r in rows
+         if r["scope"] == "beach_all" and r["first_day"] == "1"
+         and r["radius"] in ("all", "1")}
+checks = ["moves", "agreed", "below", "below_at_15"]
+left = [cases[k] for k in checks]
+dropped = [before - after for before, after in zip(left, left[1:])]
+print(left, dropped)
+assert sum(dropped) + left[-1] == left[0]
+```
+
+The counts narrow from 24 to 15 to 14 to 13. The successive losses are 9, 1 and 1. Each move drops out once, at its first missed check. The last 13 count proposals, including repeated drives. Look at the `drives` column of `below_at_15` for the same search and radius. Just four distinct drives remain.
+
+Try changing `"beach_all"` to `"free"`. These searches overlap, so keep the results separate. The `"all"` records describe both radius settings. The numbered rows cover the same drives with different assumptions about how close a road point must be to the camp. [Read the comparison](drive_maps.md).

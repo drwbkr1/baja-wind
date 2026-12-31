@@ -6,6 +6,8 @@ The offline atlas compares Daytime and General comfort, accounts for driving and
 
 [Plan a stay](research/operations.md#stable-relocation-plans) · [Check a forecast](research/operations.md#checking-a-saved-forecast) · [Explore the evidence](research/feasibility.md) · [Learn with Python](research/learning.md)
 
+**Stage 119 · [When both forecasts favor moving, does the drive fit?](research/drive_maps.md)** The atlas now checks two mapped distances against the shorter wind limit. In a five-day beach replay, 13 of 24 moves cleared the earlier forecast, both road tests and a 3 PM setup. Those 13 proposals covered four drives. [Python exercise](research/learning.md#119-where-did-the-moves-drop-out).
+
 **Stage 118 · [When did the last update fail?](research/operations.md#when-did-the-last-update-fail)** Forecast details now distinguish a failed update from the last complete download. Check the time at camp and see whether the browser can retry the same run or needs a fresh set. [Python exercise](research/learning.md#118-can-i-resume-the-download).
 
 **Stage 117 · [Saved wind at your current camp](research/operations.md#saved-wind-at-your-current-camp)**. If an update fails or the last run gets old, open the saved chart at the camp’s local hour. The chart shows the forecast age and marks the data for reference only. Record a wind check-in without changing the saved plan. [Python exercise](research/learning.md#117-which-1-am-is-in-the-saved-forecast).

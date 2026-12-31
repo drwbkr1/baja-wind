@@ -4,6 +4,38 @@ const assert = require('node:assert/strict');
 const W = require('./wind.js');
 const P = require('./planner.js');
 
+test('a shorter earlier wind limit can put either road test over the shared allowance',()=>{
+  const p={kind:'move',options:{},home:{id:'a',coast:'Gulf'},target:'b',alternatives:[{id:'b',coast:'Pacific'}]};
+  const check={shared:{km:100},previous:{km:100},current:{km:125}};
+  const layers={crossings:{'a|b':[104,126,90,115],'b|a':[89,91,82,88]}};
+  const before=JSON.stringify([layers,p,check]);
+  const result=P.agreementRoad(layers,p,check);
+  assert.deepEqual(result,{limit:100,primary:{kind:'over',broad:104,limited:126,earlierOnly:false},
+    wider:{kind:'surface',broad:90,limited:115,earlierOnly:true}});
+  assert.equal(JSON.stringify([layers,p,check]),before);
+  for(const [b,l,kind] of [[0,0,'incomplete'],[90,'disconnected','incomplete'],
+      ['endpoint','endpoint','incomplete'],[85,99,'below'],[85,100,'edge'],[100,104,'edge'],
+      [100,100,'edge'],[101,101,'over'],[91,103,'surface']]){
+    const x=P.agreementRoad({crossings:{'a|b':[b,l,b,l]}},p,check);
+    assert.equal(x.primary.kind,kind);
+    assert.equal(x.wider.kind,kind);
+  }
+});
+
+test('map comparison never substitutes for a supplied distance, failed setup, missing or inconsistent evidence',()=>{
+  const p={kind:'move',options:{},home:{id:'a',coast:'Inland'},target:'b',alternatives:[{id:'b',coast:'Gulf'}]};
+  const check={shared:{km:92},previous:{km:98},current:{km:92}};
+  const layers={otherRoads:{'a|b':[99,120,87,92]}};
+  const read=(m={},t={},l=layers)=>P.agreementRoad(l,{...p,...m},{...check,...t});
+  assert.equal(read().primary.kind,'over');
+  for(const edits of [{kind:'stay'},{target:'c'},{alternatives:[]},{options:{road:{km:90}}},
+                      {options:{road:{blocked:true}}}])assert.equal(read(edits),null);
+  for(const edits of [{shared:null},{shared:{km:null}},{shared:{km:93}},{current:null},
+                      {setupMiss:true},{distanceMiss:true}])assert.equal(read({},edits),null);
+  for(const l of [{},{crossings:layers.otherRoads},{otherRoads:{'a|b':[99,90,88,89]}}])
+    assert.equal(read({},{},l),null);
+});
+
 test('opposite-coast checks separate surfaces, endpoints and missing connections',()=>{
   const home={id:'a',coast:'Gulf'},alt={id:'b',km:55,gain:20,coast:'Pacific'};
   const links={'a|b':[90,102,86,98],'b|a':['endpoint','endpoint',90,'disconnected']};

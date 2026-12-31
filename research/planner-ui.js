@@ -15,6 +15,7 @@ const tripPlanner=(()=>{
   function mapLabel(p,a){
     const test=roadTest(p,a);
     if(!test)return '';
+    if(test.primary==='over'&&test.wider==='over')return 'Road tests over wind limit';
     if(test.primary==='over'||test.wider==='over')return 'Detour risk';
     if(test.primary==='surface'||test.wider==='surface')return 'Road surface matters';
     if(test.primary==='missing'||test.primary==='partial')return 'Check the approaches';
@@ -522,7 +523,7 @@ const tripPlanner=(()=>{
     const short=values.some(n=>Number.isInteger(n)&&n<Math.round(direct));
     const shared=choice?.shortest[0]===0;
     const heading=shared?'Check both entrances · Drive unmeasured':primary!==wider?'The result depends on where the drive starts and ends.':
-      primary==='over'?'Even the broader road check exceeds the cutoff.':
+      primary==='over'?'Broader road test · '+(values[0]-limit)+' km over the cutoff':
       primary==='surface'?'Limiting unpaved roads to the approaches puts the drive over the cutoff.':
       primary==='missing'?'Check the entrances before comparing road km.':
       primary==='partial'?'The stricter surface check has no distance.':
@@ -530,7 +531,7 @@ const tripPlanner=(()=>{
       flag?'Check the road distance before you leave.':
       beyond?'Road test · '+values[1]+' km with unpaved roads limited':'Compare road surfaces';
     const status=n=>shared&&n===0?'Unmeasured':n==='endpoint'?'No pin match':n==='disconnected'?'No link':
-      '<b>'+n+' km</b><span class="'+(n>limit?'exceeds':'')+'">'+(n>limit?'Over':'Fits')+'</span>';
+      '<b>'+n+' km</b><span class="'+(n>=limit?'exceeds':'')+'">'+(n>limit?'Over':n===limit?'At limit':'Fits')+'</span>';
     const row=(label,i)=>'<tr><th scope="row">'+label+'</th><td>'+status(values[i])+'</td><td>'+status(values[i+1])+'</td></tr>';
     const osm={crossing:'Only the shortcut test found a connection. It allows paths and ignores one-way signs.',
       over:'Even a test allowing paths and ignoring one-way signs exceeds the cutoff.',
@@ -627,6 +628,29 @@ const tripPlanner=(()=>{
       '<small>'+(p.options.arrival?'Trips assume setup by '+clock(p.options.arrival.hour)+'.':
         'Ranges cover setup from 9 AM to 5 PM.')+' Earlier days count at your current camp. Each trip must also pass the wind tests.</small></div>';
   }
+  function agreementMap(p,check){
+    const test=samePins(p.home,p.alternatives[0])&&Planner.agreementRoad(layers,p,check);
+    if(!test)return {flag:'',text:''};
+    const {primary,wider}=test;
+    const varies=primary.kind!==wider.kind;
+    const warnings={over:'Road tests exceed this limit',surface:'Check the unpaved sections',
+      edge:'At the limit · Check exact km',incomplete:'Road distance uncertain'};
+    const note=varies?'Check the entrances · Road tests differ':
+      primary.earlierOnly?'Stricter road test exceeds the earlier limit':warnings[primary.kind];
+    const flag=note?'<span class="map-caution">'+note+'</span>':'';
+    const explain=r=>({
+      over:'Even with unpaved roads allowed, the test is '+r.broad+' km.',
+      surface:'Allowing unpaved roads gives '+r.broad+' km. Limiting them to the approaches gives '+r.limited+' km, over the limit.',
+      edge:'A test rounds down to the wind limit. The measured map distance may exceed it.',
+      incomplete:'One or both distances are unavailable.',
+      below:'Both road tests are below the wind limit.'
+    })[r.kind]+(r.earlierOnly?' The stricter test exceeds only the previous forecast’s limit.':'');
+    const text='<div class="repeat-road"><strong>Road checks against both forecasts</strong>'+
+      '<p>1 km around each pin · '+explain(primary)+'</p>'+
+      (varies||wider.earlierOnly!==primary.earlierOnly?'<p>3 km around each pin · '+explain(wider)+'</p>':'')+
+      '<small>The map can skip the final approach. Check the entrances and enter actual road km above. Fuente: INEGI, Red Nacional de Caminos 2026.</small></div>';
+    return {flag,text};
+  }
   function previousCheck(p){
     const earlier=layers.previousIssue;
     if(p.kind!=='move'||!earlier||outlook.warning||Date.parse(earlier.init)!==outlook.init-12*3600000)return '';
@@ -635,6 +659,7 @@ const tripPlanner=(()=>{
     const check=Planner.driveAgreement(p,outlook,model);
     if(!check)return '';
     const {previous,current,shared,distanceMiss,setupMiss}=check;
+    const map=agreementMap(p,check);
     const alt=p.alternatives[0],by=p.options.arrival?.hour;
     const changed=distanceMiss||setupMiss;
     const headline=!shared?'This drive fell short in the previous forecast':
@@ -652,14 +677,14 @@ const tripPlanner=(()=>{
     const stamp=t=>new Date(t).toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'})+
       ' '+new Date(t).toISOString().slice(11,16);
     const run=(label,m)=>'<tr><th scope="row">'+label+'</th><td>'+stamp(m.init)+'</td><td>'+stamp(m.fetched)+'</td></tr>';
-    return '<details class="repeat-check"><summary>'+headline+'</summary>'+
+    return '<details class="repeat-check"><summary><span class="wind-limit">'+headline+'</span>'+map.flag+'</summary>'+
       '<p>'+esc(alt.name)+' versus staying · '+span(p)+' · '+
       (p.options.road?.km?p.options.road.km+' km by road':'direct distance')+' · '+
       (by?(by===17?'setup at 5 PM or later':'setup by '+clock(by)):'setup time unknown')+'</p>'+
       '<table class="drive-limits" aria-label="Gains and travel limits for the same drive">'+
       '<thead><tr><th scope="col">Forecast</th><th scope="col">Previous</th><th scope="col">Current</th></tr></thead><tbody>'+
       row('Extra hours',range)+row('Daytime gain',r=>Math.abs(r.gain)<.05?'0.0':sign(r.gain)+Math.abs(r.gain).toFixed(1))+
-      row('Road limit',limit)+row('Set up by',setup)+'</tbody></table>'+
+      row('Road limit',limit)+row('Set up by',setup)+'</tbody></table>'+map.text+
       (previous.miss?'<p>Earlier result · '+esc(reasons[previous.miss])+'</p>':
         changed?'<p>Your '+(distanceMiss&&setupMiss?'distance and setup time exceed':distanceMiss?'distance exceeds':
           'setup time exceeds')+' the earlier '+(distanceMiss&&setupMiss?'limits':'limit')+'.</p>':'')+
@@ -667,7 +692,7 @@ const tripPlanner=(()=>{
       (previous.low!==previous.high||current.low!==current.high?
         'Ranges show late (5 PM) and early (9 AM) setup. ':'')+
       'Setup uses destination time on '+short(leaveDay(p))+'.</small>'+
-      '<small>Road limits use the wind gain. Check the actual one-way distance. '+
+      '<small>Road limits use the wind gain. '+(map.text?'':'Check the actual one-way distance. ')+
       (shared&&shared.km===null?'No whole-kilometre entry fits both runs. ':'')+
       'Both runs use the same model. Only the current run decides this preview.</small>'+
       '<table aria-label="Forecast times in UTC"><thead><tr><th>UTC</th><th>Model start</th><th>Retrieved</th></tr></thead>'+

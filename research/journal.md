@@ -144,6 +144,14 @@
 
 75. During the next connection loss on the travel device, check whether the [failed update time](operations.md#when-did-the-last-update-fail) remains visible when the file reopens. Record whether the retry still targets the same run and whether the phone kept the first group. Keep the times of the failed request and the first complete receipt separate.
 
+76. Follow up on the [shared wind limit](drive_maps.md) during actual trips. Keep both forecasts, check the entrances, and record road kilometres and the first usable hour at the destination. Include drives that looked short on the map. Separate a blocked approach from an available drive with little wind benefit.
+
+## 2026-12-31 UTC · Stage 119 · Put the road warning beside the wind limit
+
+On a live five-day move, both forecasts supported the wind gain while the broad road test exceeded the shorter limit. **Review & save** now shows the conflict beside that limit. Entering an actual road estimate replaces the map check. The planner still ranks by wind and keeps the original decision until the camper saves a change.
+
+In the [archived comparison](drive_maps.md), the ten free-camp agreements for tomorrow all cleared the distance checks and 3 PM setup. They covered just three drives. Of 15 beach agreements at any fee, 13 cleared both checks. An independent recount matched all 76 rows of [public counts](summary/drive_maps.csv) to the previous study and national road measurements. Four browser widths covered a stricter previous limit, rounding, changed entrances, missing roads, manual edits and saved decisions. [Python exercise](learning.md#119-where-did-the-moves-drop-out).
+
 ## 2026-12-31 UTC · Stage 118 · Check a failed download before retrying
 
 During an outage the only download time in the menu belonged to the earlier, complete forecast. The menu and paused plan now identify when a file or browser update failed, when that time is available. A later model cycle changes the action to **Get newer run**. Existing warnings with no reliable timestamp stay undated.

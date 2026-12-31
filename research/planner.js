@@ -329,6 +329,26 @@ const Planner = (W => {
     }
     return {limit,values,primary:outcome(0),wider:outcome(2)};
   }
+  // A comparison of two forecasts can have less room for a detour than the
+  // active run. These distances are deliberately kept out of trip inputs.
+  function agreementRoad(layers,p,check){
+    const alt=p?.alternatives?.[0],limit=check?.shared?.km;
+    if(p?.kind!=='move'||!alt||!p.options||p.target!==alt.id||p.options.road||
+       !Number.isSafeInteger(limit)||limit<1||check.distanceMiss||check.setupMiss||
+       !Number.isSafeInteger(check.current?.km)||!Number.isSafeInteger(check.previous?.km)||
+       limit!==Math.min(check.current.km,check.previous.km))return null;
+    const values=roadValues(layers,p.home,alt);
+    if(!values)return null;
+    function result(i){
+      const broad=values[i],limited=values[i+1];
+      const measured=[broad,limited].every(d=>Number.isInteger(d)&&d>0);
+      // A value displayed at the limit can exceed it in unrounded metres.
+      const kind=!measured?'incomplete':broad>limit?'over':
+        broad===limit||limited===limit?'edge':limited>limit?'surface':'below';
+      return {kind,broad,limited,earlierOnly:measured&&limited>limit&&limited<=check.current.km};
+    }
+    return {limit,primary:result(0),wider:result(2)};
+  }
   // Read-only map evidence. Rows give total, marked unpaved and unspecified
   // lengths in mm. Use the same whole-km test as the existing 1 km comparison.
   function surfaceChoices(layers,home,alt){
@@ -1284,6 +1304,6 @@ const Planner = (W => {
     return result;
   }
   return {defaults,radii,eligible,evaluate,widen,paidBackup,issue,assess,checkGap,checkMove,destination,valid,validEntry,pin,distance,nearby,searchPoints,boundary,travel,timing,repeatDrive,outing,fromPin,
-    departure,remaining,stayFacts,hourBalance,departureChange,outdoorTime,setupCutoff,readableTest,driveAgreement,roadLimit,minimumRoad,detourRisk,crossingTest,roadValues,roadTest,surfaceChoices,roadComparison,roadReversal,driveEstimate,daylight,windReview,savedTrip,driveClosed,canTryDrive};
+    departure,remaining,stayFacts,hourBalance,departureChange,outdoorTime,setupCutoff,readableTest,driveAgreement,agreementRoad,roadLimit,minimumRoad,detourRisk,crossingTest,roadValues,roadTest,surfaceChoices,roadComparison,roadReversal,driveEstimate,daylight,windReview,savedTrip,driveClosed,canTryDrive};
 })(typeof module!=='undefined'?require('./wind.js'):Wind);
 if(typeof module!=='undefined')module.exports=Planner;

@@ -78,6 +78,7 @@
 !/research/check_road_notes.js
 !/research/repeat_study.js
 !/research/agreement_study.js
+!/research/drive_maps.js
 !/research/check_repeat.js
 !/research/cache_study.js
 !/research/check_history.js
