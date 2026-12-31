@@ -13,10 +13,13 @@ const tripPlanner=(()=>{
   const riskLabel={over:'Detour risk',split:'Map checks disagree',crossing:'Check the crossing'};
   const roadTest=(p,a=p.alternatives[0])=>samePins(p.home,a)&&Planner.roadTest(layers,p.home,a);
   const gapTest=(p,a,limit)=>samePins(p.home,a)&&Planner.roadGaps(layers,p.home,a,limit);
+  const roadFactors={surface:'Road surface matters',radius:'Check both entrances',both:'Check roads and entrances'};
   function mapLabel(p,a=p.alternatives[0]){
     const test=roadTest(p,a);
     if(!test)return '';
     const gaps=gapTest(p,a,test.limit);
+    const factor=Planner.roadFactor(gaps);
+    if(factor)return roadFactors[factor];
     if(gaps?.states.includes('gap'))return 'Check the last stretch';
     if(gaps?.states.includes('rounded'))return 'Check exact road km';
     if(test.primary==='over'&&test.wider==='over')return 'Road tests over wind limit';
@@ -523,12 +526,15 @@ const tripPlanner=(()=>{
   }
   function surfaceNote(test,flag,saved,radius,direct,choice,gaps){
     const {limit,primary,wider,values}=test;
+    const factor=Planner.roadFactor(gaps);
     const added=gaps?.states.includes('gap'),rounded=gaps?.states.includes('rounded');
     const beyond=Number.isInteger(values[1])&&values[1]>radius;
     const short=(gaps?.roads||values).some(n=>Number.isInteger(n)&&n<Math.round(direct));
     const shared=choice?.shortest[0]===0;
     const heading=shared?'Check both entrances · Drive unmeasured':
       gaps?.result==='over'?'All four over the limit · Shortest estimate '+Math.min(...values)+' km':
+      factor==='both'?'The result depends on both the roads and the entrances.':
+      factor==='radius'?'Only the wider search around both pins fits. Check the entrances.':
       added?'The last stretch puts a road test over the limit.':
       rounded?'A road test exceeds the limit before rounding.':
       primary!==wider?'The result depends on where the drive starts and ends.':
@@ -608,6 +614,30 @@ const tripPlanner=(()=>{
       '<div id="roadNote" role="status"></div><p id="roadError" role="alert" hidden></p>'+
       roadReport(p)+accessCheck(p.alternatives[0])+
       '<label class="skip-drive"><input type="checkbox" id="skipDrive">Rule out this drive</label></div>';
+  }
+  function roadCaution(warning){
+    const {kind,limit}=warning;
+    if(kind==='over')return 'All four map estimates exceed the '+limit+' km wind limit.';
+    if(kind==='surface')return 'Only the tests allowing unpaved roads farther from camp fit the wind limit.';
+    if(kind==='radius')return 'Only the wider search around both pins fits. Check the entrances.';
+    return 'Both the entrances and the unpaved roads change which estimates fit.';
+  }
+  function saveRoadNote(warning){
+    if(!warning)return '';
+    const {kind,limit,shortest,km}=warning;
+    if(kind==='over')return '<div id="roadAdvice"><strong>Check the drive before moving</strong>'+
+      '<span>Shortest of four map estimates · '+shortest+' km rounded up</span>'+
+      '<span>Wind limit · '+limit+' km one way</span></div>'+
+      '<button type="button" id="enterRoad" aria-controls="roadKm">Enter road km</button>';
+    const [a,b,c,d]=km;
+    const line=(label,low,high)=>'<span>'+label+' · '+low+(low===high?'':'–'+high)+' km</span>';
+    const details=kind==='surface'?line('Unpaved allowed',c,a)+line('Unpaved near camps only',d,b):
+      kind==='radius'?line('1 km pin radius',a,b)+line('3 km pin radius',c,d):
+      '<span>'+(a>limit?'Only the wider test allowing unpaved roads fits.':
+        'Only the tighter test restricting unpaved roads exceeds the limit.')+'</span>';
+    return '<div id="roadAdvice"><strong>'+roadFactors[kind]+'</strong>'+
+      '<span>Wind limit · '+limit+' km one way</span>'+details+'</div>'+
+      '<button type="button" id="compareRoads" aria-controls="roadNote">Compare roads</button>';
   }
   function savedRoad(p){
     const alt=p.alternatives[0],road=p.options.road;
@@ -775,11 +805,22 @@ const tripPlanner=(()=>{
       'The move still qualifies in every example.';
     const signed=n=>n>0?'+'+n:n<0?'−'+(-n):'0';
     let mapped=false;
+    const preview=snapshot===p&&!p.version&&!p.options.road&&p.windLimits;
+    function previewRoad(key){
+      const km=preview?.[key];
+      if(!Number.isSafeInteger(km))return '';
+      const map=gapTest(p,p.alternatives[0],km);
+      if(!map||map.result==='within')return '';
+      mapped=true;
+      const message=map.result==='over'?'All four over '+km+'&nbsp;km':
+        map.result==='missing'?'Map incomplete':roadFactors[Planner.roadFactor(map)]+' · '+km+'&nbsp;km max';
+      return '<span class="wind-map caution">'+message+'</span>';
+    }
     function roadStatus(d){
       if(d.reason==='road'){
         const map=gapTest(p,p.alternatives[0],d.km);
         if(map)mapped=true;
-        const label={over:'Over on map',within:'Within on map',mixed:'Map tests differ',missing:'Map incomplete'};
+        const label={over:'Over on map',within:'Within on map',mixed:roadFactors[Planner.roadFactor(map)],missing:'Map incomplete'};
         return 'Drive too long<b class="wind-cap">'+d.km+' km max</b>'+
           (!by&&d.by<17?'<b class="wind-cap">By '+clock(d.by)+'</b>':'')+
           (map?'<span class="wind-map">'+label[map.result]+'</span>':'');
@@ -794,13 +835,18 @@ const tripPlanner=(()=>{
       const deadline=last<17?'<b class="wind-by">'+(r.result==='travel'?'Needed by ':'By ')+clock(last)+'</b>':'';
       const status=roads?.[key]?roadStatus(roads[key]):deadline&&r.result==='conditional'?'':labels[r.result];
       return '<tr><th scope="row">'+label+'</th><td>'+signed(r.low)+
-        (r.high!==r.low?' to '+signed(r.high):'')+'&nbsp;h</td><td>'+status+deadline+'</td></tr>';
+        (r.high!==r.low?' to '+signed(r.high):'')+'&nbsp;h</td><td>'+
+        status+deadline+previewRoad(key)+'</td></tr>';
     };
-    return '<details class="wind-test"><summary>What if the wind forecast is off?<span>'+heading+'</span></summary>'+
-      '<p>Each change applies to wind and gusts every hour from the travel date onward.</p>'+
-      '<table class="wind-scenarios" aria-label="Wind scenarios for this move"><thead><tr><th>Scenario</th><th>Move − stay</th><th>Move test</th></tr></thead><tbody>'+
-      row(latest?'Latest forecast':'Forecast','forecast')+row('2 mph calmer here','calmer')+row('2 mph windier there','windier')+
-      (t.split?row('1 mph calmer here,<br>1 mph windier there','split'):'')+'</tbody></table>'+
+    const rows=row(latest?'Latest forecast':'Forecast','forecast')+row('2 mph calmer here','calmer')+row('2 mph windier there','windier')+
+      (t.split?row('1 mph calmer here,<br>1 mph windier there','split'):'');
+    return '<details class="wind-test"><summary>What if the wind forecast is off?<span>'+
+      (preview&&mapped?'At direct distance · ':'')+heading+'</span></summary>'+
+      '<p>Each change applies to wind and gusts every hour from the travel date onward.'+
+      (preview&&mapped?' When a move passes at direct distance, compare the road estimates with that row’s limit.':'')+'</p>'+
+      '<table class="wind-scenarios" aria-label="Wind scenarios for this move"><thead><tr><th>Scenario</th><th>Move − stay</th><th>'+
+      (preview&&mapped?'Direct test':'Move test')+'</th></tr></thead><tbody>'+
+      rows+'</tbody></table>'+
       (reasons.length?'<p>A move needs a Daytime gain of '+(p.alternatives[0].backtrack?'20 points when backtracking':'15 points')+
         ' plus 1 per 20 km.'+(capped?' Check the actual one-way drive against the limit.':'')+'</p>':'')+
       (mapped?'<small>Four map tests include straight lines from pins to roads. Check access separately. Your entry still decides. Fuente: INEGI, Red Nacional de Caminos 2026.</small>':'')+
@@ -1071,7 +1117,7 @@ const tripPlanner=(()=>{
       (p.options.wait?'<p class="wait-note">'+beforeTrip(p)+' · '+esc(p.home.name)+'</p>':'')+
       (why?'<p class="trip-reason">'+esc(why)+'</p>':'')+notice+
       (checked&&!invalidDistance?hourComparison(p,warning):'')+
-      (warning?'<p class="road-caution">All four map estimates exceed the '+warning.limit+' km wind limit.</p>':'');
+      (warning?'<p class="road-caution">'+roadCaution(warning)+'</p>':'');
   }
   function comparisonDetails(p,invalidDistance=false,archived=false){
     const best=p.alternatives[0],move=p.kind==='move';
@@ -1864,7 +1910,7 @@ const tripPlanner=(()=>{
       result.textContent='Choose a stay of two to seven days. The planner assumes you stay here until it starts.';
       return;
     }
-    const initial=Planner.evaluate(sites,outlook,o);
+    const initial=Planner.evaluate(sites,outlook,o,{preview:true});
     if(initial.kind==='unavailable'){
       arrival=null;route=null;
       result.textContent=o.origin?initial.reason:'Select your current camp to see the comparison.';
@@ -1925,7 +1971,7 @@ const tripPlanner=(()=>{
       }
     }
     addTrip(o);
-    const p=o.arrival||o.road?Planner.evaluate(sites,outlook,o):initial;
+    const p=o.arrival||o.road?Planner.evaluate(sites,outlook,o,{preview:true}):initial;
     if(p.kind==='unavailable'){$('tripChoice').textContent='';$('tripExtras').textContent='';$('tripDetail').textContent=p.reason;return}
     previewed=fingerprint(p,outlook);
     const warning=Planner.roadWarning(layers,sites,p);
@@ -1947,17 +1993,20 @@ const tripPlanner=(()=>{
     const decision=cutoff?'Set up by '+clock(cutoff)+' on '+leaveDay(p).split(',')[0]+' at '+alt.name:
       p.kind==='move'?moveTitle(p,alt.name):(p.kind==='stay'?'Stay at ':'Watch ')+p.home.name;
     const jump=p.kind==='stay'&&$('driveList')?'<button type="button" id="seeDrives" aria-controls="driveList">See other drives</button>':'';
-    const caution=warning?'<div id="roadAdvice"><strong>Check the drive before moving</strong>'+
-      '<span>Shortest of four map estimates · '+warning.shortest+' km rounded up</span>'+
-      '<span>Wind limit · '+warning.limit+' km one way</span></div>'+
-      '<button type="button" id="enterRoad" aria-controls="roadKm">Enter road km</button>':'';
     $('tripDetail').innerHTML=tripDetail(p,true)+'<div class="trip-actions'+(warning?' long-drive':'')+'">'+jump+'<div class="save-choice"><strong>'+esc(decision)+
       '</strong><small>Review '+short(p.dates.at(-1))+' · 5 PM local</small></div>'+
-      caution+'<button id="savePlan" class="main-action"'+(warning?' aria-describedby="roadAdvice"':'')+'>'+
+      saveRoadNote(warning)+'<button id="savePlan" class="main-action"'+(warning?' aria-describedby="roadAdvice"':'')+'>'+
       (history.length?'Replace saved plan':p.alternatives.length?'Save plan':'Watch this camp')+'</button></div>'+breakdown(p);
-    if(warning)$('enterRoad').onclick=()=>{
+    if($('enterRoad'))$('enterRoad').onclick=()=>{
       $('roadKm').focus({preventScroll:true});
       $('roadKm').scrollIntoView({block:'center'});
+    };
+    if($('compareRoads'))$('compareRoads').onclick=()=>{
+      const table=$('roadNote').querySelector('.surface-test');
+      table.open=true;
+      const summary=table.querySelector('summary');
+      summary.focus({preventScroll:true});
+      summary.scrollIntoView({block:'center'});
     };
     const test=result.querySelector('.wind-test');
     if(test&&keepTestOpen)test.open=true;

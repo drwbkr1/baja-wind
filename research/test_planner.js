@@ -136,23 +136,44 @@ function roadPreview(){
   return {plan,layers,sites,alt,totals,read:()=>P.roadWarning(layers,sites,plan)};
 }
 
-test('the save warning needs four complete estimates strictly over the unrounded gain limit',()=>{
+test('four complete estimates must exceed the unrounded gain limit to warn that all are over',()=>{
   const {plan,layers,sites,alt,totals,read}=roadPreview();
   const before=structuredClone([plan,layers,sites]);
-  assert.deepEqual(read(),{limit:100,shortest:101});
+  assert.deepEqual(read(),{kind:'over',limit:100,shortest:101});
   assert.deepEqual([plan,layers,sites],before);
   totals[2][1]=100000; // Just one test fits, exactly at the limit.
-  assert.equal(read(),null);
+  assert.deepEqual(read(),{kind:'both',limit:100,km:[101,102,100,101]});
   alt.gain=19.999;
-  assert.deepEqual(read(),{limit:99,shortest:100});
+  assert.deepEqual(read(),{kind:'over',limit:99,shortest:100});
   alt.gain=25;
   assert.equal(read(),null);
   alt.backtrack=true;
-  assert.equal(read(),null);
+  assert.equal(read().kind,'both');
   totals[2][1]++;
-  assert.deepEqual(read(),{limit:100,shortest:101});
+  assert.deepEqual(read(),{kind:'over',limit:100,shortest:101});
   alt.gain=24;
   assert.equal(read(),null);
+});
+
+test('hold each road rule fixed when identifying the cause of a mixed result',()=>{
+  for(const [km,kind] of [
+    [[99,102,98,101],'surface'],[[100,101,100,101],'surface'],
+    [[101,102,98,100],'radius'],[[101,102,99,101],'both'],[[100,101,99,100],'both'],
+    [[99,100,98,99],null]
+  ]){
+    const {layers,read,plan}=roadPreview();
+    layers.otherRoads['a|b']=km;
+    layers.roadGaps['a|b']=km.map(n=>[n*1000,n*1000]);
+    const before=structuredClone([layers,plan]);
+    assert.deepEqual(read(),kind?{kind,limit:100,km}:null);
+    assert.deepEqual([layers,plan],before);
+    plan.options.road={km:100,blocked:false};
+    assert.equal(read(),null);
+    delete plan.options.road;
+    layers.otherRoads['a|b'][1]='disconnected';
+    layers.roadGaps['a|b'][1]=null;
+    assert.equal(read(),null);
+  }
 });
 
 test('entered roads, changed endpoints and incomplete or reversed evidence suppress the save warning',()=>{

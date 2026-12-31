@@ -588,7 +588,13 @@ If wind favors moving and **all four map estimates exceed the wind limit**, look
 
 Choose **Enter road km** to jump to the one-way distance field. Enter the distance between the actual entrances if you have it. Your entry controls the comparison. Clear it to see the map check again. If you save with the field blank, the planner keeps using direct distance. The map never supplies an entry or changes the saved choice. You can try another distance later under **Check before leaving**.
 
-If one estimate fits, even exactly, or a measurement is missing, this warning stays off. A quiet save area does not establish access. Expand the [road table](#compare-road-surfaces) to check surfaces and pin placement. The tests share one road network and can miss a usable entrance or include an impassable stretch.
+If some estimates fit and others exceed the limit, choose **Compare roads** beside **Save plan** to open the [road table](#compare-road-surfaces). The two numbers in a range are the smaller and larger estimates under the named rule. Exact equality fits.
+
+* **Road surface matters** means the drive fits only in the tests allowing unpaved rural roads farther from camp. Check which roads you can use.
+* **Check both entrances** means the drive fits only when the search for road points extends to 3 km around each pin. Confirm where the actual entrances are.
+* **Check roads and entrances** means changing either assumption can change the result. The table identifies the combination that differs.
+
+If any measurement is missing or all four estimates fit, neither save prompt appears. A quiet save area does not establish access. The tests share one road network and can miss a usable entrance or include an impassable stretch.
 
 The [offline check](check_save_road.js) uses the private [approach study](road_gaps.md#scope-and-reproduction) archive and a matching atlas. Run `node research/check_save_road.js` with Playwright Core and Chromium. It repeats the original wind choices, tests both sides of each flagged distance limit and checks that saving and trying a different distance leave earlier plans intact.
 
@@ -699,7 +705,9 @@ If the hours look good but the move still falls short, look at **Move test**. Th
 
 The optional `windDistance` details stay with each new saved move. Older plans can still show **Daytime gain too small**. Changing a trial leaves the original limits and review time alone. [See the distance replay](wind_distance.md).
 
-A shorter-drive limit can show **Over on map**, **Within on map**, **Map tests differ** or **Map incomplete**. The first two labels require all four [national road tests](#compare-road-surfaces) to agree for that wind example. An unmatched end, missing connection or unmeasured distance prevents that claim. The atlas uses the current map only while the original pins still match. These labels never replace your entry, prove a route exists or change a saved decision.
+In a new comparison without a road entry, **Direct test** describes the straight-line result. When a row qualifies at that distance, a map note can show how its own wind limit compares with the four estimates. **All four over** means every estimate exceeds that row’s one-way limit. Mixed results name the assumption to check. If all four fit or the layer is unavailable, the row has no map note. Setup time still matters. These extra limits apply only to the live preview. [See the five-day replay](road_sensitivity.md).
+
+After a road entry, a shorter-drive limit can show **Over on map**, **Within on map**, a [mixed result](#check-the-drive-before-saving) or **Map incomplete**. The first two labels require all four [national road tests](#compare-road-surfaces) to agree for that wind example. An unmatched end, missing connection or unmeasured distance prevents that claim. The atlas uses the current map only while the original pins still match. These labels never replace your entry, prove a route exists or change a saved decision.
 
 Saved plans keep the original examples. A [trial before leaving](#checking-a-saved-forecast) uses its own setup and wind information. Older examples without the supporting hours can still say **Depends on arrival**. The atlas never fills in an original deadline from a newer forecast. [See the wind and setup replay](setup_wind.md).
 

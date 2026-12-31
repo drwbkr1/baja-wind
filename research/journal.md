@@ -180,6 +180,14 @@
 
 93. For the 19 moves with mixed road results, separate sensitivity to the surface rule from sensitivity to the pin radius. Check where the planner can tell a camper which assumption to verify. Keep incomplete coverage separate and leave ranking and saved decisions alone.
 
+94. Use later forecast issues already available for the [surface comparison](road_sensitivity.md). Check how often a changed wind margin actually reverses a road fit before departure, compared with the hypothetical wind changes. Match camps, dates, timing and forecast points. Retain cases without a timely second issue. Keep this separate from forecast error, observed driving conditions and the winter study.
+
+## 2026-12-31 UTC · Stage 137 · When the road tests disagree
+
+A five-day phone preview showed the wind gain beside Save plan while the unpaved-road restriction changed the travel decision higher up the screen. Added **Compare roads** at the save button. Each changed-wind example in a live comparison without an entered distance now checks its own limit. No example changes ranking, fills a road field, enters the saved record as a new limit or triggers a review.
+
+The [replay](road_sensitivity.md) found 19 mixed proposals on five routes. In every case the surface restriction changed the result. The 1 km and 3 km endpoint searches agreed on fit. The two-camp wind change left three of those 19 with a fit. Checked 303 qualifying limits against the original calculations. Tested radius and combined effects with synthetic inputs, along with manual estimates, missing layers, saved choices and offline reload. [Explore the units of analysis](learning.md#137-when-does-the-road-change-the-answer).
+
 ## 2026-12-31 UTC · Stage 136 · The drive beside Save plan
 
 On a phone, a five-day comparison showed the extra comfortable hours and the wind pick at the end of the form. The road caution had scrolled away. The [new warning](operations.md#check-the-drive-before-saving) shows the shortest map estimate alongside the one-way limit and returns focus to the distance field. The road table and saved drive check now identify the same shortest estimate when all four exceed the limit.

@@ -449,6 +449,15 @@ const Planner = (W => {
       return !!current&&pin(current)===s.pin&&current.coast===s.coast;
     });
   }
+  // Each radius has an unrestricted and a restricted surface test, in that order.
+  // A wider endpoint search cannot lengthen the minimum. Restricting roads cannot shorten it.
+  function roadFactor(check){
+    if(check?.result!=='mixed')return null;
+    const [broad,local,wide,wideLocal]=check.states.map(s=>s==='within');
+    const surface=broad!==local||wide!==wideLocal;
+    const radius=broad!==wide||local!==wideLocal;
+    return surface&&radius?'both':surface?'surface':radius?'radius':null;
+  }
   // A prompt to check the drive, never an input to the ranking or saved plan.
   function roadWarning(layers,sites,p){
     const alt=p?.alternatives?.[0];
@@ -456,7 +465,9 @@ const Planner = (W => {
        !Number.isFinite(alt.gain)||!Number.isFinite(alt.km)||alt.km<0||
        typeof alt.backtrack!=='boolean'||!samePins(sites,p.home,alt))return null;
     const limit=roadLimit(alt),check=roadGaps(layers,p.home,alt,limit);
-    return check?.result==='over'?{limit,shortest:Math.min(...check.km)}:null;
+    if(check?.result==='over')return {kind:'over',limit,shortest:Math.min(...check.km)};
+    const kind=roadFactor(check);
+    return kind?{kind,limit,km:check.km}:null;
   }
   // A comparison of two forecasts can have less room for a detour than the
   // active run. These distances are deliberately kept out of trip inputs.
@@ -676,7 +687,7 @@ const Planner = (W => {
   // Hold the drive fixed. Shift one forecast by 2 mph or each by 1 mph.
   // Never feed these examples into a decision, the hourly baseline or a review.
   const shiftMph=2;
-  function windExamples(periods,grids,prefs,cost,by){
+  function windExamples(periods,grids,prefs,cost,by,previewDrive){
     const days=periods[0].length;
     if(!periods.every(period=>period.length===days&&period.every(d=>d.hours.every(h=>
       Number.isFinite(h.speed)&&Number.isFinite(h.gust)&&h.speed>=0&&h.gust>=0))))return;
@@ -690,7 +701,7 @@ const Planner = (W => {
       });
       return scoresForDays(daily,0);
     }
-    const windSetup={},windDistance={};
+    const windSetup={},windDistance={},windLimits={};
     function row(key,home,away){
       const {misses,hoursGained,gain}=tests(home,away,cost,0);
       const net=h=>hoursGained-away.firstComfort.filter(t=>t<h).length;
@@ -698,6 +709,12 @@ const Planner = (W => {
       // A move failing any non-travel test cannot be rescued by an earlier setup.
       // Keep only the original hour counts needed to check a deadline offline.
       if(!misses.length)windSetup[key]={gain:hoursGained,slots:away.firstComfort};
+      // In a live comparison, a wind example can pass at direct distance
+      // while every map estimate exceeds its own, smaller limit.
+      if(previewDrive&&!misses.length&&high>=days){
+        const km=roadLimit(previewDrive,gain);
+        if(km!==null&&km>=minimumRoad(previewDrive))windLimits[key]=km;
+      }
       // Only a Daytime shortfall can turn into a pass by shortening the road.
       // Record the next failure so distance alone never hides another veto.
       if(misses[0]==='daytime')windDistance[key]={gain,other:misses[1]??null,
@@ -709,7 +726,7 @@ const Planner = (W => {
       forecast:row('forecast',here,there),calmer:row('calmer',shifted(periods[0],-shiftMph),there),
       windier:row('windier',here,shifted(periods[1],shiftMph)),
       split:row('split',shifted(periods[0],-shiftMph/2),shifted(periods[1],shiftMph/2))};
-    return {windTest,windSetup,windDistance};
+    return {windTest,windSetup,windDistance,...(previewDrive?{windLimits}:{})};
   }
   // The station layer belongs to this atlas file, never to a saved decision.
   // Recheck the pins and the issue before comparing either returned grid point.
@@ -844,7 +861,7 @@ const Planner = (W => {
     if(departure(p)>1)result.selected=option(departure(p));
     return result;
   }
-  function evaluate(sites,model,options){
+  function evaluate(sites,model,options,{preview=false}={}){
     const o={...defaults,...options};
     if(!validOptions(o))return issueError('Check the comparison settings.');
     if(!model||model.stale||model.warning)return issueError('Refresh the forecast before making a new plan.');
@@ -909,7 +926,7 @@ const Planner = (W => {
     if(move){
       const grids=[source,model.bySite[best.id]];
       Object.assign(plan,windExamples([period.slice(start),matching(grids[1],dates.slice(start))],
-        grids,model.prefs,best.cost,o.arrival?.hour));
+        grids,model.prefs,best.cost,o.arrival?.hour,preview&&!o.road?best:null));
     }
     return plan;
   }
@@ -1544,7 +1561,7 @@ const Planner = (W => {
       Object.assign(result,windExamples(periods,grids,p.prefs,cost,by));
     return result;
   }
-  return {defaults,radii,eligible,evaluate,widen,paidBackup,issue,assess,checkGap,checkMove,destination,valid,validEntry,pin,samePins,roadWarning,distance,nearby,searchPoints,boundary,travel,timing,repeatDrive,outing,fromPin,
+  return {defaults,radii,eligible,evaluate,widen,paidBackup,issue,assess,checkGap,checkMove,destination,valid,validEntry,pin,samePins,roadFactor,roadWarning,distance,nearby,searchPoints,boundary,travel,timing,repeatDrive,outing,fromPin,
     departure,remaining,stayFacts,hourBalance,hourTradeoffs,gainHours,gainDetail,departureChange,outdoorTime,setupCutoff,readableTest,stationPair,windDeadlines,windRoads,driveAgreement,agreementRoad,roadLimit,minimumRoad,detourRisk,crossingTest,roadValues,roadTest,roadTotals,roadGaps,surfaceChoices,roadComparison,roadReversal,driveEstimate,daylight,windReview,savedTrip,driveClosed,canTryDrive};
 })(typeof module!=='undefined'?require('./wind.js'):Wind);
 if(typeof module!=='undefined')module.exports=Planner;

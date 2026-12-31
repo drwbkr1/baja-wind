@@ -3626,3 +3626,32 @@ print(counts("routes"), "distinct routes overall", rows["all"]["routes"])
 The warning applies to 14 of 181 moves, or 7.7%. Nine proposals have missing measurements. Counting every quiet result as a fit would also misclassify 19 mixed results.
 
 Why do the four route counts sum to 29 when there are only 21 routes? One route can appear on several forecasts. A stronger predicted wind advantage allows a longer drive, so the same road can fit one week and exceed the limit the next. Try `counts("issues")`. [How the road tests work](road_gaps.md#what-the-road-table-measures).
+
+## 137. When does the road change the answer?
+
+Start with 19 proposals for which only the tests allowing unpaved roads beyond the camp approaches fit. Suppose the starting camp is 1 mph calmer and the destination 1 mph windier. How many moves would still pass the direct test? How many also fit at least one map estimate?
+
+Use the [grouped counts](summary/road_sensitivity.csv) from the project root. Each row summarizes one outcome under one wind scenario.
+
+```python
+import csv
+from pathlib import Path
+
+with Path("research/summary/road_sensitivity.csv").open(encoding="utf8") as f:
+    rows = list(csv.DictReader(f))
+
+def remaining(unit, example="split"):
+    counts = {r["category"]: int(r[unit]) for r in rows
+              if r["group"] == "mixed" and r["example"] == example}
+    start = counts["all"]
+    direct_pass = start - counts["direct"]
+    assert direct_pass == counts["over"] + counts["any_fit"] + counts["missing"]
+    return start, direct_pass, counts["any_fit"]
+
+for unit in ("cases", "combinations"):
+    print(unit, remaining(unit))
+```
+
+The first line gives **19 → 7 → 3**. The seven pass the wind tests at direct distance, but four have no map estimate within their new limit. The second line gives **14 → 6 → 2** after counting each forecast, route and departure timing once across the two filters.
+
+Try `remaining("cases", "calmer")` for 2 mph calmer wind at the starting camp alone. Why would subtracting counts of distinct routes be misleading? A route can pass on one issue and fail on another. The route sets can overlap. [Read the study](road_sensitivity.md#what-changed-with-the-wind).

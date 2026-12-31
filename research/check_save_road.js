@@ -7,12 +7,14 @@ const {resolve}=require('node:path');
 const {chromium}=require('playwright-core');
 const P=require('./planner.js'),W=require('./wind.js');
 
-const {sites,runs,cases}=JSON.parse(execFileSync('python',['-S','-c',[
+const {sites,runs,rows}=JSON.parse(execFileSync('python',['-S','-c',[
   'import road_gaps as g',
   'old=g.wind.sw.original(g.ROOT,"cfeecc16b3fbc73fddc57b09daa4ee717b41ee5096d5161d58c75ceba736d16e")',
   'source=g.wind.atlas.inputs()[0]',
-  'print(g.encode(dict(**source,cases=[r for r in old["rows"] if r["example"]=="forecast"])).decode())'
+  'print(g.encode(dict(**source,rows=old["rows"])).decode())'
 ].join('\n')],{cwd:__dirname,maxBuffer:8*1024*1024}));
+const cases=rows.filter(r=>r.example==='forecast');
+const examples=r=>rows.filter(x=>['index','scope','pair','wait'].every(k=>x[k]===r[k]));
 const html=readFileSync(resolve(__dirname,'../data/sites/index.html'),'utf8');
 const layers=JSON.parse(html.split('const layers=')[1].split('\n')[0].trim().replace(/;$/,''));
 const start=html.indexOf('{"sites":'),end=html.indexOf('\n',start);
@@ -28,48 +30,62 @@ function replay(){
   for(const r of cases){
     const {index,wait,scope,km}=r,[origin,destination]=r.pair.split('|');
     const o={origin,scope,wait,days:wait?6:5,radius:100,direction:'either'};
-    const m=models[index],evaluate=extra=>P.evaluate(sites,m,{...o,...extra});
+    const m=models[index],evaluate=extra=>P.evaluate(sites,m,{...o,...extra},{preview:true});
     const p=evaluate(),a=p.alternatives[0],before=JSON.stringify(p);
     assert(p.kind==='move'&&p.target===destination&&P.roadLimit(a)===km);
+    const {windLimits,...decision}=p;
+    assert.deepEqual(decision,P.evaluate(sites,m,o));
+    assert.deepEqual(windLimits,Object.fromEntries(examples(r).map(x=>[x.example,x.km])));
+    for(const x of examples(r)){
+      const map=P.roadGaps(layers,p.home,a,windLimits[x.example]);
+      assert.deepEqual(map.states,x.states);
+      assert.equal(P.roadFactor(map),x.result==='mixed'?'surface':null);
+    }
     const check=P.roadGaps(layers,p.home,a,km);
     assert.deepEqual(check.states,r.states);
     assert.equal(check.result,r.result);
     counts[r.result]++;
     const warning=P.roadWarning(layers,sites,p);
-    assert.equal(!!warning,r.result==='over');
+    assert.equal(!!warning,['over','mixed'].includes(r.result));
     assert.equal(JSON.stringify(p),before);
     if(!warning)continue;
-    routes.add(r.pair);
-    issues.add(index);
-    assert.deepEqual(warning,{limit:km,shortest:Math.min(...check.km)});
+    if(r.result==='over'){
+      routes.add(r.pair);
+      issues.add(index);
+      assert.deepEqual(warning,{kind:'over',limit:km,shortest:Math.min(...check.km)});
+    }else assert.deepEqual(warning,{kind:'surface',limit:km,km:check.km});
     const trip={origin,destination,date:p.dates[P.departure(p)]};
     const latest=P.setupCutoff(p);
     if(latest){
-      deadlines++;
+      if(r.result==='over')deadlines++;
       assert.deepEqual(P.roadWarning(layers,sites,evaluate({arrival:{...trip,hour:latest}})),warning);
       const late=evaluate({arrival:{...trip,hour:latest+1}});
       assert.equal(late.kind,'stay');
+      assert.equal(late.windLimits,undefined);
       assert.equal(P.roadWarning(layers,sites,late),null);
     }
     for(const [length,kind] of [[km,'move'],[km+1,'stay']]){
       const trial=evaluate({road:{...trip,km:length,blocked:false}});
       assert.equal(trial.kind,kind);
+      assert.equal(trial.windLimits,undefined);
       assert.equal(P.roadWarning(layers,sites,trial),null);
     }
     assert.equal(evaluate({road:{...trip,km:null,blocked:true}}).kind,'stay');
     const issued=P.issue(sites,m,o,m.fetched);
-    assert(issued.target===destination&&!issued.options.road);
+    assert(issued.target===destination&&!issued.options.road&&!issued.windLimits);
   }
   assert.deepEqual(counts,{over:14,mixed:19,within:139,missing:9});
   assert.equal(routes.size,7);
   assert.equal(issues.size,6);
   assert.equal(deadlines,4);
-  console.log('181 archived proposals, 14 warnings across seven routes and six issues. All manual boundaries passed.');
+  assert.equal(rows.length,303);
+  console.log('181 proposals, 303 wind limits, 14 all over, 19 surface splits. All manual boundaries passed.');
 }
 
-async function screen(browser,width){
-  const sample=cases.filter(r=>r.index===25&&!r.wait&&r.scope==='free');
-  const {km,pair,index}=sample.find(r=>r.result==='over'),[origin,target]=pair.split('|');
+async function screen(browser,width,shift=false){
+  const sample=cases.filter(r=>r.index===(shift?24:25)&&!r.wait&&r.scope==='free');
+  const example=sample.find(r=>r.result===(shift?'mixed':'over'));
+  const {km,pair,index}=example,[origin,target]=pair.split('|');
   const forecast=runs[index],url='https://atlas.invalid/index.html';
   const body=html.slice(0,start)+JSON.stringify({...data,forecast}).replaceAll('<','\\u003c')+
     ';\ndelete layers.previousIssue;Date.now=()=>'+Date.parse(forecast.fetched)+';'+html.slice(end);
@@ -82,9 +98,10 @@ async function screen(browser,width){
   await p.goto(url);
   const tap=s=>width<=390?p.tap(s):p.click(s);
   const saved=()=>p.evaluate(()=>localStorage.getItem('baja.wind.plans.v1'));
-  const verify=async shown=>{
+  const verify=async (shown,mixed=false)=>{
     assert.equal(await p.isVisible('#roadAdvice'),shown);
-    assert.equal(await p.isVisible('#enterRoad'),shown);
+    assert.equal(await p.isVisible('#enterRoad'),shown&&!mixed);
+    assert.equal(await p.isVisible('#compareRoads'),mixed);
     assert.equal(await p.isVisible('#tripChoice .road-caution'),shown);
     assert.equal(await p.getAttribute('#savePlan','aria-describedby'),shown?'roadAdvice':null);
     assert(await p.locator('html,#tripDialog,.trip-actions,#roadAdvice,.road-caution').evaluateAll(
@@ -93,9 +110,72 @@ async function screen(browser,width){
   await p.selectOption('#home',origin);
   await tap('#tripButton');
   await p.selectOption('#duration','5');
+  if(shift){
+    await verify(true,true);
+    await tap('.wind-test summary');
+    const wind=p.locator('.wind-scenarios');
+    const label=async i=>(await wind.locator('tbody tr').nth(i).locator('.wind-map').textContent()).replaceAll('\u00a0',' ');
+    const limit=examples(example).find(r=>r.example==='split').km;
+    assert.equal(await wind.locator('thead th').last().textContent(),'Direct test');
+    assert.equal(await label(0),'Road surface matters · '+km+' km max');
+    assert.equal(await label(3),'All four over '+limit+' km');
+    assert.equal(await wind.locator('tbody tr').nth(1).locator('.wind-map').count(),0);
+    assert(await wind.locator('th,td,.wind-map').evaluateAll(els=>els.every(e=>e.scrollWidth<=e.clientWidth+1)));
+    await p.fill('#roadKm',String(km));
+    await verify(false);
+    assert.equal(await wind.locator('.wind-map.caution').count(),0);
+    assert.equal(await wind.locator('thead th').last().textContent(),'Move test');
+    await p.fill('#roadKm','');
+    await verify(true,true);
+    await tap('#savePlan');
+    const before=await saved();
+    assert(before&&!/windLimits|roadAdvice|roadFactor/.test(before));
+    await p.reload();
+    await tap('#tripButton');
+    assert.equal(await p.locator('#originalTrip .wind-map.caution').count(),0);
+    await tap('#replan');
+    await p.selectOption('#origin',origin);
+    await verify(true,true);
+    // Vary the four estimates in memory only. The archive has no radius-only example.
+    for(const [offsets,message] of [
+      [[1,2,-1,0],'Only the wider search'],[[1,2,0,1],'Only the wider test'],
+      [[0,1,-1,0],'Only the tighter test'],[[0,0,0,0],''],[null,'']
+    ]){
+      await p.evaluate(({pair,km,offsets})=>{
+        const table=layers.crossings[pair]?layers.crossings:layers.otherRoads;
+        if(!offsets)delete layers.roadGaps[pair];
+        else{
+          table[pair]=offsets.map(n=>km+n);
+          layers.roadGaps[pair]=table[pair].map(n=>[n*1000,n*1000]);
+        }
+        document.getElementById('roadKm').dispatchEvent(new Event('input'));
+      },{pair,km,offsets});
+      await verify(!!message,!!message);
+      if(message)assert((await p.innerText('#verdict')).includes(message));
+      if(!offsets)assert.equal(await wind.locator('.wind-map').count(),0);
+    }
+    await tap('#cancelEdit');
+    assert.equal(await saved(),before);
+    assert.deepEqual(errors,[]);
+    await p.close();
+    console.log(width,'changed winds, mixed cases, offline reload, synthetic entrance and surface checks passed');
+    return;
+  }
   for(const category of ['mixed','within','over']){
     await p.selectOption('#origin',sample.find(r=>r.result===category).pair.split('|')[0]);
-    await verify(category==='over');
+    await verify(category!=='within',category==='mixed');
+    if(category==='mixed'){
+      assert.match(await p.innerText('#roadAdvice'),/Road surface matters/);
+      if(width<=390)await tap('#compareRoads');
+      else await p.press('#compareRoads','Enter');
+      assert(await p.locator('#roadNote .surface-test').evaluate(e=>e.open&&
+        e.querySelector('summary')===document.activeElement&&e.getBoundingClientRect().top>0));
+      assert.deepEqual(await p.locator('#roadNote .surface-test td span').allTextContents(),['Fits','Over','Fits','Over']);
+      await p.fill('#roadKm',String(sample.find(r=>r.result==='mixed').km));
+      await verify(false);
+      await p.fill('#roadKm','');
+      await verify(true,true);
+    }
   }
   const min=Math.ceil(Math.min(...layers.roadGaps[pair].map(row=>row[1]))/1000);
   assert((await p.innerText('#roadAdvice')).includes(min+' km rounded up'));
@@ -123,7 +203,7 @@ async function screen(browser,width){
   await tap('#savePlan');
   const before=await saved(),original=JSON.parse(before)[0].plan;
   assert(original.target===target&&!original.options.road&&original.options.arrival.hour===9);
-  assert(!/roadGaps|roadAdvice|roadWarning|INEGI/.test(before));
+  assert(!/roadGaps|roadAdvice|roadWarning|windLimits|INEGI/.test(before));
   await p.reload();
   await tap('#tripButton');
   assert.equal(await p.innerText('.drive-check .surface-test summary'),summary);
@@ -158,6 +238,9 @@ async function screen(browser,width){
 (async()=>{
   replay();
   const browser=await chromium.launch({headless:true});
-  try{for(const width of [320,390,768,1366])await screen(browser,width)}
+  try{for(const width of [320,390,768,1366]){
+    await screen(browser,width,true);
+    await screen(browser,width);
+  }}
   finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

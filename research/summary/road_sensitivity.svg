@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 924 438" role="img" aria-labelledby="t d">
+<title id="t">Do any road estimates still fit when wind changes?</title>
+<desc id="d">Of 19 proposals with mixed surface results, three retain at least one fit when the wind changes by one mph at each end. Twelve fail at direct distance and four more exceed the new limit on all four tests.</desc>
+<rect width="924" height="438" rx="14" fill="#f5f8f5"/>
+<g font-family="Arial, sans-serif" fill="#173d40">
+<text x="26" y="44" text-anchor="start" font-size="29" font-weight="700" fill="#173d40">Do any road estimates still fit when wind changes?</text>
+<text x="26" y="75" text-anchor="start" font-size="18" font-weight="400" fill="#173d40">19 five-day proposals on five routes. Initially, only tests allowing more unpaved roads fit.</text>
+<rect x="26" y="105" width="16" height="16" rx="3" fill="#465b70"/>
+<text x="50" y="119" text-anchor="start" font-size="16" font-weight="700" fill="#465b70">Fails at direct distance</text>
+<rect x="311" y="105" width="16" height="16" rx="3" fill="#a44522"/>
+<text x="335" y="119" text-anchor="start" font-size="16" font-weight="700" fill="#a44522">All four estimates over</text>
+<rect x="586" y="105" width="16" height="16" rx="3" fill="#006b61"/>
+<text x="610" y="119" text-anchor="start" font-size="16" font-weight="700" fill="#006b61">At least one estimate fits</text>
+<text x="26" y="172" text-anchor="start" font-size="17" font-weight="400" fill="#173d40">Original forecast</text>
+<rect x="296" y="148" width="587" height="35" rx="4" fill="#006b61"/>
+<text x="590" y="172" text-anchor="middle" font-size="18" font-weight="700" fill="white">19</text>
+<text x="26" y="222" text-anchor="start" font-size="17" font-weight="700" fill="#173d40">1 mph change at each camp</text>
+<rect x="296" y="198" width="370" height="35" rx="4" fill="#465b70"/>
+<text x="482" y="222" text-anchor="middle" font-size="18" font-weight="700" fill="white">12</text>
+<rect x="668" y="198" width="122" height="35" rx="4" fill="#a44522"/>
+<text x="730" y="222" text-anchor="middle" font-size="18" font-weight="700" fill="white">4</text>
+<rect x="792" y="198" width="91" height="35" rx="4" fill="#006b61"/>
+<text x="838" y="222" text-anchor="middle" font-size="18" font-weight="700" fill="white">3</text>
+<text x="26" y="272" text-anchor="start" font-size="17" font-weight="400" fill="#173d40">2 mph calmer here</text>
+<rect x="296" y="248" width="432" height="35" rx="4" fill="#465b70"/>
+<text x="513" y="272" text-anchor="middle" font-size="18" font-weight="700" fill="white">14</text>
+<rect x="730" y="248" width="153" height="35" rx="4" fill="#a44522"/>
+<text x="807" y="272" text-anchor="middle" font-size="18" font-weight="700" fill="white">5</text>
+<text x="26" y="322" text-anchor="start" font-size="17" font-weight="400" fill="#173d40">2 mph windier there</text>
+<rect x="296" y="298" width="370" height="35" rx="4" fill="#465b70"/>
+<text x="482" y="322" text-anchor="middle" font-size="18" font-weight="700" fill="white">12</text>
+<rect x="668" y="298" width="122" height="35" rx="4" fill="#a44522"/>
+<text x="730" y="322" text-anchor="middle" font-size="18" font-weight="700" fill="white">4</text>
+<rect x="792" y="298" width="91" height="35" rx="4" fill="#006b61"/>
+<text x="838" y="322" text-anchor="middle" font-size="18" font-weight="700" fill="white">3</text>
+<text x="26" y="371" text-anchor="start" font-size="17" font-weight="400" fill="#173d40">The two-camp example lowers wind and gusts here and raises them at the destination.</text>
+<text x="26" y="397" text-anchor="start" font-size="17" font-weight="400" fill="#173d40">Same proposals in every row, assuming setup by 9 AM. These examples do not give odds.</text>
+<text x="26" y="422" text-anchor="start" font-size="15" font-weight="400" fill="#466461">Baja Wind · Modified ECMWF IFS via Open-Meteo · Fuente: INEGI, Red Nacional de Caminos 2026</text>
+</g></svg>
