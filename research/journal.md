@@ -126,6 +126,14 @@
 
 66. Check [map area searches](map_area.md) on the travel phone. Test the reach of the button while panning, whether the fixed search border stays clear and whether a radius works better when a destination lies just beyond the screen. Keep the actual search bounds private.
 
+67. For [camps sharing a forecast](peer.md), collect paired observations if two instruments become available. Verify actual van positions, instrument heights, timestamps, averaging and the wind source direction. Keep short and long upwind distances separate and preserve cases where the maps disagree.
+
+## 2026-12-31 UTC · Stage 110 · Same forecast as your camp
+
+A free beach 6 km away appeared first while the planner offered only a watch. The [wind card](operations.md#other-camps-with-the-same-forecast) now flags an exact match with home. The planner explains when a nearby match shares the forecast point. Neither the scores nor the relocation criteria changed.
+
+The [shoreline comparison](peer.md) found 27 strong differences in the first kilometer and 15 at 10 km. They occurred in different pair-hours. The optional comparison shows both ranges and leaves shelter unresolved. We verified all three pairs against the saved atlas and checked the display at four widths. [Python exercise](learning.md#110-do-the-same-hours-stand-out).
+
 ## 2026-12-31 UTC · Stage 109 · Search this area
 
 Zooming in on a northern beach left two pins in view and all three wind picks off-screen. [Search this area](operations.md#searching-the-map-view) now limits the cards and list to the rectangle the traveler chooses. Subsequent pans leave the results in place until the next search. The planner and saved decisions retain their own scope.

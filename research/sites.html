@@ -589,6 +589,7 @@ main:has(#checkUpdate[hidden]) #guide:has(#edition.warn)>summary::after{content:
 .pick-score{font-size:24px;font-variant-numeric:tabular-nums}
 .pick-name small{margin-top:2px}
 .pick-name .pick-alert{font-weight:650;color:#8c460f;white-space:nowrap}
+.pick-name .home-peer{color:#105a51;font-weight:650}
 #backupChoice:not(:empty){margin:9px 0 13px;line-height:1.4}
 #paidBackup{display:grid;gap:3px;text-align:left;background:#eef6ed;border-color:#96b5a8;padding:10px 12px;
  width:100%;font-size:14px;white-space:normal;overflow-wrap:anywhere}
@@ -829,6 +830,8 @@ nav select{min-width:0}
 #peerCamps summary{padding:5px 0;color:#075b50;font-weight:600;cursor:pointer}
 #peerCamps button{display:block;width:100%;padding:7px 9px;margin-top:6px;text-align:left;font-size:13px;overflow-wrap:anywhere}
 #peerCamps small{display:block}
+#peerCamps .peer-shore{padding:5px 9px;background:#f1f6f3;border-radius:8px;margin:4px 0 0}
+#peerCamps .peer-shore p{margin:3px 0 6px}
 #legend{gap:8px 16px}
 /* Camp details and the scrollable forecast */
 #siteDialog{width:min(1110px,96vw);max-width:96vw;max-height:93dvh;border:1px solid #c4d1ca;border-radius:15px;padding:0;background:#fffefa;color:inherit;overscroll-behavior:contain}
@@ -1864,13 +1867,15 @@ function updatePicks(){
  $('stayCaption').textContent=period?pickDates(period)+' · '+metricLabel()+' score':'';
  $('why').textContent=!visible.length&&beachFilter()&&!outlook.warning&&!outsideWindow?'':result.reason;
  for(const b of document.querySelectorAll('[data-rank]'))b.setAttribute('aria-pressed',String(metric===b.dataset.rank));
+ const peers=home&&picks.length?Wind.sharedCamps(home,[home,...picks.filter(s=>s!==home)],outlook,day,metric,pickLength):[];
  $('winners').innerHTML=picks.map((s,i)=>{
   const score=Wind.num(stayFor(s.id).comfort[metric]);
   return '<button class="pick-card" data-id="'+s.id+'" aria-pressed="'+(s===selected)+'">'+
    '<span class="place">'+(i+1)+'</span><span class="pick-name"><strong>'+esc(s.name)+'</strong>'+
    '<small>'+pickDistance(s)+esc(s.region)+' · '+esc(s.coast)+(home?' · '+(s.fee_status==='unknown'?'Fee unknown':
     s.fee_status==='variable'?'Variable fee':fees[s.fee_status][0]):'')+
-    (s.access_alert?' · <span class="pick-alert">Check access</span>':'')+'</small></span>'+
+    (s.access_alert?' · <span class="pick-alert">Check access</span>':'')+'</small>'+
+    (peers.includes(s)?'<small class="home-peer">Same forecast as your camp</small>':'')+'</span>'+
    '<b class="pick-score '+metric+'" aria-label="'+metricLabel()+' score '+score+'">'+score+'</b></button>';
  }).join('');
 }
@@ -2009,7 +2014,8 @@ function expand(s,prior){
   for(const other of peers){
    const link=document.createElement('button');
    link.dataset.peer=other.id;
-   link.innerHTML='<strong>'+esc(other.name)+'</strong><small>'+fees[other.fee_status][0]+' · '+pinLabel(other)+'</small>';
+   link.innerHTML='<strong>'+esc(other.name)+'</strong><small>'+(other===home?'Current camp · ':'')+
+    fees[other.fee_status][0]+' · '+pinLabel(other)+'</small>';
    link.onclick=()=>{
     checkClock();
     if(!link.isConnected)return;
@@ -2018,6 +2024,28 @@ function expand(s,prior){
     reveal(other);
    };
    panel.append(link);
+   const shore=Wind.peerShore(s,other,outlook,day,pickLength,layers);
+   if(shore){
+    const info=document.createElement('details');
+    info.className='peer-shore';
+    info.innerHTML='<summary>Compare water upwind of these pins</summary>'+
+     '<p>'+pickDates(stayFor(s.id))+' · Daytime hours with a strong contrast in mapped water</p>'+
+     '<p>First 1 km · <b>'+shore.first+' of '+shore.used+'</b> on GSHHG<br>'+
+     'Full 10 km · <b>'+shore.both+' of '+shore.used+'</b> on both maps</p>'+
+     (shore.disagree?'<p>The maps disagree at 10 km for '+shore.disagree+' of those '+shore.used+' hours.</p>':'')+
+     (shore.total>shore.used?'<p>Skipped '+(shore.total-shore.used)+' calm hours.</p>':'')+
+     '<p>A strong contrast means at least 75% water samples at one pin and at most 25% at the other. '+
+     'At 10 km both maps must agree on which pin has more water upwind.</p>'+
+     (shore.between?'<p>Some wind directions are interpolated between model steps.</p>':'')+
+     '<p>'+([s,other].some(c=>c.precision==='area')?'An area pin can miss the parking spot. ':'')+
+     'These samples cannot tell which camp is more sheltered. Scores stay the same.</p>'+
+     '<small>GSHHG 2.3.7 · Wessel and Smith · LGPL v3 · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></small>';
+    info.addEventListener('toggle',()=>{
+     if(info.open&&info.isConnected&&info.querySelector('summary')===document.activeElement)
+      info.scrollIntoView({block:'nearest'});
+    });
+    panel.append(info);
+   }
   }
   quick.querySelector('.quick-actions').before(panel);
  }

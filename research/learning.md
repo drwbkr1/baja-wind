@@ -2900,3 +2900,28 @@ for row in rows:
 At 8× the phone has 17 such views and the desktop has 18. Why can you subtract all empty views? Every numbered camp qualifies for the same fee filter. If the view has no qualifying point, all three numbered camps must be outside it.
 
 Try 4×. The wider view brings more camps into consideration. These are repeated searches over the same weather. [Compare the two screens](map_area.md) before treating a change in first choice as a change in the wind.
+
+## 110. Do the same hours stand out?
+
+For a pair of camps sharing a wind forecast, the [shoreline study](peer.md) checks how much water lies upwind of each pin. It calls a difference strong when at least three quarters of the samples at one pin and at most one quarter at the other are over ocean.
+
+Can the first kilometer and the full ten kilometers flag the same hour? Use the public counts to split the [pair-hours](summary/peer_water.csv) into four groups.
+
+```python
+import csv
+
+with open("research/summary/peer_water.csv", encoding="utf8") as file:
+    rows = {r["group"]: r for r in csv.DictReader(file)}
+
+row = rows["daytime"]
+used = int(row["used"])
+overlap = int(row["first_and_both"])
+short_only = int(row["first"]) - overlap
+long_only = int(row["both"]) - overlap
+neither_range = used - short_only - long_only - overlap
+print(short_only, long_only, overlap, neither_range)
+```
+
+You should see 27, 15, 0 and 78. The column `both` means **both maps agree at 10 km**. The column `first_and_both` counts hours that also qualify at 1 km. In this forecast the two distances flagged entirely different hours. The first kilometer uses just one map.
+
+Replace `"daytime"` with `"between"` to study the 46 interpolated hours. Then try `"model_step"`. The two rows divide up the original 120 hours. A change in counts between those rows alone cannot establish an effect of interpolation. The hours come from different parts of the forecast.

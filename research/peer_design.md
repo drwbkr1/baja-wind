@@ -1,0 +1,11 @@
+# What does it mean to share the home forecast?
+
+December 31, 2026 UTC. A ranked free beach appeared beside a preview with no comparable free beach. We know that the current roster has six eligible camps in three shared pairs. Two of nine watches in the free beach preview have an exclusion for sharing the home point. Fix the following questions before examining shoreline contrasts for these pairs.
+
+Use the private December 31 00 UTC IFS run at its receipt time from the [map study](map_area.md). Preserve its roster, clocks, wind series, GSHHG and OpenStreetMap profiles. Use January 1–5, the first five full local dates. Do not consult station test outcomes.
+
+1. Count all eligible camp pairs, then pairs sharing a returned model point. Check all hours for equal UTC times, speed, gust and direction. Keep one pair per unordered combination. Show how often the default 100 km free beach comparison skipped a peer sharing the home forecast and how many such origins had no other comparison. Do not infer identical wind from a rounded score or grid ID alone.
+2. For each exact pair use the shared forecast direction in the eight daytime hours per date. Skip calm or unusable directions. Compare the mapped fraction of ocean upwind of each **camp pin** over 10 km. Use the existing three rays, nearest of 16 sectors, 250 m steps and strong contrast rule of at least 75% ocean at one pin and at most 25% at the other. Count agreement in the same direction on both maps, disagreements, strong changes of side within a pair and hours with no strong contrast. Report whether both pins are on land on both maps and flag approximate positions. Separate missing inputs and retain all pairs.
+3. Show all 16 directions once per pair as a sensitivity check. Also compare the first 1 and 5 km on GSHHG alone with the full 10 km profile. The archived OpenStreetMap layer has totals only for 10 km. Compare interpolated and original forecast steps separately. These are overlapping map samples from the same wind issue. No result establishes shelter, site access, measured wind differences, score changes or a reason to move.
+
+Use public counts only. Withhold pin identities, individual hourly traces and private build information.

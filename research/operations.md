@@ -208,9 +208,15 @@ The [worked example](learning.md#36-does-the-first-day-pick-still-win) compares 
 
 ### Other camps with the same forecast
 
+**Same forecast as your camp** on a numbered card means the wind, gusts, direction and UTC times match your current camp for every hour of the selected dates, including nights. The card still checks your current camp when a browsing filter hides it. A shared forecast gives no wind advantage for moving between those two camps.
+
 Expand a location and look below the seven-day outlook. **Same forecast as pick 1** means the first card represents this forecast point. From that pick, open **Another camp with this forecast** to see the other name, fee and pin type. Select it to switch the expanded row and highlight its pin. This keeps your current camp, filters, dates and any saved plan.
 
 The link appears only for other eligible camps in your results with a matching model point, timestamps, speed, gusts and wind directions throughout the selected stay. A missing hour, a different time zone offset or a paused comparison can hide it. A tie on the displayed score alone does not create a link. Compare road distances and access, and check local shelter. The [La Paz station comparison](shared_cell.md) illustrates why two locations with one forecast can report different winds.
+
+Under the other camp's name, open **Compare water upwind of these pins**. For each daytime hour, this looks from each camp pin toward the same forecast wind source. The first kilometer uses GSHHG. Over 10 km, both GSHHG and OpenStreetMap must agree on which pin has more water and meet the 75% versus 25% rule. The [comparison](peer.md) counts strong differences, skips calm hours and identifies disagreements. It requires matching profiles and both maps placing both pins on land. It leaves scores unchanged. Use **See more → Wind outlook → Upwind** for the [separate comparison with the model point](#compare-the-upwind-shoreline).
+
+Run `node research/check_peers.js` with the private atlas, Playwright Core and Chromium to check both directions of each shared free beach pair, a saved watch, filters and forecast interruptions.
 
 ### When camps tie
 
@@ -304,6 +310,8 @@ When local dates roll forward, an open preview can require **Compare again**. A 
 ### When no camp matches
 
 **Watch this camp** keeps the current forecast for later review. A watch means the planner lacks a comparison. A **Stay** decision means the displayed alternative fell short or you ruled out that drive.
+
+If a nearby match shares your forecast point, the preview explains why you can see another camp but have no separate wind forecast to compare. The planner skips camps on the same model point even when an incomplete series prevents the stronger hourly match on a card.
 
 On the home screen, **See options** opens the planner when your current camp has no comparable free alternative. Under **Compare on the same dates**, each card changes one setting and shows the camp that would lead the new comparison. It can be farther away than another match. Check the fee, direct distance and coast. **Opposite coast** means a Gulf to Pacific comparison or the reverse. A larger radius can involve a much longer drive.
 

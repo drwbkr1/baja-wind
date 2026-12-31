@@ -169,6 +169,56 @@ test('compare only complete and identical hours of the selected stay at the same
   assert.deepEqual(links(),[]);
 });
 
+function twoPins(){
+  const [a,b]=sites.slice(1,3).map((s,i)=>({...s,lat:25+i/100,lon:-112,kind:'dispersed',review:'check_local'}));
+  const fc=example(),model=Wind.build(fc,[a,b],Date.parse(fc.fetched));
+  const profile=(s,n)=>({point:[s.lat,s.lon],land:true,rays:Array(16).fill(String(n).repeat(40))});
+  const cell=profile(a,2);
+  const local=n=>({localLand:true,pinCounts:Array(16).fill(n),cellCounts:Array(16).fill(60)});
+  const layers={upwind:{south:{pin:profile(a,3),cell},nearby:{pin:profile(b,0),cell}},
+    upwindPair:{south:local(90),nearby:local(30)}};
+  const compare=(day=1,length=1)=>Wind.peerShore(a,b,model,day,length,layers);
+  return {a,b,model,layers,compare};
+}
+test('compare the two pins over the selected dates, requiring the same side on both maps',()=>{
+  const {a,b,model,layers,compare}=twoPins();
+  const stats={first:8,both:8,disagree:0,used:8,total:8,between:0};
+  assert.deepEqual(compare(),stats);
+  assert.deepEqual(Wind.peerShore(b,a,model,1,1,layers),stats);
+  assert.equal(compare(1,5).both,40);
+  assert.ok(compare(1,5).between>0);
+  // All NW. Remove the first km contrast and leave a strong one over 10 km.
+  layers.upwind.south.pin.rays[14]='0000'+'3'.repeat(36);
+  assert.deepEqual(compare(),{...stats,first:0});
+  layers.upwindPair.south.pinCounts[14]=89;
+  assert.deepEqual(compare(),{...stats,first:0,both:0,disagree:8});
+  layers.upwindPair.south.pinCounts[14]=30;
+  layers.upwindPair.nearby.pinCounts[14]=90;
+  assert.equal(compare().both,0);
+  assert.equal(compare().disagree,8);
+});
+test('skip calm hours and suppress geographic evidence with unreliable inputs',()=>{
+  const {a,b,model,layers,compare}=twoPins();
+  for(const s of [a,b]){
+    const hours=model.bySite[s.id].days[1].hours;
+    hours[9].speed=0;
+  }
+  assert.equal(compare().used,7);
+  for(const s of [a,b])for(const h of model.bySite[s.id].days[1].hours)h.speed=0;
+  assert.equal(compare(),null);
+  assert.equal(compare(2).used,8);
+  assert.equal(compare(0),null);
+  assert.equal(compare(7,2),null);
+  for(const [obj,key,value] of [[model,'warning',true],[model,'stale',true],[a,'lat',28],
+    [layers.upwind.south.pin,'land',false],[layers.upwindPair.nearby,'localLand',false],
+    [layers.upwind,'south',null],[layers,'upwindPair',null],
+    [layers.upwindPair.nearby.pinCounts,14,121],[layers.upwind.nearby.pin.rays,14,'bad'],
+    [model.bySite.nearby.days[2].hours[2],'gust',44],[model.bySite.nearby,'cell','changed']]){
+    const original=obj[key];obj[key]=value;
+    assert.equal(compare(2),null);obj[key]=original;
+  }
+});
+
 function campSeries() {
   const fc=example();
   const g=fc.data.north;

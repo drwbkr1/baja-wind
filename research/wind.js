@@ -555,6 +555,29 @@ const Wind = (() => {
     const local=counts.every(n=>Number.isInteger(n)&&n>=0&&n<=120)?counts.map(n=>n/120):null;
     return {from:compass[i],rays,water,more,local,changed:!!local&&more!==waterContrast(...local)};
   }
+  // Compare the two pins, never the pin with its model point. Only count a
+  // 10 km contrast when both shorelines agree on which side has more water.
+  function peerShore(a,b,model,day,length,layers){
+    if(!sharedCamps(a,[a,b],model,day,'daytime',length).includes(b))return null;
+    const pins=[a,b],pairs=pins.map(s=>layers.upwind?.[s.id]),local=pins.map(s=>layers.upwindPair?.[s.id]);
+    if(pairs.some((p,i)=>p?.pin?.land!==true||local[i]?.localLand!==true))return null;
+    const hours=model.bySite[a.id].days.slice(day,day+length).flatMap(d=>d.hours.filter(isDay));
+    const stats={total:hours.length,used:0,first:0,both:0,disagree:0,between:0};
+    for(const hour of hours){
+      if(hour.speed===0)continue;
+      const samples=pins.map((s,i)=>upwind(model,s,pairs[i],hour,local[i]));
+      if(samples.some(sample=>!sample?.local))return null;
+      const near=samples.map(s=>[...s.rays[0].slice(0,4)].reduce((n,x)=>n+Number(x),0)/12);
+      const global=waterContrast(...samples.map(s=>s.water[0]));
+      const other=waterContrast(...samples.map(s=>s.local[0]));
+      stats.used++;
+      if(modelStep(hour.lead)?.between)stats.between++;
+      if(waterContrast(...near))stats.first++;
+      if(global!==other)stats.disagree++;
+      else if(global)stats.both++;
+    }
+    return stats.used?stats:null;
+  }
   function showUpwind(box,model,site,pair,h,label,other) {
     if(box.dataset.at===String(h.utc))return;
     box.dataset.at=h.utc;
@@ -687,6 +710,6 @@ const Wind = (() => {
     pick(target>=0?target:offset===0?0:Math.max(0,hours.findIndex(h=>h.hour===12)));
   }
   return {freshness,build,show,upwind,num,direction,local,localCutoff,defaults,settings,scoreHour,comfort,comfortCutoff,stretches,longestStretch,twoHourStarts,hourLabel,
-    heat,hourly,modelStep,dayAgreement,campWindow,campRemainder,campLinks,bindCampLinks,camping,freeBeach,feeFilters,beachSummary,complete,period,scoredCamps,sharedCamps,shortlist};
+    heat,hourly,modelStep,dayAgreement,campWindow,campRemainder,campLinks,bindCampLinks,camping,freeBeach,feeFilters,beachSummary,complete,period,scoredCamps,sharedCamps,peerShore,shortlist};
 })();
 if(typeof module!=='undefined')module.exports=Wind;

@@ -231,6 +231,14 @@ const tripPlanner=(()=>{
     if(note.textContent!==message)note.textContent=message;
   }
   $('checkUpdate').onclick=forecastDetails;
+  // Exclusions are recorded after fee, access, coast and distance filters.
+  // A shared point alone never establishes that complete hourly values match.
+  function sharedWatch(p){
+    if(p.kind!=='watch'||!Array.isArray(p.excluded))return '';
+    const n=p.excluded.filter(x=>x?.reason==='shared-grid').length;
+    return n===1?'One match shares your forecast point':
+      n?n+' matches share your forecast point':'';
+  }
   function showHome(){
     updateDeadline();
     const last=history[0],extra=$('homeAdvice');
@@ -260,9 +268,10 @@ const tripPlanner=(()=>{
       return;
     }
     const options={...homeOptions(),...tripDates(selection)},p=Planner.evaluate(sites,outlook,options);
+    const same=sharedWatch(p);
     const empty={beach:'No comparable free beach nearby',free:'No comparable free camp nearby'};
     const title=p.kind==='move'?leadIn(p)+p.alternatives[0].name:
-      p.kind==='watch'?(empty[options.scope]||'No comparable camp nearby'):p.kind==='stay'?
+      p.kind==='watch'?(same||empty[options.scope]||'No comparable camp nearby'):p.kind==='stay'?
         'Stay here · '+stayTitle(p.alternatives[0]):'Comparison unavailable';
     const scope=scopes[options.scope].toLowerCase();
     const caution=p.kind==='move'&&(mapLabel(p)||riskLabel[risk(p)]);
@@ -272,7 +281,7 @@ const tripPlanner=(()=>{
     const hidden=target&&!visible.includes(target);
     const dates=p.dates?pickDates({days:forecastDays(home.id).slice(Planner.departure(p),options.days)}):'';
     const note=p.reason||((target?feeNotice(p.alternatives[0]):'')+dates+' · '+scope+' within '+options.radius+' km direct'+
-      (hidden?' · Hidden by filters':'')+
+      (same?' · No separate forecast to compare':'')+(hidden?' · Hidden by filters':'')+
       (caution?' · '+caution+' · Check road km':
        shared?(rank?' · Shares forecast with pick '+rank:' · Shared forecast')+' · Compare access':
        p.kind==='move'?' · '+(reportFor(p)?.title||'Check drive and access'):noComfort(p)?' · No calm daytime hours at 80+':''));
@@ -813,10 +822,12 @@ const tripPlanner=(()=>{
     const cutoff=Planner.setupCutoff(p);
     const headline=archived?(move?'Original wind pick · '+best.name:best?'Saved stay · '+p.home.name:'No comparable camp found'):
       cutoff?'Possible move · '+best.name:move?moveTitle(p,best.name):best?'Stay at '+p.home.name:'No comparable camp found';
-    const facts=Planner.stayFacts(p);
+    const facts=Planner.stayFacts(p),same=sharedWatch(p);
     const why=invalidDistance?'Enter a valid distance or leave the field blank.':
-      !best?(archived?'No other camp qualified in this comparison.':
-      'No match on a different forecast point. You can watch this camp for worsening wind.'):
+      !best?(same?same+'. A shared forecast cannot tell which camp is calmer. '+
+        (archived?'':'You can watch this camp for worsening wind.'):
+        archived?'No other camp qualified in this comparison.':
+        'No match on a different forecast point. You can watch this camp for worsening wind.'):
       facts?stayLines(p,facts)[0]:!move?reasons[best.misses[0]]:'';
     const checked=move||p.options.road||p.options.arrival;
     const notice=archived||invalidDistance||!cutoff?'':'<div class="setup-notice"><strong>'+
