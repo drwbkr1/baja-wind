@@ -655,6 +655,14 @@ For a specific trip, select the first full hour you expect to have free at the d
 
 If the remaining gain falls below the number of dates at the destination, the planner favors staying. It never applies one trip's arrival estimate to another alternative. Changing the leading camp, origin or date clears the time. Each new comparison starts without an arrival estimate. Only an explicit save replaces an existing plan.
 
+### Station distances for a move
+
+When the planner suggests a move, expand **What if the wind forecast is off?** below **Set up by**. The distances below the wind examples start at the two camp pins. **IFS point** is the forecast location used for the scores. **Station** is the nearest station in the atlas layer as of the UTC check shown. An area pin may be some distance from where you park.
+
+**Same station for both camps** means there is only one reference to consult. It cannot tell which was calmer. Two stations can also use a single forecast point. Even a nearby station may be on the other side of a ridge or bay. Open **Nearest station** in the individual camp details to check the report time and find it on the map.
+
+On a saved move or travel trial the station row still uses this atlas's dated layer. The row is omitted if a pin changed or a station link cannot be verified. Matching the station and camp forecast points requires the same forecast issue, with both camp points unchanged. A newer browser forecast can therefore leave the station distances available without a point comparison. Reports can have [gaps even after a successful download](station_delay.md). They never change a saved choice or its alerts.
+
 ### What if the wind is off by 2 mph?
 
 Open **What if the wind forecast is off?** below **Set up by** when the planner favors moving. Read **Move − stay** as the extra comfortable daytime hours you would gain after travel. A negative value means staying gives you more time. If setup is unknown, the range runs from 5 PM to 9 AM setup, with the lower gain first.

@@ -174,6 +174,14 @@
 
 90. The [paired coverage study](drive_stations.md) found seven routes with a nearby station only at the destination. Investigate the three-day gap at the reference shared by three routes. Distinguish a late report from an absent one using receipt timing, with a fixed historical cutoff and no winter outcomes. Make it easy to see when two camps share a reference while reviewing a trip.
 
+91. Check how quickly routine monitoring identifies a successful station download that repeats old reports. Replay the known December gap alongside the second reference and normal reporting delays. Preserve the collection schedule and the winter evaluation. Prioritize a clear operating signal without adding notices to routine camp decisions.
+
+## 2026-12-31 UTC · Stage 134 · A station at both ends
+
+The [expanded wind comparison](operations.md#station-distances-for-a-move) distinguishes a shared station, two stations on one forecast point and station points that differ from the camps. The dated station layer stays separate from saved plans and automatic reviews. Checked changed pins, stale point comparisons, absent and conflicting references, offline reload and drive trials.
+
+The [receipt study](station_delay.md) checked 30 archived files at six cutoffs. The first reference still lacked all 24 daytime hours on December 17–19. A second reference covered all 120 scheduled hours. Neither record establishes what happened at a campsite. [Python lesson](learning.md#134-did-the-missing-hours-come-back).
+
 ## 2026-12-31 UTC · Stage 133 · Wind at the camp we left
 
 Replayed the road comparisons and checked both ends of 13 qualifying routes against 33 stations. No route had two separate station groups within 10 km. At 50 km, seven routes in the 18-station timing study relied on four station pairs. Compared the shoreline upwind of each camp with that of the nearest station and checked historical reporting times separately from the proposed travel dates.

@@ -6,6 +6,8 @@ The offline atlas compares Daytime and General comfort, accounts for driving and
 
 [Plan a stay](research/operations.md#stable-relocation-plans) · [Check a forecast](research/operations.md#checking-a-saved-forecast) · [Explore the evidence](research/feasibility.md) · [Learn with Python](research/learning.md)
 
+**Stage 134 · [Can one station tell us which camp was calmer?](research/operations.md#station-distances-for-a-move)** The wind comparison now flags a shared station and shows the distance from each pin to its station and forecast point. [A three-day reporting gap](research/station_delay.md) persisted through later downloads. [Check the receipts in Python](research/learning.md#134-did-the-missing-hours-come-back).
+
 **Stage 133 · [Could we tell whether moving helped?](research/drive_stations.md)** On 13 routes that fit all four road tests, only one had a weather station within 10 km of both camps. Both camps used the same station. [Explore how the search radius changes coverage](research/learning.md#133-can-one-station-count-twice).
 
 **Stage 132 · [Do the last kilometres matter?](research/road_gaps.md)** The [road table](research/operations.md#compare-road-surfaces) now counts the gaps from both camp pins to the road. Of nine moves that could work on a shorter drive under a wind change, seven exceeded every map test. The other two were on one route with an uncertain entrance. [Explore the counts in Python](research/learning.md#132-do-the-last-kilometres-matter).

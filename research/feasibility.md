@@ -105,6 +105,8 @@ Only two of these nine cases fit [all four national road tests](road_gaps.md) af
 
 The 139 proposals that fit all four map tests on the original forecast represent only 13 routes. [Station coverage at both ends](drive_stations.md) is the limiting factor for checking actual travel benefits. No route has separate station groups within 10 km of the two pins. Seven have a nearby station only at the destination. Before evaluating a local correction, check that station against a meter at the overnight spot and arrange simultaneous measurements back at the starting camp. A meter carried between sites cannot supply both outcomes.
 
+[Later downloads](station_delay.md) did not restore any of the 24 missing daytime hours at the destination station shared by three routes. The collector logged a successful station download on each day from December 17 through 21. Assess completeness from report times and receipt times together. No conclusion about sensor failure or the skill of local wind predictions follows from this gap.
+
 For the [15 expired comparisons](reconnect.md) within 100 km, nine had an original forecast that arrived later the same day. Six depended on a run recovered a week later. Only two covered both camps by 9 AM and both used the same forecast points and run. The wider search included a late update with a major wind warning for the last date. The arrival time of an update and the time left to act on a warning are separate research questions.
 
 ## The next experiment

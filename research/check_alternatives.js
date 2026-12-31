@@ -130,7 +130,7 @@ async function check(browser,width){
   await p.selectOption('#settledBy','');
   assert.equal(await p.innerText('.outdoor-table'),display);
   await tap('.wind-test summary');
-  const example='.wind-test tbody tr:last-child';
+  const example='.wind-scenarios tbody tr:last-child';
   const preview=await p.innerText(example);
   assert.match(preview,/1 mph calmer here,\s*1 mph windier there/);
   await fit();
@@ -183,7 +183,7 @@ async function check(browser,width){
   await tap('#originalTrip > summary');
   assert.equal(await p.innerText('#originalTrip .outdoor-table'),display);
   await tap('#driveResult .wind-test summary');
-  assert.equal(await p.locator('#driveResult .wind-test tbody tr').count(),4);
+  assert.equal(await p.locator('#driveResult .wind-scenarios tbody tr').count(),4);
   assert.doesNotMatch(await p.innerText('#driveResult '+example+' td:first-of-type'),/ to /);
   assert.equal(await saved(),original);
   await fit();
@@ -208,7 +208,7 @@ async function check(browser,width){
   assert.equal(await p.locator('#originalTrip .tradeoffs').count(),0);
   assert(await p.isVisible('#originalTrip .hour-totals'));
   await tap('#originalTrip .wind-test summary');
-  assert.equal(await p.locator('#originalTrip .wind-test tbody tr').count(),3);
+  assert.equal(await p.locator('#originalTrip .wind-scenarios tbody tr').count(),3);
   assert.doesNotMatch(await p.innerText('#originalTrip .wind-test'),/1 mph/);
   assert.deepEqual(JSON.parse(await saved()),legacy);
   assert.deepEqual(errors,[]);

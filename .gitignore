@@ -83,6 +83,7 @@
 !/research/wind_distance.js
 !/research/road_gaps.js
 !/research/check_road_gaps.js
+!/research/check_station_pair.js
 !/research/agreement_study.js
 !/research/drive_maps.js
 !/research/check_repeat.js

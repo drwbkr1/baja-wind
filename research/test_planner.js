@@ -4,6 +4,73 @@ const assert = require('node:assert/strict');
 const W = require('./wind.js');
 const P = require('./planner.js');
 
+function referencePair(){
+  const checked='2026-12-31T18:00:00',init='2026-12-31T12:00:00Z';
+  const at=Date.parse(checked+'Z'),ms=Date.parse(init);
+  const station={lat:25,lon:-110,report_utc:'2026-12-31T15:00:00Z',receipt_utc:'2026-12-31T16:00:00Z',
+    point:[25,-110],init};
+  const stations={x:station,y:{...station,lat:26,point:[26,-110]}};
+  const sites=['x','y'].map((key,i)=>({id:'camp'+i,lat:25+i,lon:-110,state:'BCS',nearest_recent:key,
+    station_km:0,station_check_utc:checked,station_report_utc:station.report_utc,station_receipt_utc:station.receipt_utc}));
+  const [home,dest]=sites.map(s=>({id:s.id,pin:P.pin(s),cell:[s.lat,s.lon].join(',')}));
+  const plan={kind:'move',home,target:dest.id,alternatives:[dest]};
+  const model={init:ms,bySite:{[home.id]:{cell:home.cell},[dest.id]:{cell:dest.cell}}};
+  const args=[plan,sites,stations,checked,at,ms,model];
+  return {sites,stations,plan,model,ms,at,args,read:()=>P.stationPair(...args)};
+}
+
+test('distinct stations can share a model point or differ from both camps',()=>{
+  const {read,args,at,stations,sites}=referencePair();
+  const initial=structuredClone(args);
+  assert.deepEqual(read(),{checked:at,km:[0,0],shared:false,sharedGrid:false,match:[true,true]});
+  assert.deepEqual(args,initial);
+  stations.x.point=stations.y.point;
+  sites[0].station_same_point=true;
+  assert.deepEqual(read().match,[false,true]);
+  assert.equal(read().sharedGrid,true);
+  assert.equal(read().shared,false);
+  stations.y.point=[24,-110];
+  assert.deepEqual(read().match,[false,false]);
+});
+
+test('one station is a single reference, even when two distances are shown',()=>{
+  const {read,stations,sites}=referencePair();
+  delete stations.y;
+  sites[1].nearest_recent='x';
+  sites[1].station_km=111.2;
+  assert.equal(read().shared,true);
+  assert.deepEqual(read().km,[0,111.2]);
+  delete stations.x.point;
+  assert.equal(read().shared,true);
+  assert.equal(read().match,null);
+});
+
+test('a superseded run, changed grid or missing point suppresses the model claim only',()=>{
+  for(const change of [v=>v.stations.x.init='2026-12-31T00:00:00Z',v=>v.model.init+=43200000,
+                       v=>v.model.bySite.camp0.cell='new',v=>delete v.model.bySite.camp0,
+                       v=>v.stations.y.point=[null,1],v=>v.stations.x.point=[],v=>v.args[5]=v.ms-43200000]){
+    const value=referencePair();
+    change(value);
+    assert.equal(value.read().match,null);
+    assert.equal(value.read().sharedGrid,null);
+    assert.deepEqual(value.read().km,[0,0]);
+  }
+});
+
+test('suppress station context for changed pins, mismatched times, missing or inconsistent references',()=>{
+  for(const change of [v=>v.sites[1].lon+=.001,v=>v.plan.target='other',v=>v.plan.kind='stay',
+     v=>v.sites[0].station_km=1,v=>v.stations.x.lat=26,v=>delete v.stations.x,
+     v=>v.sites[1].station_check_utc='old',v=>v.args[4]--,v=>v.sites[0].station_receipt_utc='old',
+     v=>v.stations.y.receipt_utc=v.sites[1].station_receipt_utc='2026-12-31T18:00:01Z',
+     v=>v.stations.x.report_utc=v.sites[0].station_report_utc='2026-12-30T17:59:59Z',
+     v=>v.stations.x.report_utc=v.sites[0].station_report_utc='2026-12-31T17:00:00Z',
+     v=>{v.sites[0].nearest_recent='y';v.sites[0].station_km=111.2}]){
+    const value=referencePair();
+    change(value);
+    assert.equal(value.read(),null);
+  }
+});
+
 test('a shorter earlier wind limit can put either road test over the shared allowance',()=>{
   const p={kind:'move',options:{},home:{id:'a',coast:'Gulf'},target:'b',alternatives:[{id:'b',coast:'Pacific'}]};
   const check={shared:{km:100},previous:{km:100},current:{km:125}};

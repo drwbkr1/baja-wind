@@ -87,7 +87,7 @@ async function check(browser,width,index){
     await p.selectOption('#settledBy','12');
     await p.fill('#roadKm',String(trial.km));
     assert.equal(await panel.count(),0);
-    const split=box=>box.locator('tbody tr').last();
+    const split=box=>box.locator('.wind-scenarios tbody tr').last();
     const wind=await open('.wind-test');
     const wanted=index===0?'Over on map':'Within on map';
     assert.equal(await split(wind).locator('.wind-map').textContent(),wanted);

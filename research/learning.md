@@ -3542,3 +3542,32 @@ for km in (10, 25, 50):
 At 10 km both ends of one route have a station nearby. Why is the second count zero? The same station cannot measure a difference between two places. We also group neighboring stations and those sharing a forecast point.
 
 At 50 km, how much does trying every station pairing help? Compare seven with eight. Now try the `"timed"` inventory. It includes only the 18 stations in the earlier clock study. What else would you check before trusting a station 50 km away? [See the shoreline and timing results](drive_stations.md#matching-the-weather-to-the-pin).
+
+## 134. Did the missing hours come back?
+
+A file arrived every day, yet our first station missed three days of daytime measurements. Could a later download contain those hours? Work from the project root with the public [report counts](summary/station_delay_availability.csv) and [download log totals](summary/station_delay_downloads.csv).
+
+```python
+import csv
+from pathlib import Path
+
+def read(name):
+    path = Path("research/summary") / f"station_delay_{name}.csv"
+    with path.open(encoding="utf8") as f:
+        return list(csv.DictReader(f))
+
+def compare(reference):
+    snapshots = [r for r in read("availability") if r["reference"] == reference]
+    snapshots.sort(key=lambda r: r["before_utc"])
+    files = [r for r in read("downloads") if r["reference"] == reference]
+    received = sum(int(r["successes"]) for r in files)
+    first, last = snapshots[0], snapshots[-1]
+    return received, int(first["matched"]), int(last["matched"])
+
+for reference in ("same", "different"):
+    print(reference, compare(reference))
+```
+
+Each tuple gives successful downloads on December 17–21, then matched hours across the 15 study days at the first and last cutoffs. The two stations had five successful downloads apiece in that interval. One stayed at 96 of 120 matches, the other at 120. The labels refer to whether the station shares the camp's forecast point.
+
+Try printing the rows labeled `"gap"`. Why does `minutes` matter? If there were records near the target hour but outside the five-minute allowance, changing the sampling time might help. Here there were no reported minutes in those hours. [Read the limits of that conclusion](station_delay.md#what-the-receipts-establish).

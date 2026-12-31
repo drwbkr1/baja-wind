@@ -696,6 +696,35 @@ const Planner = (W => {
       split:row('split',shifted(periods[0],-shiftMph/2),shifted(periods[1],shiftMph/2))};
     return {windTest,windSetup,windDistance};
   }
+  // The station layer belongs to this atlas file, never to a saved decision.
+  // Recheck the pins and the issue before comparing either returned grid point.
+  function stationPair(p,sites,stations,checked,now,init,model){
+    const pair=[p?.home,p?.alternatives?.[0]];
+    const stamp=t=>typeof t==='string'&&/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/.test(t)?Date.parse(t):NaN;
+    const at=stamp(checked+'Z');
+    if(p?.kind!=='move'||!pair[0]||!pair[1]||pair[1].id!==p.target||!stations||!(at<=now))return null;
+    const refs=[];
+    for(const camp of pair){
+      const site=sites.find(s=>s.id===camp?.id),key=site?.nearest_recent;
+      const s=typeof key==='string'&&Object.hasOwn(stations,key)&&stations[key];
+      if(!s||!point(s)||!point(site)||pin(site)!==camp.pin||site.station_check_utc!==checked||
+         site.station_report_utc!==s.report_utc||site.station_receipt_utc!==s.receipt_utc)return null;
+      const report=stamp(s.report_utc),receipt=stamp(s.receipt_utc);
+      if(!(report<=receipt&&receipt<=at&&at-report<=86400000))return null;
+      const km=distance(site,s);
+      if(!Number.isFinite(site.station_km)||site.station_km<0||Math.abs(site.station_km-km)>.050001||
+         Object.values(stations).some(v=>point(v)&&distance(site,v)<km-1e-8))return null;
+      const valid=Number.isFinite(init)&&init<=at&&stamp(s.init)===init&&init===model?.init&&
+        model.bySite?.[camp.id]?.cell===camp.cell&&Array.isArray(s.point)&&s.point.length===2&&
+        s.point.every(Number.isFinite)&&Math.abs(s.point[0])<=90&&Math.abs(s.point[1])<=180;
+      refs.push({key,km:site.station_km,grid:valid?s.point.join(','):null});
+    }
+    const [a,b]=refs;
+    const match=a.grid&&b.grid?[a.grid===pair[0].cell,b.grid===pair[1].cell]:null;
+    return {km:[a.km,b.km],checked:at,shared:a.key===b.key,
+      sharedGrid:match?a.grid===b.grid:null,match};
+  }
+
   // An unreadable optional snapshot must never invalidate a saved decision.
   function readableTest(p,t){
     if(p.kind!=='move'||t?.mph!==shiftMph||!Array.isArray(t.km)||t.km.length!==2||
@@ -1501,6 +1530,6 @@ const Planner = (W => {
     return result;
   }
   return {defaults,radii,eligible,evaluate,widen,paidBackup,issue,assess,checkGap,checkMove,destination,valid,validEntry,pin,distance,nearby,searchPoints,boundary,travel,timing,repeatDrive,outing,fromPin,
-    departure,remaining,stayFacts,hourBalance,hourTradeoffs,gainHours,gainDetail,departureChange,outdoorTime,setupCutoff,readableTest,windDeadlines,windRoads,driveAgreement,agreementRoad,roadLimit,minimumRoad,detourRisk,crossingTest,roadValues,roadTest,roadTotals,roadGaps,surfaceChoices,roadComparison,roadReversal,driveEstimate,daylight,windReview,savedTrip,driveClosed,canTryDrive};
+    departure,remaining,stayFacts,hourBalance,hourTradeoffs,gainHours,gainDetail,departureChange,outdoorTime,setupCutoff,readableTest,stationPair,windDeadlines,windRoads,driveAgreement,agreementRoad,roadLimit,minimumRoad,detourRisk,crossingTest,roadValues,roadTest,roadTotals,roadGaps,surfaceChoices,roadComparison,roadReversal,driveEstimate,daylight,windReview,savedTrip,driveClosed,canTryDrive};
 })(typeof module!=='undefined'?require('./wind.js'):Wind);
 if(typeof module!=='undefined')module.exports=Planner;

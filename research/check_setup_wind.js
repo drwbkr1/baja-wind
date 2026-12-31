@@ -60,7 +60,7 @@ async function check(browser,width,index){
     assert.match(await box.innerText(),/Needed by 12 PM/);
     const direct=await p.evaluate(()=>Math.ceil(Planner.evaluate(sites,outlook,
       {origin:document.querySelector('#origin').value,days:5,scope:'beach_all'}).alternatives[0].km));
-    const split=b=>b.locator('tbody tr').last().locator('td').last();
+    const split=b=>b.locator('.wind-scenarios tbody tr').last().locator('td').last();
     await p.fill('#roadKm',String(direct+25));
     assert.match(await split(await toggle()).innerText(),/Too far and setup too late/);
     await p.selectOption('#settledBy','');
@@ -130,7 +130,7 @@ async function check(browser,width,index){
   await tap('#tripButton');
   const legacy=await toggle('#originalTrip ');
   assert.equal(await legacy.locator('.wind-by').count(),0);
-  assert.equal(await legacy.locator('tbody tr').count(),4);
+  assert.equal(await legacy.locator('.wind-scenarios tbody tr').count(),4);
   assert.equal(await saved(),JSON.stringify(old));
   assert.deepEqual(errors,[]);
   await p.close();

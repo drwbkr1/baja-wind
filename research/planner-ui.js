@@ -725,6 +725,27 @@ const tripPlanner=(()=>{
       '<table aria-label="Forecast times in UTC"><thead><tr><th>UTC</th><th>Model start</th><th>Retrieved</th></tr></thead>'+
       '<tbody>'+run('Previous',model)+run('Current',outlook)+'</tbody></table></details>';
   }
+  function windReferences(p,snapshot){
+    const km=snapshot.windTest.km;
+    const init=p===snapshot&&!p.version?outlook.init:snapshot.init;
+    const ref=Planner.stationPair(p,sites,stations,asof,Date.now(),init,outlook);
+    if(!ref)return km.every(Number.isFinite)?'<small>Model points are '+km[0].toFixed(1)+
+      ' km from the starting pin and '+km[1].toFixed(1)+' km from the destination pin.</small>':'';
+    const label=ref.shared?'Same station for both camps. It can’t tell which was calmer.':
+      ref.sharedGrid?'The two stations share one forecast point.':
+      !ref.match?'Station forecast points unavailable for this comparison.':
+      ref.match.every(Boolean)?'Each station shares its camp’s forecast point. Exposure can still differ.':
+      ref.match[0]?'Only the starting station shares its camp’s forecast point.':
+      ref.match[1]?'Only the destination station shares its camp’s forecast point.':
+      'Neither station shares its camp’s forecast point.';
+    const distances=(title,values)=>'<tr><th scope="row">'+title+'</th>'+
+      values.map(k=>'<td>'+(k<.05?'&lt;0.1':k.toFixed(1))+'&nbsp;km</td>').join('')+'</tr>';
+    return '<div class="wind-references"><strong>'+label+'</strong>'+
+      '<table aria-label="Distances from the two camp pins"><thead><tr><th scope="col">From pin</th>'+
+      '<th scope="col">Start</th><th scope="col">Destination</th></tr></thead><tbody>'+
+      (km.every(Number.isFinite)?distances('IFS point',km):'')+distances('Station',ref.km)+'</tbody></table>'+
+      '<small>Nearest stations in this atlas · Checked '+utc(ref.checked)+'. Reports don’t change scores.</small></div>';
+  }
   function windTest(p,snapshot,latest=false,by=p.options.arrival?.hour){
     const t=snapshot.windTest;
     if(!Planner.readableTest(p,t))return '';
@@ -774,11 +795,9 @@ const tripPlanner=(()=>{
       return '<tr><th scope="row">'+label+'</th><td>'+signed(r.low)+
         (r.high!==r.low?' to '+signed(r.high):'')+'&nbsp;h</td><td>'+status+deadline+'</td></tr>';
     };
-    const offsets=t.km.every(Number.isFinite)?' Model points are '+t.km[0].toFixed(1)+' km from the current pin and '+
-      t.km[1].toFixed(1)+' km from the destination pin.':'';
     return '<details class="wind-test"><summary>What if the wind forecast is off?<span>'+heading+'</span></summary>'+
       '<p>Each change applies to wind and gusts every hour from the travel date onward.</p>'+
-      '<table aria-label="Wind scenarios for this move"><thead><tr><th>Scenario</th><th>Move − stay</th><th>Move test</th></tr></thead><tbody>'+
+      '<table class="wind-scenarios" aria-label="Wind scenarios for this move"><thead><tr><th>Scenario</th><th>Move − stay</th><th>Move test</th></tr></thead><tbody>'+
       row(latest?'Latest forecast':'Forecast','forecast')+row('2 mph calmer here','calmer')+row('2 mph windier there','windier')+
       (t.split?row('1 mph calmer here,<br>1 mph windier there','split'):'')+'</tbody></table>'+
       (reasons.length?'<p>A move needs a Daytime gain of '+(p.alternatives[0].backtrack?'20 points when backtracking':'15 points')+
@@ -788,8 +807,8 @@ const tripPlanner=(()=>{
         '. After a cutoff, that row gains fewer than '+Planner.remaining(p)+' hours.</p>':'')+
       '<p>Positive hours favor moving. Negative hours favor staying. '+(by?'Setup by '+clock(by)+'.':
         'Ranges show late (5 PM) to early (9 AM) setup.')+' All move tests still apply.</p>'+
-      '<small>Local shelter can differ from the regional forecast.'+offsets+
-      ' These examples don’t estimate the odds or change your plan.</small></details>';
+      windReferences(p,snapshot)+
+      '<small>Local shelter can differ from the regional forecast. These examples don’t estimate the odds or change your plan.</small></details>';
   }
   function daylight(p){
     const rows=Planner.daylight(p,outlook),cutoff=Wind.comfortCutoff;
