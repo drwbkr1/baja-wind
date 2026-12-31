@@ -768,6 +768,14 @@ python research/sites.py
 node research/check_upwind.js
 ```
 
+### Updating a paused plan
+
+If a wind check has paused, open **Review plan**. When a newer run is eligible, choose **Update wind** while connected. Opening the plan alone sends nothing. The button requests the catalog forecast from Open-Meteo using the rounded points described [below](#updating-wind-on-the-road). Your current camp choice, private pins and saved plan stay on the device.
+
+**Back to plan** returns to the saved decision. A wind warning appears on the update screen and the plan shows which hours changed. The original destination stays saved. If you are still at the starting camp, use [Check before leaving](#check-before-leaving) for the latest comparison. Even after the first daytime hour begins, a newer forecast can flag trouble later in the trip.
+
+**Cancel** keeps the prior forecast. After an interruption choose **Retry wind update** to recheck any complete groups first. If the update is unavailable, open **Forecast details** for the clock and file instructions. When another tab already has a newer file, use that tab. Check the [December replay](reconnect.md) for two examples with the actual forecast receipt times.
+
 ### Updating wind on the road
 
 Open **Menu → Forecast & updates** and select the forecast age. When a newer full run is eligible, or the file has no wind, choose **Update wind in this browser** while online. Opening the map, changing filters, choosing a camp and reading the timing panel work offline. This updates only the catalog. [Private pins](#private-pins-and-verification-photos) have their own request buttons. Check the device clock first.

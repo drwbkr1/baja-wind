@@ -43,6 +43,7 @@ article{padding:20px}p{margin:6px 0 11px}a{color:#146458;text-underline-offset:3
 #weatherDialog{width:min(380px,92vw);border:1px solid #c4d1ca;border-radius:14px;background:#fffefa;color:inherit;padding:20px}
 #weatherDialog::backdrop{background:#112e2b77}
 #weatherDialog h2{margin:0;font:normal 24px Georgia,serif}
+#weatherHeading.caution{color:#90401e}
 #weatherDialog p{line-height:1.5}
 #timing details{font-size:13px;margin-top:12px}
 #timing summary{cursor:pointer;color:#13574f;font-weight:600}
@@ -231,6 +232,9 @@ button.from-here{padding:4px 8px;color:#116458;background:#edf4ee;margin:6px 0 0
 .save-choice{flex:1 1 200px;overflow-wrap:anywhere}
 .save-choice small{display:block}
 .trip-msg{color:#714016;padding:10px 12px;border-radius:8px;background:#fff1db;margin-bottom:12px}
+.trip-msg .trip-actions{margin:8px 0 0}
+#planRequest{display:block;line-height:1.45}
+#tripDialog :is(#planWeather,#recoverForecast){min-height:40px}
 #windReview{margin-top:9px;padding-top:9px;border-top:1px solid #e5c9a1;overflow-wrap:anywhere}
 #windReview strong{font-size:17px;display:block}
 #windReview b{display:block;font-size:13px;margin-bottom:3px}
@@ -391,6 +395,7 @@ button.from-here{padding:4px 8px;color:#116458;background:#edf4ee;margin:6px 0 0
 #tripDialog .early-link{display:block}
 #trip #earlyLink[hidden]{display:none}
 #recoverForecast{display:block;margin-top:8px}
+.trip-actions #recoverForecast{margin-top:0}
 .wait-note{font-size:13px;color:#385a55}
 .timing{font-size:14px;margin:14px 0}
 .timing small{display:block;line-height:1.4;margin:4px 0}
@@ -1449,33 +1454,58 @@ function edition(){
  $('getWeather').textContent=status==='failed'?'Retry wind update':'Update wind in this browser';
 }
 edition();
-$('getWeather').onclick=async()=>{
+$('getWeather').onclick=()=>updateWind(false);
+let activeWindRequest;
+async function updateWind(fromPlan){
  checkClock();
- if($('weatherAction').hidden)return;
  const dialog=$('weatherDialog'),stop=$('weatherStop'),progress=$('weatherProgress');
+ if(dialog.open||$('weatherAction').hidden||fromPlan&&!$('planWeather'))return;
  const controller=new AbortController();
- const cancel=()=>{controller.abort();dialog.close()};
+ activeWindRequest=controller;
+ const close=()=>{
+  dialog.close();
+  if(fromPlan){
+   if($('tripDialog').open)($('planWeather')||$('closeTrip')).focus({preventScroll:true});
+  }else{
+   $('guide').open=false;
+   $('guide').querySelector('summary').focus();
+  }
+ };
+ const cancel=event=>{
+  event.preventDefault();
+  controller.abort();
+  activeWindRequest=null;
+  if(fromPlan)close();
+  else dialog.close();
+ };
  stop.onclick=cancel;
  dialog.oncancel=cancel;
  stop.textContent='Cancel';
+ progress.textContent='Checking the saved forecast groups…';
+ $('weatherHeading').classList.remove('caution');
  $('weatherHeading').textContent='Updating wind';
  dialog.showModal();
  // Bound the wait. A timeout is a failed refresh, unlike an explicit cancellation.
  const timeout=setTimeout(()=>controller.abort('timeout'),120000);
  try{
   await weather.update(controller.signal,(i,n,reused)=>{
+   if(activeWindRequest!==controller)return;
    progress.textContent=(reused?'Reused '+reused+' checked group'+(reused===1?'':'s')+'. ':'')+
     'Downloading group '+i+' of '+n+'. The forecast changes only after all groups pass their checks.';
   });
-  if(!dialog.open)return;
-  showWeather();
+  if(activeWindRequest!==controller||!dialog.open)return;
+  showWeather(true);
  }finally{
   clearTimeout(timeout);
-  stop.textContent='Done';
-  dialog.oncancel=null;
-  stop.onclick=()=>{dialog.close();$('guide').open=false;$('guide').querySelector('summary').focus()};
+  // A cancelled request can settle after the next attempt has started.
+  if(activeWindRequest===controller){
+   activeWindRequest=null;
+   stop.textContent=fromPlan?'Back to plan':'Done';
+   dialog.oncancel=event=>{event.preventDefault();close()};
+   stop.onclick=close;
+  }
  }
-};
+}
 $('layer').hidden=!Object.keys(stations).length;
 $('stationDate').textContent='· Checked '+asof.slice(0,10)+' UTC';
 $('meta').textContent=sites.length+' locations · Sources checked '+sites.map(s=>s.checked_on).sort().at(-1);
@@ -2364,13 +2394,16 @@ function refreshScores(now=Date.now()){
  if($('preferences').open)previewScores();
  tripPlanner.refresh();
 }
-function showWeather(){
+function showWeather(completed=false){
  forecast=weather.state.forecast;
  layers.previousIssue=weather.state.previous;
  checkFile();
  refreshScores();
- if(!$('weatherDialog').open)return;
- $('weatherHeading').textContent=outlook.warning?'Check the forecast':'Wind updated';
+ if(!$('weatherDialog').open||activeWindRequest&&!completed)return;
+ const warning=$('tripDialog').open&&!!$('windReview');
+ $('weatherHeading').classList.toggle('caution',outlook.warning||warning);
+ $('weatherHeading').textContent=outlook.warning?'Check the forecast':
+   warning?'Saved plan has a wind warning':'Wind updated';
  $('weatherProgress').textContent=outlook.warning?weather.state.note+' '+$('timingNote').textContent:
   'IFS run from '+$('runTime').textContent+'. '+weather.state.note;
 }

@@ -2822,3 +2822,30 @@ with open("research/summary/daybreak.csv", encoding="utf8") as file:
 At 100 km we could check 10 of 29 moves. Ten offered enough extra hours, but only nine passed both tests. Why would dividing one conflict by 29 be misleading? Print `row["expired"]` and `row["outside"]` inside the loop to account for the other mornings.
 
 At 200 km, two of 17 checks disagreed. The [replay](daybreak.md) shows why both came from the same weather example as the one at 100 km. Try counting how many updates arrived too late to check the whole night but still arrived in time to check the day.
+
+## 107. When was the forecast actually available?
+
+Imagine opening a saved plan at 8 AM and finding an expired forecast. You later find a file for that morning in the archive. Could you have used it before the first daytime hour? Run this from the project root with the [late forecast table](summary/reconnect.csv).
+
+```python
+import csv
+
+radius = "100"
+with open("research/summary/reconnect.csv", encoding="utf8") as file:
+    rows = {r["source"]: r for r in csv.DictReader(file) if r["radius"] == radius}
+
+total = rows["all"]
+same_day = int(rows["original"]["expired"])
+by_nine = int(total["received_by_nine"])
+later = int(rows["recovered"]["expired"])
+missing = int(rows["missing"]["expired"])
+assert same_day + later + missing == int(total["expired"])
+print("By nine", by_nine)
+print("After nine that day", same_day - by_nine)
+print("Recovered for research", later)
+print("Distinct comparisons by nine", total["received_windows"])
+```
+
+The counts are 2, 7 and 6. The two timely checks share one weather comparison. For the other 13 checks the computer had no new file by the cutoff. Receiving a forecast on a computer also leaves open when someone actually saw it on a phone.
+
+Try 200 km. Why do the 23 expired checks yield only 22 ordinary hours comparisons? Print `total["warning"]` and read the [December 29 example](reconnect.md). Count the warning separately before deciding how many comparisons cleared both thresholds.

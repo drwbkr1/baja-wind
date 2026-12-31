@@ -18,6 +18,7 @@
 !/research/check_outing.js
 !/research/check_stay.js
 !/research/check_daybreak.js
+!/research/check_reconnect.js
 !/research/check_file_update.js
 !/research/early_wind.js
 !/research/morning.js

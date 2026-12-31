@@ -380,8 +380,10 @@ const tripPlanner=(()=>{
       :assessment.state==='worse'&&review?
         interval(review)+(review.state==='past'?(review.rest?.window?' · First warning passed. Check additional hours.':
           review.restPaused?' · First warning passed. Forecast check paused.':' · Flagged hours have passed.'):' · Review the wind change.'):
-        assessment.state==='paused'&&outlook.status==='superseded'?
+        assessment.state==='paused'&&(outlook.status==='superseded'||forecast?.newerFile&&outlook.stale)?
           'Newer atlas opened. Check your saved plan in that tab or reopen the updated file.':
+        assessment.state==='paused'&&planUpdateAvailable()?
+          'Open Review plan to update wind when connected.':
           assessment.message)+(persistent?'':' Browser storage is unavailable. This tab only.');
     open.textContent=assessment.state==='held'?'View plan':'Review plan';
     showHome();
@@ -1271,6 +1273,23 @@ const tripPlanner=(()=>{
       (gap.count===1?'run from ':'runs from ')+dates+
       '. A wind change in between checks could have gone unnoticed.</p></details>';
   }
+  let displayedRecovery='';
+  function planUpdateAvailable(){
+    return outlook.warning&&!$('weatherAction').hidden&&!forecast?.newerFile;
+  }
+  function recoveryOptions(){
+    const available=planUpdateAvailable();
+    const request=available?'<small id="planRequest">Open-Meteo receives up to '+layers.windPoints.length+
+      ' forecast points rounded to 0.01°. Your plan stays here.</small>'+
+      '<div class="trip-actions"><button id="planWeather" class="main-action" aria-haspopup="dialog" aria-describedby="planRequest">'+
+      (forecast?.failed?'Retry wind update':'Update wind')+'</button>':'';
+    const reason=forecast?.newerFile&&outlook.stale?'A newer atlas is open in this browser. Switch to that tab or reopen the updated file.':
+      available&&forecast?.failed&&weather.state.note?weather.state.note:
+      available&&outlook.status==='old'?'Wind forecast is '+outlook.age+' hours old.':$('timingNote').textContent;
+    return '<p>'+esc(reason)+'</p>'+request+
+      '<button id="recoverForecast"'+(available?'':' class="main-action"')+'>Forecast details</button>'+
+      (available?'</div>':'');
+  }
   function view(){
     resetDrives();
     check();
@@ -1285,14 +1304,13 @@ const tripPlanner=(()=>{
     const alert=flag?'<section id="windReview">'+warningDetail(history[0],review)+'</section>':'';
     const paused=!compare&&assessment.state==='paused';
     const message=paused?'Forecast check paused. Original plan shown below.':assessment.message;
-    const recovery=compare?'':'<p>'+esc($('timingNote').textContent)+'</p>'+
-      '<button class="main-action" id="recoverForecast">Forecast details</button>';
+    displayedRecovery=compare?'':recoveryOptions();
     const original=reference||p.kind==='move'?
       '<details '+(reference?'':'open ')+'id="originalTrip"><summary>Original comparison'+
         (reference?' <span>IFS '+utc(p.init)+'</span>':'')+'</summary>'+(compact?record(p,checked):'')+verdict(p)+'</details>':
       '<div class="kicker">ORIGINAL COMPARISON</div>'+verdict(p);
     display(warning?'Review your plan':'Your saved plan',
-      '<div class="'+(warning?'trip-msg':'trip-reason')+'">'+esc(message)+alert+recovery+'</div>'+gapNote(history[0])+
+      '<div class="'+(warning?'trip-msg':'trip-reason')+'">'+esc(message)+alert+displayedRecovery+'</div>'+gapNote(history[0])+
       changedCamps(p,assessment.changes)+locationCard(p)+(reference&&!compact?record(p,checked):'')+
       (p.kind==='move'&&!savedTrip.closed&&!savedTrip.away?roadReport(p):'')+driveCheck(p)+original+
       '<p>'+(assessment.state==='due'?'Review was due':'Review')+' at 5 PM on '+esc(p.dates.at(-1))+
@@ -1368,6 +1386,7 @@ const tripPlanner=(()=>{
     };
     if($('replan'))$('replan').onclick=()=>edit();
     if($('recoverForecast'))$('recoverForecast').onclick=forecastDetails;
+    if($('planWeather'))$('planWeather').onclick=()=>updateWind(true);
   }
   const optionList=options=>Object.entries(options).map(([k,label])=>'<option value="'+esc(k)+'">'+esc(label)+'</option>').join('');
   const options=()=>({origin:$('origin').value,...(drive?{drive}:{}),...tripDates($('duration').value),radius:Number($('radius').value),
@@ -1531,7 +1550,7 @@ const tripPlanner=(()=>{
       const live=s=>s==='current'||s==='due';
       const changed=modal.dataset.timing!==outlook.status&&!(live(modal.dataset.timing)&&live(outlook.status));
       if(campChanged||state!==assessment?.state||closed!==savedTrip?.closed||changed||modal.dataset.issue!==String(outlook.init)||
-         trial!==!!$('trialKm'))view();
+         trial!==!!$('trialKm')||($('recoverForecast')&&displayedRecovery!==recoveryOptions()))view();
       else{
         if($('windReview'))$('windReview').innerHTML=warningDetail(history[0],review);
         if($('earlyHours'))$('earlyHours').innerHTML=earlyDetails();

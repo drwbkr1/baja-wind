@@ -6,6 +6,8 @@ The offline atlas compares Daytime and General comfort, accounts for driving and
 
 [Plan a stay](research/operations.md#stable-relocation-plans) · [Check a forecast](research/operations.md#checking-a-saved-forecast) · [Explore the evidence](research/feasibility.md) · [Learn with Python](research/learning.md)
 
+**Stage 107 · Update a paused plan**. Open [Review plan → Update wind](research/operations.md#updating-a-paused-plan) to refresh the forecast without leaving a saved decision. A [late December update](research/reconnect.md) carried a warning even after 9 AM. The update screen now shows that warning before you return to the plan. [Python exercise](research/learning.md#107-when-was-the-forecast-actually-available).
+
 **Stage 106 · Is the drive still worth it this morning?** Open [Check before leaving](research/operations.md#morning-daytime-check) while all eight daytime hours are ahead at both camps. A newer forecast can show why the drive falls short even if it still offers extra time outside. Only 10 of 29 moves within 100 km had a usable 8 AM update in the [December replay](research/daybreak.md). [Python exercise](research/learning.md#106-when-can-extra-hours-hide-a-poor-drive).
 
 **Stage 105 · Why stay here?** Tap [Why?](research/operations.md#why-stay-here) beside a stay preview to see the leading alternative, how each day changes and which checks the drive missed. In a [five-day replay](research/stay.md), 83 of 403 stays had an alternative offering at least five extra comfortable hours after noon setup. [Figure](research/summary/stay.svg) · [Python exercise](research/learning.md#105-how-often-do-extra-hours-change-the-plan).

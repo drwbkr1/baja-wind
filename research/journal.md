@@ -117,7 +117,16 @@
 61. For [changes from the usual choice](reversals.md), seek additional northern pairs with complete October or other prior history and simultaneous later reports. Measure how changing the length of that history affects the starting choice before scoring any new weather. Retain dates with no reversal and estimate the cost of unnecessary moves. Keep future data collection separate from reserved winter outcomes.
 
 62. For [stays with extra comfortable hours elsewhere](stay.md), collect simultaneous reports on distinct routes, preserve the forecast available before departure and check the worst day as well as total hours. Measure whether either station would have lost a planned outing. Keep late receipts and destinations without adequate access evidence visible in the accounting.
+
 63. Measure how often [morning updates](daybreak.md) actually reach the van before 9 AM at both camps. Distinguish a late delivery from an expired forecast and record whether the traveler could act on the update. Keep overlapping trips together when counting independent examples.
+
+64. Check how often [late warnings](reconnect.md) would still leave time to respond. Compare the first affected hour with the actual receipt and the first time the traveler viewed the warning. Keep skipped checks and missed updates visible and preserve the original forecast cutoffs.
+
+## 2026-12-31 UTC · Stage 107 · Update a paused plan
+
+On a phone, following the forecast link closed the saved plan. [Update wind](operations.md#updating-a-paused-plan) now keeps the plan open. In an offline browser replay, a retry reused the first checked group and restored a 13-hour comparison. A different update carried a warning for a later day. The update screen now calls out that warning immediately. Both tests kept the saved decisions and map view.
+
+The [late forecast analysis](reconnect.md) traced all 15 expired morning comparisons at 100 km to three runs. Just two comparisons shared an update the computer received by 9 AM at both camps. We kept retrospective data separate and left the plan rules and earlier study unchanged. [Python exercise](learning.md#107-when-was-the-forecast-actually-available).
 
 ## 2026-12-31 UTC · Stage 106 · Before the first daytime hour
 

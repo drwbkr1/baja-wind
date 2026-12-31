@@ -1,0 +1,9 @@
+radius,source,expired,routes,updates,windows,received_windows,shortfall_windows,missing,incompatible,warning,scored,at_cutoff,received_by_nine,initial_five,kept_five,lost_five,turned_negative,five,daytime_pass,both,already_comfortable,destination,daytime,consistency,worse_day
+100,all,15,7,3,11,1,1,0,0,0,15,0,2,15,15,0,0,15,13,13,0,0,0,0,2
+100,original,9,5,2,5,1,1,0,0,0,9,0,2,9,9,0,0,9,7,7,0,0,0,0,2
+100,recovered,6,6,1,6,0,0,0,0,0,6,0,0,6,6,0,0,6,6,6,0,0,0,0,0
+100,missing,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+200,all,23,11,5,15,2,2,0,0,1,22,0,3,22,22,0,0,22,17,17,0,0,0,0,5
+200,original,15,9,4,8,2,1,0,0,1,14,0,3,14,14,0,0,14,10,10,0,0,0,0,4
+200,recovered,8,8,1,7,0,1,0,0,0,8,0,0,8,8,0,0,8,7,7,0,0,0,0,1
+200,missing,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0

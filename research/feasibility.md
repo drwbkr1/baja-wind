@@ -91,6 +91,8 @@ The [five-day stay replay](stay.md) found six additional moves in 576 searches w
 
 The [8 AM check](daybreak.md) recovered a Daytime comparison for 10 of 29 original moves within 100 km. Five used the next forecast that arrived too late for a full overnight comparison. All ten still offered the required hours after noon setup. One missed the Daytime checks. The same weather example accounts for both conflicts in the wider search. At 100 km, 15 forecasts had expired and four mornings fell outside the archive. A field study should record when updates reach the traveler.
 
+For the [15 expired comparisons](reconnect.md) within 100 km, nine had an original forecast that arrived later the same day. Six depended on a run recovered a week later. Only two covered both camps by 9 AM and both used the same forecast points and run. The wider search included a late update with a major wind warning for the last date. The arrival time of an update and the time left to act on a warning are separate research questions.
+
 ## The next experiment
 
 The [December 30 coverage check](fit_coverage.md) found that the 16 UTC hour at La Paz needs 17 of the 19 remaining training dates if current gaps persist. Losing a Monday issue could remove two of four pairs from the common comparison while leaving the transfer comparison possible. This is a conditional check on sample availability. The winter test remains sealed.
