@@ -31,6 +31,7 @@
 !/research/shared_wind.js
 !/research/check_crossing.js
 !/research/check_map_input.js
+!/research/check_map_area.js
 !/research/check_upwind.js
 !/research/map-input.js
 !/research/crossing_study.js

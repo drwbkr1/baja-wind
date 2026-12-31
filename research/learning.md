@@ -2875,3 +2875,28 @@ print("Extra misses we can absorb", margin)
 The comparison inside `sum` gives one for a match and zero otherwise. At 16 UTC we have 3 matches and need 17 of the 18 dates left. We can miss one more if earlier gaps persist and earlier matches hold.
 
 Try `"h20"`. The margin rises to eight days. Extra reports at 20 UTC cannot fill the 16 UTC column. Now compare `breaks` and `gaps` on December 27. One long break between consecutive timestamps on the same UTC date covered four study hours. [See how that affects the station comparisons](fit_gaps.md#how-much-room-remains).
+
+## 109. What can a map search recover?
+
+Suppose you zoom in on the coast and none of the three numbered wind picks are on your screen. Are there other free beaches here, or are there no matching camps at all? Use the [map search counts](summary/map_area.csv) from one five-day forecast to separate those cases.
+
+```python
+import csv
+
+with open("research/summary/map_area.csv", encoding="utf8") as file:
+    rows = list(csv.DictReader(file))
+
+zoom = "8"
+for row in rows:
+    if row["fee"] != "beach" or row["zoom"] != zoom:
+        continue
+    outside = int(row["broad_none"])
+    empty = int(row["no_point"])
+    recoverable = outside - empty
+    assert recoverable == int(row["outside_with_option"])
+    print(row["width"], "px", recoverable, "of", outside, "views had a local option")
+```
+
+At 8× the phone has 17 such views and the desktop has 18. Why can you subtract all empty views? Every numbered camp qualifies for the same fee filter. If the view has no qualifying point, all three numbered camps must be outside it.
+
+Try 4×. The wider view brings more camps into consideration. These are repeated searches over the same weather. [Compare the two screens](map_area.md) before treating a change in first choice as a change in the wind.

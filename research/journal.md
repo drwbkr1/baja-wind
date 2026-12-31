@@ -124,6 +124,14 @@
 
 65. [Trace the 16 original gaps](operations.md#tracing-gaps-in-winter-training) after the first longer January station download and at the training cutoff. Record whether the files span each hour, whether a timestamp appears and whether its speed qualifies. Keep the original snapshot for comparison.
 
+66. Check [map area searches](map_area.md) on the travel phone. Test the reach of the button while panning, whether the fixed search border stays clear and whether a radius works better when a destination lies just beyond the screen. Keep the actual search bounds private.
+
+## 2026-12-31 UTC · Stage 109 · Search this area
+
+Zooming in on a northern beach left two pins in view and all three wind picks off-screen. [Search this area](operations.md#searching-the-map-view) now limits the cards and list to the rectangle the traveler chooses. Subsequent pans leave the results in place until the next search. The planner and saved decisions retain their own scope.
+
+In the [256-view replay](map_area.md), eight of 32 phone searches for free beaches at 8× found no qualifying point. Another 17 had a qualifying option despite all three broad picks being outside the view. Browser checks covered clearing, an empty map, resizing, guide stars, nearby searches, saved decisions and degraded forecasts at four widths. [Python exercise](learning.md#109-what-can-a-map-search-recover).
+
 ## 2026-12-31 UTC · Stage 108 · Missing mornings at La Paz
 
 The nearest station panel showed a recent report. Could that station still miss most mornings? The [training calendar](summary/fit_lapaz.svg) shows that La Paz matched just three of ten dates at 16 UTC. Its 15 missing hours fell inside seven breaks in the source files. Adding up all hours hid how few mornings remained to reach the minimum.

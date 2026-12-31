@@ -154,6 +154,18 @@ Rank by the displayed whole-number score. Ties favor free beach camps, then othe
 
 A high rank means relatively favorable forecast wind within this search. Small score gaps can be forecast noise. Browsing picks never changes a saved plan.
 
+### Searching the map view
+
+Zoom or drag the map until some matching locations are outside the view. Tap **Search this area** to limit the numbered wind picks, map pins and locations list to the camps in the rectangle. A pin counts by its center, even if its number sits to one side. Your dates, fees and other filters still apply. Select **Free beach camps** before or after searching.
+
+The orange count shows how many locations match. More camps can appear in the list than on the numbered cards, particularly when they share a forecast point. If nothing matches, zoom out or move the map and search again. The map works offline even when wind rankings are paused.
+
+Dragging, zooming and resizing leave the searched area fixed. A dashed border marks its edges. **Fit** brings it back into view. Tap **Search this area** again to use the new view. Tap the orange count or **Map area ×** beside the wind picks to clear the rectangle while keeping your center and zoom.
+
+Opening **Near a camp** replaces the area search. Close Nearby and turn off **★ Starred only** to start a new area search. Other map layers keep their own settings. The rectangle has no effect on the planner's driving radius, your current camp or a saved plan. Search bounds last only in this tab until cleared or reloaded.
+
+Run `node research/check_map_area.js` with a complete local atlas, Playwright Core and Chromium for an offline check. The [December comparison](map_area.md) measures which broad choices were in view at two zoom levels and screen sizes.
+
 ### Searching near a camp
 
 With **Current camp** set, the top cards show direct distances from that camp. Tap **Near my camp** by **Top wind picks** to narrow the cards, map and locations list to 100 km by default. You stay beside the picks. This shortcut uses your current camp even if you have a different camp open. Your dates and existing filters still apply.

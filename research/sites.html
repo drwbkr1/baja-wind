@@ -770,6 +770,17 @@ nav select{min-width:0}
 #nearDetails summary{padding:3px 0}
 .canvas{position:relative;flex:1;min-height:0;background:linear-gradient(135deg,#e1eeea,#c5e1e2)}
 #geo{position:absolute;inset:0}
+#areaTools:not([hidden]){position:absolute;top:10px;left:50%;transform:translateX(-50%);display:flex;
+ gap:6px;white-space:nowrap;max-width:calc(100% - 12px);user-select:none}
+#areaTools button{min-height:36px;padding:6px 11px;font-size:13px;font-weight:650;
+ box-shadow:0 2px 7px #173d3a30;border-radius:18px}
+#areaSearch{background:#125c52;color:white;border-color:#fff}
+#areaSearch:hover{background:#0b473f}
+#areaClear{background:#fff5df;color:#804421;border-color:#c79358}
+#areaClear::after{content:" ×";font-size:16px;line-height:1}
+#areaClear:hover{background:#ffeaca}
+#areaTools.lower{top:auto;bottom:25px}
+#map:has(#pinAim:not([hidden])) #areaTools:not([hidden]){display:none}
 #towns text{font-weight:600;fill:#514c3d;paint-order:stroke;stroke:#fffdf1;stroke-width:3px;stroke-linejoin:round}
 .credit{position:absolute;left:0;bottom:0;background:#fffefad6;color:#385854;text-decoration:none;font-size:11px;padding:2px 7px;border-radius:0 6px 0 0}
 .list-bar,.site-head,.hour-title,.heat-key{justify-content:space-between}
@@ -1212,6 +1223,10 @@ We show up to three picks, one per forecast point. A tie favors free beach camps
 <details id="nearDetails"><summary>Forecast coverage</summary><div id="pointInfo" role="status"></div></details>
 </div>
 <div class="canvas place-frame"><svg viewBox="0 0 540 690" id="geo" aria-label="Baja overview with selectable camps and map layers. Drag to pan, pinch or double-click to zoom. Shift and double-click to zoom out."></svg>
+<div id="areaTools" hidden>
+ <button id="areaSearch" aria-controls="winners list" title="Rank locations inside this map view">Search this area</button>
+ <button id="areaClear" aria-controls="winners list" title="Clear map area" hidden></button>
+</div>
 <div id="starEmpty" role="status" hidden>No stars in view. Zoom out or tap ★ Starred.</div>
 <div id="pinAim" hidden aria-hidden="true"></div>
 <div id="pinPlacement" hidden>
@@ -1347,7 +1362,7 @@ const pt=([lon,lat])=>[(lon+118.25)*54,(33.6-lat)*61];
 const xy=s=>pt([s.lon,s.lat]);
 const dot=c=>'<i class="dot" style="background:'+c+'"></i>';
 let visible=[],selected,detailSite,stationFocus,cx=270,cy=345,zoom=1,picks=[],metric='daytime';
-let center=null,ring=[],filtered=[];
+let center=null,ring=[],filtered=[],mapArea=null;
 $('nearCenter').innerHTML='<option value="">Choose a camp</option>'+sites.filter(Planner.eligible)
  .sort((a,b)=>b.lat-a.lat).map(s=>'<option value="'+esc(s.id)+'">'+esc(s.name)+' · '+esc(s.region)+'</option>').join('');
 $('nearKm').innerHTML=Planner.radii.map(n=>'<option value="'+n+'">'+n+' km</option>').join('');
@@ -1575,6 +1590,7 @@ function drawContext(offsets){
  // Before town labels, these boxes cover only the markers in the active layers.
  $('starEmpty').hidden=!Places.starred()||!(scale>0)||boxes.some(([x,y,w,h])=>
    Math.abs(x)<halfWidth+w&&Math.abs(y)<halfHeight+h);
+ showAreaTools(boxes,scale,halfHeight);
  for(const town of layers.roads?.towns||[]){
   const [a,b]=coords(town),x=(a-cx)*zoom,y=(b-cy)*zoom;
   const name=town[2],city=town[3]==='city';
@@ -1617,7 +1633,10 @@ function draw(){
  $('degreeGrid').style.display=zoom>4?'none':'';
  $('oceans').style.display=zoom===1 && cx===270 && cy===345?'':'none';
  $('surface').setAttribute('transform','translate(270,345) scale('+zoom+') translate('+(-cx)+','+(-cy)+')');
- $('searchArea').innerHTML=center&&!Places.starred()?
+ $('searchArea').innerHTML=mapArea?
+  '<rect x="'+(mapArea.x-mapArea.w)+'" y="'+(mapArea.y-mapArea.h)+'" width="'+(mapArea.w*2)+'" height="'+(mapArea.h*2)+
+   '" fill="none" stroke="#96501d" stroke-dasharray="6 4" stroke-width="2" vector-effect="non-scaling-stroke"/>':
+  center&&!Places.starred()?
   '<path d="M'+ring.map(p=>p.join(',')).join('L')+'Z" fill="#157b6b" fill-opacity=".07" stroke="#12675f" stroke-width="2" stroke-dasharray="6 5" vector-effect="non-scaling-stroke"/>'+
   '<circle cx="'+xy(center)[0]+'" cy="'+xy(center)[1]+'" r="'+20/zoom+'" stroke="#ad5716" stroke-width="2.5" fill="#fff1d8" vector-effect="non-scaling-stroke"/>':'';
  let pins='';
@@ -1660,9 +1679,67 @@ function draw(){
 }
 const boundedZoom=z=>Math.max(1,Math.min(480,z));
 const mapScale=()=>zoom*(svg.getScreenCTM()?.a||0);
+// Freeze the geographic rectangle, including the map visible beside the SVG viewBox.
+// Keep filtering by pin position even when a numbered label has been displaced.
+function viewArea(){
+ const b=svg.getBoundingClientRect(),scale=mapScale();
+ return scale>0&&b.width&&b.height?{x:cx,y:cy,w:b.width/(2*scale),h:b.height/(2*scale)}:null;
+}
+function inArea(s,area){
+ const [x,y]=xy(s);
+ return Math.abs(x-area.x)<=area.w&&Math.abs(y-area.y)<=area.h;
+}
+function showAreaTools(boxes,scale,halfHeight){
+ const tools=$('areaTools'),clear=$('areaClear'),search=$('areaSearch');
+ const view=viewArea();
+ const changed=view&&(mapArea?
+   ['x','y','w','h'].some(k=>Math.abs(view[k]-mapArea[k])*mapScale()>1):
+   filtered.some(s=>!inArea(s,view)));
+ search.hidden=!changed||Places.starred()||!$('nearBar').hidden;
+ clear.hidden=!mapArea;
+ tools.hidden=clear.hidden&&search.hidden;
+ if(tools.hidden)return;
+ if(mapArea){
+  const count=visible.length+' in area';
+  if(clear.textContent!==count){
+   clear.textContent=count;
+   clear.setAttribute('aria-label','Clear map area · '+count);
+  }
+ }
+ // Prefer the upper edge. Avoid covering camp and activity markers where possible.
+ const w=tools.offsetWidth/(2*scale),h=tools.offsetHeight/(2*scale);
+ const upper=(10/scale+h)-halfHeight,lower=halfHeight-(25/scale+h);
+ const overlaps=y=>boxes.some(([a,b,u,v])=>Math.abs(a)<w+u&&Math.abs(b-y)<h+v);
+ const below=!$('starEmpty').hidden||(overlaps(upper)&&!overlaps(lower));
+ tools.classList.toggle('lower',below);
+ boxes.push([0,below?lower:upper,w,h]);
+}
+function changeArea(area,fromPicks=false){
+ const top=svg.getBoundingClientRect().top;
+ Places.clear();
+ mapArea=area;
+ render({keepScale:mapScale()});
+ // The number of cards above the map can change on a narrow screen.
+ if(!fromPicks)window.scrollBy(0,svg.getBoundingClientRect().top-top);
+ const focus=fromPicks?(home?'pickRadius':'pickLength'):area?'areaClear':
+   $('areaSearch').hidden?'fit':'areaSearch';
+ ($(focus).disabled?$('fit'):$(focus)).focus({preventScroll:true});
+}
+$('areaSearch').onclick=()=>{
+ checkClock();
+ const view=viewArea();
+ if(view&&$('nearBar').hidden&&!Places.starred())changeArea(view);
+};
+$('areaClear').onclick=()=>changeArea(null);
 function fit(){
  Places.clear();
  stationFocus=null;
+ if(mapArea){
+  const view=viewArea();
+  cx=mapArea.x;cy=mapArea.y;
+  if(view)zoom=boundedZoom(zoom*Math.min(view.w/mapArea.w,view.h/mapArea.h));
+  draw();return;
+ }
  let pts=center?ring:visible.map(xy);
  if(pts.length===0||(!center&&visible.length===sites.length)){cx=270;cy=345;zoom=1}
  else {
@@ -1747,12 +1824,12 @@ function stayChoices(next,planning=false){
 }
 function pickRange(){
  const control=$('pickRadius');
- control.hidden=!center&&!home;
+ control.hidden=!mapArea&&!center&&!home;
  if(control.hidden)return;
  const km=$('nearKm').value;
- const label=center?km+' km from '+(center===home?'camp':center.name):'Near my camp';
- const action=center?'Clear radius · '+label:'Near my camp · Search within '+km+' km of '+home.name;
- control.classList.toggle('active',!!center);
+ const label=mapArea?'Map area':center?km+' km from '+(center===home?'camp':center.name):'Near my camp';
+ const action=mapArea?'Clear map area':center?'Clear radius · '+label:'Near my camp · Search within '+km+' km of '+home.name;
+ control.classList.toggle('active',!!center||!!mapArea);
  control.querySelector('span').textContent=label;
  control.title=action;
  control.setAttribute('aria-label',action);
@@ -1820,7 +1897,7 @@ function compare(){
  const rows=[...visible].sort((a,b)=>(order==='distance'?distance(a)-distance(b):
   order==='score'?byScore(a,b):order==='picks'?priority(a)-priority(b):0)||
   (order==='free'||order==='picks'?fee(a)-fee(b):0)||(order==='north'?a.lat-b.lat:b.lat-a.lat));
- $('count').textContent=rows.length+' location'+(rows.length===1?'':'s')+(outlook.warning&&outlook.init!=null?' · Saved':'');
+ $('count').textContent=rows.length+(mapArea?' in area':' location'+(rows.length===1?'':'s'))+(outlook.warning&&outlook.init!=null?' · Saved':'');
  const prior=$('outing');
  $('list').innerHTML=rows.map(s=>{
   const rank=picks.indexOf(s)+1;
@@ -1837,7 +1914,8 @@ function compare(){
     '<strong>'+esc(s.name)+'</strong><small>'+note+'</small></span>'+
     (outlook.init==null?'':'<span class="grade '+metric+'" title="'+metricLabel()+' score" aria-label="'+metricLabel()+' score '+score+'">'+score+'</span>')+
     '<span class="caret" aria-hidden="true"></span></button>';
- }).join('')||'<p class="empty">No locations match. Try a wider radius or reset the filters.</p>';
+ }).join('')||(mapArea?'<p class="empty">No locations match this area. Move the map and search again, or clear the area.</p>':
+   '<p class="empty">No locations match. Try a wider radius or reset the filters.</p>');
  if(selected)expand(selected,prior);
 }
 function showOuting(quick,s,prior){
@@ -2238,6 +2316,7 @@ function showBeachInfo(b,price){
 }
 function openNear(s,fromPicks=false){
  const scale=mapScale();
+ mapArea=null;
  $('nearBar').hidden=false;
  $('nearby').setAttribute('aria-expanded','true');
  $('nearCenter').value=Planner.eligible(s)?s.id:'';
@@ -2263,7 +2342,8 @@ function clearRadius(focus){
 $('clearNear').onclick=()=>clearRadius('nearby');
 $('pickRadius').onclick=()=>{
  checkClock();
- if(center)clearRadius(home?'pickRadius':$('pickLength').disabled?'nearby':'pickLength');
+ if(mapArea)changeArea(null,true);
+ else if(center)clearRadius(home?'pickRadius':$('pickLength').disabled?'nearby':'pickLength');
  else if(home)openNear(home,true);
 };
 $('listClear').onclick=()=>clearRadius('order');
@@ -2289,7 +2369,7 @@ function render({keepScale}={}){
  $('clearQuery').hidden=!$('q').value.trim();
  const radius=Number($('nearKm').value);
  ring=center?Planner.boundary(center,radius).map(xy):[];
- const within=rows=>center?Planner.nearby(rows,center,radius):rows;
+ const within=rows=>mapArea?rows.filter(s=>inArea(s,mapArea)):center?Planner.nearby(rows,center,radius):rows;
  const matches=sites.filter(s=>norm([s.name,s.region,s.id].join(' ')).includes(norm($('q').value.trim())) &&
  (!stay||s.kind===stay||(stay==='camp'&&Wind.camping(s)))&&
  (!$('coast').value||s.coast===$('coast').value)&&(!$('state').value||s.state===$('state').value)&&
@@ -2314,7 +2394,8 @@ function render({keepScale}={}){
  $('nearDetails').hidden=!$('pointInfo').childElementCount;
  $('list').scrollTop=0;
  if(selected)$('list').scrollTop=rowFor(selected).offsetTop;
- if(keepScale===undefined)fit();
+ if(mapArea)draw();
+ else if(keepScale===undefined)fit();
  else{
   // Closing the nearby bar changes the SVG height. Keep the same pixels
   // per map unit at the panned center, even when the viewBox resizes.
@@ -2348,6 +2429,7 @@ for(const id of ['coast','price','stay','state','skip','exact'])$(id).oninput=re
 $('q').oninput=()=>render(!$('nearBar').hidden&&!$('q').value.trim()?{keepScale:mapScale()}:{});
 $('order').onchange=()=>{compare();$('list').scrollTop=0};
 $('reset').onclick=()=>{
+ mapArea=null;
  closeNear();
  for(const id of ['q','coast','state','price','stay'])$(id).value='';
  $('order').value='picks';$('skip').checked=$('exact').checked=$('wx').checked=false;

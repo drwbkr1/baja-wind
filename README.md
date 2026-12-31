@@ -6,6 +6,8 @@ The offline atlas compares Daytime and General comfort, accounts for driving and
 
 [Plan a stay](research/operations.md#stable-relocation-plans) · [Check a forecast](research/operations.md#checking-a-saved-forecast) · [Explore the evidence](research/feasibility.md) · [Learn with Python](research/learning.md)
 
+**Stage 109 · [Search this area](research/operations.md#searching-the-map-view)**. Pan or zoom, then tap the map button to rank camps in view. Your search stays put until you update or clear it. In a [free beach replay](research/map_area.md), 17 of 32 phone views at 8× had a local option even though all three broad picks were off-screen. [Python exercise](research/learning.md#109-what-can-a-map-search-recover).
+
 **Stage 108 · Where did the morning reports go?** La Paz matched every study hour from 20 through 23 UTC but only three of ten mornings at 16 UTC. The [station audit](research/fit_gaps.md) traced 15 missing hours to seven breaks in the reports. [Daily calendar](research/summary/fit_lapaz.svg) · [Python exercise](research/learning.md#108-can-a-recent-station-miss-the-morning).
 
 **Stage 107 · Update a paused plan**. Open [Review plan → Update wind](research/operations.md#updating-a-paused-plan) to refresh the forecast without leaving a saved decision. A [late December update](research/reconnect.md) carried a warning even after 9 AM. The update screen now shows that warning before you return to the plan. [Python exercise](research/learning.md#107-when-was-the-forecast-actually-available).

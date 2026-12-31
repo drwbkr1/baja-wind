@@ -112,6 +112,8 @@ The [coastal station screen](station_screen.md) found scope for a later northern
 
 ### Testing the relocation planner
 
+Screen size can change which camps a traveler considers. In the [map area check](map_area.md), the first local pick differed between phone and desktop at six of 32 map centers with all fees at 8× zoom. Keep the set of eligible camps fixed when comparing forecast methods. The planner continues to use its own distance and fee settings independently of the map rectangle.
+
 The [atlas planner](operations.md#stable-relocation-plans) now compares staying with nearby alternatives across several dates. It prioritizes daytime comfort and charges a score penalty for distance and backtracking. Saved plans retain the original forecast and settings. A large decline at the selected camp prompts a review. Changes in competing camps' rankings leave the decision alone.
 
 Export private decisions before the browser's 30-entry limit. Separate comparisons without an eligible alternative from decisions to stay. Record actual travel, driving time and independent comfort observations separately. The pilot evaluated wind speed over a fixed UTC window. It cannot validate the [comfort scores](operations.md#wind-comfort), the relocation thresholds or the benefit of moving. Travel costs currently use straight-line distance. Road routing, terrain corrections and independent weather alerts remain future work.
