@@ -21,25 +21,49 @@ async function check(browser,width){
     const eligible=sites.filter(s=>outlook.bySite[s.id]);
     const pairs=layers.upwind;
     if(!pairs||eligible.length!==Object.keys(pairs).length)throw Error('Need complete layer');
+    const turns={hours:0,strong:0,holds:0};
+    const example={};
     for(const s of eligible){
       const pair=pairs[s.id];
-      for(const d of outlook.bySite[s.id].days){
+      const other=layers.upwindPair?.[s.id];
+      const classify=(a,b)=>a>=90&&b<=30?'pin':b>=90&&a<=30?'model point':'';
+      const independently=i=>{
+        const count=ray=>Array.from(ray,Number).reduce((a,b)=>a+b);
+        const global=classify(count(pair.pin.rays[i]),count(pair.cell.rays[i]));
+        return global===classify(other.pinCounts[i],other.cellCounts[i])?global:null;
+      };
+      for(const [offset,d] of outlook.bySite[s.id].days.entries()){
         for(const h of d.hours){
           const sample=Wind.upwind(outlook,s,pair,h);
+          const turn=Wind.directionCheck(outlook,s,pair,h,other);
           if(!h.speed||h.direction==null){
-            if(sample)throw Error('Unexpected direction');
+            if(sample||turn)throw Error('Unexpected direction');
             continue;
           }
           const k=Math.floor(((h.direction+11.25)%360)/22.5);
           if(sample.from!==Wind.direction(h.direction)||sample.rays[0]!==pair.pin.rays[k]||
              sample.rays[1]!==pair.cell.rays[k])throw Error('Changed sector or point');
+          const land=pair.pin.land&&other?.localLand;
+          const strong=land&&independently(k);
+          if(!!strong!==!!turn)throw Error('Wrong eligibility for adjacent directions');
+          const daytime=land&&Planner.eligible(s)&&offset>=1&&offset<=5&&h.hour>=9&&h.hour<17;
+          if(daytime)turns.hours++;
+          if(!turn)continue;
+          const expected=[(k+15)%16,k,(k+1)%16].map(independently);
+          if(turn.holds!==expected.every(v=>v===strong)||
+             !turn.directions.every((v,i)=>v.more===expected[i]))throw Error('Wrong adjacent direction');
+          if(daytime){
+            turns.strong++;
+            if(turn.holds)turns.holds++;
+            example[turn.holds]??={id:s.id,utc:h.utc,offset};
+          }
         }
       }
     }
     const s=eligible.find(s=>pairs[s.id].pin.land&&outlook.bySite[s.id].days[1].hours[12]?.speed);
     choose(s);
     seeMore('wind',1,s);
-    return eligible.length;
+    return {pins:eligible.length,...turns,example};
   });
   const snapshot=()=>page.evaluate(()=>JSON.stringify([outlook.bySite[detailSite.id].days.map(d=>d.comfort),
       picks.map(s=>s.id),localStorage]));
@@ -53,6 +77,11 @@ async function check(browser,width){
       const box=document.querySelector('#wind .upwind');
       const h=inspectedHour(),sample=Wind.upwind(outlook,detailSite,layers.upwind[detailSite.id],h);
       if(!box?.open||box.scrollWidth>box.clientWidth+1||Number(box.dataset.at)!==h.utc)return false;
+      const turn=Wind.directionCheck(outlook,detailSite,layers.upwind[detailSite.id],h,
+        layers.upwindPair?.[detailSite.id]);
+      const angles=[...box.querySelectorAll('.shore-angles b')];
+      if(angles.length!==(turn?3:0)||angles.some((b,i)=>b.textContent.split(' ')[0]!==turn.directions[i].from)||
+        box.querySelector('summary').textContent.includes('Varies by direction')!==(turn?.holds===false))return false;
       if(!sample)return !box.querySelector('.shore-strip');
       const rays=[...box.querySelectorAll('.shore-strip')].map(strip=>
         [...strip.children].map(i=>i.className.at(-1)).join(''));
@@ -73,6 +102,14 @@ async function check(browser,width){
   await verify();
   assert.equal(await page.evaluate(()=>inspectedHour().hour),2);
   assert.equal(await snapshot(),before);
+  for(const ex of Object.values(count.example)){
+    await tap('#closeSite');
+    await page.evaluate(({id,utc,offset})=>seeMore('wind',offset,sites.find(s=>s.id===id),utc),ex);
+    if(!await page.locator('.upwind[open]').count())await tap('.upwind summary');
+    await verify();
+    await page.locator('#wind .scrub').press('ArrowLeft');
+    await verify();
+  }
   if(comparison){
     await tap('#closeSite');
     await page.evaluate(id=>seeMore('about',1,sites.find(s=>s.id===id)),comparison);
@@ -135,7 +172,8 @@ async function check(browser,width){
   });
   assert.deepEqual(errors,[]);
   await page.close();
-  console.log(width,count,'pins, selected hours, score stability and unavailable comparisons passed');
+  console.log(width,count.pins,'pins, selected hours, score stability and unavailable comparisons passed',
+    count.hours,'daytime land hours,',count.strong,'strong,',count.holds,'hold on both sides');
 }
 
 (async()=>{

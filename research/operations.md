@@ -819,6 +819,10 @@ Exit code 0 means the last confirmation has a usable matching forecast with no l
 
 Select a camp, open **See more** and choose **Wind outlook**. Under the hourly slider, open **Upwind**. Move the slider or select a column in the table to compare the same hour. Both strips look toward the direction the wind comes from. Start at the left edge of each strip and follow it out to 10 km. Tan means land. Each step gets bluer as more of the three samples fall on ocean.
 
+**Varies by direction** means the difference between the pin and the model point changes if the wind turns one compass step. Open the row to see the forecast in the middle and a 22.5° turn on each side. **No clear gap** means neither map meets the strong contrast rule. **Maps differ** means they disagree about whether or where there is a strong contrast. These examples can miss larger turns, as the [station replay](direction.md) illustrates.
+
+The three directions appear only when both maps put the pin on land, agree on a strong contrast for the forecast and have data on either side. They use the saved map samples. Nothing is sent when you change the hour.
+
 **More water** appears when at least 75% of samples at one point and at most 25% at the other fall on ocean. The strips use GSHHG. Where a second coastline is available, the text gives the same percentages from OpenStreetMap. **Depends on shoreline** means the strong contrast changes with the map. A pin warning takes priority over either label. A high percentage can include water beyond a headland. The [station comparison](shore_pair.md) explains why these samples leave scores and recommendations unchanged.
 
 In **Campsite details**, open **Compare shorelines** above the local road map. OpenStreetMap supplies the water shading. The dashed purple line traces the shoreline used for the Upwind strips. Use **1 km** for a closer look or **4 km** to see more of the coast. The comparison opens automatically when the maps disagree at the pin or both put it in water. It also works on the maps at both ends of a trip. Verify the actual parking spot independently.

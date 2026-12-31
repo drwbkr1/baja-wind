@@ -146,6 +146,14 @@
 
 76. Follow up on the [shared wind limit](drive_maps.md) during actual trips. Keep both forecasts, check the entrances, and record road kilometres and the first usable hour at the destination. Include drives that looked short on the map. Separate a blocked approach from an available drive with little wind benefit.
 
+77. Confirm bearing units, north reference and timestamp meaning for the [direction study](direction.md). Check the San Felipe and San Quintín contrast under new weather and compare simultaneous readings at two actual camp positions. Include hours when the two neighboring sectors tell the same story.
+
+## 2026-12-31 UTC · Stage 120 · Check one compass turn either way
+
+On one live forecast both maps showed at least 90% ocean upwind at the camp and 10% at the model point. One turn either way removed the contrast. The [Upwind panel](operations.md#compare-the-upwind-shoreline) now labels this case **Varies by direction**. The two extra directions use cached maps. Four offline browser widths reproduced the comparison across the atlas and checked selected hours, scores and saved state.
+
+In an [autumn station replay](direction.md), 457 of 596 qualifying forecasts matched the reported sector or a neighbor. A station adjustment slightly reduced average angle error but led to four more large differences in mapped ocean share. Keep the raw bearings and leave travel decisions unchanged. A separate time match and circular calculation reproduced all 18 station and method results. [Python exercise](learning.md#120-how-close-are-two-compass-directions).
+
 ## 2026-12-31 UTC · Stage 119 · Put the road warning beside the wind limit
 
 On a live five-day move, both forecasts supported the wind gain while the broad road test exceeded the shorter limit. **Review & save** now shows the conflict beside that limit. Entering an actual road estimate replaces the map check. The planner still ranks by wind and keeps the original decision until the camper saves a change.

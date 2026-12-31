@@ -270,7 +270,8 @@ def forecast(test,models):
     return result
 
 
-def prepare():
+def forecast_panel():
+    """Validate the frozen nine issues and build the local clock without joining targets."""
     xy,receipts,panels,pairs = sources()
     version = check_atlas_clock()
     runs,manifest = extension(xy)
@@ -280,6 +281,11 @@ def prepare():
         require(sha256(body).hexdigest()==receipts[path.name]["sha256"],"Pilot forecast changed")
         runs[init] = validate(json.loads(body),init,acquire.PILOT+acquire.AIRPORTS)
     rows = make_rows(runs,panels)
+    return rows,receipts,panels,pairs,manifest,version
+
+
+def prepare():
+    rows,receipts,panels,pairs,manifest,version = forecast_panel()
     train = observed([r for r in rows if r["init"] in TRAIN],receipts)
     test = [r for r in rows if r["init"] not in TRAIN]
     fits = {name:fit_models(train,omit=name=="omit") for name in ("six","omit")}

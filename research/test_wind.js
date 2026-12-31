@@ -3,6 +3,42 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const Wind = require('./wind.js');
 const LocalMap = require('./local-map.js');
+test('strong upwind contrasts require agreement on both maps in each direction',()=>{
+  const site={id:'a',lat:26,lon:-111};
+  const model={bySite:{a:{cell:'26.1,-111'}}};
+  const profile=(lat,ray)=>({point:[lat,-111],land:true,rays:Array(16).fill(ray.repeat(10))});
+  const pair={pin:profile(26,'3330'),cell:profile(26.1,'3000')};
+  const other={pinCounts:Array(16).fill(90),cellCounts:Array(16).fill(30),localLand:true};
+  const hour=Object.freeze({direction:360,speed:10});
+  const check=(h=hour)=>Wind.directionCheck(model,site,pair,h,other);
+  const expected={holds:true,directions:['NNW','N','NNE'].map(from=>({from,more:'pin'}))};
+  assert.deepEqual(check(),expected);
+  assert.deepEqual(check({...hour,direction:348.75}),expected);
+  assert.deepEqual(check({...hour,direction:11.25}).directions.map(d=>d.from),['N','NNE','NE']);
+  other.pinCounts[15]=89;
+  assert.deepEqual(check().directions[0],{from:'NNW',more:null});
+  assert.equal(check().holds,false);
+  pair.pin.rays[15]='2'.repeat(40);
+  assert.equal(check().directions[0].more,'');
+  pair.cell.rays[1]='3'.repeat(40);
+  pair.pin.rays[1]='0'.repeat(40);
+  other.pinCounts[1]=30;
+  other.cellCounts[1]=90;
+  assert.deepEqual(check().directions[2],{from:'NNE',more:'model point'});
+  assert.equal(check().holds,false);
+  assert.equal(check({...hour,speed:0}),null);
+  assert.equal(check({...hour,direction:null}),null);
+  for(const [obj,key,value] of [[model,'warning',true],[model,'stale',true],[pair.pin,'land',false],
+    [other,'localLand',false],[other.pinCounts,0,89],[other.pinCounts,15,121],
+    [pair.cell.rays,1,'bad'],[pair.cell.point,0,26.2],[pair.pin.point,0,26.01]]){
+    const saved=obj[key];obj[key]=value;
+    assert.equal(check(),null);
+    obj[key]=saved;
+  }
+  other.pinCounts[0]=40;
+  pair.pin.rays[0]='1'.repeat(40);
+  assert.equal(check(),null);
+});
 test('upwind uses the forecast source sector and only the matching point pair',()=>{
   const site={id:'a',lat:26,lon:-111};
   const model={bySite:{a:{cell:'26.1,-111'}}};

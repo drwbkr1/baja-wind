@@ -597,6 +597,28 @@ const Wind = (() => {
     const local=counts.every(n=>Number.isInteger(n)&&n>=0&&n<=120)?counts.map(n=>n/120):null;
     return {from:compass[i],rays,water,more,local,changed:!!local&&more!==waterContrast(...local)};
   }
+  // Hold both locations fixed. Check the adjacent sector centers on both maps.
+  function directionCheck(model,site,pair,h,other) {
+    if(pair?.pin?.land!==true||other?.localLand!==true)return null;
+    const center=upwind(model,site,pair,h,other);
+    if(!center?.local||!center.more||center.changed)return null;
+    const index=sector(h.direction);
+    const samples=[-1,0,1].map(d=>d===0?center:
+      upwind(model,site,pair,{...h,direction:((index+d+16)%16)*22.5},other));
+    if(samples.some(s=>!s?.local))return null;
+    return {holds:samples.every(s=>!s.changed&&s.more===center.more),
+      directions:samples.map(s=>({from:s.from,more:s.changed?null:s.more}))};
+  }
+  function directionPanel(check){
+    if(!check)return '';
+    const text=more=>more===null?'Maps differ':!more?'No clear gap':more==='pin'?'Camp pin':'Model point';
+    return '<div class="shore-turn"><strong>Where is there more water upwind?</strong>'+
+      '<div class="shore-angles">'+check.directions.map(({from,more},i)=>
+        '<span><b>'+from+(i===1?' · forecast':'')+'</b>'+text(more)+'</span>').join('')+'</div>'+
+      (check.holds?'Both maps show the same contrast in all three directions.':
+        'The contrast changes with a one-step turn on the compass.')+
+      ' The two sides are examples. Wind can turn farther.</div>';
+  }
   // Compare the two pins, never the pin with its model point. Only count a
   // 10 km contrast when both shorelines agree on which side has more water.
   function peerShore(a,b,model,day,length,layers){
@@ -631,9 +653,10 @@ const Wind = (() => {
       return;
     }
     const {from,rays,water,more,local,changed}=sample;
+    const check=directionCheck(model,site,pair,h,other);
     const disagree=local&&pair.pin.land!==other.localLand;
     const hint=disagree?'Shorelines disagree':!pair.pin.land?'Check pin location':
-      changed?'Depends on shoreline':more?'More water at '+more:'';
+      changed?'Depends on shoreline':check&&!check.holds?'Varies by direction':more?'More water at '+more:'';
     summary.textContent='Upwind at '+label+' · '+from+(hint?' · '+hint:'');
     const strip=(name,i)=>'<span>'+name+'</span><span class="shore-strip" aria-hidden="true">'+
       [...rays[i]].map(n=>'<i class="sea-'+n+'"></i>').join('')+'</span><b>'+Math.round(100*water[i])+'%</b>';
@@ -647,9 +670,9 @@ const Wind = (() => {
     body.innerHTML='<div class="shore-profile"><small>Looking '+from+'</small><small class="shore-range"><span>0</span><span>5</span><span>10 km</span></small><small>Water</small>'+
       strip('Camp pin',0)+strip('Model point',1)+'</div>'+
       (note?'<p><strong>'+note+'</strong></p>':'')+
-      comparison+
+      comparison+directionPanel(check)+
       '<p>Tan is land. Deeper blue means more water. Each strip uses the GSHHG shoreline and samples three lines toward '+from+
-      ' every 250 m. Percentages count ocean samples.'+(changed?' A strong contrast means at least 75% at one point and at most 25% at the other.':'')+'</p>'+
+      ' every 250 m. Percentages count ocean samples.'+(changed||check?' A strong contrast means at least 75% at one point and at most 25% at the other.':'')+'</p>'+
       '<p>The model point is '+model.bySite[site.id].km.toFixed(1)+' km from the pin. These samples cannot tell us how sheltered the camp is. Scores stay the same.</p>'+
       '<small>GSHHG 2.3.7 · Wessel and Smith · LGPL v3'+(local?' · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>':'')+'</small>';
   }
@@ -754,7 +777,7 @@ const Wind = (() => {
     const target=hours.findIndex(h=>h.utc===focusUtc);
     pick(target>=0?target:offset===0?0:Math.max(0,hours.findIndex(h=>h.hour===12)));
   }
-  return {freshness,build,savedHour,show,upwind,num,direction,local,localCutoff,defaults,settings,scoreHour,comfort,comfortCutoff,stretches,longestStretch,twoHourStarts,hourLabel,
+  return {freshness,build,savedHour,show,upwind,directionCheck,num,direction,local,localCutoff,defaults,settings,scoreHour,comfort,comfortCutoff,stretches,longestStretch,twoHourStarts,hourLabel,
     heat,hourly,modelStep,dayAgreement,campWindow,campRemainder,campLinks,bindCampLinks,camping,freeBeach,feeFilters,beachSummary,complete,period,lowDays,scoredCamps,sharedCamps,peerShore,shortlist};
 })();
 if(typeof module!=='undefined')module.exports=Wind;

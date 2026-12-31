@@ -3158,3 +3158,38 @@ assert sum(dropped) + left[-1] == left[0]
 The counts narrow from 24 to 15 to 14 to 13. The successive losses are 9, 1 and 1. Each move drops out once, at its first missed check. The last 13 count proposals, including repeated drives. Look at the `drives` column of `below_at_15` for the same search and radius. Just four distinct drives remain.
 
 Try changing `"beach_all"` to `"free"`. These searches overlap, so keep the results separate. The `"all"` records describe both radius settings. The numbered rows cover the same drives with different assumptions about how close a road point must be to the camp. [Read the comparison](drive_maps.md).
+
+## 120. How close are two compass directions?
+
+The forecast says 359° and the station says 1°. Sketch north on a circle. How many degrees separate the two? Then predict what happens to the compass label when the wind goes from 11° to 12°.
+
+Run this from the repository root with the [public station counts](summary/direction.csv).
+
+```python
+import csv
+from pathlib import Path
+
+def gap(a, b):
+    clockwise = (b - a) % 360
+    return min(clockwise, 360 - clockwise)
+
+def sector(angle):
+    return int((angle + 11.25) % 360 // 22.5)
+
+for a, b in [(359, 1), (11, 12)]:
+    print(gap(a, b), sector(a), sector(b))
+
+path = Path("research/summary/direction.csv")
+with path.open(encoding="utf8", newline="") as f:
+    rows = [r for r in csv.DictReader(f)
+            if r["group"] == "station" and r["method"] == "raw"]
+
+closest = min(rows, key=lambda r: float(r["mae"]))
+largest = max(rows, key=lambda r: int(r["water"]) / int(r["n"]))
+print(closest["name"], largest["name"])
+print(f'{int(largest["water"]) / int(largest["n"]):.1%}')
+```
+
+`%` wraps the angle around north. Adding half a sector puts north at the center of sector zero. The first pair is 2° apart in one sector. The second is 1° apart in two sectors.
+
+San Felipe appears twice. It had the lowest mean angle error and the largest fraction of hours with a big change in mapped ocean share, 34.0%. The denominator matters because each station contributed a different number of hours. What changes when you replace `"raw"` with `"rotate"`? Check the [station comparison](direction.md) and explain why a lower average error might still be a poor reason to adjust a forecast at camp.
