@@ -168,7 +168,15 @@
 
 87. The [distance replay](wind_distance.md) separates fixed Daytime, straight-line and one-way limits. Keep route feasibility separate from the wind comparison.
 
-88. Test the four repeated routes where distance alone could change the two-camp wind example. Check whether the existing road evidence can rule out a short enough drive, distinguish uncertain entrances and disconnected roads, and preserve cases where no inference is possible. Keep estimates out of saved decisions.
+88. [Counting the gaps to the road](road_gaps.md) left two cases within the limit on one route. Verify the entrance at the area pin and seek independent one-way driving evidence before drawing conclusions about that route.
+
+89. For the trips that pass every road check, identify whether wind evidence at both ends is adequate to judge the decision. Check station exposure, simultaneous reports and forecast point separation. Prioritize gaps that could actually change a relocation decision. Keep the winter evaluation closed.
+
+## 2026-12-31 UTC · Stage 132 · Count the gaps to the road
+
+Recomputed 1,472 directed road tests from the pinned national map and checked each independently in reverse. The [road comparison](operations.md#compare-road-surfaces) now includes both gaps in the displayed total. Verified the same basis across the expanded card, travel alternatives, paid backup and saved plans. Map evidence stays advisory. There is no change to scoring, saved decisions or warnings about actual wind deterioration.
+
+Seven of the nine proposals where a shorter drive could rescue the two-camp wind example exceeded all four map tests. The remaining two involved one route and an area pin. In the broader five-day replay, the added gaps changed at least one test for six of 181 proposals. [Study and figure](road_gaps.md) · [Python lesson](learning.md#132-do-the-last-kilometres-matter).
 
 ## 2026-12-31 UTC · Stage 131 · Would a shorter drive help?
 

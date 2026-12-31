@@ -12,9 +12,13 @@ const tripPlanner=(()=>{
   const risk=(p,a=p.alternatives[0])=>samePins(p.home,a)&&Planner.detourRisk(layers.detours,p.home.id,a,p.home.coast);
   const riskLabel={over:'Detour risk',split:'Map checks disagree',crossing:'Check the crossing'};
   const roadTest=(p,a=p.alternatives[0])=>samePins(p.home,a)&&Planner.roadTest(layers,p.home,a);
-  function mapLabel(p,a){
+  const gapTest=(p,a,limit)=>samePins(p.home,a)&&Planner.roadGaps(layers,p.home,a,limit);
+  function mapLabel(p,a=p.alternatives[0]){
     const test=roadTest(p,a);
     if(!test)return '';
+    const gaps=gapTest(p,a,test.limit);
+    if(gaps?.states.includes('gap'))return 'Check the last stretch';
+    if(gaps?.states.includes('rounded'))return 'Check exact road km';
     if(test.primary==='over'&&test.wider==='over')return 'Road tests over wind limit';
     if(test.primary==='over'||test.wider==='over')return 'Detour risk';
     if(test.primary==='surface'||test.wider==='surface')return 'Road surface matters';
@@ -514,15 +518,19 @@ const tripPlanner=(()=>{
     return '<div class="surface-km"><strong>Road surfaces · 1 km pin radius</strong>'+body+
       ((comparison?rounded:shortRounded)?'<p>The '+(comparison?'second':'shortest')+
         ' test fits only after rounding total km down.</p>':'')+
-      '<small>'+(comparison?'The second test minimizes marked unpaved km within the Daytime cutoff. ':'')+
+      '<small>'+(comparison?'The second test minimizes marked unpaved km within the road-only limit. ':'')+
       'Unknown roads have no surface listed and may be unpaved.</small></div>';
   }
-  function surfaceNote(test,flag,saved,radius,direct,choice){
-    const {values,limit,primary,wider}=test;
+  function surfaceNote(test,flag,saved,radius,direct,choice,gaps){
+    const {limit,primary,wider,values}=test;
+    const added=gaps?.states.includes('gap'),rounded=gaps?.states.includes('rounded');
     const beyond=Number.isInteger(values[1])&&values[1]>radius;
-    const short=values.some(n=>Number.isInteger(n)&&n<Math.round(direct));
+    const short=(gaps?.roads||values).some(n=>Number.isInteger(n)&&n<Math.round(direct));
     const shared=choice?.shortest[0]===0;
-    const heading=shared?'Check both entrances · Drive unmeasured':primary!==wider?'The result depends on where the drive starts and ends.':
+    const heading=shared?'Check both entrances · Drive unmeasured':
+      added?'The last stretch puts a road test over the limit.':
+      rounded?'A road test exceeds the limit before rounding.':
+      primary!==wider?'The result depends on where the drive starts and ends.':
       primary==='over'?'Broader road test · '+(values[0]-limit)+' km over the cutoff':
       primary==='surface'?'Limiting unpaved roads to the approaches puts the drive over the cutoff.':
       primary==='missing'?'Check the entrances before comparing road km.':
@@ -530,34 +538,47 @@ const tripPlanner=(()=>{
       flag==='crossing'?(beyond?'Check the crossing · '+values[1]+' km in the stricter road test':'Check the crossing before you leave.'):
       flag?'Check the road distance before you leave.':
       beyond?'Road test · '+values[1]+' km with unpaved roads limited':'Compare road surfaces';
-    const status=n=>shared&&n===0?'Unmeasured':n==='endpoint'?'No pin match':n==='disconnected'?'No link':
-      '<b>'+n+' km</b><span class="'+(n>=limit?'exceeds':'')+'">'+(n>limit?'Over':n===limit?'At limit':'Fits')+'</span>';
-    const row=(label,i)=>'<tr><th scope="row">'+label+'</th><td>'+status(values[i])+'</td><td>'+status(values[i+1])+'</td></tr>';
+    const status=i=>{
+      const n=values[i],state=gaps?.states[i];
+      if(n===0)return 'Unmeasured';
+      if(n==='endpoint')return 'No pin match';
+      if(n==='disconnected')return 'No link';
+      const tag=state==='gap'?'Over with gaps':state==='rounded'?'Over before rounding':
+        n>limit?'Over':n===limit&&!gaps?'At limit':'Fits';
+      return '<b>'+n+' km</b><span class="'+(tag!=='Fits'?'exceeds':'')+'">'+tag+'</span>';
+    };
+    const row=(label,i)=>'<tr><th scope="row">'+label+'</th><td>'+status(i)+'</td><td>'+status(i+1)+'</td></tr>';
     const osm={crossing:'Only the shortcut test found a connection. It allows paths and ignores one-way signs.',
       over:'Even a test allowing paths and ignoring one-way signs exceeds the cutoff.',
       split:'Only a test allowing paths and ignoring one-way signs fits the cutoff.'};
-    return '<details class="detour-note surface-test'+(!flag&&primary==='within'?' neutral':'')+'">'+
+    return '<details class="detour-note surface-test'+(!flag&&!added&&!rounded&&primary==='within'?' neutral':'')+'">'+
       '<summary>'+heading+'</summary>'+
       (beyond?'<p>The '+radius+' km search uses straight-line distance. The table tests the wind gain against a longer drive.</p>':'')+
       '<p>'+(saved?'Original':'Current')+' Daytime cutoff · <b>'+limit+' km one way</b></p>'+
       '<table aria-label="National road map compared with Daytime cutoff"><thead><tr><th scope="col">Pin radius</th>'+
       '<th scope="col">Unpaved allowed</th><th scope="col">Near camps only</th></tr></thead><tbody>'+
       row('1 km',0)+row('3 km',2)+'</tbody></table>'+
+      (gaps&&!shared?'<p>Totals include straight lines from both pins to the road, rounded up to whole km.'+
+        (added?' The road alone fits where marked “Over with gaps”.':'')+'</p>':'')+
       '<p>The last column allows unpaved rural roads only within 15 km of either camp.</p>'+
       surfaceBreakdown(choice)+
-      (short?'<p>Some values fall below the direct distance because the test can skip the approach at both ends. Check the full drive.</p>':
-        '<p>The tests can skip the final approach at either end.</p>')+
+      (short?'<p>Roads alone can fall below the direct distance because they omit both approaches.</p>':
+        gaps?'':'<p>The tests can skip the final approach at either end.</p>')+
       (values.some(n=>typeof n==='string')?'<p>No pin match means a nearby road point is missing. No link means the map could not connect the two ends.</p>':'')+
       '<p>Check actual entrances, access and one-way km. The tests omit turn restrictions and cannot confirm a route.</p>'+
-      '<small>Whole km rounded down. Baja Wind calculations. Fuente: INEGI, Red Nacional de Caminos 2026.</small>'+
+      '<small>'+(gaps?'Surface details cover roads only. ':'Whole km rounded down. ')+
+        'Baja Wind calculations. Fuente: INEGI, Red Nacional de Caminos 2026.</small>'+
       (flag?'<small>Separate OpenStreetMap check · '+osm[flag]+'</small>':'')+'</details>';
   }
   function detourNote(p,saved=false){
     if(p.options.road)return '';
     const flag=risk(p);
     const test=roadTest(p);
-    if(test)return surfaceNote(test,flag,saved,p.options.radius,p.alternatives[0].km,
-      Planner.surfaceChoices(layers,p.home,p.alternatives[0]));
+    if(test){
+      const a=p.alternatives[0],gaps=gapTest(p,a,test.limit);
+      return surfaceNote(test,flag,saved,p.options.radius,a.km,Planner.surfaceChoices(layers,p.home,a),
+        gaps&&{...gaps,roads:Planner.roadValues(layers,p.home,a)});
+    }
     if(!flag)return '';
     const cutoff=(saved?'the original ':'the ')+Planner.roadLimit(p.alternatives[0])+' km cutoff';
     if(flag==='crossing'){
@@ -632,23 +653,29 @@ const tripPlanner=(()=>{
     const test=samePins(p.home,p.alternatives[0])&&Planner.agreementRoad(layers,p,check);
     if(!test)return {flag:'',text:''};
     const {primary,wider}=test;
+    const gaps=gapTest(p,p.alternatives[0],test.limit);
+    const warning=gaps?.states.includes('gap')?'A road test exceeds the shared limit with both approaches included.':
+      gaps?.states.includes('rounded')?'A road test exceeds the shared limit before rounding.':'';
     const varies=primary.kind!==wider.kind;
     const warnings={over:'Road tests exceed this limit',surface:'Check the unpaved sections',
       edge:'At the limit · Check exact km',incomplete:'Road distance uncertain'};
     const note=varies?'Check the entrances · Road tests differ':
       primary.earlierOnly?'Stricter road test exceeds the earlier limit':warnings[primary.kind];
-    const flag=note?'<span class="map-caution">'+note+'</span>':'';
+    const flag=warning||note?'<span class="map-caution">'+(warning||note)+'</span>':'';
     const explain=r=>({
       over:'Even with unpaved roads allowed, the test is '+r.broad+' km.',
       surface:'Allowing unpaved roads gives '+r.broad+' km. Limiting them to the approaches gives '+r.limited+' km, over the limit.',
-      edge:'A test rounds down to the wind limit. The measured map distance may exceed it.',
+      edge:gaps?'A test reaches the limit when rounded up. Check the actual distance.':
+        'A test rounds down to the wind limit. The measured map distance may exceed it.',
       incomplete:'One or both distances are unavailable.',
       below:'Both road tests are below the wind limit.'
     })[r.kind]+(r.earlierOnly?' The stricter test exceeds only the previous forecast’s limit.':'');
     const text='<div class="repeat-road"><strong>Road checks against both forecasts</strong>'+
+      (warning?'<p>'+warning+'</p>':'')+
       '<p>1 km around each pin · '+explain(primary)+'</p>'+
       (varies||wider.earlierOnly!==primary.earlierOnly?'<p>3 km around each pin · '+explain(wider)+'</p>':'')+
-      '<small>The map can skip the final approach. Check the entrances and enter actual road km above. Fuente: INEGI, Red Nacional de Caminos 2026.</small></div>';
+      '<small>'+(gaps?'Totals include straight lines to the road and round up.':'The map can skip the final approach.')+
+      ' Check entrances and enter actual road km above. Fuente: INEGI, Red Nacional de Caminos 2026.</small></div>';
     return {flag,text};
   }
   function previousCheck(p){
@@ -725,9 +752,16 @@ const tripPlanner=(()=>{
       examples.some(r=>r.result==='conditional')?'The outcome depends on arrival time.':
       'The move still qualifies in every example.';
     const signed=n=>n>0?'+'+n:n<0?'−'+(-n):'0';
+    let mapped=false;
     function roadStatus(d){
-      if(d.reason==='road')return 'Drive too long<b class="wind-cap">'+d.km+' km max</b>'+
-        (!by&&d.by<17?'<b class="wind-cap">By '+clock(d.by)+'</b>':'');
+      if(d.reason==='road'){
+        const map=gapTest(p,p.alternatives[0],d.km);
+        if(map)mapped=true;
+        const label={over:'Over on map',within:'Within on map',mixed:'Map tests differ',missing:'Map incomplete'};
+        return 'Drive too long<b class="wind-cap">'+d.km+' km max</b>'+
+          (!by&&d.by<17?'<b class="wind-cap">By '+clock(d.by)+'</b>':'')+
+          (map?'<span class="wind-map">'+label[map.result]+'</span>':'');
+      }
       if(d.reason==='also')return 'Too far. '+labels[d.other];
       return {floor:'Daytime gain under 15',backtrack:'Backtracking needs 20 points',
         direct:'Too far even in a straight line',whole:'No whole km fits',
@@ -749,6 +783,7 @@ const tripPlanner=(()=>{
       (t.split?row('1 mph calmer here,<br>1 mph windier there','split'):'')+'</tbody></table>'+
       (reasons.length?'<p>A move needs a Daytime gain of '+(p.alternatives[0].backtrack?'20 points when backtracking':'15 points')+
         ' plus 1 per 20 km.'+(capped?' Check the actual one-way drive against the limit.':'')+'</p>':'')+
+      (mapped?'<small>Four map tests include straight lines from pins to roads. Check access separately. Your entry still decides. Fuente: INEGI, Red Nacional de Caminos 2026.</small>':'')+
       (timed||reasons.some(x=>!by&&x.by<17)?'<p>Setup deadlines are local to the destination on '+short(leaveDay(p))+
         '. After a cutoff, that row gains fewer than '+Planner.remaining(p)+' hours.</p>':'')+
       '<p>Positive hours favor moving. Negative hours favor staying. '+(by?'Setup by '+clock(by)+'.':
@@ -1649,7 +1684,8 @@ const tripPlanner=(()=>{
     if(!result||!['conditional','enough'].includes(result.outcome))return;
     const shared=a.cell===p.alternatives[0].cell;
     const original=roadTest(p),paid=roadTest(p,a);
-    const change=!km&&!p.options.road.km&&Planner.roadReversal(original,paid);
+    const sameBasis=!!Planner.roadTotals(layers,p.home,p.alternatives[0])===!!Planner.roadTotals(layers,p.home,a);
+    const change=sameBasis&&!km&&!p.options.road.km&&Planner.roadReversal(original,paid);
     el.innerHTML='<button type="button" id="paidBackup"><strong>Compare a paid beach</strong>'+
       '<span>'+esc(a.name)+' · '+Math.round(a.km)+' km direct</span>'+
       (change?'<small class="road-order">The stricter road test makes this drive look '+change+
@@ -1678,6 +1714,7 @@ const tripPlanner=(()=>{
       minimum:Planner.minimumRoad(a)
     })));
     const anyMap=maps.rows.some(Boolean);
+    const adjusted=maps.rows.every((r,i)=>!r||Planner.roadTotals(layers,initial.home,choices[i]));
     const headline=maps.bothOver?'Every drive exceeds its cutoff in both road tests.':
       maps.over?'Every drive exceeds its cutoff when unpaved roads are limited to the approaches.':'';
     const scene=({status,km},label)=>{
@@ -1719,7 +1756,9 @@ const tripPlanner=(()=>{
       '<p><strong>Gain over staying</strong> · A move needs +'+days+' comfortable hours after setup.</p>'+
       '<small>'+(ranged?'Low end at 5 PM setup, high end at 9 AM local. ':'')+
       (anyMap?'Map tests use a 1 km pin radius. Fits and Over compare distance only.':'Choose a camp to check its drive.')+'</small>'+rows+
-      (anyMap?'<small>The left column limits unpaved rural roads to within 15 km of either camp. Both tests can skip the approaches. Check the full one-way distance and access.</small>':'')+
+      (anyMap?'<small>The left column limits unpaved rural roads to within 15 km of either camp. '+
+        (adjusted?'Totals include straight lines to the road and round up. ':'Some tests can skip the approaches. ')+
+        'Check the full one-way distance and access.</small>':'')+
       '<small>Each drive keeps its own estimates. Only saving changes your plan.</small></details>';
   }
   const fingerprint=(p,model)=>JSON.stringify([p.dates,p.target,model.init,p.options,prefs]);

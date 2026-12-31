@@ -52,7 +52,8 @@ async function check(browser,width){
       const plan=Planner.evaluate(sites,outlook,{origin:s.id,days:5,scope:'beach'});
       if(plan.kind!=='move')continue;
       const a=plan.alternatives[0],min=Planner.minimumRoad(a);
-      const km=Planner.roadTest(layers,plan.home,a)?.values.find(v=>Number.isInteger(v)&&v<min);
+      // A road-only measurement used to skip the gaps to the pins.
+      const km=Planner.roadValues(layers,plan.home,a)?.find(v=>Number.isInteger(v)&&v<min);
       if(km!==undefined)return {origin:s.id,min,km};
     }
   });
@@ -62,7 +63,7 @@ async function check(browser,width){
   const fit=async()=>assert.deepEqual(await p.locator('html,#tripDialog,#tripContent,#roadBox,#paidBackup,.camp-media')
     .evaluateAll(els=>els.filter(e=>e.scrollWidth>e.clientWidth+1).map(e=>e.id||e.className)),[]);
   const inspectRoads=async destination=>{
-    const values=await p.evaluate(k=>layers.otherRoads[k],trial.origin+'|'+destination);
+    const values=await p.evaluate(k=>layers.roadGaps[k].map(([,m])=>Math.ceil(m/1000)),trial.origin+'|'+destination);
     assert(values.every(Number.isInteger)&&values[1]>100);
     assert.equal(await p.inputValue('#roadKm'),'');
     const panel=p.locator('.surface-test');

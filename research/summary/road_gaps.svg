@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 407" role="img" aria-labelledby="t d">
+<title id="t">Could a shorter drive work on the map?</title>
+<desc id="d">All four road tests fit one of seven moves with calmer wind here, none of ten with stronger wind there and two of nine with wind changes at both camps.</desc>
+<rect width="920" height="407" rx="12" fill="#f5f9f7"/>
+<g font-family="Arial, sans-serif">
+<text x="25" y="43" font-size="29" font-weight="700" fill="#123e44">Could a shorter drive work on the map?</text>
+<text x="25" y="76" font-size="18" font-weight="400" fill="#416065">Each mark represents a proposal that could qualify again if the drive were short enough.</text>
+<text x="25" y="120" font-size="17" font-weight="700" fill="#123e44">Wind example</text>
+<text x="282" y="120" font-size="17" font-weight="700" fill="#123e44">All four road tests within the limit</text>
+<text x="679" y="120" font-size="17" font-weight="700" fill="#123e44">All four over</text>
+<text x="25" y="168" font-size="18" font-weight="400" fill="#123e44">2 mph calmer here</text>
+<text x="282" y="168" font-size="19" font-weight="700" fill="#006c63">1 of 7</text>
+<text x="680" y="168" font-size="19" font-weight="700" fill="#a94422">6 of 7</text>
+<circle cx="379" cy="163" r="10" fill="#006c63"/>
+<rect x="397" y="154" width="18" height="18" rx="2" fill="#a94422"/>
+<rect x="424" y="154" width="18" height="18" rx="2" fill="#a94422"/>
+<rect x="451" y="154" width="18" height="18" rx="2" fill="#a94422"/>
+<rect x="478" y="154" width="18" height="18" rx="2" fill="#a94422"/>
+<rect x="505" y="154" width="18" height="18" rx="2" fill="#a94422"/>
+<rect x="532" y="154" width="18" height="18" rx="2" fill="#a94422"/>
+<text x="25" y="228" font-size="18" font-weight="400" fill="#123e44">2 mph windier there</text>
+<text x="282" y="228" font-size="19" font-weight="700" fill="#006c63">0 of 10</text>
+<text x="680" y="228" font-size="19" font-weight="700" fill="#a94422">10 of 10</text>
+<rect x="370" y="214" width="18" height="18" rx="2" fill="#a94422"/>
+<rect x="397" y="214" width="18" height="18" rx="2" fill="#a94422"/>
+<rect x="424" y="214" width="18" height="18" rx="2" fill="#a94422"/>
+<rect x="451" y="214" width="18" height="18" rx="2" fill="#a94422"/>
+<rect x="478" y="214" width="18" height="18" rx="2" fill="#a94422"/>
+<rect x="505" y="214" width="18" height="18" rx="2" fill="#a94422"/>
+<rect x="532" y="214" width="18" height="18" rx="2" fill="#a94422"/>
+<rect x="559" y="214" width="18" height="18" rx="2" fill="#a94422"/>
+<rect x="586" y="214" width="18" height="18" rx="2" fill="#a94422"/>
+<rect x="613" y="214" width="18" height="18" rx="2" fill="#a94422"/>
+<text x="25" y="288" font-size="18" font-weight="400" fill="#123e44">1 mph change at each</text>
+<text x="282" y="288" font-size="19" font-weight="700" fill="#006c63">2 of 9</text>
+<text x="680" y="288" font-size="19" font-weight="700" fill="#a94422">7 of 9</text>
+<circle cx="379" cy="283" r="10" fill="#006c63"/>
+<circle cx="406" cy="283" r="10" fill="#006c63"/>
+<rect x="424" y="274" width="18" height="18" rx="2" fill="#a94422"/>
+<rect x="451" y="274" width="18" height="18" rx="2" fill="#a94422"/>
+<rect x="478" y="274" width="18" height="18" rx="2" fill="#a94422"/>
+<rect x="505" y="274" width="18" height="18" rx="2" fill="#a94422"/>
+<rect x="532" y="274" width="18" height="18" rx="2" fill="#a94422"/>
+<rect x="559" y="274" width="18" height="18" rx="2" fill="#a94422"/>
+<rect x="586" y="274" width="18" height="18" rx="2" fill="#a94422"/>
+<text x="25" y="342" font-size="17" font-weight="400" fill="#123e44">Dots fit. Squares exceed the one-way wind limit even when unpaved roads are allowed.</text>
+<text x="25" y="368" font-size="16" font-weight="400" fill="#416065">Both approaches count as straight lines. A match cannot confirm a drivable route.</text>
+<text x="25" y="391" font-size="15" font-weight="400" fill="#416065">Noon setup. The examples overlap. Fuente: INEGI, Red Nacional de Caminos 2026.</text>
+</g></svg>

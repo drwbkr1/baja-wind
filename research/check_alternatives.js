@@ -38,7 +38,8 @@ async function check(browser,width){
         if(plan.kind!=='move')continue;
         const choices=plan.alternatives.filter(a=>!a.misses.length);
         if(choices.length>=2)return {origin:s.id,choices:choices.map(a=>({id:a.id,limit:Planner.roadLimit(a),
-          values:layers.crossings[s.id+'|'+a.id]}))};
+          values:layers.crossings[s.id+'|'+a.id].map((km,i)=>km>0?
+            Math.ceil(layers.roadGaps[s.id+'|'+a.id][i][1]/1000):km)}))};
       }
     });
     assert(trial);

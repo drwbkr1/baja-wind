@@ -36,6 +36,47 @@ test('map comparison never substitutes for a supplied distance, failed setup, mi
     assert.equal(read({},{},l),null);
 });
 
+test('road totals use both approaches and keep original distance, sub-km and rounding failures distinct',()=>{
+  const a={id:'a',coast:'Pacific'},b={id:'b',coast:'Gulf'};
+  function call(raw,totals,cap=100){
+    const layers={crossings:{'a|b':raw},roadGaps:{'a|b':totals}};
+    const saved=structuredClone(layers);
+    const result=P.roadGaps(layers,a,b,cap);
+    assert.deepEqual(layers,saved);
+    assert.equal(P.roadGaps(layers,b,a,cap),null);
+    return result;
+  }
+  const raw=[99,101,98,100];
+  const values=[[99000,100001],[101000,102003],[98000,100000],[100001,100500]];
+  assert.deepEqual(call(raw,values),{result:'mixed',states:['gap','over','within','rounded'],km:[101,103,100,101]});
+  assert.equal(call(raw,values,103).result,'within');
+  assert.equal(call(raw,values,99).result,'over');
+  assert.deepEqual(call(['endpoint','endpoint',0,'disconnected'],[null,null,[100,2000],null]),
+    {result:'missing',states:['endpoint','endpoint','unmeasured','disconnected'],km:['endpoint','endpoint',0,'disconnected']});
+  for(const limit of [0,100.2,1701,NaN])assert.equal(call(raw,values,limit),null);
+  for(const wrong of [undefined,{},[],[...values,null],[[99000,98999],...values.slice(1)],
+      [[99000,101001],...values.slice(1)],[[98000,99000],...values.slice(1)],
+      [[99000,99001],...values.slice(1)],[null,...values.slice(1)]])assert.equal(call(raw,wrong),null);
+});
+
+test('the same adjusted totals drive road warnings, surface comparisons and shared forecast limits',()=>{
+  const home={id:'a',coast:'Pacific'},alt={id:'b',coast:'Gulf',km:90,gain:20};
+  const p={kind:'move',target:'b',home,options:{},alternatives:[alt]};
+  const shared={shared:{km:100},previous:{km:100},current:{km:100}};
+  const layers={crossings:{'a|b':[99,99,97,98]},roadGaps:{'a|b':[
+    [99000,100000],[99500,100001],[97000,99000],[98000,100000]]}};
+  const totals=P.roadTotals(layers,home,alt);
+  assert.deepEqual(totals.km,[100,101,99,100]);
+  assert.deepEqual(P.roadTest(layers,home,alt).values,totals.km);
+  assert.equal(P.roadTest(layers,home,alt).primary,'surface');
+  assert.equal(P.agreementRoad(layers,p,shared).primary.kind,'surface');
+  assert.equal(P.agreementRoad(layers,p,shared).wider.kind,'edge');
+  assert.equal(P.roadComparison([{test:P.roadTest(layers,home,alt),minimum:90}]).rows[0].limited.status,'over');
+  delete layers.roadGaps;
+  assert.equal(P.agreementRoad(layers,p,shared).primary.kind,'below');
+  assert.equal(P.roadTest(layers,home,alt).primary,'within');
+});
+
 test('opposite-coast checks separate surfaces, endpoints and missing connections',()=>{
   const home={id:'a',coast:'Gulf'},alt={id:'b',km:55,gain:20,coast:'Pacific'};
   const links={'a|b':[90,102,86,98],'b|a':['endpoint','endpoint',90,'disconnected']};

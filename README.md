@@ -6,6 +6,8 @@ The offline atlas compares Daytime and General comfort, accounts for driving and
 
 [Plan a stay](research/operations.md#stable-relocation-plans) · [Check a forecast](research/operations.md#checking-a-saved-forecast) · [Explore the evidence](research/feasibility.md) · [Learn with Python](research/learning.md)
 
+**Stage 132 · [Do the last kilometres matter?](research/road_gaps.md)** The [road table](research/operations.md#compare-road-surfaces) now counts the gaps from both camp pins to the road. Of nine moves that could work on a shorter drive under a wind change, seven exceeded every map test. The other two were on one route with an uncertain entrance. [Explore the counts in Python](research/learning.md#132-do-the-last-kilometres-matter).
+
 **Stage 131 · [Would a shorter drive help?](research/wind_distance.md)** The [wind examples](research/operations.md#what-if-the-wind-is-off-by-2-mph) show when the gain is too small at any distance and when a shorter one-way drive could work. In one replay, shortening the drive alone could rescue 9 of 124 moves that fell short. [Try another detour in Python](research/learning.md#131-would-a-shorter-drive-help).
 
 **Stage 130 · [Would later setup change the drive?](research/setup_wind.md)** Open [What if the wind forecast is off?](research/operations.md#what-if-the-wind-is-off-by-2-mph) to see how early you need to be ready at the destination under each wind example. A late arrival and a small change in wind can matter together. The trial leaves saved plans alone. [Explore the tradeoff in Python](research/learning.md#130-should-we-skip-the-drive).

@@ -101,6 +101,8 @@ In the [combined setup and wind check](setup_wind.md), two beach searches on the
 
 In the [wind and distance replay](wind_distance.md), a hypothetical 25 km detour left 157 moves at noon. Changing wind and gusts by 1 mph at each end ruled out 124. A shorter distance alone could restore nine, spanning four ordered routes. A verified entrance distance could matter on these trips. The replay leaves actual routes, local wind errors and travel outcomes unresolved.
 
+Only two of these nine cases fit [all four national road tests](road_gaps.md) after accounting for both approaches. They shared a route with an area pin. Three of 181 original proposals changed from over the limit to within it when the road search could omit 3 km instead of 1 km around each endpoint. None of the three changes survived counting the gaps. The straight-line allowance cannot establish the actual distance or prove access.
+
 For the [15 expired comparisons](reconnect.md) within 100 km, nine had an original forecast that arrived later the same day. Six depended on a run recovered a week later. Only two covered both camps by 9 AM and both used the same forecast points and run. The wider search included a late update with a major wind warning for the last date. The arrival time of an update and the time left to act on a warning are separate research questions.
 
 ## The next experiment

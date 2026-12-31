@@ -63,7 +63,8 @@ async function check(browser,width){
   },{key,limit});
   assert.deepEqual(await surfaces.locator('td').allTextContents(),distanceRows);
   assert.match(await panel.innerText(),/OpenStreetMap/);
-  assert.deepEqual(await panel.locator('td b').allTextContents(),values.map(x=>x+' km'));
+  const adjusted=await page.evaluate(k=>layers.roadGaps[k].map(([,m])=>Math.ceil(m/1000)),key);
+  assert.deepEqual(await panel.locator('td b').allTextContents(),adjusted.map(x=>x+' km'));
   assert.deepEqual(await panel.locator('td span').allTextContents(),['Fits','Over','Fits','Over']);
   await fit();
   for(const km of [limit+1,limit]){
@@ -81,7 +82,8 @@ async function check(browser,width){
     const next=document.querySelector('.drive-row.selected .drive-name')?.innerText;
     const a=sites.find(s=>next?.includes(s.name));
     if(!a||home.id+'|'+a.id===oldKey)return false;
-    const pair=layers.crossings[home.id+'|'+a.id];
+    const k=home.id+'|'+a.id;
+    const pair=layers.crossings[k]?.map((x,i)=>x>0?Math.ceil(layers.roadGaps[k][i][1]/1000):x);
     const cells=[...document.querySelectorAll('.surface-test td')].map(n=>n.textContent);
     return pair?pair.every((n,i)=>cells[i]?.includes(typeof n==='number'?n+' km':
       n==='endpoint'?'No pin match':'No link')):!cells.length;

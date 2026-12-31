@@ -396,7 +396,7 @@ const Planner = (W => {
     return values;
   }
   function roadTest(layers,home,alt){
-    const values=roadValues(layers,home,alt);
+    const values=roadTotals(layers,home,alt)?.km||roadValues(layers,home,alt);
     if(!values||!Number.isFinite(alt.gain)||!Number.isFinite(alt.km)||alt.km<0)return null;
     const limit=roadLimit(alt);
     if(limit===null)return null;
@@ -408,6 +408,41 @@ const Planner = (W => {
     }
     return {limit,values,primary:outcome(0),wider:outcome(2)};
   }
+  // Distances in metres rounded up, so testing a whole-km cap preserves the
+  // exact boundary. The second distance pays both gaps to the road and can
+  // use different endpoint vertices. Never use either as travel input.
+  function roadTotals(layers,home,alt){
+    const values=roadValues(layers,home,alt);
+    if(!values)return null;
+    const rows=layers.roadGaps?.[home.id+'|'+alt.id];
+    if(!Array.isArray(rows)||rows.length!==4)return null;
+    for(const [i,km] of values.entries()){
+      const row=rows[i];
+      if(typeof km==='string'){
+        if(row!==null)return null;
+        continue;
+      }
+      if(!Array.isArray(row)||row.length!==2||!row.every(Number.isSafeInteger))return null;
+      const [road,total]=row;
+      if(road<km*1000||road>(km+1)*1000||total<road||total>road+(i<2?2000:6000))return null;
+    }
+    for(const [i,j] of [[0,1],[2,3],[2,0],[3,1]]){
+      if(rows[j]&&rows[i].some((v,k)=>v>rows[j][k]))return null;
+    }
+    const km=rows.map((row,i)=>row&&values[i]>0?Math.ceil(row[1]/1000):values[i]);
+    return {km,values,rows};
+  }
+  function roadGaps(layers,home,alt,limit){
+    const totals=roadTotals(layers,home,alt);
+    if(!totals||!Number.isSafeInteger(limit)||limit<1||limit>1700)return null;
+    const {km,values,rows}=totals;
+    const states=values.map((n,i)=>typeof n==='string'?n:n<1?'unmeasured':
+      n>limit?'over':rows[i][0]>limit*1000?'rounded':km[i]>limit?'gap':'within');
+    const measured=states.every(k=>['within','gap','over','rounded'].includes(k));
+    const result=!measured?'missing':states.every(k=>k==='within')?'within':
+      states.includes('within')?'mixed':'over';
+    return {states,result,km};
+  }
   // A comparison of two forecasts can have less room for a detour than the
   // active run. These distances are deliberately kept out of trip inputs.
   function agreementRoad(layers,p,check){
@@ -416,23 +451,24 @@ const Planner = (W => {
        !Number.isSafeInteger(limit)||limit<1||check.distanceMiss||check.setupMiss||
        !Number.isSafeInteger(check.current?.km)||!Number.isSafeInteger(check.previous?.km)||
        limit!==Math.min(check.current.km,check.previous.km))return null;
-    const values=roadValues(layers,p.home,alt);
+    const totals=roadTotals(layers,p.home,alt),values=totals?.km||roadValues(layers,p.home,alt);
     if(!values)return null;
     function result(i){
       const broad=values[i],limited=values[i+1];
       const measured=[broad,limited].every(d=>Number.isInteger(d)&&d>0);
-      // A value displayed at the limit can exceed it in unrounded metres.
+      // Without totals the lengths round down. With totals, equality fits.
       const kind=!measured?'incomplete':broad>limit?'over':
+        totals&&limited>limit?'surface':
         broad===limit||limited===limit?'edge':limited>limit?'surface':'below';
       return {kind,broad,limited,earlierOnly:measured&&limited>limit&&limited<=check.current.km};
     }
     return {limit,primary:result(0),wider:result(2)};
   }
   // Read-only map evidence. Rows give total, marked unpaved and unspecified
-  // lengths in mm. Use the same whole-km test as the existing 1 km comparison.
+  // lengths in mm on the roads alone. Unmapped gaps have no surface data.
   function surfaceChoices(layers,home,alt){
-    const test=roadTest(layers,home,alt),km=test?.values[0];
-    if(!Number.isInteger(km)||km>test.limit)return null;
+    const test=roadTest(layers,home,alt),km=roadValues(layers,home,alt)?.[0];
+    if(!test||!Number.isInteger(km)||km>test.limit)return null;
     const rows=layers.surfaces?.[home.id+'|'+alt.id];
     if(!Array.isArray(rows)||!rows.length)return null;
     let length=-1,unpaved=Infinity,least;
@@ -1465,6 +1501,6 @@ const Planner = (W => {
     return result;
   }
   return {defaults,radii,eligible,evaluate,widen,paidBackup,issue,assess,checkGap,checkMove,destination,valid,validEntry,pin,distance,nearby,searchPoints,boundary,travel,timing,repeatDrive,outing,fromPin,
-    departure,remaining,stayFacts,hourBalance,hourTradeoffs,gainHours,gainDetail,departureChange,outdoorTime,setupCutoff,readableTest,windDeadlines,windRoads,driveAgreement,agreementRoad,roadLimit,minimumRoad,detourRisk,crossingTest,roadValues,roadTest,surfaceChoices,roadComparison,roadReversal,driveEstimate,daylight,windReview,savedTrip,driveClosed,canTryDrive};
+    departure,remaining,stayFacts,hourBalance,hourTradeoffs,gainHours,gainDetail,departureChange,outdoorTime,setupCutoff,readableTest,windDeadlines,windRoads,driveAgreement,agreementRoad,roadLimit,minimumRoad,detourRisk,crossingTest,roadValues,roadTest,roadTotals,roadGaps,surfaceChoices,roadComparison,roadReversal,driveEstimate,daylight,windReview,savedTrip,driveClosed,canTryDrive};
 })(typeof module!=='undefined'?require('./wind.js'):Wind);
 if(typeof module!=='undefined')module.exports=Planner;

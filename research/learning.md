@@ -3492,3 +3492,28 @@ for extra in (10, 25, 50):
 For 25 extra kilometres, 157 moves still qualified under the original forecast. The changed wind left 33, so 124 failed. Nine could work on a shorter road. Those nine covered only four ordered routes. Try changing `"split"` to `"windier"` to test 2 mph more wind at the destination alone.
 
 Why does the number of proposals change with the detour? Look at `starts` and `proposed` in each row. The longer drive can already rule out a move before we try any wind change. [Read the comparison](wind_distance.md#a-detour-and-a-change-in-wind).
+
+## 132. Do the last kilometres matter?
+
+Suppose a map starts counting when you reach the road and stops when you leave it. How many drives look short enough only because it skipped those two stretches? Read the [road tests](summary/road_gaps_tests.csv) for the nine cases in the last lesson.
+
+```python
+import csv
+from pathlib import Path
+
+with Path("research/summary/road_gaps_tests.csv").open(encoding="utf8") as f:
+    rows = list(csv.DictReader(f))
+
+def compare(radius):
+    row, = [r for r in rows if r["sample"] == "shorter" and r["example"] == "split"
+            and r["mode"] == "motor" and int(r["radius"]) == radius]
+    fits = int(row["within"])
+    roads_only = fits + int(row["gap"])
+    return roads_only, fits
+
+for radius in (1, 3):
+    before, after = compare(radius)
+    print(f"{radius} km around each pin. Roads alone fit {before} drives. Including gaps leaves {after}.")
+```
+
+At 1 km, two drives fit either way. At 3 km, three look short enough on roads alone and two remain. Why can matching farther from a pin make the trip look shorter? Try `"opening"` and `"forecast"` in place of `"shorter"` and `"split"`. Check `endpoint` too. A larger radius can turn a missing measurement into a usable one. [Read what the atlas can infer](road_gaps.md#what-the-road-table-measures).
