@@ -625,7 +625,7 @@ const Planner = (W => {
   // Hold the drive fixed. Shift one forecast by 2 mph or each by 1 mph.
   // Never feed these examples into a decision, the hourly baseline or a review.
   const shiftMph=2;
-  function windTest(periods,grids,prefs,cost,by){
+  function windExamples(periods,grids,prefs,cost,by){
     const days=periods[0].length;
     if(!periods.every(period=>period.length===days&&period.every(d=>d.hours.every(h=>
       Number.isFinite(h.speed)&&Number.isFinite(h.gust)&&h.speed>=0&&h.gust>=0))))return;
@@ -639,17 +639,22 @@ const Planner = (W => {
       });
       return scoresForDays(daily,0);
     }
-    function row(home,away){
+    const windSetup={};
+    function row(key,home,away){
       const {misses,hoursGained}=tests(home,away,cost,0);
       const net=h=>hoursGained-away.firstComfort.filter(t=>t<h).length;
       const low=net(by??17),high=net(by??9);
+      // A move failing any non-travel test cannot be rescued by an earlier setup.
+      // Keep only the original hour counts needed to check a deadline offline.
+      if(!misses.length)windSetup[key]={gain:hoursGained,slots:away.firstComfort};
       return {low,high,result:misses[0]||(high<days?'travel':low<days?'conditional':'passes')};
     }
     const [here,there]=periods.map(ds=>scoresForDays(ds,0));
-    return {mph:shiftMph,km:grids.map(g=>Number.isFinite(g.km)&&g.km>=0?g.km:null),
-      forecast:row(here,there),calmer:row(shifted(periods[0],-shiftMph),there),
-      windier:row(here,shifted(periods[1],shiftMph)),
-      split:row(shifted(periods[0],-shiftMph/2),shifted(periods[1],shiftMph/2))};
+    const windTest={mph:shiftMph,km:grids.map(g=>Number.isFinite(g.km)&&g.km>=0?g.km:null),
+      forecast:row('forecast',here,there),calmer:row('calmer',shifted(periods[0],-shiftMph),there),
+      windier:row('windier',here,shifted(periods[1],shiftMph)),
+      split:row('split',shifted(periods[0],-shiftMph/2),shifted(periods[1],shiftMph/2))};
+    return {windTest,windSetup};
   }
   // An unreadable optional snapshot must never invalidate a saved decision.
   function readableTest(p,t){
@@ -665,6 +670,37 @@ const Planner = (W => {
       if(i&&reasons.includes(r.result))return true;
       return r.result===(r.high<n?'travel':r.low<n?'conditional':'passes')&&(i>0||r.high>=n);
     });
+  }
+  // Use only the matching example snapshot. Never infer a cutoff from the
+  // endpoints of an hour range or apply a fresh forecast to an old example.
+  function windDeadlines(p,t,setup,by=p.options.arrival?.hour){
+    if(!setup||!readableTest(p,t)||!t.split||by!==undefined&&!validHour(by))return null;
+    const n=remaining(p),limits={};
+    for(const key of ['forecast','calmer','windier','split']){
+      const r=t[key],data=setup[key];
+      if(!['travel','conditional','passes'].includes(r.result)){
+        if(data!==undefined)return null;
+        continue;
+      }
+      const {gain,slots}=data||{};
+      if(!validSlots(slots)||!Number.isInteger(gain)||gain<n||gain>8*(n-1)+slots.length)return null;
+      if(key==='forecast'){
+        if(t===p.windTest){
+          const alt=p.alternatives[0];
+          if(alt.hoursGained!==gain||JSON.stringify(alt.firstComfort)!==JSON.stringify(slots))return null;
+        }
+      }else{
+        // A windier destination can only lose slots. A calmer home can
+        // only shrink the advantage from the later days.
+        const base=setup.forecast;
+        if(!slots.every(h=>base.slots.includes(h))||key==='calmer'&&slots.length!==base.slots.length||
+           gain-slots.length>base.gain-base.slots.length)return null;
+      }
+      const net=hour=>gain-slots.filter(h=>h<hour).length;
+      if(net(by??17)!==r.low||net(by??9)!==r.high)return null;
+      limits[key]=latestSetup(slots,gain,n);
+    }
+    return limits;
   }
   // Compare the same candidate over one fixed window. No change to the issued choice.
   function timing(p){
@@ -749,8 +785,8 @@ const Planner = (W => {
     const plan={kind:!best?'watch':move?'move':'stay',target:move?best.id:origin.id,options:o,home,dates,alternatives,excluded};
     if(move){
       const grids=[source,model.bySite[best.id]];
-      plan.windTest=windTest([period.slice(start),matching(grids[1],dates.slice(start))],
-        grids,model.prefs,best.cost,o.arrival?.hour);
+      Object.assign(plan,windExamples([period.slice(start),matching(grids[1],dates.slice(start))],
+        grids,model.prefs,best.cost,o.arrival?.hour));
     }
     return plan;
   }
@@ -1382,10 +1418,10 @@ const Planner = (W => {
     }
     if(latest&&(p.options.road||trial))result.roadLimit=roadLimit(best,latest.gain);
     if(!partial&&!review&&!misses.length)
-      result.windTest=windTest(periods,grids,p.prefs,cost,by);
+      Object.assign(result,windExamples(periods,grids,p.prefs,cost,by));
     return result;
   }
   return {defaults,radii,eligible,evaluate,widen,paidBackup,issue,assess,checkGap,checkMove,destination,valid,validEntry,pin,distance,nearby,searchPoints,boundary,travel,timing,repeatDrive,outing,fromPin,
-    departure,remaining,stayFacts,hourBalance,hourTradeoffs,gainHours,gainDetail,departureChange,outdoorTime,setupCutoff,readableTest,driveAgreement,agreementRoad,roadLimit,minimumRoad,detourRisk,crossingTest,roadValues,roadTest,surfaceChoices,roadComparison,roadReversal,driveEstimate,daylight,windReview,savedTrip,driveClosed,canTryDrive};
+    departure,remaining,stayFacts,hourBalance,hourTradeoffs,gainHours,gainDetail,departureChange,outdoorTime,setupCutoff,readableTest,windDeadlines,driveAgreement,agreementRoad,roadLimit,minimumRoad,detourRisk,crossingTest,roadValues,roadTest,surfaceChoices,roadComparison,roadReversal,driveEstimate,daylight,windReview,savedTrip,driveClosed,canTryDrive};
 })(typeof module!=='undefined'?require('./wind.js'):Wind);
 if(typeof module!=='undefined')module.exports=Planner;

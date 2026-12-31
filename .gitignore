@@ -78,6 +78,8 @@
 !/research/check_road_notes.js
 !/research/repeat_study.js
 !/research/gain_hours.js
+!/research/setup_wind.js
+!/research/check_setup_wind.js
 !/research/agreement_study.js
 !/research/drive_maps.js
 !/research/check_repeat.js

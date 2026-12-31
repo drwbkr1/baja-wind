@@ -698,31 +698,43 @@ const tripPlanner=(()=>{
       '<table aria-label="Forecast times in UTC"><thead><tr><th>UTC</th><th>Model start</th><th>Retrieved</th></tr></thead>'+
       '<tbody>'+run('Previous',model)+run('Current',outlook)+'</tbody></table></details>';
   }
-  function windTest(p,t,latest=false,by=p.options.arrival?.hour){
+  function windTest(p,snapshot,latest=false,by=p.options.arrival?.hour){
+    const t=snapshot.windTest;
     if(!Planner.readableTest(p,t))return '';
+    const limits=Planner.windDeadlines(p,t,snapshot.windSetup,by);
+    const timed=limits&&Object.values(limits).some(h=>h<17);
+    const shared=timed&&Object.keys(limits).length===4?Math.min(...Object.values(limits)):null;
     const labels={passes:'Meets tests',conditional:'Depends on arrival',travel:'Too few hours after travel',
       'already-comfortable':'Daytime already 80+ here',destination:'Destination below 60',daytime:'Daytime gain too small',
       general:'General gain too small',hours:'Too few extra hours',consistency:'Too few better days',
       'worse-day':'One day gets worse'};
-    const short=r=>!['passes','conditional'].includes(r.result);
+    const fallsShort=r=>!['passes','conditional'].includes(r.result);
     const examples=[t.calmer,t.windier,...(t.split?[t.split]:[])];
-    const heading=examples.every(short)?'The move falls short in every example.':
-      t.split&&short(t.split)?'The move falls short with a 1 mph change at each camp.':
-      short(t.calmer)&&short(t.windier)?'Only the change at both camps leaves a possible move.':
-      short(t.calmer)?'The move falls short if it’s 2 mph calmer here.':
-      short(t.windier)?'The move falls short if it’s 2 mph windier there.':
+    const heading=shared&&(!by||by<=shared)?'Set up by '+clock(shared)+' to pass every example.':
+      examples.every(fallsShort)?'The move falls short in every example.':
+      t.split&&fallsShort(t.split)?'The move falls short with a 1 mph change at each camp.':
+      fallsShort(t.calmer)&&fallsShort(t.windier)?'Only the change at both camps leaves a possible move.':
+      fallsShort(t.calmer)?'The move falls short if it’s 2 mph calmer here.':
+      fallsShort(t.windier)?'The move falls short if it’s 2 mph windier there.':
       examples.some(r=>r.result==='conditional')?'The outcome depends on arrival time.':
       'The move still qualifies in every example.';
     const signed=n=>n>0?'+'+n:n<0?'−'+(-n):'0';
-    const row=(label,r)=>'<tr><th scope="row">'+label+'</th><td>'+signed(r.low)+
-      (r.high!==r.low?' to '+signed(r.high):'')+'&nbsp;h</td><td>'+labels[r.result]+'</td></tr>';
+    const row=(label,key)=>{
+      const r=t[key],last=limits?.[key];
+      const deadline=last<17?'<b class="wind-by">'+(r.result==='travel'?'Needed by ':'By ')+clock(last)+'</b>':'';
+      const status=deadline&&r.result==='conditional'?'':labels[r.result];
+      return '<tr><th scope="row">'+label+'</th><td>'+signed(r.low)+
+        (r.high!==r.low?' to '+signed(r.high):'')+'&nbsp;h</td><td>'+status+deadline+'</td></tr>';
+    };
     const offsets=t.km.every(Number.isFinite)?' Model points are '+t.km[0].toFixed(1)+' km from the current pin and '+
       t.km[1].toFixed(1)+' km from the destination pin.':'';
     return '<details class="wind-test"><summary>What if the wind forecast is off?<span>'+heading+'</span></summary>'+
       '<p>Each change applies to wind and gusts every hour from the travel date onward.</p>'+
       '<table aria-label="Wind scenarios for this move"><thead><tr><th>Scenario</th><th>Move − stay</th><th>Move test</th></tr></thead><tbody>'+
-      row(latest?'Latest forecast':'Forecast',t.forecast)+row('2 mph calmer here',t.calmer)+row('2 mph windier there',t.windier)+
-      (t.split?row('1 mph calmer here,<br>1 mph windier there',t.split):'')+'</tbody></table>'+
+      row(latest?'Latest forecast':'Forecast','forecast')+row('2 mph calmer here','calmer')+row('2 mph windier there','windier')+
+      (t.split?row('1 mph calmer here,<br>1 mph windier there','split'):'')+'</tbody></table>'+
+      (timed?'<p>Setup deadlines are local to the destination on '+short(leaveDay(p))+
+        '. After a cutoff, that row gains fewer than '+Planner.remaining(p)+' hours.</p>':'')+
       '<p>Positive hours favor moving. Negative hours favor staying. '+(by?'Setup by '+clock(by)+'.':
         'Ranges show late (5 PM) to early (9 AM) setup.')+' All move tests still apply.</p>'+
       '<small>Local shelter can differ from the regional forecast.'+offsets+
@@ -998,7 +1010,7 @@ const tripPlanner=(()=>{
     const compact=!p.version&&best;
     return (compact?'<details class="full-scores"><summary>Full-day scores'+
         (!move&&!p.options.road&&!p.options.arrival?' · '+esc(best.name):'')+'</summary>'+scores+'</details>':scores)+
-      (invalidDistance?'':windTest(p,p.windTest)+daylight(p));
+      (invalidDistance?'':windTest(p,p)+daylight(p));
   }
   function offerComparisons(p){
     const offers=Planner.widen(sites,outlook,p);
@@ -1291,7 +1303,7 @@ const tripPlanner=(()=>{
       row('Move minus stay',gain(a),gain(b))+'</tbody></table>'+
       (partial?'<p>Only full hours still ahead count in both columns. The travel day has begun, so full-day scores and the other move tests are unavailable.</p>':
         '<small>'+source+' if staying · '+score(r.scores[0])+'<br>'+source+' if moving · '+score(r.scores[1])+'</small>')+
-      (!partial?updatedOutdoors(p,r,by):'')+windTest(p,r.windTest,!trial?.same,by)+
+      (!partial?updatedOutdoors(p,r,by):'')+windTest(p,r,!trial?.same,by)+
       '<small>IFS '+utc(r.init)+' · Saved plan unchanged. Check drive time and access locally.</small>';
   }
   // Local day boundaries and repeated clock hours both matter for overnight reviews.

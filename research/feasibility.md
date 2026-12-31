@@ -97,6 +97,8 @@ In the separate [station comparison](gain_evidence.md), both forecasts favored m
 
 The [16 map rotations](bearing_control.md) traced 69% of Tuesday’s reduction in error from reversing the lookup to San Quintín and San Felipe. There, the speed model beat both geographic alternatives. Across all four pairs, the reversal tracked changes between weeks better but gave up 0.138–0.154 equivalent hours per start compared with upwind. Check decision sensitivity near the travel threshold before considering any forecast correction. Preserve the winter study.
 
+In the [combined setup and wind check](setup_wind.md), two beach searches on the same route passed either a three-hour delay or a 2 mph increase at the destination alone and failed with both. In the separate station experiment, declining sensitive moves could save or sacrifice calm time. Distinguish the latest setup that passes under a hypothetical change from the odds of that change. Keep these examples advisory.
+
 For the [15 expired comparisons](reconnect.md) within 100 km, nine had an original forecast that arrived later the same day. Six depended on a run recovered a week later. Only two covered both camps by 9 AM and both used the same forecast points and run. The wider search included a late update with a major wind warning for the last date. The arrival time of an update and the time left to act on a warning are separate research questions.
 
 ## The next experiment

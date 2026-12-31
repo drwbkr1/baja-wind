@@ -1206,6 +1206,46 @@ test('setup time and the delayed first day apply to each case independently',()=
   assert.equal(P.evaluate(...scenario(wind)).windTest,undefined);
 });
 
+test('wind examples keep a deadline through gaps, a delayed departure and a late setup',()=>{
+  const wind={a:15,b:(d,h)=>d===2&&[10,14,16].includes(h)?6:7};
+  const get=hour=>{
+    const [sites,model,options]=scenario({...wind,opts:{wait:true,days:4}});
+    if(hour)options.arrival={...arrival,date:model.bySite.a.days[2].date,hour};
+    const plan=P.issue(sites,model,options,model.fetched);
+    assert.equal(plan.kind,'move');
+    return JSON.parse(JSON.stringify(plan));
+  };
+  for(const hour of [undefined,9,10,11,16,17]){
+    const p=get(hour),copy=structuredClone(p);
+    assert.deepEqual(P.windDeadlines(p,p.windTest,p.windSetup),{forecast:17,windier:10,calmer:17,split:17});
+    assert.equal(p.windTest.windier.result,!hour?'conditional':hour<=10?'passes':'travel');
+    assert.deepEqual(p,copy);
+    assert(P.valid(p));
+  }
+});
+
+test('optional setup details cannot supply a deadline for an old, damaged or ineligible wind example',()=>{
+  const [sites,model,options]=scenario({a:15,b:(d,h)=>[10,14].includes(h)?6:7});
+  const plan=P.issue(sites,model,options,model.fetched);
+  assert.equal(P.windDeadlines(plan,plan.windTest,plan.windSetup).windier,17);
+  for(const mutate of [
+    p=>delete p.windSetup,p=>delete p.windTest.split,p=>p.windSetup.windier.slots=[10,10],
+    p=>p.windSetup.windier.slots=[10,17],p=>p.windSetup.forecast.gain--,
+    p=>p.windSetup.calmer.slots=[],p=>p.windSetup.windier.gain=6.5,
+    p=>p.windSetup.split.gain=25,p=>delete p.windSetup.windier
+  ]){
+    const p=structuredClone(plan);
+    mutate(p);
+    assert.equal(P.windDeadlines(p,p.windTest,p.windSetup),null);
+    assert(P.valid(p));
+  }
+  const miss=P.evaluate(...scenario({a:14,b:8,opts:{direction:'south'}}));
+  assert.equal(miss.windTest.calmer.result,'daytime');
+  const limits=P.windDeadlines(miss,miss.windTest,miss.windSetup);
+  assert.equal(limits.calmer,undefined);
+  assert.equal(P.windDeadlines(miss,miss.windTest,miss.windSetup,18),null);
+});
+
 test('optional examples never displace the saved plan and are absent from watches or failed comparisons',()=>{
   const [sites,model,options]=scenario();
   const p=P.issue(sites,model,options,model.fetched);

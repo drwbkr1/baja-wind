@@ -164,7 +164,15 @@
 
 85. The [bearing comparison](bearing_control.md) traced the lower error to week-to-week variation and a large contribution from one pair. Both geographic models still trailed the speed model on that pair. Keep the two bearings as diagnostic controls.
 
-86. Investigate how often a small shift in forecast wind or expected setup time changes a drive near the five-hour study threshold. Separate prediction error from the cost of making the wrong decision. Check which of these sensitivities the atlas already handles. Keep the winter protocol and saved decisions intact.
+86. The [setup and wind experiment](setup_wind.md) found two combined failures on the same ordered beach route. Check how these deadlines hold up on new weather before changing any recommendation rule.
+
+87. In examples that fail regardless of setup, distinguish the effect of road distance from the underlying wind difference. Check whether a shorter actual drive could help and how often every feasible road length would still fall short. Use the same pins and travel date, and keep map estimates separate from driver input.
+
+## 2026-12-31 UTC · Stage 130 · When does the drive stop paying off?
+
+The [wind examples](operations.md#what-if-the-wind-is-off-by-2-mph) give the latest setup that still passes each example. Checked plans before saving, after offline reload and during later setup trials. Older records keep their original wording when the details are missing. The examples do not change a move or its review time.
+
+Replayed all 2,432 opening searches and 1,629 setup trials for 181 proposed moves. Recalculated each cutoff in Python and checked the station results from the original reports. Two Tuesday station drives failed with the combined changes alone. One would have gained 19 equivalent calm hours and the other lost 15½. [Results](setup_wind.md) · [Python exercise](learning.md#130-should-we-skip-the-drive).
 
 ## 2026-12-31 UTC · Stage 129 · A better error score can cost calm time
 

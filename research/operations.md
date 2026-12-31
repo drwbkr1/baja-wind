@@ -654,7 +654,11 @@ If the remaining gain falls below the number of dates at the destination, the pl
 
 ### What if the wind is off by 2 mph?
 
-Open **What if the wind forecast is off?** below **Set up by** when the planner favors moving. Read **Move − stay** as the extra comfortable daytime hours you would gain after travel. A negative value means staying gives you more time. If setup is unknown, the range runs from 5 PM to 9 AM setup, with the lower gain first. **Depends on arrival** means an early setup works but a late one falls short.
+Open **What if the wind forecast is off?** below **Set up by** when the planner favors moving. Read **Move − stay** as the extra comfortable daytime hours you would gain after travel. A negative value means staying gives you more time. If setup is unknown, the range runs from 5 PM to 9 AM setup, with the lower gain first.
+
+**By 1 PM** means the drive still passes that row’s tests if you are ready at 1 PM local time at the destination. Later setup loses too many hours. **Needed by 1 PM** means your selected time is already too late for that example. If another test rules out moving at any hour, the row explains why. If all rows can pass, the summary gives the earliest of their deadlines when one matters.
+
+Saved plans keep the original examples. A [trial before leaving](#checking-a-saved-forecast) uses its own setup and wind information. Older examples without the supporting hours can still say **Depends on arrival**. The atlas never fills in an original deadline from a newer forecast. [See the wind and setup replay](setup_wind.md).
 
 The first row uses the forecast. Each example starts from that same forecast.
 

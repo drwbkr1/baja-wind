@@ -995,6 +995,23 @@ test('latest what-ifs use original settings and leave every saved comparison unc
   assert.deepEqual(entry,frozen);
 });
 
+test('a forecast update and a later setup recompute deadlines without changing the original examples',()=>{
+  const entry=start({a:15,b:6},{arrival:byNoon}),p=entry.plan;
+  const old=JSON.stringify(entry);
+  const now=base+18*HOUR; // The next run is available before local midnight.
+  const model=build(1,now,{a:15,b:t=>[29,31,33,34,35].includes((t-base)/HOUR)?6:7},
+    {wind:12,gust:25,daytime:80});
+  assert.equal(P.windDeadlines(p,p.windTest,p.windSetup).windier,17);
+  for(const hour of [12,13,14]){
+    const r=P.checkMove(entry,camps,model,now,{...byNoon,hour});
+    assert.equal(r.outcome,'enough');
+    const limits=P.windDeadlines(p,r.windTest,r.windSetup,hour);
+    assert.equal(limits.windier,13);
+    assert.equal(r.windTest.windier.result,hour<=13?'passes':'travel');
+  }
+  assert.equal(JSON.stringify(entry),old);
+});
+
 test('suppress new examples for a warning, shortfall, incomplete data or a partial travel day',()=>{
   const entry=early();
   const later=issued+12*HOUR;
@@ -1007,6 +1024,7 @@ test('suppress new examples for a warning, shortfall, incomplete data or a parti
       [entry,build(1,later),later],[withWarning,current({b:24}),issued]]){
     const result=P.checkMove(saved,camps,model,now);
     assert.equal(result.windTest,undefined);
+    assert.equal(result.windSetup,undefined);
   }
 });
 

@@ -3442,3 +3442,27 @@ for issue in ("monday", "tuesday"):
 For Tuesday, 0.0360 of the 0.0429 reduction came from tracking how conditions changed between weeks. Try replacing `"week_variation"` with `"pair_bias"`. A negative value means the reversed model did worse on that part. The components can offset one another.
 
 Now open the [drive table](summary/bearing_drives.csv) and find the Tuesday `reverse` row with all donors. Multiply `vs_upwind_low` and `vs_upwind_high` by 60 to get minutes per start. Why would a lower forecast error cost you time? [See the three drives that changed](bearing_control.md#the-three-decisions-that-changed).
+
+## 130. Should we skip the drive?
+
+Suppose the drive still looks worthwhile at noon with slightly stronger wind there and calmer wind here. It also passes with a later setup under the original forecast. With both changes, it falls short. Would staying have helped? Compare two setup times from the [station table](summary/setup_wind_stations.csv).
+
+```python
+import csv
+from pathlib import Path
+
+with Path("research/summary/setup_wind_stations.csv").open(encoding="utf8") as f:
+    rows = list(csv.DictReader(f))
+
+def compare(hour):
+    row, = [r for r in rows if r["issue"] == "tuesday" and r["example"] == "split"
+            and r["early"] == "12" and int(r["late"]) == hour]
+    low, high = [round(60 * float(row[k]), 2) for k in ("stay_low", "stay_high")]
+    return int(row["combined"]), low, high
+
+for hour in (13, 15):
+    skips, low, high = compare(hour)
+    print(hour, skips, low, high)
+```
+
+Positive minutes favor staying. At 1 PM, skipping one drive saved 20.25 minutes on average over all 40 starts. At 3 PM, skipping two drives cost 5.25 minutes per start. Try multiplying each average by 40 and dividing by 60. Why did the sign change? [Compare the two trips](setup_wind.md#would-skipping-those-moves-have-helped).
