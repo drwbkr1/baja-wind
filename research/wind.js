@@ -318,6 +318,23 @@ const Wind = (() => {
       comfort:{daytime:sum('daytime')/length,general:sum('general')/length,comfortable:sum('comfortable')}};
   }
   // The map's forecast counts and the ranked cards need the same dates and scores.
+  // A stay average can hide a date without even one full daytime hour at 80.
+  // Inspect the exact eight local samples, including when ranking by General.
+  function lowDays(model,site,start,length){
+    if(!site||length<2||model?.stale||model?.warning||!['current','due'].includes(model?.status))return [];
+    const grid=model.bySite[site.id],stay=period(grid,start,length);
+    if(!grid?.cell||!stay?.days)return [];
+    const result=[];
+    for(const [i,d] of stay.days.entries()){
+      const hours=d.hours.filter(isDay);
+      if(hours.length!==8||hours.some((h,j)=>h.hour!==9+j||h.date!==d.date||
+          h.utc!==model.init+h.lead*HOUR||h.score!==scoreHour(h,model.prefs)))return [];
+      if(hours.some(h=>h.score>=comfortCutoff))continue;
+      const peak=hours.reduce((best,h)=>h.gust>best.gust?h:best);
+      result.push({offset:start+i,date:d.date,label:d.weekday+' '+d.day,peak});
+    }
+    return result;
+  }
   function scoredCamps(sites,model,day,metric,length=1) {
     if(model.stale||model.warning)return {reason:'Top picks paused. '+(model.status==='clock'?
       'Check your device date and time.':model.status==='superseded'?'Use the newer atlas for picks.':
@@ -710,6 +727,6 @@ const Wind = (() => {
     pick(target>=0?target:offset===0?0:Math.max(0,hours.findIndex(h=>h.hour===12)));
   }
   return {freshness,build,show,upwind,num,direction,local,localCutoff,defaults,settings,scoreHour,comfort,comfortCutoff,stretches,longestStretch,twoHourStarts,hourLabel,
-    heat,hourly,modelStep,dayAgreement,campWindow,campRemainder,campLinks,bindCampLinks,camping,freeBeach,feeFilters,beachSummary,complete,period,scoredCamps,sharedCamps,peerShore,shortlist};
+    heat,hourly,modelStep,dayAgreement,campWindow,campRemainder,campLinks,bindCampLinks,camping,freeBeach,feeFilters,beachSummary,complete,period,lowDays,scoredCamps,sharedCamps,peerShore,shortlist};
 })();
 if(typeof module!=='undefined')module.exports=Wind;

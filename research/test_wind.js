@@ -130,6 +130,47 @@ function example(date='2026-12-14') {
 }
 const atCapture = fc => Wind.build(fc,sites,Date.parse(fc.fetched));
 
+test('a low day needs eight unrounded scores below 80, with the first daytime gust maximum',()=>{
+  const fc=example(),s=sites[1],grid=fc.data[s.id],clock=Date.parse(fc.fetched);
+  const start=Wind.build(fc,sites,clock).bySite[s.id].days[1].hours[0].lead;
+  grid.speed.fill(0);grid.gust.fill(0);
+  for(let i=9;i<=16;i++)grid.speed[start+i]=9.01*1.609344;
+  grid.gust[start+7]=60*1.609344;
+  grid.gust[start+12]=grid.gust[start+15]=25*1.609344;
+  const get=profile=>Wind.build(fc,sites,clock,profile);
+  const check=(model=get(),day=1,n=5)=>Wind.lowDays(model,s,day,n);
+  const low=check();
+  assert.equal(low.length,1);
+  assert.equal(low[0].offset,1);
+  assert.equal(low[0].peak.hour,12);
+  assert.equal(low[0].peak.utc,Date.parse(fc.init)+(start+12)*3600000);
+  assert.equal(Wind.num(get().bySite[s.id].days[1].hours[9].score),80);
+  assert.deepEqual(check(get({wind:6})),[]);
+  assert.deepEqual(check(get(),2,3),[]);
+  assert.deepEqual(check(get(),1,1),[]);
+  grid.speed[start+16]=9*1.609344;
+  assert.equal(get().bySite[s.id].days[1].hours[16].score,80);
+  assert.deepEqual(check(),[]);
+});
+test('multi-day notes follow calendar changes and withhold incomplete or stale coverage',()=>{
+  const fc=example('2026-10-30'),s=sites[0],model=atCapture(fc);
+  const check=(m=model)=>Wind.lowDays(m,s,1,5);
+  assert.equal(model.bySite[s.id].days[2].hours.length,25);
+  assert.deepEqual(check().map(r=>r.offset),[1,2,3,4,5]);
+  assert.deepEqual(Wind.lowDays(model,s,3,2).map(r=>r.offset),[3,4]);
+  assert.deepEqual(check({...model,status:'due'}).map(r=>r.offset),[1,2,3,4,5]);
+  for(const patch of [{stale:true},{warning:true},{status:'conflict'},{bySite:{}}])
+    assert.deepEqual(check({...model,...patch}),[]);
+  const day=model.bySite[s.id].days[5],h=day.hours[10];
+  for(const key of ['score','utc','speed','gust','date','lead']){
+    const original=h[key];h[key]=null;
+    assert.deepEqual(check(),[]);
+    h[key]=original;
+  }
+  day.hours.pop();
+  assert.deepEqual(check(),[]);
+});
+
 test('forecast links need another eligible camp in the current results, not just an equal score',()=>{
   const camps=sites.map(s=>({...s,kind:'dispersed',review:'check_local',precision:'site'}));
   const [other,selected,peer,missing]=camps;

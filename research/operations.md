@@ -206,6 +206,14 @@ In **See more**, select **Lowest Daytime score** or **Lowest General score** to 
 
 The [worked example](learning.md#36-does-the-first-day-pick-still-win) compares the leading camp for the first day with the leading camp for a three-day stay. Both are forecast comparisons before driving. Check stay limits, access, fees and travel time before making plans.
 
+### Days below 80
+
+Choose two or more dates. A top pick shows **No daytime hours at 80+** with the date, or the number of affected days if there are several. Expand any camp to find those dates in orange. Tap a gust below the seven-day outlook to open the highest forecast daytime gust on that date. Ties open at the earlier hour. Closing the chart keeps the selected stay.
+
+The check uses your wind and gust preferences for the eight hours beginning at 9 AM through 4 PM local time. One unrounded score at or above 80 clears the date. Even when ranking by General, the note describes daytime only. An unmarked date can still have windy hours. The note disappears if the forecast is unavailable or the selected stay is incomplete.
+
+This is a planning aid for [reading a multi-day average](low_days.md). It leaves card order, saved plans and the criteria for a major change in the forecast alone.
+
 ### Other camps with the same forecast
 
 **Same forecast as your camp** on a numbered card means the wind, gusts, direction and UTC times match your current camp for every hour of the selected dates, including nights. The card still checks your current camp when a browsing filter hides it. A shared forecast gives no wind advantage for moving between those two camps.

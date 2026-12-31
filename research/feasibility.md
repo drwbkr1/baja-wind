@@ -112,6 +112,8 @@ The [coastal station screen](station_screen.md) found scope for a later northern
 
 ### Testing the relocation planner
 
+In the [five-day replay](low_days.md), 57 of 186 leading free beach picks displaying 80 or higher included a day when every daytime hour scored below 80. Across free beach picks of **all** scores, 125 of 139 distinct flagged dates with timely updates kept the flag. Only eight forecast points contributed. Forecast agreement cannot establish whether the day actually felt windy. A field check should retain the original forecast and compare all eight daytime hours against observations at the parked van, including dates that carried no flag.
+
 The [shared forecast check](peer.md) found three eligible camp pairs with identical forecasts. Across their 120 daytime pair-hours the first kilometer and the full 10 km of upwind water flagged different hours. Five of six positions were approximate. Before using a shoreline contrast to choose between these camps, measure wind simultaneously at both actual parking spots and check whether the ordering changes with direction.
 
 Screen size can change which camps a traveler considers. In the [map area check](map_area.md), the first local pick differed between phone and desktop at six of 32 map centers with all fees at 8× zoom. Keep the set of eligible camps fixed when comparing forecast methods. The planner continues to use its own distance and fee settings independently of the map rectangle.

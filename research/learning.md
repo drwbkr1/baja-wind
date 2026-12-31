@@ -2925,3 +2925,25 @@ print(short_only, long_only, overlap, neither_range)
 You should see 27, 15, 0 and 78. The column `both` means **both maps agree at 10 km**. The column `first_and_both` counts hours that also qualify at 1 km. In this forecast the two distances flagged entirely different hours. The first kilometer uses just one map.
 
 Replace `"daytime"` with `"between"` to study the 46 interpolated hours. Then try `"model_step"`. The two rows divide up the original 120 hours. A change in counts between those rows alone cannot establish an effect of interpolation. The hours come from different parts of the forecast.
+
+## 111. Can a strong average hide a windy day?
+
+Suppose you only open a camp when its five-day score displays at least 80. How often would you still see a date with no daytime hour reaching 80? In the [search replay](low_days.md) the denominator you want is `display80`. It excludes searches without a pick and those with lower scores.
+
+```python
+import csv
+
+scope = "beach"
+with open("research/summary/low_days.csv", encoding="utf8") as file:
+    row = next(r for r in csv.DictReader(file) if r["scope"] == scope)
+
+shown = int(row["display80"])
+flagged = int(row["display80_flag"])
+rounded_up = flagged - int(row["raw80_flag"])
+print(f"{flagged} of {shown} ({flagged / shown:.1%})")
+print(f"{rounded_up} flagged picks reached 80 by rounding")
+```
+
+Expect 57 of 186 (30.6%). Rounding accounts for six of those picks. Change `scope` to `"all"` and check whether the fraction grows or shrinks. You should find 75 of 281 (26.7%). Why can the count increase as the fraction drops?
+
+Then open the [follow-up table](summary/low_days_follow.csv). For `beach`, divide `next_flag` by `timely` for the `near` and `below75` rows. The first gives 8 / 14, the second 117 / 125. Here we count a forecast point and target daytime just once per original issue. These fractions tell you how often a flag persisted in the next forecast. To check actual wind you would need observations.

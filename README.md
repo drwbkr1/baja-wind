@@ -6,6 +6,8 @@ The offline atlas compares Daytime and General comfort, accounts for driving and
 
 [Plan a stay](research/operations.md#stable-relocation-plans) · [Check a forecast](research/operations.md#checking-a-saved-forecast) · [Explore the evidence](research/feasibility.md) · [Learn with Python](research/learning.md)
 
+**Stage 111 · [Spot a windy day in a longer stay](research/operations.md#days-below-80)**. Multi-day picks now flag dates when no daytime hour reaches 80. Expand the camp and tap a gust to see the peak hour. In a [five-day replay](research/low_days.md), 57 of 186 top free beach picks displaying 80 or higher had at least one such date. [Python exercise](research/learning.md#111-can-a-strong-average-hide-a-windy-day).
+
 **Stage 110 · [Same forecast as your camp](research/operations.md#other-camps-with-the-same-forecast)**. A top pick can share every forecast hour with your current camp. The atlas now flags this on the card. Expand the camp to compare water upwind of the two pins. The [three-pair study](research/peer.md) found that different distances gave different answers. [Python exercise](research/learning.md#110-do-the-same-hours-stand-out).
 
 **Stage 109 · [Search this area](research/operations.md#searching-the-map-view)**. Pan or zoom, then tap the map button to rank camps in view. Your search stays put until you update or clear it. In a [free beach replay](research/map_area.md), 17 of 32 phone views at 8× had a local option even though all three broad picks were off-screen. [Python exercise](research/learning.md#109-what-can-a-map-search-recover).

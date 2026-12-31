@@ -128,6 +128,14 @@
 
 67. For [camps sharing a forecast](peer.md), collect paired observations if two instruments become available. Verify actual van positions, instrument heights, timestamps, averaging and the wind source direction. Keep short and long upwind distances separate and preserve cases where the maps disagree.
 
+68. Test the [daytime flags](low_days.md) against observations if a portable station becomes available. Keep the original dates, instrument exposure, actual parking position, average wind and gust interval. Include unflagged dates and record missing hours separately.
+
+## 2026-12-31 UTC · Stage 111 · Windy days inside a longer stay
+
+A five-day score of 79 hid a first day scoring 3. The [wind picks](operations.md#days-below-80) now show when a date has no daytime hour reaching 80. Expanding the camp gives a shortcut to that day's highest daytime gust. We checked all 896 eligible camp and date combinations at each of four widths and opened the 1 PM peak in the original example.
+
+The [forecast replay](low_days.md) compared the first cards from 1,152 simulated searches. Among free beach picks displaying at least 80, 57 of 186 had a flagged date. Repeated searches often picked the same point. After counting each point and date once per issue, 125 of 139 flagged free beach dates with timely updates stayed flagged across all scores. Rankings and relocation rules stayed unchanged. [Python exercise](learning.md#111-can-a-strong-average-hide-a-windy-day).
+
 ## 2026-12-31 UTC · Stage 110 · Same forecast as your camp
 
 A free beach 6 km away appeared first while the planner offered only a watch. The [wind card](operations.md#other-camps-with-the-same-forecast) now flags an exact match with home. The planner explains when a nearby match shares the forecast point. Neither the scores nor the relocation criteria changed.
