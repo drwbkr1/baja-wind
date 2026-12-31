@@ -162,7 +162,15 @@
 
 84. Compare forecast agreement on individual hours with simultaneous station evidence at both ends of the autumn drives. Check how often the added hours from both forecasts hold up compared with those from only one. Separate missing readings and winds near the threshold. Keep wind-only findings separate from the gust and travel tests in the atlas.
 
-85. Investigate the reversed-bearing result on the original development panel. Compare each station pair and week once, separate persistent differences between locations from changes within pairs, and compare intended and reversed bearings with speed, direction and local hourly baselines. Preserve the independent winter test.
+85. The [bearing comparison](bearing_control.md) traced the lower error to week-to-week variation and a large contribution from one pair. Both geographic models still trailed the speed model on that pair. Keep the two bearings as diagnostic controls.
+
+86. Investigate how often a small shift in forecast wind or expected setup time changes a drive near the five-hour study threshold. Separate prediction error from the cost of making the wrong decision. Check which of these sensitivities the atlas already handles. Keep the winter protocol and saved decisions intact.
+
+## 2026-12-31 UTC · Stage 129 · A better error score can cost calm time
+
+Rebuilt the six station profiles and checked all 16 [map rotations](bearing_control.md) with October training in the opposite region. Reversing reduced Tuesday’s mean squared error by 0.0429. The between-week component accounted for 84% of the reduction. The average error within a station pair edged up in magnitude. Three different Tuesday decisions cost 5.50–6.17 equivalent hours relative to upwind across 40 starts.
+
+Verified the geographic inputs, wind vectors, original model predictions, 4,260 simultaneous observations and shared missing-data bounds. A separate calculation checked all 96,000 geographic predictions and all three result tables. Preserved the winter holdout, operational forecasts and relocation rules. [Try the Python exercise](learning.md#129-where-did-the-error-fall).
 
 ## 2026-12-31 UTC · Stage 128 · Would staying be calm too?
 

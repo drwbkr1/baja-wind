@@ -6,6 +6,8 @@ The offline atlas compares Daytime and General comfort, accounts for driving and
 
 [Plan a stay](research/operations.md#stable-relocation-plans) · [Check a forecast](research/operations.md#checking-a-saved-forecast) · [Explore the evidence](research/feasibility.md) · [Learn with Python](research/learning.md)
 
+**Stage 129 · [Why did looking downwind score better?](research/bearing_control.md)** One station pair accounted for 69% of Tuesday’s error reduction. The reversed model changed three travel decisions and lost calm time compared with the upwind model. The planner stays unchanged. [Separate the effects in Python](research/learning.md#129-where-did-the-error-fall).
+
 **Stage 128 · [Would staying be calm too?](research/gain_evidence.md)** Tap any hour under [Check before leaving → Time outside → Gains](research/operations.md#which-extra-hours-survived) for both scores, winds and gusts. When two station forecasts favored moving, the destination was calm in 72% of matched readings. Only 45% showed calm wind there and wind above the threshold at the starting point. [Compare the readings in Python](research/learning.md#128-is-calm-the-same-as-a-gain).
 
 **Stage 127 · [Which extra hours survived?](research/gain_hours.md)** On a saved move, open [Check before leaving → Time outside → Gains](research/operations.md#which-extra-hours-survived). See which hours still favor the drive and whether missing one stretch would erase the margin. The original plan stays put. [Try the comparison in Python](research/learning.md#127-did-the-same-hours-survive).

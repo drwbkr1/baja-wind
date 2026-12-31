@@ -3413,3 +3413,32 @@ for group in ("both", "monday", "tuesday", "neither"):
 ```
 
 When both forecasts favored moving, 769 of 1,070 pairs showed a calm destination. In 288 of those pairs the starting point was calm too. That leaves 481 gains. Now subtract `losses` from `gains`. Which groups still favor moving on balance? Check why the denominator is `matched` here and what changes when you include missing minutes in the [analysis](gain_evidence.md).
+
+## 129. Where did the error fall?
+
+Imagine one station is always calmer than another. A model could learn that difference while missing every change in weather. Did turning the map around help predict what changes **between weeks**? Use the [error table](summary/bearing_scores.csv) from the project root.
+
+```python
+import csv
+from pathlib import Path
+
+with Path("research/summary/bearing_scores.csv").open(encoding="utf8") as f:
+    scores = list(csv.DictReader(f))
+
+def compare(issue):
+    rows = {r["method"]: r for r in scores
+            if r["donors"] == "all" and r["issue"] == issue}
+    def reduction(key):
+        return float(rows["geography"][key]) - float(rows["reverse"][key])
+    total = reduction("mse")
+    weekly = reduction("week_variation")
+    return total, weekly, weekly / total
+
+for issue in ("monday", "tuesday"):
+    total, weekly, share = compare(issue)
+    print(issue, round(total, 4), round(weekly, 4), f"{share:.0%}")
+```
+
+For Tuesday, 0.0360 of the 0.0429 reduction came from tracking how conditions changed between weeks. Try replacing `"week_variation"` with `"pair_bias"`. A negative value means the reversed model did worse on that part. The components can offset one another.
+
+Now open the [drive table](summary/bearing_drives.csv) and find the Tuesday `reverse` row with all donors. Multiply `vs_upwind_low` and `vs_upwind_high` by 60 to get minutes per start. Why would a lower forecast error cost you time? [See the three drives that changed](bearing_control.md#the-three-decisions-that-changed).
