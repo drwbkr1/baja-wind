@@ -3059,3 +3059,29 @@ for setup in (9, 12, 14, 17):
 Staying gives **20 hours across five days with an outing**. At 2 PM the other camp has only one comfortable hour left on day one. You get **21 hours but only four days with an outing**. Try 1 PM. The 1 PM and 2 PM slots now touch, restoring that first outing.
 
 The [pin comparison](operations.md#comparing-five-days-from-a-private-pin) uses the same rule. A range of arrival times describes the cost of setup. It tells you nothing about the size of the forecast error.
+
+## 116. How many early gains survive setup?
+
+From the project root, use the [public counts](summary/outing_road.csv) to ask how many comparisons still favor the drive on comfortable hours at noon. The same forecasts appear under two road assumptions. Pick just one pin radius and use its total row.
+
+```python
+import csv
+from pathlib import Path
+
+with Path("research/summary/outing_road.csv").open(encoding="utf8") as f:
+    rows = list(csv.DictReader(f))
+
+def gains(r):
+    early = int(r["comparisons"]) - int(r["none"])
+    noon = early - int(r["gone_noon"])
+    return early, noon, int(r["still_17"])
+
+total = next(r for r in rows if r["radius"] == "1" and r["group"] == "all")
+early, noon, late = gains(total)
+print(early, noon, late)
+print(f"{noon / early:.1%} of early gains remained at noon")
+```
+
+The result is **712 of 931**, or **76.5%**. Dividing by 1,980 instead includes 1,049 cases that never had a gain. Try changing `"all"` to `"neither"` to see how many gains persist even where both map tests exceed the example road budget.
+
+The [study](outing_road.md) counts opportunities to compare two forecasts. A larger count can reflect repeated weather at the same pair of camps.

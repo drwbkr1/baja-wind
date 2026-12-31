@@ -16,6 +16,7 @@
 !/research/check_hour_agreement.js
 !/research/check_pick_distance.js
 !/research/check_outing.js
+!/research/outing_road.js
 !/research/check_stay.js
 !/research/check_daybreak.js
 !/research/check_reconnect.js

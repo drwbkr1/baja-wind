@@ -848,6 +848,15 @@ nav select{min-width:0}
 #pinCompare select{min-height:40px}
 #pinCompareResult .pick-alert{display:block}
 #pinCompareResult strong,#outingChange{display:block;font-weight:650;color:#135a51;line-height:1.4;margin:5px 0}
+.outing-panel .setup-limit{font-weight:650;color:#854512;margin-bottom:4px}
+#outingRoad{margin-top:7px;border-top:1px solid #d7e2dc}
+#outingRoad summary{padding:9px 0 3px}
+#outingRoad p{font-size:12px;line-height:1.4;margin:6px 0}
+#outingRoad table{margin:6px 0 8px;font-size:12px}
+#outingRoad th:first-child{width:28%}
+#outingRoad :is(th,td):not(:first-child){padding-left:9px}
+#outingRoad thead th{vertical-align:bottom}
+#outingRoad th,#outingRoad td{overflow-wrap:anywhere}
 #peerCamps{margin-top:7px;font-size:13px;color:#345751}
 #peerCamps summary{padding:5px 0;color:#075b50;font-weight:600;cursor:pointer}
 #peerCamps button{display:block;width:100%;padding:7px 9px;margin-top:6px;text-align:left;font-size:13px;overflow-wrap:anywhere}
@@ -1954,7 +1963,7 @@ function compare(){
   order==='score'?byScore(a,b):order==='picks'?priority(a)-priority(b):0)||
   (order==='free'||order==='picks'?fee(a)-fee(b):0)||(order==='north'?a.lat-b.lat:b.lat-a.lat));
  $('count').textContent=rows.length+(mapArea?' in area':' location'+(rows.length===1?'':'s'))+(outlook.warning&&outlook.init!=null?' · Saved':'');
- const prior=$('outing');
+ const prior=$('outing')||$('outingRoad');
  $('list').innerHTML=rows.map(s=>{
   const rank=picks.indexOf(s)+1;
   const location=center||order==='distance'?s===anchor?(center?'Search center':'Current camp'):
@@ -1991,6 +2000,32 @@ function outingSummary({stay,late,early},at){
   const changeText=a===0&&b===0?'Same total hours as staying':diff+' than staying';
   return {rows,changeText};
 }
+function setupLimit(r,first){
+ if(r.lastGain==null||r.lastGain===17)return '';
+ return 'Extra hours require setup by '+outingTime(r.lastGain)+' on '+first+'.';
+}
+function outingRoad(from,to,standalone=false){
+ const v=Planner.roadValues(layers,from,to);
+ if(!v)return standalone?'':'<small>Road test unavailable. Check the actual drive.</small>';
+ const label=n=>n==='endpoint'?'No pin match':n==='disconnected'?'No link':n===0?'Unmeasured':n+' km';
+ const pair=(radius,i)=>'<tr><th scope="row">'+radius+' km</th><td>'+label(v[i])+'</td><td>'+label(v[i+1])+'</td></tr>';
+ const summary=v[0]>0&&v[1]>0?(v[0]===v[1]?v[0]+' km either way':v[0]+' vs '+v[1]+' km'):
+   v[0]>0?'Check road surfaces':'Check the entrances';
+ const km=Planner.distance(from,to);
+ const intro=standalone?'<small>'+esc(from.name)+' → '+esc(to.name)+' · '+
+   (km<1?'&lt;1':Math.round(km))+' km direct</small>':'';
+ return '<details id="outingRoad"'+(standalone?' class="outing-panel"':'')+'>'+
+   '<summary>Road tests · '+summary+'</summary>'+intro+
+   '<table aria-label="One-way national road tests"><thead><tr><th scope="col">Pin radius</th>'+
+   '<th scope="col">Unpaved allowed</th><th scope="col">Near camps only</th></tr></thead><tbody>'+
+   pair(1,0)+pair(3,2)+'</tbody></table>'+
+   '<p>The last column limits unpaved rural roads to within 15 km of either camp. Some surfaces are unknown.</p>'+
+   '<p>Each test can skip the distance inside both pin circles. Check entrances, turn restrictions and actual driving time.</p>'+
+   (v.includes('endpoint')?'<p>No pin match means a nearby road point is missing.</p>':'')+
+   (v.includes('disconnected')?'<p>No link means the map could not connect the endpoints.</p>':'')+
+   (v.includes(0)?'<p>Unmeasured means less than 1 whole km between matched road points.</p>':'')+
+   '<small>Whole km rounded down. Baja Wind calculations. Fuente: INEGI, Red Nacional de Caminos 2026.</small></details>';
+}
 function showOuting(quick,s,prior){
  if(!home||home===s||outsideWindow)return;
  const days=pickCalendar.slice(day-1,day-1+pickLength);
@@ -2010,11 +2045,13 @@ function showOuting(quick,s,prior){
    '<label>2-hour start<select id="outingStart"><option value="">Any time</option>'+outingTimes(7)+'</select></label></div>'+
    '<div aria-live="polite" aria-atomic="true"><table aria-label="Forecast time outside"><thead><tr><th scope="col">Daytime 80+</th>'+
    '<th scope="col">Stay</th><th scope="col">After drive</th></tr></thead><tbody></tbody></table>'+
-   '<span id="outingChange"></span><small id="outingNote"></small></div>';
+   '<span id="outingChange"></span><small class="setup-limit"></small><small id="outingNote"></small></div>'+
+   outingRoad(home,s);
  const setup=panel.querySelector('#outingSetup'),start=panel.querySelector('#outingStart');
  if(prior?.dataset.trip===key){
   setup.value=prior.querySelector('#outingSetup').value;
   start.value=prior.querySelector('#outingStart').value;
+  if(prior.querySelector('#outingRoad[open]')&&panel.querySelector('#outingRoad'))panel.querySelector('#outingRoad').open=true;
   panel.open=prior.open;
  }
  const read=b=>b.value?Number(b.value):undefined;
@@ -2026,6 +2063,7 @@ function showOuting(quick,s,prior){
   panel.querySelector('tbody').innerHTML=rows;
   panel.querySelector('#outingChange').textContent=changeText;
   const first=days[0].month+' '+days[0].day;
+  panel.querySelector('.setup-limit').textContent=setupLimit(result,first);
   const note=by===undefined?'Setup between 9 AM and 5 PM on '+first+'.':
     at!==undefined&&by>at?'Setup misses the '+outingTime(at)+' start on '+first+'.':
     'Driving removes hours before '+outingTime(by)+' on '+first+'.';
@@ -2083,6 +2121,15 @@ function expand(s,prior){
      '<button class="main-action" id="seeMore">See more</button></div>';
  showLowDays(quick,s);
  showOuting(quick,s,prior);
+ // An outage or a shared weather point must not hide offline road evidence.
+ if(home&&s!==home&&Planner.eligible(s)&&!quick.querySelector('#outing')){
+  quick.querySelector('.quick-actions').insertAdjacentHTML('beforebegin',outingRoad(home,s,true));
+  const roads=quick.querySelector('#outingRoad');
+  if(roads){
+   roads.dataset.pair=JSON.stringify([home.id,s.id]);
+   if(prior?.dataset.pair===roads.dataset.pair)roads.open=prior.open;
+  }
+ }
  const peers=outsideWindow?[]:Wind.sharedCamps(s,visible,outlook,day,metric,pickLength);
  if(peers.length){
   const rank=picks.findIndex(p=>peers.includes(p))+1;

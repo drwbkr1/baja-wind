@@ -67,6 +67,8 @@ async function check(browser,width){
   assert.deepEqual(await cells(),['20','20–25','5','4–5']);
   assert.ok(await fit());
   assert.match(await p.innerText('#pinCompareResult'),/Jan 1–5 · Same or 5 more hours/);
+  assert.match(await p.innerText('#pinCompareResult .setup-limit'),/by 2 PM on Jan 1/);
+  assert.equal(await p.locator('#pinCompare #outingRoad').count(),0);
   await p.selectOption('#pinSetup','12');
   assert.deepEqual(await cells(),['20','23','5','5']);
   assert.ok(await fit());

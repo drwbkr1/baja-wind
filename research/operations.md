@@ -266,6 +266,10 @@ Set **Current camp**, then expand another camp in the locations list or tap a nu
 
 **Total hours** counts daytime hours scoring 80 or higher from 9 AM to 5 PM. **2-hour start** lets you compare days with any two of those hours in a row against days with both hours at a specific time. For example, with setup at noon a 10 AM outing at the destination misses the first day. The next day can still count. Choosing a start changes only the day count. All times are local to each camp.
 
+**Extra hours require setup by…** gives the last whole hour on the first date when arriving ready would still leave at least one more comfortable hour than staying. The time stays visible if you try a later setup. It applies to total hours, independently of your two-hour outing. It appears only when arrival time makes the difference between gaining hours and tying or losing. The planner uses [stricter requirements](#what-justifies-a-move) for a move.
+
+Expand **Road tests** under the result. If wind comparisons are paused or both camps share a forecast point, the road tests appear directly on the expanded card when available. The summary compares two one-way distances on the national road map with a 1 km allowance around each pin. The first permits unpaved rural roads throughout. The second restricts them to within 15 km of the camps. The 3 km row shows how sensitive the figures are to the entrance. Both checks can omit the final approach. The map cannot tell you how fast you can drive. See [road surfaces](#compare-road-surfaces) and the [five-day replay](outing_road.md).
+
 The comparison needs two eligible camps with distinct forecast points and complete forecasts on the same selected dates. It also works on a single future date. Changing the dates or either camp starts a fresh check. It leaves the saved plan and the planner's road and setup entries alone. Check the drive, access and fees separately. The [station comparison](outing.md) uses sustained speed alone. Run `node research/check_outing.js` with a complete local atlas, Playwright Core and Chromium for the offline interface checks.
 
 ### Why can the first wind pick differ from the suggested drive?
@@ -421,7 +425,7 @@ Both columns count hours scoring at least 80 between 9 AM and 5 PM local time wi
 
 The comparison runs offline. If the forecasts differ in age, update the older one with **Update wind** at the pin or **Menu → Forecast & updates** in the atlas. The two saved forecasts must come from the same usable run, cover the same five complete local dates and resolve to distinct forecast points. Around midnight a date may have started in only one state. Try again after both clocks pass midnight.
 
-This is a manual comparison. It leaves the current camp, rankings and original plan alone. It does not check route feasibility, verify the pin or enter a trip in the log. Closing the pin clears the selection. For comparisons between two listed camps, use [Compare with staying](#comparing-an-outing-with-staying).
+This is a manual comparison. It leaves the current camp, rankings and original plan alone. It does not check route feasibility, verify the pin or enter a trip in the log. Closing the pin clears the selection. The [last setup hour for extra time](#comparing-an-outing-with-staying) works here too. Road tests apply only between listed camps. The atlas never borrows another camp’s road distances for your pin.
 
 For offline checks with a private build, Playwright Core and Chromium, run `node research/check_pin_compare.js`. Add `--roster` to replay each forecast location as a simulated origin against the eligible camps and check the counts against the hourly inputs at receipt.
 

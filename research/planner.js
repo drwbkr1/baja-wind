@@ -158,8 +158,11 @@ const Planner = (W => {
       }
       return {hours,opportunities};
     }
-    return {stay:count(here,9),early:count(there,setup??9),late:count(there,setup??17),
-      km:distance(home,site)};
+    const stay=count(here,9),full=count(there,9);
+    // The last setup retaining one extra hour is independent of the selected
+    // two-hour outing. It is not the higher hour requirement for a relocation.
+    return {stay,early:setup===undefined?full:count(there,setup),late:count(there,setup??17),
+      lastGain:latestSetup(there[0],full.hours-stay.hours,1),km:distance(home,site)};
   }
   const validSlots=xs=>Array.isArray(xs)&&xs.length<=8&&
     xs.every((h,i)=>validHour(h)&&h<17&&(!i||h>xs[i-1]));
@@ -297,24 +300,31 @@ const Planner = (W => {
   function crossingTest(links,home,alt){
     return roadTest({crossings:links},home,alt);
   }
-  function roadTest(layers,home,alt){
+  // Map distances alone never need an assumed score gain or travel direction choice.
+  function roadValues(layers,home,alt){
     if(!home||!alt||!home.id||!alt.id||home.id===alt.id||
-       ![home,alt].every(s=>['Pacific','Gulf','Inland'].includes(s.coast))||
-       !Number.isFinite(alt.gain)||!Number.isFinite(alt.km)||alt.km<0)return null;
+       ![home,alt].every(s=>['Pacific','Gulf','Inland'].includes(s.coast)))return null;
     const opposite=[home.coast,alt.coast].sort().join('/')==='Gulf/Pacific';
     const links=opposite?layers?.crossings:layers?.otherRoads;
-    const values=links?.[home.id+'|'+alt.id],limit=roadLimit(alt);
-    if(!Array.isArray(values)||values.length!==4||limit===null)return null;
+    const values=links?.[home.id+'|'+alt.id];
+    if(!Array.isArray(values)||values.length!==4)return null;
     const valid=n=>Number.isSafeInteger(n)&&n>=0&&n<=3000;
     for(const v of values)if(!valid(v)&&v!=='endpoint'&&v!=='disconnected')return null;
     for(const [i,j] of [[0,1],[2,3],[2,0],[3,1]]){
       if(valid(values[j])&&(!valid(values[i])||values[i]>values[j]))return null;
       if(values[i]==='endpoint'&&values[j]!=='endpoint')return null;
     }
+    return values;
+  }
+  function roadTest(layers,home,alt){
+    const values=roadValues(layers,home,alt);
+    if(!values||!Number.isFinite(alt.gain)||!Number.isFinite(alt.km)||alt.km<0)return null;
+    const limit=roadLimit(alt);
+    if(limit===null)return null;
     function outcome(i){
-      if(!valid(values[i]))return 'missing';
+      if(!Number.isInteger(values[i]))return 'missing';
       if(values[i]>limit)return 'over';
-      if(!valid(values[i+1]))return 'partial';
+      if(!Number.isInteger(values[i+1]))return 'partial';
       return values[i+1]>limit?'surface':'within';
     }
     return {limit,values,primary:outcome(0),wider:outcome(2)};
@@ -1274,6 +1284,6 @@ const Planner = (W => {
     return result;
   }
   return {defaults,radii,eligible,evaluate,widen,paidBackup,issue,assess,checkGap,checkMove,destination,valid,validEntry,pin,distance,nearby,searchPoints,boundary,travel,timing,repeatDrive,outing,fromPin,
-    departure,remaining,stayFacts,hourBalance,departureChange,outdoorTime,setupCutoff,readableTest,driveAgreement,roadLimit,minimumRoad,detourRisk,crossingTest,roadTest,surfaceChoices,roadComparison,roadReversal,driveEstimate,daylight,windReview,savedTrip,driveClosed,canTryDrive};
+    departure,remaining,stayFacts,hourBalance,departureChange,outdoorTime,setupCutoff,readableTest,driveAgreement,roadLimit,minimumRoad,detourRisk,crossingTest,roadValues,roadTest,surfaceChoices,roadComparison,roadReversal,driveEstimate,daylight,windReview,savedTrip,driveClosed,canTryDrive};
 })(typeof module!=='undefined'?require('./wind.js'):Wind);
 if(typeof module!=='undefined')module.exports=Planner;

@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 830 455" role="img" aria-labelledby="title desc" font-family="Arial, sans-serif">
+<title id="title">How many drives still offer extra hours outside?</title><desc id="desc">9 AM 931, Noon 712, 3 PM 574, 5 PM 516 comparisons with a gain.</desc>
+<rect width="830" height="455" fill="#fcfcf7"/>
+<text x="30" y="39" fill="#133e42" font-size="27" font-weight="700" text-anchor="start">How many drives still offer extra hours outside?</text>
+<text x="30" y="72" fill="#3a5c60" font-size="17" font-weight="400" text-anchor="start">Of 1,980 five-day comparisons, 931 gained at least one comfortable hour with a 9 AM setup.</text>
+<text x="30" y="116" fill="#3a5c60" font-size="16" font-weight="700" text-anchor="start">Set up by</text>
+<text x="142" y="116" fill="#3a5c60" font-size="16" font-weight="700" text-anchor="start">Comparisons with a gain</text>
+<text x="800" y="116" fill="#3a5c60" font-size="16" font-weight="700" text-anchor="end">Share of early gains</text>
+<rect x="142" y="136" width="432" height="30" rx="4" fill="#e3eae7"/>
+<rect x="142" y="136" width="432.0" height="30" rx="4" fill="#08665d"/>
+<text x="30" y="158" fill="#133e42" font-size="19" font-weight="700" text-anchor="start">9 AM</text>
+<text x="630" y="158" fill="#133e42" font-size="20" font-weight="700" text-anchor="end">931</text>
+<text x="800" y="158" fill="#08665d" font-size="19" font-weight="700" text-anchor="end">100.0%</text>
+<rect x="142" y="191" width="432" height="30" rx="4" fill="#e3eae7"/>
+<rect x="142" y="191" width="330.38" height="30" rx="4" fill="#08665d"/>
+<text x="30" y="213" fill="#133e42" font-size="19" font-weight="700" text-anchor="start">Noon</text>
+<text x="630" y="213" fill="#133e42" font-size="20" font-weight="700" text-anchor="end">712</text>
+<text x="800" y="213" fill="#08665d" font-size="19" font-weight="700" text-anchor="end">76.5%</text>
+<rect x="142" y="246" width="432" height="30" rx="4" fill="#e3eae7"/>
+<rect x="142" y="246" width="266.35" height="30" rx="4" fill="#08665d"/>
+<text x="30" y="268" fill="#133e42" font-size="19" font-weight="700" text-anchor="start">3 PM</text>
+<text x="630" y="268" fill="#133e42" font-size="20" font-weight="700" text-anchor="end">574</text>
+<text x="800" y="268" fill="#08665d" font-size="19" font-weight="700" text-anchor="end">61.7%</text>
+<rect x="142" y="301" width="432" height="30" rx="4" fill="#e3eae7"/>
+<rect x="142" y="301" width="239.43" height="30" rx="4" fill="#08665d"/>
+<text x="30" y="323" fill="#133e42" font-size="19" font-weight="700" text-anchor="start">5 PM</text>
+<text x="630" y="323" fill="#133e42" font-size="20" font-weight="700" text-anchor="end">516</text>
+<text x="800" y="323" fill="#08665d" font-size="19" font-weight="700" text-anchor="end">55.4%</text>
+<text x="30" y="376" fill="#a2451b" font-size="22" font-weight="700" text-anchor="start">415 of 931 early gains disappeared by 5 PM.</text>
+<text x="30" y="406" fill="#3a5c60" font-size="17" font-weight="400" text-anchor="start">Only the first day loses travel time. Later dates use the full 9 AM to 5 PM window.</text>
+<text x="30" y="433" fill="#3a5c60" font-size="16" font-weight="400" text-anchor="start">Forecast comparisons repeat camps and dates. Actual drives and comfort were unobserved.</text>
+</svg>

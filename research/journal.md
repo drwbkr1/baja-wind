@@ -138,6 +138,14 @@
 
 72. On a trip starting at a private pin, compare the estimated setup hour with the first full hour actually available. Keep actual timing private. Check how often crossing an hourly boundary changes the number of days with a two-hour outing.
 
+73. For the [road and setup comparison](outing_road.md), check the actual entrances, road surfaces and odometer distance on a trip where the two map tests differ. Record the first full hour available outside. Keep the original two predictions separate from the measured drive.
+
+## 2026-12-31 UTC · Stage 116 · How late can we arrive?
+
+The expanded camp card showed a short direct distance beside a forecast gain. It omitted the effect of restricting unpaved roads. [Compare with staying](operations.md#comparing-an-outing-with-staying) now shows both directed road tests and the last setup hour that preserves any extra time. Private pins show the time only. Rankings, travel penalties, saved decisions and alerts are unchanged.
+
+In the [retrospective replay](outing_road.md), 415 of 931 early gains disappeared by 5 PM. Python and the atlas agreed on all nine setup hours for each of 1,980 comparable pairs and issues. The checks included 108 shared-point exclusions and both road radii. A regression test caught a distance validation error during development. We corrected it and retested road warnings and saved decisions on four screen widths. [Python exercise](learning.md#116-how-many-early-gains-survive-setup).
+
 ## 2026-12-31 UTC · Stage 115 · Five days from a private pin
 
 A private camp had a forecast but no way to compare an alternative without switching screens. The [new panel](operations.md#comparing-five-days-from-a-private-pin) uses the listed camps’ outing calculation. It lets the camper compare staying at the pin with setting up elsewhere tomorrow, including when the arrival time is uncertain. The pin stays outside the planner, recommendations and study.

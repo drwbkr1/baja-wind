@@ -1344,3 +1344,32 @@ test('pin tomorrow is matched by local calendar date including at separate midni
     assert.equal(r.late.hours,36);
   }
 });
+
+test('last setup for any additional hour uses the last affordable slot and treats ties as no gain',()=>{
+  const [s,m]=scenario({a:(d,h)=>h===9||h===12?7:12,b:(d,h)=>h===9||h===13||h===16?7:12});
+  for(let length=1;length<=7;length++){
+    const dates=m.bySite.a.days.slice(1,1+length).map(d=>d.date);
+    const expected=[9,13,16,17,17,17,17][length-1];
+    for(let h=9;h<=17;h++){
+      const r=P.outing(...s,m,dates,h,14);
+      assert.equal(r.lastGain,expected);
+      assert.equal(r.early.hours>r.stay.hours,h<=expected);
+      assert.equal(P.outing(s[1],s[0],m,dates,h).lastGain,null);
+    }
+  }
+});
+
+test('road values work independently of any gain and always respect the direction and coast',()=>{
+  const a={id:'a',coast:'Gulf'},b={id:'b',coast:'Pacific'},c={id:'c',coast:'Inland'};
+  const x=[91,160,80,150],y=['endpoint','endpoint',20,'disconnected'];
+  const layers={crossings:{'a|b':x},otherRoads:{'a|c':y}};
+  assert.deepEqual(P.roadValues(layers,a,b),x);
+  assert.deepEqual(P.roadValues(layers,a,c),y);
+  assert.equal(P.roadTest(layers,a,b),null);
+  assert.equal(P.roadValues(layers,b,a),null);
+  assert.equal(P.roadValues(layers,a,{...b,coast:'Inland'}),null);
+  assert.equal(P.roadValues({},a,c),null);
+  for(const bad of [[1,2,3,4],[1,2,0,3],['endpoint',6,5,6],['bad',5,5,5],[0,0,0,1]]){
+    assert.equal(P.roadValues({crossings:{'a|b':bad}},a,b),null);
+  }
+});

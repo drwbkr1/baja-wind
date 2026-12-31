@@ -31,7 +31,7 @@ async function check(browser,width){
     return {a:a.id,b:b.id,c:c.id};
   });
   const show=id=>p.evaluate(id=>selectCamp(id),id);
-  const counts=()=>p.locator('#outing td').allTextContents();
+  const counts=()=>p.locator('#outing [aria-live] td').allTextContents();
   const state=()=>p.evaluate(()=>JSON.stringify([zoom,cx,cy,home.id,Places.starred(),visible.map(s=>s.id),
     picks.map(s=>s.id),localStorage.getItem('baja.wind.plans.v1')]));
   const fits=()=>p.evaluate(()=>['html','#panel','#quick','#outing','#outing select','#outing table']
@@ -50,6 +50,9 @@ async function check(browser,width){
   const before=await state();
   await tap('#outing summary');
   assert.deepEqual(await counts(),['20','20–25','5','4–5']);
+  assert.match(await p.innerText('#outing .setup-limit'),/by 2 PM on Jan 1/);
+  await tap('#outingRoad summary');
+  assert.equal(await p.locator('#outingRoad td').count(),4);
   assert.ok(await fits());
   await p.selectOption('#outingSetup','12');
   await p.selectOption('#outingStart','10');
@@ -62,6 +65,7 @@ async function check(browser,width){
   await p.evaluate(()=>setIssue(10));
   assert.equal(await p.inputValue('#outingSetup'),'12');
   assert.equal(await p.locator('#outing[open]').count(),1);
+  assert.equal(await p.locator('#outingRoad[open]').count(),1);
   assert.equal(await state(),before);
   await p.selectOption('#pickLength','date3-2');
   assert.equal(await p.inputValue('#outingSetup'),'');
@@ -81,9 +85,16 @@ async function check(browser,width){
   for(const flag of [{failed:true},{conflict:true},{data:{}},{newerFile:Date.parse('2027-01-01T00:00Z')}]){
     await p.evaluate(f=>setIssue(10,f),flag);
     assert.equal(await p.locator('#outing').count(),0);
+    assert.equal(await p.locator('#quick > #outingRoad').count(),1);
+    if(!await p.locator('#outingRoad').evaluate(el=>el.open))await tap('#outingRoad summary');
+    assert.match(await p.innerText('#outingRoad'),/km direct/);
+    assert.ok(await fits());
   }
   await p.evaluate(()=>setIssue(25));
   assert.equal(await p.locator('#outing').count(),0);
+  assert.equal(await p.locator('#outingRoad[open]').count(),1);
+  await p.evaluate(()=>{delete layers.crossings;delete layers.otherRoads;refreshScores()});
+  assert.equal(await p.locator('#outingRoad').count(),0);
   await p.evaluate(b=>{
     const data=structuredClone(sample.data);
     data[b].gust.pop();setIssue(10,{data});
@@ -91,6 +102,7 @@ async function check(browser,width){
   assert.equal(await p.locator('#outing').count(),0);
   await p.evaluate(()=>setIssue(10));
   assert.equal(await p.locator('#outing').count(),1);
+  assert.match(await p.locator('#outing').textContent(),/Road test unavailable/);
   assert.equal(await p.evaluate(()=>localStorage.getItem('baja.wind.plans.v1')),JSON.parse(before).at(-1));
   assert.deepEqual(errors,[]);
   await p.close();
