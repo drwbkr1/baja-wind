@@ -764,8 +764,10 @@ const tripPlanner=(()=>{
   function windReferences(p,snapshot){
     const km=snapshot.windTest.km;
     const init=p===snapshot&&!p.version?outlook.init:snapshot.init;
-    const ref=Planner.stationPair(p,sites,stations,asof,Date.now(),init,outlook);
-    if(!ref)return km.every(Number.isFinite)?'<small>Model points are '+km[0].toFixed(1)+
+    const now=Date.now(),ref=Planner.stationPair(p,sites,stations,asof,now,init,outlook);
+    const keys=ref?[...new Set([p.home.id,p.target].map(id=>byId(id).nearest_recent))]:[];
+    const reports=keys.map(key=>StationTime.read(stations[key],asof,now));
+    if(!ref||reports.some(r=>r.report===undefined))return km.every(Number.isFinite)?'<small>Model points are '+km[0].toFixed(1)+
       ' km from the starting pin and '+km[1].toFixed(1)+' km from the destination pin.</small>':'';
     const label=ref.shared?'Same station for both camps. It can’t tell which was calmer.':
       ref.sharedGrid?'The two stations share one forecast point.':
@@ -776,11 +778,18 @@ const tripPlanner=(()=>{
       'Neither station shares its camp’s forecast point.';
     const distances=(title,values)=>'<tr><th scope="row">'+title+'</th>'+
       values.map(k=>'<td>'+(k<.05?'&lt;0.1':k.toFixed(1))+'&nbsp;km</td>').join('')+'</tr>';
+    const ages=keys.map(key=>'<td'+(ref.shared?' colspan="2"':'')+'>'+stationTag(key,now)+'</td>').join('');
+    const time=t=>'<time datetime="'+new Date(t).toISOString()+'">'+utc(t).slice(0,-4)+'</time>';
+    const times=reports.map((r,i)=>'<small><b>'+(ref.shared?'Both camps':i?'Destination':'Start')+
+      '</b> · Reported '+time(r.report)+'<br>Received '+time(r.receipt)+'</small>').join('');
     return '<div class="wind-references"><strong>'+label+'</strong>'+
-      '<table aria-label="Distances from the two camp pins"><thead><tr><th scope="col">From pin</th>'+
+      '<table aria-label="Distances from the camp pins and station report ages"><thead><tr><th scope="col">From pin</th>'+
       '<th scope="col">Start</th><th scope="col">Destination</th></tr></thead><tbody>'+
-      (km.every(Number.isFinite)?distances('IFS point',km):'')+distances('Station',ref.km)+'</tbody></table>'+
-      '<small>Nearest stations in this atlas · Checked '+utc(ref.checked)+'. Reports don’t change scores.</small></div>';
+      (km.every(Number.isFinite)?distances('IFS point',km):'')+distances('Station',ref.km)+
+      '<tr class="report-age"><th scope="row">Report age</th>'+ages+'</tr></tbody></table>'+
+      '<details class="report-times"><summary>Report times · UTC</summary>'+times+
+      '<small>Layer checked '+time(ref.checked)+'. Reports are marked archived at 24 hours.</small></details>'+
+      '<small>Nearest stations in this atlas. Reports don’t change scores.</small></div>';
   }
   function windTest(p,snapshot,latest=false,by=p.options.arrival?.hour){
     const t=snapshot.windTest;

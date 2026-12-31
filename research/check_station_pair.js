@@ -48,6 +48,18 @@ async function check(browser,width){
         if(action==='one grid')stations.second.point=stations.first.point;
         if(action==='old')stations.second.init='2026-12-30T00:00:00Z';
         if(action==='mismatch')stations.first.receipt_utc='2026-12-30T10:00:00Z';
+        if(action==='age'){
+          const at=Date.parse(asof+'Z');
+          for(const [camp,delay] of [[a,10],[b,30]]){
+            const utc=seconds=>new Date(at+seconds*1000).toISOString().replace('.000Z','Z');
+            const station=stations[camp.nearest_recent];
+            camp.station_report_utc=station.report_utc=utc(delay-86400);
+            camp.station_receipt_utc=station.receipt_utc=utc(-14400);
+          }
+          $('wx').checked=true;
+          draw();
+          stationAge();
+        }
         if(action==='moved')b.lat+=.001;
       }
       if(action!=='moved'&&JSON.stringify(before)!==JSON.stringify(Planner.evaluate(sites,outlook,options)))
@@ -58,36 +70,80 @@ async function check(browser,width){
     const wind=prefix+' .wind-test';
     if(prefix==='#originalTrip'&&!await p.locator(prefix).evaluate(el=>el.open))
       await tap(prefix+' > summary');
-    if(!await p.locator(wind).evaluate(el=>el.open))await tap(wind+' summary');
+    if(!await p.locator(wind).evaluate(el=>el.open))await tap(wind+' > summary');
     const context=p.locator(wind+' .wind-references');
     if(!expected){
       assert.equal(await context.count(),0);
       assert.match(await p.innerText(wind),/Model points are/);
     }else{
       assert.match(await context.innerText(),expected);
-      assert((await context.innerText()).includes(asof.slice(0,16).replace('T',' ')+' UTC'));
-      assert.equal(await context.locator('tbody tr').count(),2);
-      assert.equal(await context.locator('tbody tr:last-child td').first().innerText(),'<0.1\u00a0km');
+      assert.equal(await context.locator('tbody tr').count(),3);
+      assert.equal(await context.locator('tbody tr:nth-child(2) td').first().innerText(),'<0.1\u00a0km');
+      const times=context.locator('.report-times');
+      assert(!await times.evaluate(el=>el.open));
+      await tap(wind+' .report-times > summary');
+      assert((await times.innerText()).includes('Layer checked '+asof.slice(0,16).replace('T',' ')));
+      assert.match(await times.innerText(),/Reported [\d-]+ \d\d:\d\d\s+Received /);
     }
     assert.equal(await p.locator(wind+' .wind-scenarios tbody tr').count(),4);
-    assert(await p.locator('html,#tripDialog,.wind-test,.wind-references,.wind-references :is(th,td,strong)')
+    assert(await p.locator('html,#tripDialog,.wind-test,.wind-references,.wind-references :is(th,td,strong),.report-times,.report-times small')
       .evaluateAll(nodes=>nodes.every(node=>node.scrollWidth<=node.clientWidth+1)));
   }
+  await change('shared');
+  await p.evaluate(id=>seeMore('wind',0,sites.find(s=>s.id===id)),origin);
+  await tap('.station-info summary');
+  await p.evaluate(()=>{
+    Date.now=()=>Date.parse(asof+'Z')+3600000;
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+  assert(await p.isVisible('.station-info button'));
+  assert.equal(await p.innerText('.station-info .station-age'),'1 h old');
+  await tap('.station-info button');
+  assert.equal(await p.locator('#geo .nearest-mark').count(),1);
+  await p.reload();
   await change('shared');
   await p.selectOption('#home',origin);
   await tap('#tripButton');
   await open('#verdict',/Same station for both camps/);
+  assert.equal(await p.locator('#verdict .report-age td[colspan="2"]').innerText(),'Under 1 h old');
+  assert.equal(await p.locator('#verdict .report-times time').count(),3);
   assert.equal(await saved(),null);
   await tap('#savePlan');
   const original=await saved();
   assert(original&&!/nearest_recent|station_km|report_utc|stationPair/.test(original));
   await p.reload();
-  await change('separate');
+  await change('age');
   await tap('#tripButton');
   await open('#originalTrip',/Each station shares/);
   await p.selectOption('#trialHour','9');
   await tap('#beforeDrive');
   await open('#driveResult',/Each station shares/);
+  const at=Date.parse(asof+'Z');
+  const advance=async ms=>p.evaluate(t=>{
+    Date.now=()=>t;
+    window.dispatchEvent(new Event('focus'));
+  },at+ms);
+  const rows=async archived=>{
+    const values=['23 h old','23 h old'];
+    for(let i=0;i<archived;i++)values[i]='24 h old Archived';
+    for(const prefix of ['#originalTrip','#driveResult']){
+      const view=p.locator(prefix+' .wind-references');
+      assert.deepEqual(await view.locator('.station-age').allTextContents(),values);
+      assert.equal(await view.locator('.station-age.old').count(),archived);
+      const stamps=await view.locator('time').evaluateAll(nodes=>nodes.map(n=>Date.parse(n.dateTime)));
+      assert.deepEqual(stamps.map(t=>(t-at)/1000),[-86390,-14400,-86370,-14400,0]);
+    }
+    assert.equal(await p.locator('#stationDate').textContent(),
+      '· '+['Reports under 24 h old','1 of 2 reports archived','All reports archived'][archived]);
+    const titles=await p.locator('#geo title[data-station]').allTextContents();
+    assert.equal(titles.length,2);
+    assert.equal(titles.filter(v=>v.includes('Archived')).length,archived);
+    assert.equal(await saved(),original);
+  };
+  await advance(9999);await rows(0);
+  await advance(10000);await rows(1);
+  await advance(30000);await rows(2);
+  await advance(0);await rows(0);
   for(const [state,text] of [['one grid',/stations share one forecast/],['old',/points unavailable/],
                             ['mismatch',null],['missing',null],['moved',null]]){
     await tap('#closeTrip');

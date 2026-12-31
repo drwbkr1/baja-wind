@@ -100,6 +100,7 @@ svg.plot{cursor:crosshair;height:auto;fill:#4c6664;font-size:12px;margin-top:4px
 .station-info small{display:block;font-size:12px;margin-top:5px}
 .station-age{font-weight:650}
 .station-age.old{color:#874519}
+#stationDate{font-size:13px;color:#526765}
 .wind-warning{font-size:13px;margin-bottom:6px}
 .switch{display:flex;gap:2px;padding:2px;background:#edf1e9;border-radius:8px}
 .switch button{font-size:12px;font-weight:650;padding:5px 9px;background:none;border:0;border-radius:6px}
@@ -223,6 +224,17 @@ button.from-here{padding:4px 8px;color:#116458;background:#edf4ee;margin:6px 0 0
 #tripContent .wind-references th:first-child{width:31%}
 #tripContent .wind-references th:nth-child(2){width:26%}
 #tripContent .wind-references td:nth-child(2){font-weight:500}
+#tripContent .wind-references .report-age .old{display:inline-block;background:#fff0dc;padding:3px;border-radius:5px}
+.report-age .archived{display:block;font-size:11px;font-weight:600}
+#tripContent .wind-references .report-age td[colspan]{text-align:center}
+#tripContent .wind-references .report-age td[colspan] .archived{display:inline;margin-left:5px}
+#tripContent .wind-references .report-times{border-top:0;margin:4px 0}
+#tripContent .wind-references .report-times summary{padding:8px 0;font-size:13px}
+#tripContent .wind-references .report-times small{margin:5px 0}
+#tripContent .report-times time{white-space:nowrap}
+@media(max-width:360px){
+ #tripContent .wind-references th:nth-child(2){width:29%}
+}
 #tripContent .wind-map{display:block;color:#385a55}
 #tripContent .wind-map.caution{color:#76400f;background:#fff1db;padding:3px 4px;margin-top:3px;border-radius:4px;font-weight:650}
 #tripContent .wind-scenarios:has(.wind-map.caution) th:last-child{width:39%}
@@ -1528,6 +1540,7 @@ Regions divide the peninsula at 29.5°, 26.5°, 24.8° and 23.6° N. Reviewed <s
 </dialog>
 <script>
 /* WIND_MODULE */
+/* STATION_TIME */
 /* PLANNER_MODULE */
 /* BROWSER_WEATHER */
 const layers=__LAYERS__;
@@ -1737,7 +1750,7 @@ async function updateWind(fromPlan){
  }
 }
 $('layer').hidden=!Object.keys(stations).length;
-$('stationDate').textContent='· Checked '+asof.slice(0,10)+' UTC';
+stationAge();
 $('meta').textContent=sites.length+' locations · Sources checked '+sites.map(s=>s.checked_on).sort().at(-1);
 $('legend').innerHTML='<span>①–③ Wind picks</span>'+Object.values(fees).map(([n,c])=>'<span>'+dot(c)+n+'</span>').join('')+'<span>○ Area pin &nbsp; ● Site pin &nbsp; + Station</span>';
 const coords=([x,y])=>pt([x/10000,y/10000]);
@@ -1864,7 +1877,7 @@ function draw(){
     '<circle cx="'+a+'" cy="'+b+'" r="'+12/zoom+'" fill="none" stroke="#325078" stroke-width="2" vector-effect="non-scaling-stroke"/>'+
     '<circle cx="'+x+'" cy="'+y+'" r="'+16/zoom+'" fill="#ffffffb0" stroke="#325078" stroke-width="2.5" vector-effect="non-scaling-stroke"/></g>';
   }
-  pins+='<path transform="translate('+x+' '+y+') scale('+1/zoom+')" d="M-6 0H6M0 -6V6" stroke="#263b4e" stroke-width="2.6"><title>'+esc(s.name)+' · '+esc(k)+'</title></path>';
+  pins+='<path transform="translate('+x+' '+y+') scale('+1/zoom+')" d="M-6 0H6M0 -6V6" stroke="#263b4e" stroke-width="2.6"><title data-station="'+esc(k)+'">'+esc(stationTitle(k,Date.now()))+'</title></path>';
  }
  const offsets=labelOffsets(),priority=s=>s===selected?5:picks.includes(s)?3-picks.indexOf(s):0;
  drawContext(offsets);
@@ -2519,31 +2532,47 @@ $('offlineLog').onclick=()=>{
  checkClock();
  if(home&&home===camp)WindCheckIn.open();
 };
+function stationTitle(key,now){
+ const station=stations[key],r=StationTime.read(station,asof,now);
+ return station.name+' · '+key+' · Report '+r.label+(r.state==='archived'?' · Archived':'');
+}
+function ageText(r){
+ return r.label+(r.state==='archived'?' <span class="archived">Archived</span>':'');
+}
+function stationTag(key,now){
+ const r=StationTime.read(stations[key],asof,now);
+ return '<span class="station-age'+(r.state==='recent'?'':' old')+'" data-station="'+esc(key)+'">'+ageText(r)+'</span>';
+}
 function stationAge(now=Date.now()){
- const s=stations[detailSite?.nearest_recent];
- if(!s)return;
- const age=now-Date.parse(s.report_utc),check=Date.parse(asof+'Z');
- const invalid=!Number.isFinite(age)||!Number.isFinite(check)||age<0||now<check;
- const hours=Math.floor(age/3600000);
- for(const tag of document.querySelectorAll('.station-age')){
-  tag.textContent=invalid?'Check device clock':(hours?hours+' h old':'Under 1 h old')+(hours>=24?' · Archived':'');
-  tag.classList.toggle('old',invalid||hours>=24);
+ const label=StationTime.summary(stations,asof,now);
+ $('stationDate').textContent=label?'· '+label:'';
+ $('stationDate').title=label&&asof?'Layer checked '+asof.slice(0,16).replace('T',' ')+' UTC':'';
+ for(const tag of document.querySelectorAll('.station-age[data-station]')){
+  const r=StationTime.read(stations[tag.dataset.station],asof,now);
+  if(tag.innerHTML!==ageText(r))tag.innerHTML=ageText(r);
+  tag.classList.toggle('old',r.state!=='recent');
+ }
+ for(const title of document.querySelectorAll('#geo title[data-station]')){
+  const key=title.dataset.station;
+  if(stations[key])title.textContent=stationTitle(key,now);
  }
 }
-function stationInfo(box){
+function stationInfo(box,open){
  const site=detailSite,s=stations[site.nearest_recent];
  if(!s)return;
  const section=document.createElement('details');
  section.className='station-info';
- const stamp=t=>t.slice(0,16).replace('T',' ')+' UTC';
+ section.open=!!open;
+ const stamp=t=>new Date(t).toISOString().slice(0,16).replace('T',' ')+' UTC';
+ const times=StationTime.read(s,asof,Date.now());
  const cell=outlook.bySite[site.id]?.cell;
  const comparable=cell&&s.point&&s.init===forecast?.init&&outlook.init===Date.parse(s.init);
  const point=!comparable?'Model point comparison unavailable':
    cell===s.point.join(',')?'Same IFS point as this camp':'Different IFS point from this camp';
  section.innerHTML='<summary>Nearest station · '+esc(s.name)+' · '+site.station_km+' km</summary>'+
-   esc(s.agency==='IEM'?'Airport via IEM':s.agency)+' · Last report <span class="station-age"></span> · '+point+
+   esc(s.agency==='IEM'?'Airport via IEM':s.agency)+' · Last report '+stationTag(site.nearest_recent,Date.now())+' · '+point+
    '<p>Exposure can differ from camp. Reports do not change the scores.</p><button type="button">Show on map</button>'+
-   '<small>Report '+esc(stamp(s.report_utc))+' · Saved '+esc(stamp(s.receipt_utc))+' · Checked '+esc(stamp(asof))+'</small>';
+   (times.report===undefined?'':'<small>Report '+stamp(times.report)+' · Received '+stamp(times.receipt)+' · Layer checked '+stamp(times.checked)+'</small>');
  section.querySelector('button').onclick=()=>{
   $('siteDialog').close();
   stationFocus=site;
@@ -2558,6 +2587,7 @@ function stationInfo(box){
 }
 function displayWind(focusUtc){
  if(!detailSite)return;
+ const stationOpen=$('wind').querySelector('.station-info')?.open;
  if($('fromHere')){
   $('fromHere').hidden=outlook.warning;
   $('fromHere').textContent='Plan from here';
@@ -2570,7 +2600,7 @@ function displayWind(focusUtc){
  },focusUtc,layers.upwind?.[detailSite.id],layers.upwindPair?.[detailSite.id],earlier);
  const period=pickLength>1&&stayFor(detailSite.id);
  if(period)showStay(period);
- stationInfo($('wind'));
+ stationInfo($('wind'),stationOpen);
  if(outlook.warning&&outlook.bySite[detailSite.id]){
   const note=document.createElement('div');note.className='wind-warning';
   note.textContent=outlook.message+' · Saved outlook only. Check the dates before using it.';

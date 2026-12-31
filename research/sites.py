@@ -134,6 +134,7 @@ def render(folder,refresh,run):
                              geometry=dict(type="Point", coordinates=list(reversed(loc)))))
     template = Path(__file__).with_name("sites.html").read_text(encoding="utf-8")
     template = template.replace("/* WIND_MODULE */", Path(__file__).with_name("wind.js").read_text(encoding="utf-8"))
+    template = template.replace("/* STATION_TIME */", Path(__file__).with_name("station_time.js").read_text(encoding="utf-8"))
     template = template.replace("/* PLANNER_MODULE */", Path(__file__).with_name("planner.js").read_text(encoding="utf-8"))
     template = template.replace("/* BROWSER_WEATHER */", Path(__file__).with_name("browser_weather.js").read_text(encoding="utf-8"))
     template = template.replace("/* LOCAL_MAP */", Path(__file__).with_name("local-map.js").read_text(encoding="utf-8"))

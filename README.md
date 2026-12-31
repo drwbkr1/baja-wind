@@ -6,6 +6,8 @@ The offline atlas compares Daytime and General comfort, accounts for driving and
 
 [Plan a stay](research/operations.md#stable-relocation-plans) · [Check a forecast](research/operations.md#checking-a-saved-forecast) · [Explore the evidence](research/feasibility.md) · [Learn with Python](research/learning.md)
 
+**Stage 141 · [How recent is the wind report?](research/operations.md#station-distances-for-a-move)** The trip comparison shows the age of each station report and marks it archived at 24 hours, even offline. In a [December replay](research/station_age.md), six hours offline left at least half the pins with archived reports on six of twelve dates. [Compare stations and pins in Python](research/learning.md#141-when-does-a-report-become-archived).
+
 **Stage 140 · [Weekly campsite study](research/weekly.md)** Eight Mondays from January 11 to March 1, 2027 will test whether the previous forecast helps identify a drive that loses its advantage. The atlas builder records private predictions before the update becomes available. The [protocol](research/weekly_protocol.md) fixes both deadlines and keeps each week's travel dates separate. [Try the December rehearsal in Python](research/learning.md#140-which-forecasts-arrived-on-time).
 
 **Stage 139 · [Which days changed the decision?](research/operations.md#why-a-saved-move-falls-short)** When a saved move falls short, **Daily gains** compares each date and shows every reason. In 56 [three-forecast comparisons](research/road_history.md), using earlier disagreement as a warning caught nine losses and raised 14 false alarms. The earlier forecast stays optional. [Explore the trade-off in Python](research/learning.md#139-what-does-the-road-check-add).

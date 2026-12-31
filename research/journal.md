@@ -188,6 +188,14 @@
 
 97. Audit whether a camper can tell how recent the station evidence is when comparing camps offline, particularly near the daily download boundary. Distinguish the observation time, retrieval time, station snapshot and forecast issue. Exercise the boundary on a saved plan and check the existing recency indicators before changing them. Monitor the [weekly enrollment](weekly.md) for timely receipts and preserve the outcome locks.
 
+98. Check whether a new daily download restores usable station coverage near both ends of a potential drive. Separate a fresh file, an advancing speed report and a pair close enough to compare at the same time. Count repeated stations once and keep distinct trips separate from filter variations. Use historical receipts only. Keep the [weekly study](weekly.md) and winter outcomes locked.
+
+## 2026-12-31 UTC · Stage 141 · Show the age of a station report
+
+The live trip view showed a recent collection check even though every nearest report was at least 24 hours old. [Report age](operations.md#station-distances-for-a-move) now advances offline for each side of a move. Shared stations count once. Verified both sides of the cutoff on a saved move and a departure trial at four screen widths. Saved data stayed identical. No change to scores, eligibility, alerts or forecast requests.
+
+The [December replay](station_age.md) retained five missing dates. On six of the twelve dates with a layer, at least half the camp pins pointed to an archived report after six hours offline. An independent query and browser clock agreed on 2,976 pin and time combinations. This measures report availability only. [Python exercise](learning.md#141-when-does-a-report-become-archived).
+
 ## 2026-12-31 UTC · Stage 140 · Record predictions before the update
 
 The original comparisons had only three disjoint five-day windows. Froze eight Monday openings, the cohort, map estimates, planner and four predictions for the [weekly study](weekly_protocol.md). The existing builder records predictions after verifying the HTML, with a separate deadline for the update. The first opening is January 11. The weekly scorer stays closed until March 2 at 04 UTC. There are no prospective results yet.

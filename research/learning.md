@@ -3749,3 +3749,35 @@ Two dates had all three files by the earlier deadlines. Six did by the later one
 The last line gives **6.39** and **6.25** percentage points. Both describe additional errors from the prior road rule compared with persistence. The first gives each contributing opening date the same influence. The second gives a day with nine comparisons more influence than one with two. Which value would change if you duplicated every row from a single day's underlying trips?
 
 The prospective study gives each contributing **week** equal influence. The December dates overlap and are only a rehearsal. Empty dates stay in the coverage table. Giving them zero errors in a mean rate would reward missing evidence.
+
+## 141. When does a report become archived?
+
+You open the map at 19 UTC and leave it offline. How many camp pins refer to a report at least 24 hours old by 01 UTC the next morning? Start with the [daily counts](summary/station_age.csv). Run this from the project root.
+
+```python
+import csv
+from pathlib import Path
+
+with Path("research/summary/station_age.csv").open(encoding="utf8") as f:
+    dates = list(csv.DictReader(f))
+
+layers = [r for r in dates if r["checked_utc"]]
+print(len(layers), len(dates) - len(layers))
+
+def archived(hours, unit):
+    return [int(r[f"archived_{unit}_{hours}h"]) for r in layers]
+
+pins = archived(6, "pins")
+stations = archived(6, "stations")
+print(sum(archived(0, "pins")), sum(pins), sum(stations))
+
+half = [r["date_utc"] for r, count in zip(layers, pins)
+        if 2 * count >= int(r["camp_pins"])]
+print(half)
+```
+
+There were **12** usable dates and **5** without a check by the opening hour. Keeping a missing date as a zero would imply every pin had a recent report.
+
+Across 744 pin-days, the count with archived reports rises from **8 to 344**. The same six-hour column counts just **100** archived station-days. Several pins can use the same instrument. A map designer cares about how many pins are affected. Someone evaluating observations needs to know how many distinct readings those pins represent.
+
+Six dates reach the halfway mark. Change both six-hour calls to four hours and run the example again. You should find three dates. Why can a fresh forecast leave that list unchanged? [Review the separate clocks](station_age.md).

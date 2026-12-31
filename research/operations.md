@@ -723,6 +723,10 @@ When the planner suggests a move, expand **What if the wind forecast is off?** b
 
 **Same station for both camps** means there is only one reference to consult. It cannot tell which was calmer. Two stations can also use a single forecast point. Even a nearby station may be on the other side of a ridge or bay. Open **Nearest station** in the individual camp details to check the report time and find it on the map.
 
+**Report age** counts whole hours since the station observed wind. At 24 hours the label changes to **Archived**. Open **Report times · UTC** to see when the station reported, when the collector received it and when the layer was checked. A shared station has one age. The atlas checks the device clock each minute and when you return to the tab. A clock behind the layer check can make the comparison unavailable.
+
+**Menu → Wind stations** shows how many reports in the full layer are archived. On desktop, hover over a station cross for its age. Refreshing the forecast in the browser leaves the station layer in the file unchanged. Open a newly built copy to see newer reports when available. [See how long an offline copy stays recent](station_age.md).
+
 On a saved move or travel trial the station row still uses this atlas's dated layer. The row is omitted if a pin changed or a station link cannot be verified. Matching the station and camp forecast points requires the same forecast issue, with both camp points unchanged. A newer browser forecast can therefore leave the station distances available without a point comparison. Reports can have [gaps even after a successful download](station_delay.md). They never change a saved choice or its alerts.
 
 ### What if the wind is off by 2 mph?
@@ -1035,7 +1039,7 @@ Run `node research/check_browser_weather.js --table` against the original privat
 
 ### Checking a saved forecast
 
-The age under **Menu** counts whole hours since the IFS run started. Open it to see when the last batch arrived, when the next full run becomes eligible and when comparisons pause. The station layer shows its own UTC check date. Each camp's hourly chart uses local time.
+The forecast age under **Menu** counts whole hours since the IFS run started. Open it to see when the last batch arrived, when the next full run becomes eligible and when comparisons pause. [Station report ages](#station-distances-for-a-move) use the observation clock. Each camp's hourly chart uses local time.
 
 During the six-hour update window, look beside the current camp or saved decision for **Update help**. The time shown is the forecast cutoff. The separate 5 PM trip review stays tied to your last planned date. The comparison dialog shows the cutoff too. With an active camp in one state and a saved plan in the other, the home screen shows both clocks. BC means Baja California and BCS means Baja California Sur. The two clocks can agree in summer.
 

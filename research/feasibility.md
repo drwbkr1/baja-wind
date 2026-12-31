@@ -30,6 +30,8 @@ The [Loreto comparison](loreto.md) shows why this matters. On the same 104 hours
 
 ## Observations we could actually retrieve
 
+**December 31 follow-up.** In a [replay of twelve station layers](station_age.md), 8 of 744 camp references were at least a day old at 19 UTC. Keeping the same files open for six hours raised that count to 344. Five more dates lacked a same-day check by the opening hour. For any real-time correction, require both a timely report and evidence it had actually arrived when the decision was made. A nearby station can be stale even when the forecast has just updated.
+
 The [SMN SIVEA portal](https://smn.conagua.gob.mx/tools/GUI/sivea_v3/sivea.php) returned 29 catalog entries from the two states, including a duplicate Los Cabos entry. We retrieved 28 distinct rolling station reports containing UTC timestamps and fields for wind speed, gusts and direction. [Coverage by station](summary/coverage.csv) counts available values at the selected times. Of 28 reports, 23 had at least 400 of 448 speed readings. Two of those showed zero in at least 446 hours. Mexican station coverage merits further investigation, particularly along the central peninsula.
 
 Missingness matters. Mexicali EMA had no usable speed in the selected hours, one station had duplicate timestamps, and some files contained extreme spikes outside the chosen hours. SIVEA's local timestamps were unsuitable for assuming a uniform local clock. All joins used UTC.
