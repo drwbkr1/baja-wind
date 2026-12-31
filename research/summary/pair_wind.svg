@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 540" role="img" aria-labelledby="t d">
+<title id="t">Wind speed differences in La Paz</title>
+<desc id="d">The hourly mean had the lowest mean error. All large gaps predicted the airport would be windier.</desc>
+<rect width="900" height="540" rx="12" fill="#f7f9f6"/>
+<g font-family="Arial, sans-serif">
+<text x="25" y="38" fill="#173d42" font-size="26" font-weight="700">The models missed 19 hours of stronger winds at SMN</text>
+<text x="25" y="68" fill="#465e60" font-size="16" font-weight="400">The airport reported winds at least 2 mph stronger in 60 hours. The SMN station did so in 19.</text>
+<text x="25" y="111" fill="#173d42" font-size="17" font-weight="700">Prediction</text>
+<text x="246" y="111" fill="#173d42" font-size="17" font-weight="700">Mean absolute error</text>
+<text x="550" y="111" fill="#173d42" font-size="17" font-weight="700">Predicted gaps of at least 2 mph</text>
+<text x="246" y="137" fill="#465e60" font-size="15" font-weight="400">0–2.5 mph   /   Lower is better</text>
+<rect x="550" y="124" width="14.00" height="14" fill="#107567"/>
+<text x="570" y="137" fill="#107567" font-size="15" font-weight="400">Correct</text>
+<rect x="638" y="124" width="14.00" height="14" fill="#ad492c"/>
+<text x="658" y="137" fill="#ad492c" font-size="15" font-weight="400">Other calls</text>
+<text x="782" y="137" fill="#465e60" font-size="15" font-weight="400">Hits / calls</text>
+<text x="25" y="169" fill="#173d42" font-size="16" font-weight="400">Shared forecast</text>
+<rect x="246" y="156" width="196.00" height="14" fill="#dce6e5"/>
+<rect x="246" y="156" width="173.53" height="14" fill="#2c607d"/>
+<text x="454" y="169" fill="#173d42" font-size="16" font-weight="400">2.213</text>
+<text x="782" y="169" fill="#173d42" font-size="16" font-weight="400">No calls</text>
+<text x="25" y="205" fill="#173d42" font-size="16" font-weight="400">Local average</text>
+<rect x="246" y="192" width="196.00" height="14" fill="#dce6e5"/>
+<rect x="246" y="192" width="154.92" height="14" fill="#2c607d"/>
+<text x="454" y="205" fill="#173d42" font-size="16" font-weight="400">1.976</text>
+<text x="782" y="205" fill="#173d42" font-size="16" font-weight="400">No calls</text>
+<text x="25" y="241" fill="#173d42" font-size="16" font-weight="700">Local average by hour</text>
+<rect x="246" y="228" width="196.00" height="14" fill="#dce6e5"/>
+<rect x="246" y="228" width="150.64" height="14" fill="#2c607d"/>
+<text x="454" y="241" fill="#173d42" font-size="16" font-weight="700">1.921</text>
+<text x="782" y="241" fill="#173d42" font-size="16" font-weight="400">No calls</text>
+<text x="25" y="277" fill="#173d42" font-size="16" font-weight="400">Northern model</text>
+<rect x="246" y="264" width="196.00" height="14" fill="#dce6e5"/>
+<rect x="246" y="264" width="176.07" height="14" fill="#2c607d"/>
+<text x="454" y="277" fill="#173d42" font-size="16" font-weight="400">2.246</text>
+<text x="782" y="277" fill="#173d42" font-size="16" font-weight="400">No calls</text>
+<text x="25" y="313" fill="#173d42" font-size="16" font-weight="400">Wind and time</text>
+<rect x="246" y="300" width="196.00" height="14" fill="#dce6e5"/>
+<rect x="246" y="300" width="153.82" height="14" fill="#2c607d"/>
+<text x="454" y="313" fill="#173d42" font-size="16" font-weight="400">1.962</text>
+<rect x="550" y="300" width="151.20" height="14" fill="#ad492c"/>
+<rect x="550" y="300" width="72.90" height="14" fill="#107567"/>
+<text x="782" y="313" fill="#173d42" font-size="16" font-weight="400">27 / 56</text>
+<text x="25" y="349" fill="#173d42" font-size="16" font-weight="400">Add ocean</text>
+<rect x="246" y="336" width="196.00" height="14" fill="#dce6e5"/>
+<rect x="246" y="336" width="153.86" height="14" fill="#2c607d"/>
+<text x="454" y="349" fill="#173d42" font-size="16" font-weight="400">1.963</text>
+<rect x="550" y="336" width="145.80" height="14" fill="#ad492c"/>
+<rect x="550" y="336" width="72.90" height="14" fill="#107567"/>
+<text x="782" y="349" fill="#173d42" font-size="16" font-weight="400">27 / 54</text>
+<text x="25" y="385" fill="#173d42" font-size="16" font-weight="400">Add ocean and terrain</text>
+<rect x="246" y="372" width="196.00" height="14" fill="#dce6e5"/>
+<rect x="246" y="372" width="154.58" height="14" fill="#2c607d"/>
+<text x="454" y="385" fill="#173d42" font-size="16" font-weight="400">1.972</text>
+<rect x="550" y="372" width="143.10" height="14" fill="#ad492c"/>
+<rect x="550" y="372" width="70.20" height="14" fill="#107567"/>
+<text x="782" y="385" fill="#173d42" font-size="16" font-weight="400">26 / 53</text>
+<text x="25" y="421" fill="#173d42" font-size="16" font-weight="400">Average three directions</text>
+<rect x="246" y="408" width="196.00" height="14" fill="#dce6e5"/>
+<rect x="246" y="408" width="156.66" height="14" fill="#2c607d"/>
+<text x="454" y="421" fill="#173d42" font-size="16" font-weight="400">1.998</text>
+<rect x="550" y="408" width="162.00" height="14" fill="#ad492c"/>
+<rect x="550" y="408" width="81.00" height="14" fill="#107567"/>
+<text x="782" y="421" fill="#173d42" font-size="16" font-weight="400">30 / 60</text>
+<text x="25" y="457" fill="#173d42" font-size="16" font-weight="400">Opposite direction</text>
+<rect x="246" y="444" width="196.00" height="14" fill="#dce6e5"/>
+<rect x="246" y="444" width="154.99" height="14" fill="#2c607d"/>
+<text x="454" y="457" fill="#173d42" font-size="16" font-weight="400">1.977</text>
+<rect x="550" y="444" width="143.10" height="14" fill="#ad492c"/>
+<rect x="550" y="444" width="70.20" height="14" fill="#107567"/>
+<text x="782" y="457" fill="#173d42" font-size="16" font-weight="400">26 / 53</text>
+<path d="M25 479H875" stroke="#bbcfc9"/>
+<text x="25" y="504" fill="#465e60" font-size="16" font-weight="400">All calls picked the airport as windier. A hit required at least 2 mph in the same direction.</text>
+<text x="25" y="526" fill="#465e60" font-size="15" font-weight="400">151 paired daytime reports   /   November 9–29, 2026   /   La Paz, Mexico</text>
+</g>
+</svg>

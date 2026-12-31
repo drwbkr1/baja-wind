@@ -274,6 +274,56 @@ test('compare the two pins over the selected dates, requiring the same side on b
   assert.equal(compare().both,0);
   assert.equal(compare().disagree,8);
 });
+test('inspect a specific source hour in both pin orders, at each distance',()=>{
+  const {a,b,model,layers}=twoPins();
+  const inspect=(left=a,right=b)=>Wind.peerProfile(left,right,model,2,3,layers);
+  const {stats,contrasts}=inspect();
+  assert.equal(stats.used,24);
+  assert.equal(contrasts.length,48);
+  for(const [i,c] of contrasts.entries()){
+    assert.equal(c.km,i%2?10:1);
+    assert.equal(c.offset,2+Math.floor(i/16));
+    assert.equal(c.hour,9+Math.floor(i/2)%8);
+    assert.equal(c.utc,model.bySite[a.id].days[c.offset].hours[c.hour].utc);
+    assert.deepEqual(c.water,[1,0]);
+    assert.deepEqual(c.osm,i%2?[.75,.25]:null);
+    assert.deepEqual(c.turns,[{from:'WNW',side:1},{from:'NNW',side:1}]);
+  }
+  const swapped=inspect(b,a).contrasts[1];
+  assert.deepEqual(swapped.water,[0,1]);
+  assert.equal(swapped.side,-1);
+  assert.deepEqual(swapped.turns.map(t=>t.side),[-1,-1]);
+  const pin=layers.upwind.south.pin,other=layers.upwind.nearby.pin;
+  pin.rays[13]='0'.repeat(40);other.rays[13]='3'.repeat(40);
+  pin.rays[15]='2'.repeat(40);
+  layers.upwindPair.south.pinCounts[15]=72;
+  assert.deepEqual(inspect().contrasts[0].turns.map(t=>t.side),[-1,0]);
+  assert.deepEqual(inspect().contrasts[1].turns.map(t=>t.side),[null,0]);
+  pin.rays[13]='bad';
+  assert.equal(inspect().contrasts[0].turns,null);
+  assert.equal(inspect().stats.both,24);
+  for(const s of [a,b]){
+    const hs=model.bySite[s.id].days[2].hours;
+    hs[9].speed=0;
+    hs[10].direction=360;
+  }
+  const next=inspect().contrasts[0];
+  assert.equal(next.hour,10);
+  assert.equal(next.from,'N');
+  assert.deepEqual(next.turns.map(t=>t.from),['NNW','NNE']);
+  assert.equal(inspect().stats.used,23);
+});
+test('no hourly comparison for a mismatch, a calm day or a failed update',()=>{
+  const {a,b,model,layers}=twoPins();
+  const view=()=>Wind.peerProfile(a,b,model,1,1,layers);
+  for(const flag of ['stale','warning']){
+    model[flag]=true;assert.equal(view(),null);delete model[flag];
+  }
+  const hour=model.bySite[b.id].days[1].hours[22];
+  hour.gust+=1;assert.equal(view(),null);hour.gust-=1;
+  for(const s of [a,b])for(const h of model.bySite[s.id].days[1].hours)h.speed=0;
+  assert.equal(view(),null);
+});
 test('skip calm hours and suppress geographic evidence with unreliable inputs',()=>{
   const {a,b,model,layers,compare}=twoPins();
   for(const s of [a,b]){

@@ -877,6 +877,15 @@ nav select{min-width:0}
 #peerCamps small{display:block}
 #peerCamps .peer-shore{padding:5px 9px;background:#f1f6f3;border-radius:8px;margin:4px 0 0}
 #peerCamps .peer-shore p{margin:3px 0 6px}
+.peer-hour{background:white;border:1px solid #d2e2dd;border-radius:8px;padding:8px;margin:8px 0}
+.peer-hour select{display:block;width:100%;min-width:0;max-width:100%;font-size:13px;padding:8px 4px;margin:4px 0 8px}
+.peer-water{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 8px;align-items:center}
+.peer-water span{overflow-wrap:anywhere}
+.peer-water b{text-align:right;font-variant-numeric:tabular-nums}
+.peer-water i{display:block;grid-column:1/-1;height:5px;border-radius:3px;background:linear-gradient(to right,#237e99 var(--water),#e4d8bf var(--water))}
+.peer-hour small{margin:6px 0}
+.peer-turn{border-top:1px solid #dde7e4;padding-top:6px;line-height:1.45}
+#peerCamps .peer-hour button{color:#0c574e;border-color:#9dbfb7;text-align:center;min-height:38px;font-weight:600}
 #legend{gap:8px 16px}
 /* Camp details and the scrollable forecast */
 #siteDialog{width:min(1110px,96vw);max-width:96vw;max-height:93dvh;border:1px solid #c4d1ca;border-radius:15px;padding:0;background:#fffefa;color:inherit;overscroll-behavior:contain}
@@ -2124,6 +2133,41 @@ function showOuting(quick,s,prior){
  update();
  quick.querySelector('.quick-actions').before(panel);
 }
+function peerHours(host,s,other,contrasts){
+ if(!contrasts.length){host.remove();return}
+ host.innerHTML='<label>Inspect a contrast<select></select></label><div aria-live="polite"></div>'+
+  '<button type="button"></button>';
+ const select=host.querySelector('select'),body=host.querySelector('div'),open=host.querySelector('button');
+ for(const c of contrasts){
+  const date=outlook.bySite[s.id].days[c.offset];
+  select.add(new Option(date.month+' '+date.day+' · '+outingTime(c.hour)+' · '+c.from+' · '+c.km+' km',
+    c.utc+'|'+c.km));
+ }
+ function draw(){
+  const c=contrasts[select.selectedIndex];
+  if(!c)return;
+  const percent=f=>Math.round(f*100)+'%';
+  const turn=t=>t.side===null?'maps differ':t.side===0?'no strong contrast':
+   t.side===c.side?'same contrast':'contrast reverses';
+  const pins=[s,other].map((pin,i)=>'<span>'+esc(pin.name)+'</span><b>'+percent(c.water[i])+
+    (c.osm?' / '+percent(c.osm[i]):'')+'</b><i aria-hidden="true" style="--water:'+percent(c.water[i])+'"></i>');
+  body.innerHTML='<small>Water upwind · GSHHG'+(c.osm?' / OpenStreetMap':'')+'</small>'+
+   '<div class="peer-water">'+pins.join('')+'</div>'+
+   (c.osm?'<small>Bars show GSHHG.</small>':'')+
+   '<p class="peer-turn">'+(c.turns?'<b>If the wind turns one step</b><br>'+
+     c.turns.map(t=>t.from+' · '+turn(t)).join('<br>'):'Neighboring directions unavailable.')+'</p>'+
+   (c.between?'<small>Wind interpolated between model steps.</small>':'');
+  open.textContent='See '+outingTime(c.hour)+' wind from '+c.from+' →';
+ }
+ select.onchange=()=>{checkClock();if(host.isConnected)draw()};
+ open.onclick=()=>{
+  checkClock();
+  if(!host.isConnected)return;
+  const c=contrasts[select.selectedIndex];
+  if(c)seeMore('wind',c.offset,s,c.utc);
+ };
+ draw();
+}
 function showLowDays(quick,s){
  const dates=selectedLowDays(s);
  if(!dates.length)return;
@@ -2193,27 +2237,41 @@ function expand(s,prior){
    link.onclick=()=>{
     checkClock();
     if(!link.isConnected)return;
+    const details=link.nextElementSibling;
+    const choice=details?.matches('.peer-shore[open]')&&details.querySelector('select')?.value;
     choose(other,true);
     rowFor(other).focus({preventScroll:true});
     reveal(other);
+    if(choice){
+     const back=[...document.querySelectorAll('#peerCamps [data-peer]')].find(b=>b.dataset.peer===s.id);
+     const block=back?.nextElementSibling,picker=block?.querySelector('.peer-hour select');
+     if(picker&&[...picker.options].some(o=>o.value===choice)){
+      $('peerCamps').open=block.open=true;
+      picker.value=choice;
+      picker.dispatchEvent(new Event('change'));
+      picker.focus({preventScroll:true});
+      picker.closest('.peer-hour')?.scrollIntoView({block:'nearest'});
+     }
+    }
    };
    panel.append(link);
-   const shore=Wind.peerShore(s,other,outlook,day,pickLength,layers);
-   if(shore){
+   const profile=Wind.peerProfile(s,other,outlook,day,pickLength,layers);
+   if(profile){
+    const shore=profile.stats;
     const info=document.createElement('details');
     info.className='peer-shore';
     info.innerHTML='<summary>Compare water upwind of these pins</summary>'+
-     '<p>'+pickDates(stayFor(s.id))+' · Daytime hours with a strong contrast in mapped water</p>'+
+     '<p>'+pickDates(stayFor(s.id))+' · Daytime hours with a strong contrast</p>'+
      '<p>First 1 km · <b>'+shore.first+' of '+shore.used+'</b> on GSHHG<br>'+
      'Full 10 km · <b>'+shore.both+' of '+shore.used+'</b> on both maps</p>'+
      (shore.disagree?'<p>The maps disagree at 10 km for '+shore.disagree+' of those '+shore.used+' hours.</p>':'')+
      (shore.total>shore.used?'<p>Skipped '+(shore.total-shore.used)+' calm hours.</p>':'')+
-     '<p>A strong contrast means at least 75% water samples at one pin and at most 25% at the other. '+
-     'At 10 km both maps must agree on which pin has more water upwind.</p>'+
-     (shore.between?'<p>Some wind directions are interpolated between model steps.</p>':'')+
+     '<div class="peer-hour"></div>'+
+     '<p>Strong contrast means at least 75% water at one pin and at most 25% at the other. At 10 km both maps must agree.</p>'+
      '<p>'+([s,other].some(c=>c.precision==='area')?'An area pin can miss the parking spot. ':'')+
-     'These samples cannot tell which camp is more sheltered. Scores stay the same.</p>'+
+     'Water samples cannot predict shelter. Scores stay the same.</p>'+
      '<small>GSHHG 2.3.7 · Wessel and Smith · LGPL v3 · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></small>';
+    peerHours(info.querySelector('.peer-hour'),s,other,profile.contrasts);
     info.addEventListener('toggle',()=>{
      if(info.open&&info.isConnected&&info.querySelector('summary')===document.activeElement)
       info.scrollIntoView({block:'nearest'});

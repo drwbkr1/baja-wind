@@ -3220,3 +3220,29 @@ for r in rows:
 ```
 
 The margin was 28.407 seconds. At exactly that delay the update still qualifies. One millisecond later, the number of available comparisons falls from nine to five. Read the `hidden_down` column. Why can four checks disappear at once? They depended on a single forecast. Try changing `"free"` to `"all"` and compare the two searches separately. [Read the replay](build_waits.md).
+
+## 122. Which station did the model miss?
+
+The model averaging three compass directions predicted a wind difference of at least 2 mph in 60 hours. It got the size category and the windier station right 30 times. Does it work equally well in both directions?
+
+Run this from the repository root with the [grouped counts](summary/pair_sides.csv).
+
+```python
+import csv
+from pathlib import Path
+
+with Path("research/summary/pair_sides.csv").open(encoding="utf8") as f:
+    rows = [r for r in csv.DictReader(f) if r["method"] == "three"]
+
+for row in rows:
+    actual = int(row["large"])
+    predicted = int(row["called"])
+    hits = int(row["hit"])
+    precision = f"{hits / predicted:.0%}" if predicted else "no calls"
+    recall = f"{hits / actual:.0%}" if actual else "no observations"
+    print(row["higher"], precision, recall)
+```
+
+Precision asks how often a call was right. Recall asks how many actual cases it caught. For stronger airport winds both answers are 50%. For stronger SMN winds the model made zero calls, so precision is undefined. It caught zero of 19 actual cases, giving 0% recall.
+
+Try `"wind"` and `"hour"`. Then check [mean absolute errors](summary/pair_wind.csv) in the `all` rows. Why might a model with the smallest average miss still be a poor choice for detecting a large difference between two locations? [Read the interpretation](pair_wind.md).

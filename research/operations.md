@@ -226,6 +226,10 @@ The link appears only for other eligible camps in your results with a matching m
 
 Under the other camp's name, open **Compare water upwind of these pins**. For each daytime hour, this looks from each camp pin toward the same forecast wind source. The first kilometer uses GSHHG. Over 10 km, both GSHHG and OpenStreetMap must agree on which pin has more water and meet the 75% versus 25% rule. The [comparison](peer.md) counts strong differences, skips calm hours and identifies disagreements. It requires matching profiles and both maps placing both pins on land. It leaves scores unchanged. Use **See more → Wind outlook → Upwind** for the [separate comparison with the model point](#compare-the-upwind-shoreline).
 
+When a strong contrast is present, use **Inspect a contrast** to select a date, hour, compass direction and distance. The bars show the water percentage at each pin on GSHHG. At 10 km the second number gives the OpenStreetMap result. **Same contrast** means the same pin still has substantially more water upwind after a one-step turn. **Maps differ** means the two maps no longer agree. A change can be as small as crossing the sampling threshold.
+
+Choose the wind button for the selected hour to open the selected camp’s forecast at that exact time. Select the other camp’s name while the comparison is open to reverse the two rows and keep the same hour and distance. The two sites share those winds. Changing the displayed hour leaves the current camp and saved plan alone. The [station and camp study](pair_wind.md) explains why the atlas makes no local wind adjustment.
+
 Run `node research/check_peers.js` with the private atlas, Playwright Core and Chromium to check both directions of each shared free beach pair, a saved watch, filters and forecast interruptions.
 
 ### When camps tie

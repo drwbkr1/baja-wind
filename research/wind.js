@@ -580,8 +580,11 @@ const Wind = (() => {
       '</tbody></table></div><div class="heat-key"><small>'+(coarseDay(hours)?'≈ Interpolated. ':'')+'Arrows point toward the wind source.</small>'+
       '<span>0 '+heatColors.map(c=>'<i style="background:'+c+'"></i>').join('')+' 30+ mph</span></div>';
   }
+  function waterSide(a,b){
+    return a>=.75&&b<=.25?1:b>=.75&&a<=.25?-1:0;
+  }
   function waterContrast(a,b){
-    return a>=.75&&b<=.25?'pin':b>=.75&&a<=.25?'model point':'';
+    return ['model point','','pin'][waterSide(a,b)+1];
   }
   function upwind(model,site,pair,h,other) {
     const fc=model.bySite[site.id];
@@ -621,26 +624,48 @@ const Wind = (() => {
   }
   // Compare the two pins, never the pin with its model point. Only count a
   // 10 km contrast when both shorelines agree on which side has more water.
-  function peerShore(a,b,model,day,length,layers){
+  function peerProfile(a,b,model,day,length,layers){
     if(!sharedCamps(a,[a,b],model,day,'daytime',length).includes(b))return null;
     const pins=[a,b],pairs=pins.map(s=>layers.upwind?.[s.id]),local=pins.map(s=>layers.upwindPair?.[s.id]);
     if(pairs.some((p,i)=>p?.pin?.land!==true||local[i]?.localLand!==true))return null;
-    const hours=model.bySite[a.id].days.slice(day,day+length).flatMap(d=>d.hours.filter(isDay));
-    const stats={total:hours.length,used:0,first:0,both:0,disagree:0,between:0};
-    for(const hour of hours){
-      if(hour.speed===0)continue;
-      const samples=pins.map((s,i)=>upwind(model,s,pairs[i],hour,local[i]));
+    const hours=model.bySite[a.id].days.slice(day,day+length).flatMap((d,i)=>
+      d.hours.filter(isDay).map(h=>({h,offset:day+i})));
+    const cache=new Map(),contrasts=[];
+    function look(k,h){
+      if(cache.has(k))return cache.get(k);
+      const wind={...h,direction:k*22.5};
+      const samples=pins.map((s,i)=>upwind(model,s,pairs[i],wind,local[i]));
       if(samples.some(sample=>!sample?.local))return null;
       const near=samples.map(s=>[...s.rays[0].slice(0,4)].reduce((n,x)=>n+Number(x),0)/12);
-      const global=waterContrast(...samples.map(s=>s.water[0]));
-      const other=waterContrast(...samples.map(s=>s.local[0]));
-      stats.used++;
-      if(modelStep(hour.lead)?.between)stats.between++;
-      if(waterContrast(...near))stats.first++;
-      if(global!==other)stats.disagree++;
-      else if(global)stats.both++;
+      const full=samples.map(s=>s.water[0]),other=samples.map(s=>s.local[0]);
+      const view={from:compass[k],near,full,other,first:waterSide(...near),
+        both:waterSide(...full)===waterSide(...other)?waterSide(...full):null};
+      cache.set(k,view);
+      return view;
     }
-    return stats.used?stats:null;
+    const stats={total:hours.length,used:0,first:0,both:0,disagree:0,between:0};
+    for(const {h,offset} of hours){
+      if(h.speed===0)continue;
+      if(!Number.isFinite(h.speed)||h.speed<0||!Number.isFinite(h.direction)||h.direction<0||h.direction>360)return null;
+      const k=sector(h.direction),view=look(k,h);
+      if(!view)return null;
+      const between=!!modelStep(h.lead)?.between;
+      stats.used++;
+      if(between)stats.between++;
+      if(view.both===null)stats.disagree++;
+      for(const key of ['first','both']){
+        if(!view[key])continue;
+        stats[key]++;
+        const adj=[look((k+15)%16,h),look((k+1)%16,h)];
+        const turns=adj.every(Boolean)?adj.map(t=>({from:t.from,side:t[key]})):null;
+        contrasts.push({offset,utc:h.utc,hour:h.hour,between,from:view.from,km:key==='first'?1:10,
+          side:view[key],water:key==='first'?view.near:view.full,osm:key==='first'?null:view.other,turns});
+      }
+    }
+    return stats.used?{stats,contrasts}:null;
+  }
+  function peerShore(...args){
+    return peerProfile(...args)?.stats??null;
   }
   function showUpwind(box,model,site,pair,h,label,other) {
     if(box.dataset.at===String(h.utc))return;
@@ -778,6 +803,6 @@ const Wind = (() => {
     pick(target>=0?target:offset===0?0:Math.max(0,hours.findIndex(h=>h.hour===12)));
   }
   return {freshness,build,savedHour,show,upwind,directionCheck,num,direction,local,localCutoff,defaults,settings,scoreHour,comfort,comfortCutoff,stretches,longestStretch,twoHourStarts,hourLabel,
-    heat,hourly,modelStep,dayAgreement,campWindow,campRemainder,campLinks,bindCampLinks,camping,freeBeach,feeFilters,beachSummary,complete,period,lowDays,scoredCamps,sharedCamps,peerShore,shortlist};
+    heat,hourly,modelStep,dayAgreement,campWindow,campRemainder,campLinks,bindCampLinks,camping,freeBeach,feeFilters,beachSummary,complete,period,lowDays,scoredCamps,sharedCamps,peerShore,peerProfile,shortlist};
 })();
 if(typeof module!=='undefined')module.exports=Wind;

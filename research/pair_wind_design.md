@@ -1,0 +1,17 @@
+# Can a shoreline help distinguish two sites with one forecast?
+
+Exploratory design, December 31, 2026 UTC. Earlier [station models](shared_cell.md), the [reporting audit](reporting.md) and [angular comparison](direction.md) used these autumn winds. We also saw the counts in the original [camp comparison](peer.md) and 17 long-range contrasts for one pair in today's second forecast. Freeze the following comparisons before fitting the local models or tabulating adjacent directions. Do not use winter evaluation measurements, traveler observations, personal pins or automatic score corrections.
+
+## Measured speed difference
+
+Use the existing La Paz airport and SMN pair with identical hourly land forecasts. Keep the original 224 October training targets and 168 November evaluation targets over the three weeks starting November 9, 16 and 23. Each week uses 9 AM through 4 PM local starts on all seven days. Keep original reporting tolerances and clocks. Predict airport minus SMN speed in mph. Use all matched October reports for fitting and predict before joining evaluation readings. This is a local fit with history at both sites.
+
+Compare zero, the October mean difference, October means by hour and the prior terrain and ocean model fitted in the north. Fit standardized ridge regressions with unpenalized intercept and fixed penalty 0.1, dropping constant predictors. Base features are hour indicators, forecast speed, lead and the two horizontal wind components. Add the speed times the difference in upwind ocean fractions between stations. Then add the speed times the difference in terrain horizon angles. Use the archived sector anomalies relative to each site's mean. Repeat the joint model averaging both features equally over the central sector and its immediate neighbors. Include the opposite bearing as a control for the joint model. No tuning or clipping.
+
+Use mean absolute error as primary. Also count reported differences at least 2 mph, predicted differences that large, correct large differences with matching sign and calls in the opposite direction. Report each week, all matched hours, the subset with the same minute and hours with marks on both sides of the SMN reading. On that common subset also count correctly identified gaps of at least 2 mph with the same sign throughout the earlier joint test of clock and reporting precision (both steps, plus or minus ten minutes). These cases overlap and cannot establish a preferred model elsewhere.
+
+## Pin comparison
+
+For the same three camp pairs as the original study, use the original December 31 00 and 12 UTC issues and the same January 1–5 local hours, without selecting on water or speed. Check every full-day hourly match between pins and the same forecast point across runs. Compare the first kilometer on GSHHG and 10 km on GSHHG and OpenStreetMap together. Use the existing strong contrast rule of at least 75% ocean on one side and at most 25% on the other, with agreement on which side for 10 km. Exclude calm or missing directions.
+
+Count strong pair-hours, hours keeping the same pin under a one-sector turn either way, and earlier contrasts retained at the same hour and pin in the second forecast. Count new, lost and reversed cases separately. Also check each sector once per pair regardless of forecast frequency. Cross-check the browser logic against integer counts in Python. This is map sensitivity only. It has no measured campsite outcome or connection between a specific camp and either station.

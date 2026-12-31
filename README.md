@@ -6,6 +6,8 @@ The offline atlas compares Daytime and General comfort, accounts for driving and
 
 [Plan a stay](research/operations.md#stable-relocation-plans) · [Check a forecast](research/operations.md#checking-a-saved-forecast) · [Explore the evidence](research/feasibility.md) · [Learn with Python](research/learning.md)
 
+**Stage 122 · [Which site will be windier?](research/pair_wind.md)** Two camps can share one forecast and have different shorelines. Inspect the water upwind of each pin by hour and open that time on the wind chart. In La Paz, none of the models caught the 19 hours when the SMN station reported winds at least 2 mph stronger than the airport. [Python exercise](research/learning.md#122-which-station-did-the-model-miss).
+
 **Stage 121 · [Can an open file delay a departure check?](research/build_waits.md)** The atlas verifies identical files in place and retries brief Windows access errors. In a December replay, five extra seconds preserved every morning comparison. With 30 seconds added, a single update missed four free-camp checks. [Recovery instructions](research/operations.md#when-the-atlas-file-is-busy) · [Python exercise](research/learning.md#121-was-the-update-in-time).
 
 **Stage 120 · [What if the wind turns?](research/direction.md)** Open **Wind outlook → Upwind** to see when a one-step compass turn changes the shoreline comparison. In 596 autumn station hours with both winds at least 5 mph, the forecast matched the reported sector 37% of the time. Counting the sectors on either side raised that to 77%. [Python exercise](research/learning.md#120-how-close-are-two-compass-directions).

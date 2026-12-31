@@ -150,6 +150,14 @@
 
 78. Follow the [build history](atlas_history.md) through scheduled updates. Separate successful retries, failures, unchanged pages and checks on earlier forecasts. Measure the time to open a transferred copy during a trip before making claims about readiness at departure.
 
+79. Find independent pairs and periods with enough large differences in both directions. Compare against local history by hour and against always predicting the more common side. Include same-minute measurements, actual parking positions and comparable instrument exposure. Keep these separate from the existing winter test.
+
+## 2026-12-31 UTC · Stage 122 · Inspect the two shorelines by hour
+
+The five-day comparison showed 17 long-range contrasts for one pair but gave no times. [Shared camp comparisons](operations.md#other-camps-with-the-same-forecast) now let you choose any strong contrast and open that hour on the chart. The panel checks one compass step either way. Python independently matched each displayed value in both pin orders across two runs. At 10 km eight of the 17 contrasts held in both neighboring directions.
+
+The [La Paz test](pair_wind.md) fitted five local models on October differences. The average by hour had the lowest November error, and no model found any large difference with higher wind at SMN. A separate least squares calculation reproduced all 755 matched predictions from the new models. The map comparison changes no wind or move decisions. [Python exercise](learning.md#122-which-station-did-the-model-miss).
+
 ## 2026-12-31 UTC · Stage 121 · Keep an open atlas available
 
 Windows denied a local replacement during the previous release. A temporary copy reproduced error 5 with a reader open. The builder now verifies identical outputs without replacing them, waits briefly on Windows access errors and prevents two builds from selecting weather at the same time in the same folder. On a full temporary copy a lock that cleared during the wait allowed replacement. A longer lock preserved the old HTML and recorded a failed attempt. The [recovery guide](operations.md#when-the-atlas-file-is-busy) explains the files and confirmation times.

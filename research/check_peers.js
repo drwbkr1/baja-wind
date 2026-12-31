@@ -3,10 +3,13 @@
 const assert=require('node:assert/strict');
 const Wind=require('./wind.js'),Planner=require('./planner.js');
 
-function evaluate({roster,forecast,layers}){
+function evaluate({roster,forecast,layers},hours=false){
   const model=Wind.build(forecast,roster,Date.parse(forecast.fetched));
   assert.ok(!model.warning);
   const pool=roster.filter(Planner.eligible);
+  if(hours)return pool.flatMap(a=>Wind.sharedCamps(a,pool,model,1,'daytime',5).map(b=>({
+    keys:[a.id,b.id],profile:Wind.peerProfile(a,b,model,1,5,layers)
+  })));
   return pool.map(s=>{
     const plan=Planner.evaluate(roster,model,{origin:s.id,scope:'beach',radius:100,days:5});
     const skipped=plan.excluded.filter(x=>x.reason==='shared-grid').map(x=>x.id).sort();
@@ -39,6 +42,54 @@ async function run(browser,width){
   });
   const sample=cases.find(x=>x.watch);
   assert.ok(sample&&cases.length>=2,'Need an origin with a shared point and no separate nearby match');
+  const matched=await page.evaluate(()=>{
+    const pool=sites.filter(Planner.eligible);
+    return pool.flatMap(a=>Wind.sharedCamps(a,pool,outlook,1,'daytime',5).map(b=>[a.id,b.id]));
+  });
+  const checkHour=async other=>{
+    const current=await page.evaluate(id=>{
+      const b=sites.find(s=>s.id===id);
+      const link=[...document.querySelectorAll('[data-peer]')].find(el=>el.dataset.peer===id);
+      const info=link?.nextElementSibling;
+      const rows=Wind.peerProfile(selected,b,outlook,day,pickLength,layers)?.contrasts;
+      if(!rows||!info?.classList.contains('peer-shore'))throw Error('Missing pin comparison');
+      const select=info.querySelector('select');
+      if(rows.length!==(select?.length||0))throw Error('Wrong number of hours');
+      if(!rows.length)return;
+      info.dataset.test='open';
+      return {row:rows.at(-1),i:rows.length-1,home:home?.id,id:selected.id,
+        stay:JSON.stringify(stayFor(selected.id).comfort)};
+    },other);
+    if(!current)return;
+    const root='.peer-shore[data-test="open"] ';
+    await page.selectOption(root+'select',{index:current.i});
+    const values=await page.locator(root+'.peer-water b').allTextContents();
+    const {row}=current;
+    assert.deepEqual(values,row.water.map((n,i)=>Math.round(100*n)+'%'+
+      (row.osm?' / '+Math.round(100*row.osm[i])+'%':'')));
+    assert.ok(await page.locator(root+'.peer-hour').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+    await tap(root+'.peer-hour button');
+    assert.ok(await page.evaluate(c=>inspectedHour()?.utc===c.row.utc&&inspectDay===c.row.offset&&
+      detailSite===selected&&selected.id===c.id&&home?.id===c.home&&
+      JSON.stringify(stayFor(selected.id).comfort)===c.stay,current));
+    await tap('#closeSite');
+    await page.locator(root.trim()).evaluate(el=>delete el.dataset.test);
+  };
+  for(const [a,b] of matched){
+    await page.evaluate(id=>choose(sites.find(s=>s.id===id)),a);
+    await tap('#peerCamps > summary');
+    await tap('.peer-shore summary');
+    await checkHour(b);
+    const picker=page.locator('.peer-hour select');
+    if(await picker.count()){
+      const choice=await picker.inputValue();
+      const values=await page.locator('.peer-water b').allTextContents();
+      await tap('#peerCamps [data-peer]');
+      assert.ok(await picker.isVisible());
+      assert.equal(await picker.inputValue(),choice);
+      assert.deepEqual(await page.locator('.peer-water b').allTextContents(),values.reverse());
+    }
+  }
   await page.selectOption('#price','beach');
   for(const {id,other,watch} of cases){
     await page.selectOption('#home',id);
@@ -57,7 +108,7 @@ async function run(browser,width){
     assert.ok(await page.evaluate(()=>['html','#peerCamps','.peer-shore','.pick-card']
       .every(q=>[...document.querySelectorAll(q)].every(n=>n.scrollWidth<=n.clientWidth+1))));
     assert.match(await page.innerText('.peer-shore'),/Full 10 km .* of 40/);
-    await tap('#peerCamps button');
+    await tap('#peerCamps [data-peer]');
     assert.ok(await page.evaluate(other=>selected.id===other&&home!==selected,other));
   }
   await page.selectOption('#home',sample.id);
@@ -74,6 +125,7 @@ async function run(browser,width){
   await tap('#peerCamps > summary');
   await tap('.peer-shore summary');
   assert.match(await page.innerText('.peer-shore'),/Full 10 km .* of 24/);
+  await checkHour(sample.other);
   await page.evaluate(()=>{
     const layer=layers.upwindPair;
     layers.upwindPair=null;compare();
@@ -104,8 +156,9 @@ async function run(browser,width){
   console.log(width,cases.length,'ordered peers, hidden home, watch, later dates, interrupted forecasts and persistence passed');
 }
 
-if(process.argv.includes('--compare')){
-  process.stdout.write(JSON.stringify(evaluate(JSON.parse(require('node:fs').readFileSync(0,'utf8')))));
+if(process.argv.includes('--compare')||process.argv.includes('--hours')){
+  process.stdout.write(JSON.stringify(evaluate(JSON.parse(require('node:fs').readFileSync(0,'utf8')),
+    process.argv.includes('--hours'))));
 }else{
   (async()=>{
     const browser=await require('playwright-core').chromium.launch({headless:true});
