@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 482" role="img" aria-labelledby="t d">
+<title id="t">How often did each prediction disagree with the next forecast?</title>
+<desc id="d">Of 99 comparisons, persistence missed 27 lost fits. The one mph example missed four and gave 57 false warnings. Counting duplicate filter results once leaves the same ordering.</desc>
+<rect width="940" height="482" rx="14" fill="#f6f8f6"/>
+<g font-family="Arial, sans-serif">
+<text x="26" y="41" font-size="28" font-weight="700" text-anchor="start" fill="#153f43">Which prediction matched the next forecast more often?</text>
+<text x="26" y="71" font-size="18" font-weight="400" text-anchor="start" fill="#153f43">Count the disagreements. Shorter bars mean fewer errors on the same proposals.</text>
+<rect x="26" y="94" width="17" height="17" rx="3" fill="#395683"/>
+<text x="52" y="109" font-size="17" font-weight="700" text-anchor="start" fill="#395683">Missed a loss of road fit</text>
+<rect x="333" y="94" width="17" height="17" rx="3" fill="#af451e"/>
+<text x="359" y="109" font-size="17" font-weight="700" text-anchor="start" fill="#af451e">Warned when a road estimate still fit</text>
+<text x="26" y="155" font-size="19" font-weight="700" text-anchor="start" fill="#153f43">All proposals with a fit and full follow-up</text>
+<text x="901" y="155" font-size="16" font-weight="700" text-anchor="end" fill="#153f43">Errors</text>
+<text x="26" y="190" font-size="17" font-weight="400" text-anchor="start" fill="#153f43">Expect the fit to hold</text>
+<rect x="240" y="167" width="242" height="33" rx="3" fill="#395683"/>
+<text x="361" y="190" font-size="18" font-weight="700" text-anchor="middle" fill="white">27</text>
+<text x="901" y="190" font-size="18" font-weight="700" text-anchor="end" fill="#153f43">27 of 99</text>
+<text x="26" y="233" font-size="17" font-weight="400" text-anchor="start" fill="#153f43">Use the 1 mph example</text>
+<rect x="240" y="210" width="35" height="33" rx="3" fill="#395683"/>
+<text x="258" y="233" font-size="18" font-weight="700" text-anchor="middle" fill="white">4</text>
+<rect x="276" y="210" width="512" height="33" rx="3" fill="#af451e"/>
+<text x="532" y="233" font-size="18" font-weight="700" text-anchor="middle" fill="white">57</text>
+<text x="901" y="233" font-size="18" font-weight="700" text-anchor="end" fill="#153f43">61 of 99</text>
+<text x="26" y="290" font-size="19" font-weight="700" text-anchor="start" fill="#153f43">Counting the same proposal once across filters</text>
+<text x="901" y="290" font-size="16" font-weight="700" text-anchor="end" fill="#153f43">Errors</text>
+<text x="26" y="325" font-size="17" font-weight="400" text-anchor="start" fill="#153f43">Expect the fit to hold</text>
+<rect x="240" y="302" width="152" height="33" rx="3" fill="#395683"/>
+<text x="316" y="325" font-size="18" font-weight="700" text-anchor="middle" fill="white">17</text>
+<text x="901" y="325" font-size="18" font-weight="700" text-anchor="end" fill="#153f43">17 of 59</text>
+<text x="26" y="368" font-size="17" font-weight="400" text-anchor="start" fill="#153f43">Use the 1 mph example</text>
+<rect x="240" y="345" width="26" height="33" rx="3" fill="#395683"/>
+<text x="253" y="368" font-size="18" font-weight="700" text-anchor="middle" fill="white">3</text>
+<rect x="267" y="345" width="296" height="33" rx="3" fill="#af451e"/>
+<text x="415" y="368" font-size="18" font-weight="700" text-anchor="middle" fill="white">33</text>
+<text x="901" y="368" font-size="18" font-weight="700" text-anchor="end" fill="#153f43">36 of 59</text>
+<text x="26" y="418" font-size="17" font-weight="400" text-anchor="start" fill="#153f43">The example lowers wind and gusts here by 1 mph and raises them there by 1 mph.</text>
+<text x="26" y="443" font-size="16" font-weight="400" text-anchor="start" fill="#153f43">The comparison uses forecast updates. No actual road travel or observed wind was assessed.</text>
+<text x="26" y="466" font-size="15" font-weight="400" text-anchor="start" fill="#465e61">Baja Wind · Modified ECMWF IFS via Open-Meteo · Fuente: INEGI, Red Nacional de Caminos 2026</text>
+</g></svg>

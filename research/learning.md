@@ -3655,3 +3655,32 @@ for unit in ("cases", "combinations"):
 The first line gives **19 → 7 → 3**. The seven pass the wind tests at direct distance, but four have no map estimate within their new limit. The second line gives **14 → 6 → 2** after counting each forecast, route and departure timing once across the two filters.
 
 Try `remaining("cases", "calmer")` for 2 mph calmer wind at the starting camp alone. Why would subtracting counts of distinct routes be misleading? A route can pass on one issue and fail on another. The route sets can overlap. [Read the study](road_sensitivity.md#what-changed-with-the-wind).
+
+## 138. How many false alarms?
+
+Suppose we issued a warning whenever the 1 mph example removed the last road estimate inside the wind limit. Would that tell us which moves the **next forecast** would still support? Try the [prediction table](summary/road_followup_prediction.csv) from the project root.
+
+```python
+import csv
+from pathlib import Path
+
+with Path("research/summary/road_followup_prediction.csv").open(encoding="utf8") as f:
+    rows = list(csv.DictReader(f))
+
+def compare(unit, cost_of_miss=1):
+    errors = {}
+    for row in rows:
+        if row["unit"] != unit:
+            continue
+        missed = int(row["missed_loss"])
+        false = int(row["false_warning"])
+        errors[row["method"]] = missed * cost_of_miss + false
+    return errors
+
+for unit in ("cases", "combinations"):
+    print(unit, compare(unit))
+```
+
+The persistence rule expects the fit to last. It misses 27 losses and gives zero false warnings. The 1 mph example misses only four but gives 57 false warnings, for 61 errors. Counting the same forecast, route and departure timing once across filters gives **17 versus 36**.
+
+Try `compare("cases", cost_of_miss=3)`. The ordering flips. The example now costs 69 points versus 81 for persistence. Three points for a missed loss is a hypothetical preference. These costs say nothing about actual wind, road safety or how much a journey is worth. [See the study](road_followup.md#which-updates-count).

@@ -1,0 +1,5 @@
+unit,method,eligible,unresolved,retained,false_warning,missed_loss,detected_loss,errors
+cases,persist,99,0,72,0,27,0,27
+cases,split,99,0,15,57,4,23,61
+combinations,persist,59,0,42,0,17,0,17
+combinations,split,59,0,9,33,3,14,36

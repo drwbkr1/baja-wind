@@ -182,6 +182,14 @@
 
 94. Use later forecast issues already available for the [surface comparison](road_sensitivity.md). Check how often a changed wind margin actually reverses a road fit before departure, compared with the hypothetical wind changes. Match camps, dates, timing and forecast points. Retain cases without a timely second issue. Keep this separate from forecast error, observed driving conditions and the winter study.
 
+95. Separate the 22 direct failures in [the next-issue comparison](road_followup.md) by which wind and comfort requirements changed. Check whether comparing the prior issue adds useful warning information beyond persistence and the 1 mph example on the same trips. Verify that the earlier forecast arrived before the opening decision. Account for unavailable updates, repeated filters and overlapping weather. Keep observed skill and the winter evaluation separate.
+
+## 2026-12-31 UTC · Stage 138 · Recheck the drive before leaving
+
+An offline setup trial said the move still qualified without checking a road distance. The [saved drive check](operations.md#check-the-updated-road-limit) now distinguishes a straight-line pass and compares each of four current estimates against the original and updated limits. The input for a known one-way distance takes precedence. Replayed seven archived changes on four screen sizes, including a lost fit, a recovery, a wind review and a morning with only a partial day.
+
+Among 99 original fits with a full comparison, the next forecast retained 72. Five of the 27 losses still passed the direct test. An automatic warning based on the two-camp wind example would have identified 23 losses but produced 57 false alarms. Persistence made fewer errors even after collapsing duplicate filter results. Kept the example optional. [Analysis and figure](road_followup.md) · [Python exercise](learning.md#138-how-many-false-alarms).
+
 ## 2026-12-31 UTC · Stage 137 · When the road tests disagree
 
 A five-day phone preview showed the wind gain beside Save plan while the unpaved-road restriction changed the travel decision higher up the screen. Added **Compare roads** at the save button. Each changed-wind example in a live comparison without an entered distance now checks its own limit. No example changes ranking, fills a road field, enters the saved record as a new limit or triggers a review.

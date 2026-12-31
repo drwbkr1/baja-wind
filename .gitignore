@@ -84,6 +84,8 @@
 !/research/road_gaps.js
 !/research/check_road_gaps.js
 !/research/check_save_road.js
+!/research/road_followup.js
+!/research/check_road_followup.js
 !/research/check_station_pair.js
 !/research/agreement_study.js
 !/research/drive_maps.js

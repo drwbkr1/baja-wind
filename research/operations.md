@@ -582,6 +582,16 @@ Choose **Rule out this drive** to stay even if the distance is unknown. Neither 
 
 **Save plan** keeps the road details with the decision and includes them in the private JSON export. Before the travel date, **Check before leaving** compares the saved distance with the latest cutoff for a saved move. The result leaves the original decision and alert rules alone. Plans saved without road details still use direct distance.
 
+### Check the updated road limit
+
+Open a saved move and choose **Check before leaving**. If you saved without a road distance and a newer forecast still favors the drive at direct distance, look for the one-way limit. A change like **120 → 95 km** means the new wind advantage justifies a shorter drive. Expand the note to see which estimates fit under **Saved** and **Latest**. Both columns use the same current map with the original pins.
+
+**All four estimates now exceed the limit** means at least one estimate fit the saved forecast and none fit the new one. The wind can still favor moving in a straight line. **All four estimates now fit** means the new limit covers even the longest test. The map cannot verify entrances or road conditions. A mixed result names the [assumption to check](#check-the-drive-before-saving).
+
+Choose **Enter road km** to try your own one-way distance. A saved or trial distance controls the comparison. Clear the trial to return to the saved inputs. A setup-only trial on the original forecast shows one column. A missing map leaves the direct check available. The planner skips this comparison if a wind warning needs attention, the move already falls short, or the travel date has begun at either camp.
+
+The [forecast replay](road_followup.md) found that the 1 mph example would often have warned about drives that kept a fit. It stays optional. The map comparison never changes a plan or triggers a review.
+
 ### Check the drive before saving
 
 If wind favors moving and **all four map estimates exceed the wind limit**, look below the comfortable hours and beside **Save plan**. The wind limit is the longest one-way drive the predicted Daytime gain justifies. The shortest of the four estimates includes both approaches and rounds up to whole kilometres. You may still need to meet a setup deadline.

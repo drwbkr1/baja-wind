@@ -197,6 +197,57 @@ test('entered roads, changed endpoints and incomplete or reversed evidence suppr
   }
 });
 
+test('a saved drive holds roads fixed across forecast changes, including exact cutoff equality',()=>{
+  const {plan,layers,sites,alt,totals}=roadPreview();
+  plan.init=10;
+  totals[2][1]=100000;
+  const r={init:20,state:'full',review:false,outcome:'enough',misses:[],roadLimit:99,
+    scores:[{daytime:50},{daytime:69.999}]};
+  const read=()=>P.roadUpdate(layers,sites,plan,r);
+  const original=structuredClone([plan,layers,r]);
+  const {before,after,limit}=read();
+  assert.equal(limit,99);
+  assert.equal(before.result,'mixed');
+  assert.equal(after.result,'over');
+  assert.deepEqual(after.km,before.km);
+  assert.deepEqual([plan,layers,r],original);
+  r.roadLimit=102;
+  r.scores[1].daytime=70.125;
+  r.outcome='conditional';
+  assert.equal(read().after.result,'within');
+  alt.backtrack=true;
+  assert.equal(read(),null);
+  alt.gain+=5;
+  r.scores[1].daytime+=5;
+  assert.equal(read().original,100);
+  layers.otherRoads['a|b'][1]='disconnected';
+  totals[1]=null;
+  assert.equal(read().after.result,'missing');
+});
+
+test('a saved road comparison requires both matching pins, full unflagged wind and no user distance',()=>{
+  const {plan,layers,sites}=roadPreview();
+  plan.init=10;
+  const r={init:20,state:'full',review:false,outcome:'enough',misses:[],roadLimit:100,
+    scores:[{daytime:50},{daytime:70}]};
+  const read=edits=>P.roadUpdate(layers,sites,plan,{...r,...edits});
+  assert(read({trial:{hour:9}}));
+  assert(read({trial:{same:true,hour:9},init:10}));
+  for(const edit of [{state:'remaining'},{state:'unavailable'},{review:true},{review:undefined},
+     {init:10},{init:0},{init:NaN},{trial:{same:true}},{trial:{km:99}},{misses:['hours']},
+     {outcome:'short'},{scores:null},{roadLimit:99},{roadLimit:101},{roadLimit:100.5}]){
+    assert.equal(read(edit),null);
+  }
+  plan.options.road={km:95};
+  assert.equal(read(),null);
+  delete plan.options.road;
+  sites[0].lat++;
+  assert.equal(read(),null);
+  sites[0].lat--;
+  delete layers.roadGaps;
+  assert.equal(read(),null);
+});
+
 test('the same adjusted totals drive road warnings, surface comparisons and shared forecast limits',()=>{
   const home={id:'a',coast:'Pacific'},alt={id:'b',coast:'Gulf',km:90,gain:20};
   const p={kind:'move',target:'b',home,options:{},alternatives:[alt]};

@@ -469,6 +469,23 @@ const Planner = (W => {
     const kind=roadFactor(check);
     return kind?{kind,limit,km:check.km}:null;
   }
+  // Hold the road evidence fixed and change only the wind limit. A trial
+  // with a distance already has a road verdict. Never replace it with a map.
+  function roadUpdate(layers,sites,p,r){
+    const alt=p?.alternatives?.[0],limit=r?.roadLimit;
+    if(p?.kind!=='move'||!alt||p.target!==alt.id||!p.options||p.options.road||
+       r?.state!=='full'||r.review!==false||r.trial?.km!=null||r.misses?.length!==0||
+       !['conditional','enough'].includes(r.outcome)||!Number.isFinite(p.init)||!Number.isFinite(r.init)||
+       (r.trial?.same?r.init!==p.init:r.init<=p.init)||!samePins(sites,p.home,alt)||
+       !Number.isFinite(alt.gain)||!Number.isFinite(alt.km)||alt.km<0||typeof alt.backtrack!=='boolean'||
+       !Number.isSafeInteger(limit)||limit<minimumRoad(alt))return null;
+    const gain=r.scores?.[1]?.daytime-r.scores?.[0]?.daytime;
+    const original=roadLimit(alt);
+    if(!Number.isFinite(gain)||roadLimit(alt,gain)!==limit||r.trial?.same&&original!==limit)return null;
+    const before=roadGaps(layers,p.home,alt,original),after=roadGaps(layers,p.home,alt,limit);
+    if(!before||!after)return null;
+    return {original,limit,before,after};
+  }
   // A comparison of two forecasts can have less room for a detour than the
   // active run. These distances are deliberately kept out of trip inputs.
   function agreementRoad(layers,p,check){
@@ -1556,12 +1573,12 @@ const Planner = (W => {
         }
       }
     }
-    if(latest&&(p.options.road||trial))result.roadLimit=roadLimit(best,latest.gain);
+    if(latest)result.roadLimit=roadLimit(best,latest.gain);
     if(!partial&&!review&&!misses.length)
       Object.assign(result,windExamples(periods,grids,p.prefs,cost,by));
     return result;
   }
-  return {defaults,radii,eligible,evaluate,widen,paidBackup,issue,assess,checkGap,checkMove,destination,valid,validEntry,pin,samePins,roadFactor,roadWarning,distance,nearby,searchPoints,boundary,travel,timing,repeatDrive,outing,fromPin,
+  return {defaults,radii,eligible,evaluate,widen,paidBackup,issue,assess,checkGap,checkMove,destination,valid,validEntry,pin,samePins,roadFactor,roadWarning,roadUpdate,distance,nearby,searchPoints,boundary,travel,timing,repeatDrive,outing,fromPin,
     departure,remaining,stayFacts,hourBalance,hourTradeoffs,gainHours,gainDetail,departureChange,outdoorTime,setupCutoff,readableTest,stationPair,windDeadlines,windRoads,driveAgreement,agreementRoad,roadLimit,minimumRoad,detourRisk,crossingTest,roadValues,roadTest,roadTotals,roadGaps,surfaceChoices,roadComparison,roadReversal,driveEstimate,daylight,windReview,savedTrip,driveClosed,canTryDrive};
 })(typeof module!=='undefined'?require('./wind.js'):Wind);
 if(typeof module!=='undefined')module.exports=Planner;

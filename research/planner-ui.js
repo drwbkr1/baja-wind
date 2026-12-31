@@ -1373,16 +1373,45 @@ const tripPlanner=(()=>{
     update();
   }
 
+  function roadChange(road,same){
+    if(!road)return '';
+    const {original,limit,before,after}=road;
+    const changed=before.result!==after.result;
+    const title=after.result==='over'?(changed?'All four estimates now exceed the limit':'All four estimates exceed the limit'):
+      after.result==='within'?(changed?'All four estimates now fit':'All four estimates fit'):
+      after.result==='missing'?'Road comparison incomplete':roadFactors[Planner.roadFactor(after)];
+    const limitText=same||limit===original?'Wind limit · '+limit+' km one way':
+      'One-way limit · '+original+' → '+limit+' km';
+    const note=after.result==='over'?'Shortest estimate · '+Math.min(...after.km)+' km':
+      after.result==='mixed'?roadCaution({kind:Planner.roadFactor(after)}):'';
+    const cell=state=>state==='within'?'<td>Fits</td>':
+      ['over','rounded','gap'].includes(state)?'<td class="exceeds">Over</td>':'<td>Unknown</td>';
+    const rows=after.km.map((km,i)=>'<tr><th scope="row">'+(i<2?1:3)+' km · '+(i%2?'Near camps':'Any')+
+      '<span>'+(Number.isInteger(km)&&km>0?km+' km':'Unmeasured')+'</span></th>'+
+      (same?'':cell(before.states[i]))+cell(after.states[i])+'</tr>').join('');
+    const header=same?'<th scope="col">Saved</th>':'<th scope="col">Saved</th><th scope="col">Latest</th>';
+    return '<details id="roadChange"'+(after.result==='within'?'':' class="caution"')+'><summary>'+title+
+      '<span>'+limitText+'</span>'+(note?'<span>'+note+'</span>':'')+'</summary>'+
+      '<table aria-label="Road estimates against each forecast limit"><thead><tr><th scope="col">Road test</th>'+header+
+      '</tr></thead><tbody>'+rows+'</tbody></table>'+
+      '<small>'+(same?'':'Same map for both limits. ')+
+      'Each test searches 1 or 3 km around the pins. Any allows unpaved rural roads throughout. Near camps allows them only within 15 km of either camp.</small>'+
+      '<small>Estimates include straight lines to the road and round up. Check actual entrances and access. Fuente: INEGI, Red Nacional de Caminos 2026.</small>'+
+      ($('trialKm')?'<button type="button" id="tryRoad" aria-controls="trialKm">Enter road km</button>':'')+'</details>';
+  }
   function driveResult(p,r){
     if(r.message)return '<p>'+esc(r.message)+(r.state==='same'&&$('trialKm')?
       ' You can still test a road distance or setup time above.':'')+'</p>'+changedCamps(p,r.changes);
     const partial=r.state==='remaining',trial=r.trial,by=trial?.hour??p.options.arrival?.hour;
     const shortfall=r.outcome==='short',uncertain=r.outcome==='conditional';
+    const direct=!partial&&!shortfall&&!r.review&&!p.options.road&&!trial?.km;
+    const road=direct?Planner.roadUpdate(layers,sites,p,r):null;
     const a=r.original,b=r.current,diff=b.stay-b.high;
     const title=r.review?'Review the wind warning first':
       diff>0&&b.low===b.high?'Staying offers '+diff+' more '+(diff===1?'hour':'hours'):
       shortfall?(partial?'Too few extra hours left':'The move falls short'):
-      uncertain?'It depends on arrival':partial?'Enough extra hours remain':'The move still qualifies';
+      uncertain?'It depends on arrival':partial?'Enough extra hours remain':
+      road?.after.result==='over'?'Check the drive before moving':direct?'Wind favors moving':'The move still qualifies';
     const amount=(lo,hi=lo)=>lo===hi?lo+' h':lo+' to '+hi+' h';
     const gain=c=>amount(c.low-c.stay,c.high-c.stay);
     const row=(label,a,b)=>'<tr><th scope="row">'+label+'</th><td>'+a+'</td><td>'+b+'</td></tr>';
@@ -1409,9 +1438,11 @@ const tripPlanner=(()=>{
       '<tr><th scope="row">Forecast update alone</th><td>'+checkLabel[trial.weatherOnly]+'</td></tr>'+
       '<tr><th scope="row">Both changes</th><td>'+checkLabel[r.outcome]+'</td></tr></tbody></table>':'';
     return (trial?'<div class="kicker">Trial · '+(trial.same?'Same forecast':'Updated forecast')+'</div>':'')+
-      '<div class="drive-title'+(shortfall||r.review?' caution':'')+'">'+title+'</div>'+
-      '<p>'+esc(why)+'</p>'+effects+'<strong>'+esc(p.home.name)+' → '+esc(p.alternatives[0].name)+'</strong>'+
-      (trial?'<small>'+(trial.same?'Original':'Updated')+' · '+limitText(p.alternatives[0],r.roadLimit,trial.km)+'</small>':
+      '<div class="drive-title'+(shortfall||r.review||direct&&road?.after.result!=='within'?' caution':'')+'">'+title+'</div>'+
+      '<p>'+esc(why)+'</p>'+roadChange(road,trial?.same)+effects+
+      '<strong>'+esc(p.home.name)+' → '+esc(p.alternatives[0].name)+'</strong>'+
+      (direct&&!road?'<small>Direct distance only · '+limitText(p.alternatives[0],r.roadLimit)+' Check actual road km.</small>':
+       trial&&!road?'<small>'+(trial.same?'Original':'Updated')+' · '+limitText(p.alternatives[0],r.roadLimit,trial.km)+'</small>':
        p.options.road?'<small>Saved drive · '+p.options.road.km+' km by road. '+
         (partial?'Distance test unavailable today.':limitText(p.alternatives[0],r.roadLimit,p.options.road.km))+'</small>':'')+
       '<small>'+span(p)+' · '+esc(timing)+(p.options.wait?' Excludes dates before departure.':'')+'</small>'+
@@ -1661,6 +1692,10 @@ const tripPlanner=(()=>{
       if(result.setups)showRemaining(p,result);
       else{
         $('driveResult').innerHTML=driveResult(p,result);
+        if($('tryRoad'))$('tryRoad').onclick=()=>{
+          $('trialKm').focus({preventScroll:true});
+          $('trialKm').scrollIntoView({block:'center'});
+        };
         inspectGains(p,result);
       }
       if(result.state==='remaining')$('driveResult').dataset.firstHour=firstWholeHour(now);

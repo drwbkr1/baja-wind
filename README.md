@@ -6,6 +6,8 @@ The offline atlas compares Daytime and General comfort, accounts for driving and
 
 [Plan a stay](research/operations.md#stable-relocation-plans) · [Check a forecast](research/operations.md#checking-a-saved-forecast) · [Explore the evidence](research/feasibility.md) · [Learn with Python](research/learning.md)
 
+**Stage 138 · [Did the next forecast still justify the drive?](research/road_followup.md)** In five of 99 follow-ups, the wind still favored a move at direct distance but every map estimate exceeded the new limit. [Check before leaving](research/operations.md#check-the-updated-road-limit) now compares the two limits on the same roads. [Count false alarms in Python](research/learning.md#138-how-many-false-alarms).
+
 **Stage 137 · [When do unpaved roads change the answer?](research/road_sensitivity.md)** The planner now explains why map estimates disagree. In 19 mixed cases, the surface rule made the difference. With 1 mph less wind here and 1 mph more there, only three still had a road estimate within the limit. [Compare roads](research/operations.md#check-the-drive-before-saving) · [Try the replay in Python](research/learning.md#137-when-does-the-road-change-the-answer).
 
 **Stage 136 · [Is the drive worth the wind gain?](research/operations.md#check-the-drive-before-saving)** When all four map estimates exceed the wind limit, Save plan shows the shortest estimate and lets you enter your own distance. This applied to 14 of 181 archived proposals across seven routes. [Count the warnings in Python](research/learning.md#136-how-many-moves-would-show-a-warning).
