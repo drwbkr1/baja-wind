@@ -165,7 +165,15 @@ async function check(browser,width){
   await tap('#dropMeter');await tick(63);await save();
   assert(!Object.hasOwn((await rows())[0],'meter'));
   assert.equal(await before(),baseline);
+  // A reload discards the page's Date.now override. Keep the private pin
+  // trial independent of the real minute at which the suite happens to run.
+  await p.addInitScript(first=>{
+    window.h0=first;
+    window.meterClock=first+65*60000;
+    Date.now=()=>window.meterClock;
+  },h0);
   await p.reload();await p.evaluate(()=>Pins.ready());await open();await tap('#logHistory summary');
+  assert.equal(await p.evaluate(()=>Date.now()),h0+65*60000);
   assert(await fit());
   const old=await exportLog(p);
   assert.equal(old.length,3);
@@ -177,9 +185,16 @@ async function check(browser,width){
   await tap('#meterGuide summary');
   await p.waitForSelector('#meterSchedule');
   assert.match(await p.innerText('#meterTarget'),/:45/);
+  await tick(121);
   await start();
+  await p.selectOption('#meterPeriod','120');
+  assert.match(await p.innerText('#meterHint'),/previous hour/);
+  await tap('#dropMeter');
+  await tick(122);
+  await tap('#addMeter');
   await p.fill('#meterSpeed','16');await p.selectOption('#meterUnit','km/h');
   await p.selectOption('#meterPeriod','120');
+  assert.match(await p.innerText('#meterHint'),/Save before/);
   await p.evaluate(()=>{
     const put=Storage.prototype.setItem;
     Storage.prototype.setItem=function(k,v){
@@ -194,7 +209,9 @@ async function check(browser,width){
   await tap('#logHistory summary');
   const four=await exportLog(p);
   assert.equal(four.length,4);
-  assert.equal(Log.meterTiming(four.find(r=>r.camp.precision==='pin')),'unmatched');
+  const report=four.find(r=>r.camp.precision==='pin');
+  assert.equal(Date.parse(report.meter.observed),h0+122*60000);
+  assert.equal(Log.meterTiming(report),'unmatched');
   assert(await fit());
   assert.deepEqual(errors,[]);
   await p.close();
