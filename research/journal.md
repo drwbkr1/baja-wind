@@ -222,6 +222,14 @@
 
 114. On an open itinerary a five-day visit can end early. Test the same proposed destination at two, three and four full dates, holding the original departure and setup fixed. Separate the effects of a shorter stay from choosing a new destination or changing the weather forecast. Check whether the existing running totals make the tradeoff clear on a phone. Keep saved decisions stable.
 
+115. The majority test becomes harder at four days. Separate a lost majority from a weaker average, then test whether needing one more good day distinguishes drives with a meaningful wind advantage in independent data. Compare against a simpler hours rule. Keep the winter evaluation separate and document when station pairs lack gust or distance evidence.
+
+## 2027-01-01 UTC · Stage 158 · Check a shorter stay at the same camp
+
+In a [move preview](operations.md#what-is-left-after-the-drive), **Leaving early?** holds the original drive fixed through each possible last date. The table adjusts for setup and checks the same supplied road distance or the map estimates against each length's wind limit. An alternate destination stayed selected even when another would lead a new shorter search. Saved choices retain their original dates and forecast.
+
+In the [December replay](short_stay.md), 14 of 38 five-day choices passed at every length. Six passed at three days, fell short at four and passed again at five. The two-camp UI and Python recount agreed at all lengths and whole-hour setups. [Follow the changes in Python](learning.md#158-which-trips-changed-at-four-days).
+
 ## 2027-01-01 UTC · Stage 157 · Show how much a forecast gain depends on the cutoff
 
 The [forecast hours](operations.md#what-is-left-after-the-drive) now identify estimates and compare the same setup under three common score cutoffs. A card or private pin can show whether the extra time disappears. A drive preview shows when the gain would fall below its required hours. Saved trips retain their original forecast and rules.

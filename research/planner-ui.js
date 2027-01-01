@@ -1277,6 +1277,38 @@ const tripPlanner=(()=>{
       ' The move needs at least '+rows.length+' extra hours plus the wind and distance tests.</small>'+
       tradeoffs(p)+'</div></details>';
   }
+  function shorterStays(p,hours){
+    const check=ShortStay.compare(sites,outlook,p,hours,layers);
+    if(!check)return '';
+    const {start,first,last,rows,km}=check;
+    const why={'already-comfortable':'Calm at home',destination:'Too windy there',
+      daytime:'Too little gain for drive',general:'Low General gain',hours:'Too few hours',
+      consistency:'Too few better days','worse-day':'A worse day away',travel:'Setup too late',
+      road:'Drive too long'};
+    const roads={over:'All 4 estimates too long',mixed:'Road estimates split',missing:'Check road distance'};
+    const delta=h=>h<0?'−'+(-h):h>0?'+'+h:'0';
+    const setup=first===last?'Setup at '+clock(first):'Setup from '+clock(first)+' to '+clock(last);
+    const body=rows.map(({days,date,low,high,by,reason,map,limit,pattern})=>{
+      const early=!reason&&by<last;
+      const status=why[reason]||roads[map];
+      const when=early?'Set up by '+clock(by):'';
+      const detail=(pattern?'<span>'+pattern.wins+(pattern.wins===1?' day':' days')+' up '+
+        pattern.threshold+'+ points. Need '+pattern.needed+'.</span>':'')+
+        (map==='over'||map==='mixed'||reason==='road'?'<span>Limit '+limit+' km</span>':'')+
+        (early&&status?'<span>'+when+'</span>':'');
+      const text=status||when||(km?'Wind &amp; distance pass':'Wind passes');
+      const gain=low===high?delta(low):delta(low)+' to '+delta(high);
+      return '<tr'+(status||early?' class="caution"':'')+'><th scope="row">'+days+' days<span>'+short(date)+'</span></th><td>'+gain+' h</td>'+
+        '<td'+(status||early?' class="limit"':'')+'>'+text+detail+'</td></tr>';
+    }).join('');
+    return '<details class="short-stay"><summary>Leaving early? <span>· Compare 2–'+rows.at(-1).days+' days</span></summary>'+
+      '<small>Same drive on '+short(start)+' · '+setup+' local time.'+
+      (km?' Using your '+km+' km.':' Using straight-line distance. Check the actual road.')+'</small>'+
+      '<table aria-label="Shorter stays at the same camp"><thead><tr><th scope="col">Length</th>'+
+      '<th scope="col">Gain</th><th scope="col">Drive check</th></tr></thead><tbody>'+body+'</tbody></table>'+
+      '<small>Forecast hours gained over staying. The drive needs at least one extra hour per day on average. '+
+      'The distance limit depends on the average Daytime gain. Your dates stay unchanged.</small></details>';
+  }
   function choice(p,{invalidDistance=false,archived=false,warning=null}={}){
     const best=p.alternatives[0],move=p.kind==='move',saved=p.version!==undefined;
     const cutoff=Planner.setupCutoff(p);
@@ -1303,7 +1335,8 @@ const tripPlanner=(()=>{
       (p.options.wait?'<p class="wait-note">'+beforeTrip(p)+' · '+esc(p.home.name)+'</p>':'')+
       (why?'<p class="trip-reason">'+esc(why)+'</p>':'')+notice+
       (hours?hourComparison(p,warning,hours):'')+
-      (warning?'<p class="road-caution">'+roadCaution(warning)+(saved?'':endMaps(p,warning.ends))+'</p>':'');
+      (warning?'<p class="road-caution">'+roadCaution(warning)+(saved?'':endMaps(p,warning.ends))+'</p>':'')+
+      (hours&&move&&!saved&&!archived?shorterStays(p,hours):'');
   }
   function comparisonDetails(p,invalidDistance=false,archived=false){
     const best=p.alternatives[0],move=p.kind==='move';
@@ -2152,6 +2185,7 @@ const tripPlanner=(()=>{
     modal.dataset.issue=String(outlook.init);
     previewed=null;
     const keepBalanceOpen=$('verdict').querySelector('.hour-balance')?.open;
+    const keepShortOpen=$('verdict').querySelector('.short-stay')?.open;
     const hourView=$('verdict').querySelector('.hour-switch input:checked')?.value;
     const keepScoresOpen=$('verdict').querySelector('.full-scores')?.open;
     const keepEarlierOpen=$('verdict').querySelector('.repeat-check')?.open;
@@ -2242,6 +2276,7 @@ const tripPlanner=(()=>{
     $('tripExtras').innerHTML=previousCheck(p)+otherDrives(initial)+comparisonDetails(p);
     if(keepEarlierOpen&&same&&result.querySelector('.repeat-check'))result.querySelector('.repeat-check').open=true;
     if(keepBalanceOpen&&same&&result.querySelector('.hour-balance'))result.querySelector('.hour-balance').open=true;
+    if(keepShortOpen&&same&&result.querySelector('.short-stay'))result.querySelector('.short-stay').open=true;
     if(same&&hourView){
       const tab=result.querySelector('.hour-switch input[value="'+hourView+'"]');
       if(tab)tab.checked=true;

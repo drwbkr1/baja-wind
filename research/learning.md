@@ -4272,3 +4272,32 @@ for method, unique in [("flag", "flag_only"), ("smallest", "smallest_only")]:
 Both methods selected 36 comparisons. Of the 26 they shared, 23 had timely updates and ten fell short. Among the ten unique to each method, one cutoff selection and three small-gain selections fell short.
 
 Try `counts("clear")`. How many of those opening gains had no timely update? Why would treating every missing update as a successful forecast change the comparison? [Read the study](score_margin.md).
+
+## 158. Which trips changed at four days?
+
+The same 38 drives gave 27 passes over three days and 24 over four. Did just three trips change? In [this table](summary/short_patterns.csv) each row groups trips with the same pattern. A 1 means the forecast passed all tests for that length. Use `first = 0` to include repeats. Run from the repository root.
+
+```python
+import csv
+from pathlib import Path
+
+with Path("research/summary/short_patterns.csv").open(encoding="utf8", newline="") as file:
+    patterns = list(csv.DictReader(file))
+
+def changes(first=0):
+    trips = [r for r in patterns if int(r["first"]) == first]
+    def count(before, after):
+        return sum(int(r["n"]) for r in trips
+                   if int(r["three"]) == before and int(r["four"]) == after)
+    kept = count(1, 1)
+    lost = count(1, 0)
+    gained = count(0, 1)
+    neither = count(0, 0)
+    return kept, lost, gained, neither
+
+kept, lost, gained, neither = changes()
+print("Three days", kept + lost, "Four days", kept + gained)
+print("Changed", lost + gained, "Net change", gained - lost)
+```
+
+Six stopped passing and three started passing. Nine changed, even though the total fell by only three. Try `changes(1)` to keep only the first forecast for each ordered pair of model points and start date. How many still change? The [study](short_stay.md) explains why the weather can overlap even after that step.

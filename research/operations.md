@@ -741,6 +741,12 @@ Saving keeps the displayed comparison, including the alternative scores and only
 
 ### What is left after the drive
 
+**Leaving early?** appears in a new move preview with at least three days from the drive. Each row ends on the date shown and includes the travel day. It holds the two camps, departure, forecast and setup fixed. Reading the table leaves your dates, destination and saved decisions alone. Changing the main duration can select a different camp.
+
+If setup is unknown, every row uses the same window as the forecast headline. A shorter stay may need an earlier setup. The gain counts forecast hours at 80+ after travel, compared with staying. The drive must also clear the full wind tests for that length. One extra day can raise the number of better days needed to make a majority.
+
+An entered road distance applies to every length. Otherwise the wind tests use straight-line distance, with a separate check of map estimates against each stay's own distance limit. **Wind passes** cannot establish a drivable route. A blocked or rejected trip, unavailable comparison or saved record has no new table. [See the shorter stay study](short_stay.md).
+
 **Forecast** labels an estimate. Expand the hours in a new comparison to see [how the cutoff affects the gain](score_margin.md). Each column counts hours reaching that score at both camps, removes the destination hours before setup, then subtracts the hours at home. Teal marks the 80+ calculation used for your trip. The other columns leave scores, settings and your decision unchanged. A looser cutoff can make moving less attractive if staying gains more hours.
 
 With no setup time entered, each column uses the same setup window as the headline. A note gives a specific time when a different cutoff would put the gain below the required hours. The comparison uses the same time for both calculations. Saved decisions keep their original counts, with no new cutoff calculation attached.

@@ -56,6 +56,8 @@ The [next forecast](drive_retention.md) kept at least five hours for 25 of 25 me
 
 The [station gain comparison](gain_size.md) measured a mean gain of 1.7 to 4.1 equivalent hours for the seven Monday IFS trips predicting at least twelve. One northern pair accounted for all three clear five-hour successes in this group. Smaller predicted gains sometimes delivered more time. Ordering weeks correctly and deciding when to drive yielded different conclusions about the models. The station test uses a speed cutoff and leaves the gust-aware atlas rules unchanged.
 
+The [shorter stay replay](short_stay.md) held each of 38 five-day proposals fixed through two, three and four days. All 38 gained at least four comfortable hours through day four. Only 24 passed the four-day wind and direct-distance tests. Nine of the 14 first failures concerned the number of better days. The study conditions on a five-day pass and has only nine distinct start dates. Test that majority rule on separate forecasts and measured wind before changing it.
+
 The [cutoff comparison](score_margin.md) flagged 36 of 168 five-day cards when counting hours at both camps at 75 or 85. Eleven of 33 with a timely update fell below five hours in that update at the normal cutoff of 80. The smallest starting gains caught 13 of 33. Only eleven combinations of original forecast and exact gain had observations of the next forecast in both groups. The check explains sensitivity without estimating a probability or changing any advice.
 
 ## Observations we could actually retrieve

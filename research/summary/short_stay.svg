@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="574" viewBox="0 0 900 574" role="img" aria-labelledby="title desc">
+<title id="title">Would the same drive work for fewer days?</title>
+<desc id="desc">Each row groups trips with the same sequence of forecast decisions. Read across to follow each group from two through five days.</desc>
+<rect width="900" height="574" fill="#f8f7ef"/><g font-family="Arial, sans-serif">
+<text x="32" y="48" font-size="32" font-weight="700" fill="#173f3a" text-anchor="start">Would the same drive work for fewer days?</text>
+<text x="32" y="82" font-size="19" font-weight="400" fill="#173f3a" text-anchor="start">Each row follows the same trips. Only the last date changes.</text>
+<text x="34" y="130" font-size="18" font-weight="700" fill="#173f3a" text-anchor="start">Trips</text>
+<text x="330" y="130" font-size="18" font-weight="700" fill="#173f3a" text-anchor="middle">2 days</text>
+<text x="481" y="130" font-size="18" font-weight="700" fill="#173f3a" text-anchor="middle">3 days</text>
+<text x="632" y="130" font-size="18" font-weight="700" fill="#173f3a" text-anchor="middle">4 days</text>
+<text x="783" y="130" font-size="18" font-weight="700" fill="#173f3a" text-anchor="middle">5 days</text>
+<text x="57" y="170" font-size="20" font-weight="700" fill="#173f3a" text-anchor="end">14</text>
+<rect x="72" y="154" rx="3" width="154" height="18" fill="#809b92"/>
+<rect x="259" y="145" width="142" height="37" rx="5" fill="#14695d"/>
+<text x="330" y="170" font-size="17" font-weight="700" fill="white" text-anchor="middle">Pass</text>
+<rect x="410" y="145" width="142" height="37" rx="5" fill="#14695d"/>
+<text x="481" y="170" font-size="17" font-weight="700" fill="white" text-anchor="middle">Pass</text>
+<rect x="561" y="145" width="142" height="37" rx="5" fill="#14695d"/>
+<text x="632" y="170" font-size="17" font-weight="700" fill="white" text-anchor="middle">Pass</text>
+<rect x="712" y="145" width="142" height="37" rx="5" fill="#14695d"/>
+<text x="783" y="170" font-size="17" font-weight="700" fill="white" text-anchor="middle">Pass</text>
+<text x="57" y="215" font-size="20" font-weight="700" fill="#173f3a" text-anchor="end">3</text>
+<rect x="72" y="199" rx="3" width="33" height="18" fill="#809b92"/>
+<rect x="259" y="190" width="142" height="37" rx="5" fill="#14695d"/>
+<text x="330" y="215" font-size="17" font-weight="700" fill="white" text-anchor="middle">Pass</text>
+<rect x="410" y="190" width="142" height="37" rx="5" fill="#14695d"/>
+<text x="481" y="215" font-size="17" font-weight="700" fill="white" text-anchor="middle">Pass</text>
+<rect x="561" y="190" width="142" height="37" rx="5" fill="#f4ded0"/>
+<text x="632" y="215" font-size="17" font-weight="700" fill="#853714" text-anchor="middle">Falls short</text>
+<rect x="712" y="190" width="142" height="37" rx="5" fill="#14695d"/>
+<text x="783" y="215" font-size="17" font-weight="700" fill="white" text-anchor="middle">Pass</text>
+<text x="57" y="260" font-size="20" font-weight="700" fill="#173f3a" text-anchor="end">7</text>
+<rect x="72" y="244" rx="3" width="77" height="18" fill="#809b92"/>
+<rect x="259" y="235" width="142" height="37" rx="5" fill="#f4ded0"/>
+<text x="330" y="260" font-size="17" font-weight="700" fill="#853714" text-anchor="middle">Falls short</text>
+<rect x="410" y="235" width="142" height="37" rx="5" fill="#14695d"/>
+<text x="481" y="260" font-size="17" font-weight="700" fill="white" text-anchor="middle">Pass</text>
+<rect x="561" y="235" width="142" height="37" rx="5" fill="#14695d"/>
+<text x="632" y="260" font-size="17" font-weight="700" fill="white" text-anchor="middle">Pass</text>
+<rect x="712" y="235" width="142" height="37" rx="5" fill="#14695d"/>
+<text x="783" y="260" font-size="17" font-weight="700" fill="white" text-anchor="middle">Pass</text>
+<text x="57" y="305" font-size="20" font-weight="700" fill="#173f3a" text-anchor="end">3</text>
+<rect x="72" y="289" rx="3" width="33" height="18" fill="#809b92"/>
+<rect x="259" y="280" width="142" height="37" rx="5" fill="#f4ded0"/>
+<text x="330" y="305" font-size="17" font-weight="700" fill="#853714" text-anchor="middle">Falls short</text>
+<rect x="410" y="280" width="142" height="37" rx="5" fill="#14695d"/>
+<text x="481" y="305" font-size="17" font-weight="700" fill="white" text-anchor="middle">Pass</text>
+<rect x="561" y="280" width="142" height="37" rx="5" fill="#f4ded0"/>
+<text x="632" y="305" font-size="17" font-weight="700" fill="#853714" text-anchor="middle">Falls short</text>
+<rect x="712" y="280" width="142" height="37" rx="5" fill="#14695d"/>
+<text x="783" y="305" font-size="17" font-weight="700" fill="white" text-anchor="middle">Pass</text>
+<text x="57" y="350" font-size="20" font-weight="700" fill="#173f3a" text-anchor="end">3</text>
+<rect x="72" y="334" rx="3" width="33" height="18" fill="#809b92"/>
+<rect x="259" y="325" width="142" height="37" rx="5" fill="#f4ded0"/>
+<text x="330" y="350" font-size="17" font-weight="700" fill="#853714" text-anchor="middle">Falls short</text>
+<rect x="410" y="325" width="142" height="37" rx="5" fill="#f4ded0"/>
+<text x="481" y="350" font-size="17" font-weight="700" fill="#853714" text-anchor="middle">Falls short</text>
+<rect x="561" y="325" width="142" height="37" rx="5" fill="#14695d"/>
+<text x="632" y="350" font-size="17" font-weight="700" fill="white" text-anchor="middle">Pass</text>
+<rect x="712" y="325" width="142" height="37" rx="5" fill="#14695d"/>
+<text x="783" y="350" font-size="17" font-weight="700" fill="white" text-anchor="middle">Pass</text>
+<text x="57" y="395" font-size="20" font-weight="700" fill="#173f3a" text-anchor="end">8</text>
+<rect x="72" y="379" rx="3" width="88" height="18" fill="#809b92"/>
+<rect x="259" y="370" width="142" height="37" rx="5" fill="#f4ded0"/>
+<text x="330" y="395" font-size="17" font-weight="700" fill="#853714" text-anchor="middle">Falls short</text>
+<rect x="410" y="370" width="142" height="37" rx="5" fill="#f4ded0"/>
+<text x="481" y="395" font-size="17" font-weight="700" fill="#853714" text-anchor="middle">Falls short</text>
+<rect x="561" y="370" width="142" height="37" rx="5" fill="#f4ded0"/>
+<text x="632" y="395" font-size="17" font-weight="700" fill="#853714" text-anchor="middle">Falls short</text>
+<rect x="712" y="370" width="142" height="37" rx="5" fill="#14695d"/>
+<text x="783" y="395" font-size="17" font-weight="700" fill="white" text-anchor="middle">Pass</text>
+<text x="34" y="451" font-size="19" font-weight="700" fill="#173f3a" text-anchor="start">Passing trips</text>
+<text x="330" y="451" font-size="19" font-weight="700" fill="#173f3a" text-anchor="middle">17 of 38</text>
+<text x="481" y="451" font-size="19" font-weight="700" fill="#173f3a" text-anchor="middle">27 of 38</text>
+<text x="632" y="451" font-size="19" font-weight="700" fill="#173f3a" text-anchor="middle">24 of 38</text>
+<text x="783" y="451" font-size="19" font-weight="700" fill="#173f3a" text-anchor="middle">38 of 38</text>
+<text x="32" y="495" font-size="20" font-weight="700" fill="#173f3a" text-anchor="start">6 trips passed at three days, fell short at four and passed again at five.</text>
+<text x="32" y="527" font-size="16" font-weight="400" fill="#173f3a" text-anchor="start">December 2026   /   Noon setup   /   Direct distance   /   All selected trips passed at five days</text>
+<text x="32" y="554" font-size="14" font-weight="400" fill="#173f3a" text-anchor="start">Forecast replay only   /   Modified ECMWF IFS via Open-Meteo   /   CC BY 4.0</text>
+</g></svg>
