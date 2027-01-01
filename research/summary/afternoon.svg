@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title desc" width="920" height="514" viewBox="0 0 920 514">
+<title id="title">Did the afternoon make up for the morning?</title>
+<desc id="desc">For fourteen Monday forecasts, a measured afternoon advantage fell just short of the morning given up. First-day gains were positive in the north and negative in the south.</desc>
+<rect width="920" height="514" fill="#f8f7ef"/><g font-family="Arial,sans-serif" fill="#193e3d">
+<text x="28" y="41" font-size="29" font-weight="700" text-anchor="start" fill="#193e3d">Did the afternoon make up for the morning?</text>
+<text x="28" y="73" font-size="16" font-weight="400" text-anchor="start" fill="#193e3d">Mean change in light-wind hours per drive relative to staying. Monday IFS selected 14 five-day moves.</text>
+<text x="28" y="113" font-size="17" font-weight="700" text-anchor="start" fill="#193e3d">Noon setup</text>
+<text x="717" y="113" font-size="15" font-weight="700" text-anchor="end" fill="#345e95">Forecast</text>
+<text x="892" y="113" font-size="15" font-weight="700" text-anchor="end" fill="#193e3d">Station reports</text>
+<text x="244" y="114" font-size="14" font-weight="400" text-anchor="middle" fill="#193e3d">-3</text>
+<path d="M244 125v277" stroke="#d2ded5"/>
+<text x="296" y="114" font-size="14" font-weight="400" text-anchor="middle" fill="#193e3d">-2</text>
+<path d="M296 125v277" stroke="#d2ded5"/>
+<text x="348" y="114" font-size="14" font-weight="400" text-anchor="middle" fill="#193e3d">-1</text>
+<path d="M348 125v277" stroke="#d2ded5"/>
+<text x="400" y="114" font-size="14" font-weight="400" text-anchor="middle" fill="#193e3d">0</text>
+<path d="M400 125v277" stroke="#577970"/>
+<text x="452" y="114" font-size="14" font-weight="400" text-anchor="middle" fill="#193e3d">+1</text>
+<path d="M452 125v277" stroke="#d2ded5"/>
+<text x="504" y="114" font-size="14" font-weight="400" text-anchor="middle" fill="#193e3d">+2</text>
+<path d="M504 125v277" stroke="#d2ded5"/>
+<text x="556" y="114" font-size="14" font-weight="400" text-anchor="middle" fill="#193e3d">+3</text>
+<path d="M556 125v277" stroke="#d2ded5"/>
+<text x="608" y="114" font-size="14" font-weight="400" text-anchor="middle" fill="#193e3d">+4</text>
+<path d="M608 125v277" stroke="#d2ded5"/>
+<text x="28" y="155" font-size="16" font-weight="400" text-anchor="start" fill="#193e3d">Morning given up</text>
+<path d="M333.57 144l7 -7 7 7 -7 7z" fill="#345e95"/>
+<path d="M331.29 158H335.00" stroke="#aa522b" stroke-width="8" stroke-linecap="round"/>
+<text x="717" y="155" font-size="16" font-weight="400" text-anchor="end" fill="#345e95">-1.14 h</text>
+<text x="892" y="155" font-size="16" font-weight="700" text-anchor="end" fill="#193e3d">-1.32 to -1.25 h</text>
+<text x="28" y="204" font-size="16" font-weight="400" text-anchor="start" fill="#193e3d">Afternoon gain</text>
+<path d="M567.57 193l7 -7 7 7 -7 7z" fill="#345e95"/>
+<path d="M458.19 207H463.14" stroke="#126e60" stroke-width="8" stroke-linecap="round"/>
+<text x="717" y="204" font-size="16" font-weight="400" text-anchor="end" fill="#345e95">+3.36 h</text>
+<text x="892" y="204" font-size="16" font-weight="700" text-anchor="end" fill="#193e3d">+1.12 to +1.21 h</text>
+<text x="28" y="253" font-size="16" font-weight="700" text-anchor="start" fill="#193e3d">First day overall</text>
+<path d="M508.14 242l7 -7 7 7 -7 7z" fill="#345e95"/>
+<path d="M389.48 256H398.14" stroke="#aa522b" stroke-width="8" stroke-linecap="round"/>
+<text x="717" y="253" font-size="16" font-weight="400" text-anchor="end" fill="#345e95">+2.21 h</text>
+<text x="892" y="253" font-size="16" font-weight="700" text-anchor="end" fill="#193e3d">-0.20 to -0.04 h</text>
+<rect x="18" y="277" width="884" height="33" fill="#e0ebe4"/>
+<text x="28" y="299" font-size="16" font-weight="700" text-anchor="start" fill="#193e3d">First day by region</text>
+<text x="28" y="341" font-size="16" font-weight="700" text-anchor="start" fill="#193e3d">North · 4 drives</text>
+<path d="M575.00 330l7 -7 7 7 -7 7z" fill="#345e95"/>
+<path d="M530.00 344H530.00" stroke="#126e60" stroke-width="8" stroke-linecap="round"/>
+<text x="717" y="341" font-size="16" font-weight="400" text-anchor="end" fill="#345e95">+3.50 h</text>
+<text x="892" y="341" font-size="16" font-weight="700" text-anchor="end" fill="#193e3d">+2.50 h</text>
+<text x="28" y="389" font-size="16" font-weight="700" text-anchor="start" fill="#193e3d">South · 10 drives</text>
+<path d="M481.40 378l7 -7 7 7 -7 7z" fill="#345e95"/>
+<path d="M333.27 392H345.40" stroke="#aa522b" stroke-width="8" stroke-linecap="round"/>
+<text x="717" y="389" font-size="16" font-weight="400" text-anchor="end" fill="#345e95">+1.70 h</text>
+<text x="892" y="389" font-size="16" font-weight="700" text-anchor="end" fill="#193e3d">-1.28 to -1.05 h</text>
+<text x="28" y="433" font-size="16" font-weight="400" text-anchor="start" fill="#193e3d">Diamonds show forecasts. Green and rust marks show the ranges allowed by missing reports.</text>
+<text x="28" y="459" font-size="16" font-weight="400" text-anchor="start" fill="#193e3d">Six ten-minute reports at or below 9 mph count as an hour. The northern trips share one station pair.</text>
+<text x="28" y="492" font-size="14" font-weight="400" text-anchor="start" fill="#193e3d">Baja Wind  /  November–December 2026  /  SMN, CONAGUA  /  Modified ECMWF IFS via Open-Meteo, CC BY 4.0</text>
+</g></svg>

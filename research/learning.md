@@ -4363,3 +4363,36 @@ print("Lost to the later setup", counts[12] - counts[15])
 ```
 
 Of 90 leading alternatives with two better days, 78 failed another check. All 12 remaining drives had enough hours at noon. By 3 PM only nine did. Each row uses the same starting choices, so adding the rows would count the same comparison repeatedly. Try `four_days(1)` to keep just the earliest forecast per starting camp and local start date. Does the size of the drop change? The [study](stay_time.md) explains the road estimates and the remaining uncertainty.
+
+## 161. Did the afternoon cover the morning?
+
+You could stay at a windy camp or drive to a calmer one and get set up by noon. Which hours should count on each side? Try the [public totals](summary/afternoon_hours.csv) from the repository root. Each passing ten-minute reading counts as one sixth of an hour. Start with the same 14 moves in every row.
+
+```python
+from pathlib import Path
+import csv
+
+with Path("research/summary/afternoon_hours.csv").open(encoding="utf8") as stream:
+    rows = list(csv.DictReader(stream))
+
+def arrival(sector="all"):
+    parts = {}
+    for row in rows:
+        if (row["sector"], row["omit"], row["issue"], row["method"], row["screen"]) != (
+            sector, "none", "monday", "raw", "original"
+        ):
+            continue
+        moves = int(row["moves"])
+        parts[row["part"]] = (int(row["low6"]), int(row["high6"]))
+    morning = parts["morning"]
+    afternoon = parts["afternoon"]
+    day = (morning[0] + afternoon[0], morning[1] + afternoon[1])
+    assert day == parts["first"]
+    return tuple(round(total / (6 * moves), 2) for total in day)
+
+print("First-day hours per move", arrival())
+print("North", arrival("north"))
+print("South", arrival("south"))
+```
+
+The morning costs 105 to 111 passing readings. The afternoon adds 94 to 102. Even the most favorable combination leaves three fewer readings across the 14 moves. The time windows are disjoint, so you can add their lower bounds and their upper bounds separately. What would go wrong if you averaged the two regional means with equal weights? Check the number of drives in each. The [study](first_afternoon.md) also shows why a missing report used in both directions must keep the same value.

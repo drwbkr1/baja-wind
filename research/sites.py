@@ -152,7 +152,7 @@ def research_page(path):
     expected = {
         "transfer_view.html":"ade61426d2202475846b3cbeb0561d51a735ba507276b03e0bed19fc96013556",
         "retention_view.html":"746b48134be009c6e38cf105a62cfcebf60078e1c169ce87a50cde0906600eda",
-        "gain_view.html":"51f93bd4565cd51a05629533abb8269884f52e312a507514fe1ede106d166909",
+        "gain_view.html":"4ee15f7d8f6a7bc34c537fccda2ced997abc49f6f5f31496f6e1aa116b682e8f",
     }.get(path.name)
     return escape(article,quote=True) if hashlib.sha256(article.encode()).hexdigest()==expected else ""
 

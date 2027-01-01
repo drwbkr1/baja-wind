@@ -228,6 +228,14 @@
 
 117. Check how a forecast shift changes the hours a person could actually use. Compare staying, moving and losing the first morning to setup against measured wind in the existing autumn station data. Distinguish a better full day from a better afternoon and test whether a local time baseline explains the difference. Keep the winter results sealed.
 
+118. Check whether a simple speed correction can help a traveler with no observation history at the destination. Compare a known-station correction with ones estimated elsewhere using only earlier weeks. Separate the effect of local history from shared regional conditions and keep the winter evaluation sealed.
+
+## 2027-01-01 UTC · Stage 161 · Separate a calmer afternoon from a better first day
+
+[Arrival day](first_afternoon.md) compares the first afternoon, morning given up and whole stay across five autumn weeks. Eight of the 14 Monday raw IFS proposals gained light-wind time after noon. Six were ahead by 5 PM once the lost morning counted. Adding a forecast requirement of one extra hour that afternoon helped the combined sample, but dropping one week or one pair could reverse the result. The full planner would have given up a clear five-hour success.
+
+The offline **Station trips** comparison shows both regions, the later forecast and the one-hour test. Saved trips and thresholds are unchanged. [Calculate the day-one difference in Python](learning.md#161-did-the-afternoon-cover-the-morning).
+
 ## 2027-01-01 UTC · Stage 160 · Put setup time beside the reasons to stay
 
 The [stay explanation](operations.md#why-stay-here) now shows every failed check and the forecast hours left after four different setup times in both the home view and a new trip preview. A small Daytime gain now has a separate label from an excessive drive distance. No saved plan or live threshold changed.

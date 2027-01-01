@@ -41,7 +41,7 @@ async function check(browser,width){
  await f.locator('#method').selectOption('local_offset');
  await f.locator('#day').selectOption('tuesday');
  await f.locator('#cut').selectOption('8');
- for(const summary of await f.locator('details > summary').all())await summary.click();
+ for(const summary of await f.locator('#gains details > summary').all())await summary.click();
  await f.locator('#cost').check();
  assert(await p.locator('#researchDialog').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
  const count=await f.locator('body').evaluate((body,reference)=>{
