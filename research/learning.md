@@ -4083,3 +4083,34 @@ compare("BC", 45, 90)
 The first save would be at 11:42. A fresh entry at 11:57 still uses the 11 AM target. At 11:47 plus fifteen minutes, it uses noon. In the northern replay, **0 of 810** paired camp-hours changed bands in the first case and **65 of 780** in the second.
 
 Try `compare("BCS", 45, 90)`. Why use the number of hours with forecasts both times as the starting point? If one is missing, you cannot tell whether the two scores would have been on opposite sides of 80. These comparisons reuse weather across camps. [See which hours were missing](log_recovery.md#what-changed-in-the-replay).
+
+## 152. Which check-ins should be restored?
+
+**Five minutes · Standard Python.** Two reports at the same camp in the same hour can describe different things. In this [synthetic example](log_transfer.md), the first records how the wind felt and the second can include a measurement. A restore checks the ID and contents. A research summary then chooses which readings to count.
+
+From the repository root, use the [public counts](summary/log_transfer.csv) to calculate how many new entries a phone should save. Each row is a fresh simulation using an earlier version of the wind log.
+
+```python
+import csv
+from pathlib import Path
+
+with Path("research/summary/log_transfer.csv").open(encoding="utf8") as f:
+    rows = list(csv.DictReader(f))
+
+def inspect(row):
+    distinct = int(row["unique"])
+    here = int(row["already"])
+    missing = distinct - here
+    assert missing == int(row["added"])
+    first = int(row["first"])
+    meters = int(row["meters"])
+    print(row["revision"], missing, "to restore,", first, "first impressions,", meters, "readings")
+    return missing, first, meters
+
+old = inspect(rows[0])
+recent = inspect(rows[-1])
+```
+
+In the last example, 14 of 56 entries are already present. Restoring 42 leaves 56. The overlapping file adds no new IDs. The 28 first impressions contain no meter readings. All 28 measurements came later in their hour.
+
+Try `inspect(rows[2])`. The number of impressions is unchanged from the latest example, but the number of measurements drops to zero. That version could record private pins and had no meter field. Missing measurements tell you nothing about how calm it was.

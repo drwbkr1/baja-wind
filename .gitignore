@@ -39,6 +39,8 @@
 !/research/morning.js
 !/research/test_wind_log.js
 !/research/check_wind_log.js
+!/research/check_log_restore.js
+!/research/log_transfer.js
 !/research/check_pin_log.js
 !/research/check_pin_compare.js
 !/research/check_meter.js

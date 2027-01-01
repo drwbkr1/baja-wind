@@ -1162,6 +1162,21 @@ Once browser storage is working, select **Retry save**. This retries all tempora
 
 A retry preserves the time, camp, exposure, preferences and any forecast attached to the original record. It also preserves a missing forecast. Starting over can select a different hour, as the [December replay](log_recovery.md) illustrates. A conflicting copy already stored under the same ID stays untouched. The tab shows and exports the temporary copy. Keep that backup separate until you resolve the conflict. **Discard tab copy** removes the temporary entry after confirmation.
 
+### Restore wind check-ins
+
+1. On the original device, choose **Menu → Wind check-in → Past check-ins → Export private JSON**. If an entry is only in the tab, **Export unsaved** can also save just those entries. Keep your original files private. They can reveal the times and places you stayed.
+2. On the receiving device, open **Menu → Wind check-in → Restore → Choose JSON files**. Select your own wind log exports, including overlapping files if needed. The preview works offline. **Back** or Escape cancels a preview without saving.
+3. Check **Missing here** and open **Review entries** for names and local times. Previously deleted entries may be missing too. If you want to keep them deleted, back out and choose a newer export without them.
+4. Select **Restore** with the missing count to add those entries. Choose **View past check-ins** to review them. Keep the files until you have reopened the atlas and confirmed your history.
+
+Identical entries with one ID count once, even if the file order differs. Two readings in one hour can have different IDs. The atlas leaves both intact. Conflicting copies of one ID and unreadable records at that ID are skipped. Keep the original files to reconcile them. **In this tab only** means a matching report is awaiting **Retry save** on the check-in screen. Existing records are never intentionally replaced.
+
+If a selected file is damaged, contains unexpected fields or fails a clock, unit or score check, the entire selection stops before saving. Try each original file separately. A change in another tab prompts a new review. After an interrupted write, the preview checks which entries are still missing. Retry those entries when storage is available, or choose the files again after reopening.
+
+The restore keeps the original time, preferences, camp name, meter details and forecast match, including missing weather. It cannot recreate a deleted pin or change its verification. For positions, notes and photos use **Pins → Restore missing points** with a separate pin backup. [Compatibility results](log_transfer.md) · [Python exercise](learning.md#152-which-check-ins-should-be-restored).
+
+### Summarize a private wind log
+
 Run the [offline summary](checkins.py) on one or more exports from the same traveler. Substitute local paths.
 
 ```sh

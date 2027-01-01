@@ -770,7 +770,29 @@ nav select{min-width:0}
 :is(#pinDialog,#guidePicks,#leadCheck,#logDialog) .site-head h2{font-size:20px}
 #openLog,#trip #campLog{margin-top:10px;color:#13574f;background:#edf6f2;border-color:#bccfc5}
 #logDialog{width:min(446px,96vw);max-width:96vw;overflow-wrap:anywhere}
-#logDialog .site-head{justify-content:space-between}
+#logDialog .site-head{justify-content:space-between;gap:6px;padding:8px 12px}
+#logDialog .site-head h2{margin-right:auto}
+#logDialog .site-head button{padding:8px 9px;font-size:14px;min-height:41px}
+#showRestore{color:#126255;background:#edf6f2;border-color:#b6cfc3;font-weight:600}
+#logDialog #showRestore[hidden],#restorePanel [hidden]{display:none}
+#restorePanel p{font-size:14px;margin:0 0 10px}
+#restorePanel button{width:100%;min-height:44px;font-weight:600}
+#restorePanel #viewRestored{color:#105a4d;border-color:#a9c4b9}
+#restorePanel #restoreRisk:empty{display:none}
+#restorePanel small{margin:7px 0;color:#475d55}
+#restorePanel #restoreStatus:not(:empty){margin:10px 0;padding:10px;background:#edf6f2;border-radius:8px;color:#134f43}
+#restorePanel #restoreStatus.caution:not(:empty){background:#fff0dd;color:#853807}
+#restorePanel h3{font:21px Georgia,serif;margin:16px 0 6px}
+#restorePanel dl{margin:6px 0 10px}
+#restorePanel dl div{display:flex;justify-content:space-between;gap:5px;padding:6px 3px;border-bottom:1px solid #dce2d8}
+#restorePanel dl div:first-child{color:#105a4d;font-weight:700}
+#restorePanel dd{margin:0;font-weight:600;font-variant-numeric:tabular-nums}
+#restorePanel #restoreRisk{color:#853807}
+#restoreList{max-height:28dvh;overflow:auto;overscroll-behavior:contain}
+#restoreList div{padding:8px 0;border-top:1px solid #dce2d8}
+#restoreList small{margin:0}
+#restorePanel #applyLogs{margin-top:9px}
+@media(max-width:350px){#logDialog .site-head{padding:7px 9px}#logDialog .site-head h2{font-size:18px}}
 #logDialog small{display:block;line-height:1.4}
 #logDialog #logPinInfo[hidden],#logDialog #logError[hidden]{display:none}
 #logPinInfo{margin-bottom:10px;color:#155b52}
@@ -1527,8 +1549,35 @@ Regions divide the peninsula at 29.5°, 26.5°, 24.8° and 23.6° N. Reviewed <s
 </form>
 </dialog>
 <dialog id="logDialog" aria-labelledby="logHeading">
- <div class="site-head"><h2 id="logHeading">Wind check-in</h2><button id="closeLog">Close</button></div>
- <div class="guide-body">
+ <div class="site-head"><h2 id="logHeading">Wind check-in</h2>
+  <button id="showRestore" aria-controls="restorePanel">Restore</button><button id="closeLog">Close</button></div>
+ <section id="restorePanel" class="guide-body" hidden>
+  <p>Choose one or more check-in exports, including unsaved entries.</p>
+  <input type="file" id="logFiles" hidden multiple accept=".json,application/json">
+  <button type="button" id="chooseLogs">Choose JSON files</button>
+  <small>Private preview on this device. Pins and plans stay separate.</small>
+  <div id="restoreStatus" role="status" tabindex="-1"></div>
+  <button type="button" id="viewRestored" hidden>View past check-ins</button>
+  <div id="restorePreview" hidden>
+   <h3 id="restoreCaption"></h3>
+   <small id="restoreScope"></small>
+   <dl>
+    <div><dt>Missing here</dt><dd id="missingLogs"></dd></div>
+    <div><dt>Already saved</dt><dd id="savedLogs"></dd></div>
+    <div><dt>In this tab only</dt><dd id="pendingLogs"></dd></div>
+    <div><dt>Conflicts skipped</dt><dd id="conflictLogs"></dd></div>
+   </dl>
+   <small id="restoreRisk"></small>
+   <details id="reviewLogs"><summary>Review entries</summary>
+    <div id="restoreList" tabindex="0" aria-label="Check-in preview"></div>
+   </details>
+   <div id="restoreAction">
+    <small>Restores missing entries with their original times and forecasts, including any you deleted here.</small>
+    <button type="button" class="main-action" id="applyLogs"></button>
+   </div>
+  </div>
+ </section>
+ <div id="checkinBody" class="guide-body">
   <small id="logStorage" role="status"></small>
   <div id="logRecovery" hidden>
    <button id="retryLogs" type="button" aria-describedby="logStorage">Retry save</button>

@@ -152,6 +152,52 @@ const WindLog=(W=>{
     const hash=await crypto.subtle.digest('SHA-256',bytes);
     return 'spot-'+Array.from(new Uint8Array(hash),v=>v.toString(16).padStart(2,'0')).join('');
   }
+  // Import the published version 1 shape only. Reject extra fields (including pin
+  // notes or photos) before any row is offered to storage or to the preview.
+  function shape(item,required,optional=[]){
+    return item&&typeof item==='object'&&!Array.isArray(item)&&
+      required.every(k=>Object.hasOwn(item,k))&&
+      Object.keys(item).every(k=>required.includes(k)||optional.includes(k));
+  }
+  const entryKeys=['id','recorded','scoreVersion','camp','localHour','offset','prefs','feel','shelter','match','wind'];
+  const campKeys=['id','name','precision','state'];
+  const windKeys=['init','fetched','target','cellLat','cellLon','speedKmh','gustKmh','fromDeg','score'];
+  const prefKeys=['wind','gust','daytime'],optionalKeys=['meter','reason','meterExposure'];
+  const order=[...entryKeys,...optionalKeys,...campKeys,...windKeys,...prefKeys,...meterFields];
+  function backupRow(row){
+    return shape(row,entryKeys,optionalKeys)&&shape(row.camp,campKeys)&&shape(row.prefs,prefKeys)&&
+      (row.wind===null||shape(row.wind,windKeys))&&valid(row)&&row.camp.name.trim().length>0&&
+      row.camp.id.trim().length>0&&[row.recorded,row.wind?.init,row.wind?.fetched,row.wind?.target,
+        row.meter?.observed].every(s=>s===undefined||/^(?!0000)\d{4}-/.test(s))&&
+      [row.camp.id,row.camp.name,row.meter?.instrument??''].every(s=>!/[\uD800-\uDFFF]/u.test(s));
+  }
+  // Compare all fields, independent of object key order. Never merge by name or time.
+  const signature=row=>JSON.stringify(row,order);
+  function parseBackups(texts){
+    const entries=new Map();
+    let total=0;
+    for(const text of texts){
+      const data=JSON.parse(text);
+      if(!shape(data,['version','rows'])||data.version!==1||!Array.isArray(data.rows))
+        throw Error('Choose a version 1 wind check-in export.');
+      let fields=2;
+      for(const row of data.rows){
+        if(!backupRow(row))throw Error('Invalid wind check-in.');
+        for(const part of [row,row.camp,row.prefs,row.wind,row.meter]){
+          if(part)fields+=Object.keys(part).length;
+        }
+        const item=entries.get(row.id);
+        if(!item)entries.set(row.id,{row,key:signature(row)});
+        else if(item.key!==signature(row))item.conflict=true;
+        total++;
+      }
+      // JSON.parse takes the last value for a repeated field. Count all object
+      // separators in the original JSON, excluding colons inside string values.
+      const separators=text.replace(/"(?:[^"\\]|\\.)*"/g,'').match(/:/g);
+      if(separators?.length!==fields)throw Error('Ambiguous wind check-in.');
+    }
+    return {entries,total,files:texts.length};
+  }
   // A separate key for every observation avoids read/replace races across tabs.
   function book(storage){
     // Retain the exact serialized entry. The caller, current forecast and clock
@@ -225,9 +271,56 @@ const WindLog=(W=>{
       }catch{return false}
       return true;
     }
-    return {read,add,remove,retry,unsaved,isPending:id=>pending.has(id)};
+    function status(store,item){
+      if(item.conflict)return 'conflict';
+      const id=item.row.id,raw=store.getItem(prefix+id),tab=pending.get(id);
+      for(const copy of [raw,tab]){
+        if(copy==null)continue;
+        try{
+          const other=JSON.parse(copy);
+          if(!backupRow(other)||signature(other)!==item.key)return 'conflict';
+        }catch{return 'conflict'}
+      }
+      return tab?'pending':raw===null?'missing':'saved';
+    }
+    function preview(backup){
+      const store=storage(),items=[],counts={missing:0,saved:0,pending:0,conflict:0};
+      let meters=0,pins=0;
+      for(const item of backup.entries.values()){
+        const state=status(store,item);
+        counts[state]++;
+        items.push({item,state});
+        if(state==='missing'){
+          if(item.row.meter)meters++;
+          if(item.row.camp.precision==='pin')pins++;
+        }
+      }
+      return {items,counts,meters,pins,total:backup.total,files:backup.files};
+    }
+    // Recheck the exact reviewed set, including local conflicts and pending
+    // entries. A deletion in another tab cannot silently enlarge that set.
+    function restore(plan){
+      let added=0;
+      try{
+        const store=storage();
+        for(const {item,state} of plan.items){
+          if(!backupRow(item.row)||signature(item.row)!==item.key||status(store,item)!==state)
+            return {added,state:'changed'};
+        }
+        for(const {item,state} of plan.items){
+          if(state!=='missing')continue;
+          const key=prefix+item.row.id,raw=JSON.stringify(item.row);
+          if(status(store,item)!=='missing')return {added,state:'changed'};
+          store.setItem(key,raw);
+          if(store.getItem(key)!==raw)return {added,state:'interrupted'};
+          added++;
+        }
+        return {added,state:'done'};
+      }catch{return {added,state:'interrupted'}}
+    }
+    return {read,add,remove,retry,unsaved,preview,restore,isPending:id=>pending.has(id)};
   }
-  return {feelings,shelter,reasons,missing,prefix,valid,capture,spotId,book,validMeter,meterTiming,meterMph,meterTarget,meterWindow,meterReference};
+  return {feelings,shelter,reasons,missing,prefix,valid,capture,spotId,book,parseBackups,validMeter,meterTiming,meterMph,meterTarget,meterWindow,meterReference};
 })(typeof module!=='undefined'?require('./wind.js'):Wind);
 if(typeof module!=='undefined')module.exports=WindLog;
 const WindCheckIn=typeof document==='undefined'?null:(()=>{
@@ -437,7 +530,144 @@ const WindCheckIn=typeof document==='undefined'?null:(()=>{
     });
   }
   $('openLog').onclick=$('campLog').onclick=()=>open();
-  $('closeLog').onclick=()=>dialog.close();
+  // Previewing files has no side effects. Leaving this panel cancels any
+  // outstanding file read and drops all references to the proposed entries.
+  let restoreView=0,selection=null,plan=null;
+  const restorePanel=$('restorePanel'),notice=$('restoreStatus'),picker=$('logFiles');
+  function message(text,caution=false){
+    notice.classList.toggle('caution',caution);
+    notice.textContent=text;
+  }
+  function clearPreview(){
+    restoreView++;
+    selection=plan=null;
+    picker.value='';
+    $('restorePreview').hidden=true;
+    $('viewRestored').hidden=true;
+    $('reviewLogs').open=false;
+    $('restoreList').replaceChildren();
+    $('applyLogs').disabled=false;
+    message('');
+  }
+  function restoring(on){
+    clearPreview();
+    restorePanel.hidden=!on;
+    $('checkinBody').hidden=$('showRestore').hidden=on;
+    $('logHeading').textContent=on?'Restore check-ins':'Wind check-in';
+    $('closeLog').textContent=on?'Back':'Close';
+    if(dialog.open){
+      $(on?'chooseLogs':'showRestore').focus({preventScroll:true});
+      dialog.scrollTop=0;
+      if(!on)clockGuide();
+    }
+  }
+  function preview(){
+    plan=null;
+    $('restorePreview').hidden=true;
+    $('reviewLogs').open=false;
+    $('restoreList').replaceChildren();
+    try{plan=book.preview(selection)}
+    catch{
+      message('Cannot read browser storage. Keep your files and choose them again when storage is available.',true);
+      return;
+    }
+    const {items,counts,meters,pins,total,files}=plan;
+    const noun=(n,label)=>n+' '+label+(n===1?'':'s');
+    const repeated=total-items.length;
+    $('restoreCaption').textContent=noun(items.length,'check-in')+' from '+noun(files,'file');
+    $('restoreScope').textContent=[
+      repeated?total+' records before grouping':'',
+      meters?noun(meters,'meter reading')+' to add':'',
+      pins?noun(pins,'private pin report')+' to add':'',
+      counts.missing?'':'Nothing to add'
+    ].filter(Boolean).join(' · ');
+    for(const [state,n] of Object.entries(counts)){
+      const cell=$(state+'Logs');
+      cell.textContent=n;
+      cell.parentElement.hidden=!n&&(state==='pending'||state==='conflict');
+    }
+    $('restoreRisk').textContent=[
+      counts.conflict?'Different copies or unreadable records share an ID. Those entries stay untouched.':'',
+      counts.pending?'Use Retry save on the check-in screen for tab copies.':''
+    ].filter(Boolean).join(' ');
+    $('restoreAction').hidden=!counts.missing;
+    $('applyLogs').textContent='Restore '+noun(counts.missing,'missing check-in');
+    $('applyLogs').disabled=false;
+    $('reviewLogs').hidden=!items.length;
+    $('restorePreview').hidden=false;
+  }
+  // Render names as text only, and only if a review is requested.
+  $('reviewLogs').ontoggle=()=>{
+    const list=$('restoreList');
+    if(!plan||!$('reviewLogs').open||list.childElementCount)return;
+    const labels={missing:'Missing',saved:'Already saved',pending:'In this tab only',conflict:'Skipped conflict'};
+    const frag=document.createDocumentFragment();
+    for(const {item:{row,conflict},state} of plan.items){
+      const div=document.createElement('div'),tag=document.createElement('b'),meta=document.createElement('small');
+      tag.textContent=labels[state]+' · '+(conflict?'Different entries with one ID':row.camp.name);
+      meta.textContent=conflict?'Review the original files separately.':
+        stampAt(row.recorded,row.camp.state)+(row.meter?' · Meter':'')+(row.wind?'':' · No forecast');
+      div.append(tag,meta);
+      frag.append(div);
+    }
+    list.append(frag);
+  };
+  $('showRestore').onclick=()=>{if(!form.inert||form.hidden)restoring(true)};
+  $('viewRestored').onclick=()=>{
+    restoring(false);
+    $('logHistory').open=true;
+    $('logCount').focus();
+    $('logHistory').scrollIntoView({block:'center'});
+  };
+  $('closeLog').onclick=()=>{if(restorePanel.hidden)dialog.close();else restoring(false)};
+  dialog.addEventListener('cancel',e=>{
+    if(!restorePanel.hidden){e.preventDefault();restoring(false)}
+  });
+  dialog.addEventListener('close',()=>{if(!restorePanel.hidden)restoring(false)});
+  $('chooseLogs').onclick=()=>picker.click();
+  picker.onchange=async()=>{
+    const files=[...picker.files];
+    clearPreview();
+    if(!files.length)return;
+    const view=restoreView;
+    message('Checking files on this device…');
+    try{
+      const texts=[];
+      const decoder=new TextDecoder('utf-8',{fatal:true});
+      for(const file of files){
+        const bytes=await file.arrayBuffer();
+        if(view!==restoreView||!dialog.open)return;
+        texts.push(decoder.decode(bytes));
+      }
+      selection=WindLog.parseBackups(texts);
+      message('');
+      preview();
+    }catch{
+      if(view===restoreView)message('No changes made. Check each file is an unedited wind check-in JSON export. Use Pins for a point backup.',true);
+    }
+  };
+  $('applyLogs').onclick=async()=>{
+    if(!plan||!plan.counts.missing||$('applyLogs').disabled||restorePanel.hidden)return;
+    const view=restoreView,reviewed=plan;
+    $('applyLogs').disabled=true;
+    const commit=()=>view===restoreView&&dialog.open?book.restore(reviewed):null;
+    let outcome;
+    // Serialize simultaneous restores across tabs where Web Locks are available.
+    try{
+      outcome=navigator.locks?await navigator.locks.request(prefix+'restore',commit):commit();
+    }catch{outcome={added:0,state:'interrupted'}}
+    if(view!==restoreView||!outcome)return;
+    refresh();
+    if(view!==restoreView)return;
+    const {added,state}=outcome;
+    $('viewRestored').hidden=!added||$('logHistory').hidden;
+    message(added+' restored. '+(state==='done'?'Original times and forecasts preserved.':
+      state==='changed'?'The log changed. Review the updated counts before continuing.':
+      'Storage could not confirm every save. Keep your files. Retry any missing entries when space is available.'),state!=='done');
+    preview();
+    notice.focus({preventScroll:true});
+    dialog.scrollTop=0;
+  };
   $('newLog').onclick=()=>{reset();$('logCamp').focus()};
   form.onsubmit=async e=>{
     e.preventDefault();
@@ -525,8 +755,12 @@ const WindCheckIn=typeof document==='undefined'?null:(()=>{
   }
   $('logExport').onclick=()=>download(refresh(),'baja-private-checkins.json');
   $('exportPending').onclick=()=>download(book.unsaved(),'baja-private-unsaved-checkins.json');
+  let refreshSoon;
   window.addEventListener('storage',e=>{
-    if(dialog.open&&(e.key===null||e.key.startsWith(prefix)))refresh();
+    if(!dialog.open||(e.key!==null&&!e.key.startsWith(prefix)))return;
+    // A bulk restore can send many storage events to a second open tab.
+    clearTimeout(refreshSoon);
+    refreshSoon=setTimeout(()=>{if(dialog.open)refresh()},40);
   });
   return {open};
 })();

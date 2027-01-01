@@ -6,6 +6,8 @@ The offline atlas compares Daytime and General comfort, accounts for driving and
 
 [Plan a stay](research/operations.md#stable-relocation-plans) · [Check a forecast](research/operations.md#checking-a-saved-forecast) · [Explore the evidence](research/feasibility.md) · [Learn with Python](research/learning.md)
 
+**Stage 152 · [Restore wind check-ins](research/operations.md#restore-wind-check-ins)** Moving the atlas to another device? Preview one or more private exports offline, then restore just the missing entries. The atlas skips conflicts and preserves original forecasts. [Eight-version replay](research/log_transfer.md) · [Try it in Python](research/learning.md#152-which-check-ins-should-be-restored).
+
 **Stage 151 · [Keep a wind check-in after a storage failure](research/operations.md#recover-an-unsaved-check-in)** Retry the original save or export the tab copy before closing. You can now record a sheltered seat and an exposed wind meter separately. [Why the original hour matters](research/log_recovery.md) · [Try the comparison in Python](research/learning.md#151-what-changes-when-you-save-again).
 
 **Stage 150 · [Can a wind correction travel across Baja?](research/daily_transfer.md)** A model trained in the other region cut hourly error from 2.89 to 2.54 mph and left every daily station choice unchanged. Adding direction, terrain and ocean picked the calmer station 56 times out of 96, compared with 58 for the original forecast. Try **Menu → Wind research** in the atlas or [compare the models in Python](research/learning.md#150-why-did-every-choice-stay-the-same).

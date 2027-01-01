@@ -210,6 +210,14 @@
 
 108. Test recovery after changing devices or moving the atlas file. The map can restore missing pins but wind check-in exports still require Python for review. Evaluate a private, offline way to preview and restore missing check-ins. Check overlapping exports, conflicting IDs, clock and unit validation, interrupted writes and older records. Keep photos, pin verification, active plans and observations independent.
 
+109. Check how the relocation preview communicates the gain when setup time is unknown. A two-day example showed a range starting at one extra hour beside a deadline requiring at least two. Test whether users can distinguish the range of all possible outcomes from gains at times that actually justify moving. Check both saved and new comparisons against the full travel calculation, including setup changes and day boundaries. Keep the policy and winter tests fixed.
+
+## 2027-01-01 UTC · Stage 152 · Restore a wind log
+
+The [restore preview](operations.md#restore-wind-check-ins) accepts full and unsaved wind check-in exports, identifies overlap and conflicts, and adds only missing reports after confirmation. An interrupted restore can resume from the same files. Earlier entries retain their original clock, forecast match and optional fields. The action leaves pin verification and travel decisions alone.
+
+The [compatibility replay](log_transfer.md) used eight published log revisions and both orders of overlapping files. The [browser test](check_log_restore.js) moved synthetic reports between two offline profiles, including a temporary private pin report. A separate check compared 186 restored records with their originals across 62 forecast locations. [Python exercise](learning.md#152-which-check-ins-should-be-restored).
+
 ## 2027-01-01 UTC · Stage 151 · Preserve field readings
 
 A simulated full browser kept an unsaved entry only until reload. The [wind log](operations.md#recover-an-unsaved-check-in) now offers an immediate private export and a retry that keeps the exact original entry. Meter exposure is optional and distinct from the camper's shelter. The [Python summary](checkins.py) counts the two descriptions separately and keeps missing exposure unknown.

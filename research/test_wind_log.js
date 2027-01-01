@@ -304,3 +304,107 @@ test('an interrupted confirmation is safe to retry without a second write',()=>{
   assert.equal(writes,1);
   assert.deepEqual(log.read().rows,[capture()]);
 });
+
+const backupText=(...rows)=>JSON.stringify({version:1,rows});
+const decode=(...rows)=>Log.parseBackups([backupText(...rows)]);
+test('an overlapping restore preserves old and new check-ins and different IDs at the same hour',()=>{
+  const a=capture(),b={...a,id:'b'.repeat(32),meter:meter(),meterExposure:'open',reason:'planned'};
+  const c={...capture(null),id:'c'.repeat(32),camp:{id:'spot-'+'5'.repeat(64),state:'BC',precision:'pin',
+    name:'Café “wind” : <example> "quoted": 😊'}};
+  const other={...b,prefs:{daytime:b.prefs.daytime,wind:b.prefs.wind,gust:b.prefs.gust}};
+  const data=Log.parseBackups([backupText(a,b,c),backupText(other,c)]);
+  const store=fake(),log=Log.book(()=>store);
+  store.setItem('outside','keep');
+  const plan=log.preview(data);
+  assert.deepEqual(plan.counts,{missing:3,saved:0,pending:0,conflict:0});
+  assert.equal(plan.total,5);
+  assert.equal(plan.pins,1);
+  assert.equal(plan.meters,1);
+  assert.equal(store.length,1);
+  assert.deepEqual(log.restore(plan),{added:3,state:'done'});
+  assert.deepEqual(Log.book(()=>store).read().rows,[a,b,c]);
+  assert.equal(store.getItem('outside'),'keep');
+  assert.equal(log.preview(data).counts.saved,3);
+  assert.deepEqual(log.restore(plan),{added:0,state:'changed'});
+  assert.equal(log.restore(log.preview(decode(c))).added,0);
+  assert.equal(store.length,4);
+});
+test('invalid or ambiguous check-in files stop before preview',()=>{
+  const a=capture(),w=a.wind;
+  for(const text of ['{', 'null', JSON.stringify({version:1,points:[a]}),
+    JSON.stringify({rows:[a],version:2}), JSON.stringify({version:1,rows:[a],token:'extra'}),
+    backupText(a).replace('"version":1','"version":2,"version":1'),
+    backupText(a).replace('"feel":"comfortable"','"fe\\u0065l":"tolerable","feel":"comfortable"'),
+    backupText(a).replace('"wind":5','"wind":6,"wind":5')]){
+    assert.throws(()=>Log.parseBackups([backupText(a),text]));
+  }
+  for(const r of [null,{...a,extra:true},{...a,camp:{...a.camp,notes:'notes'}},
+    {...a,camp:{...a.camp,precision:'pin'}},{...a,camp:{...a.camp,name:'\ud800'}},
+    {...a,wind:{...w,lat:0}},{...a,prefs:{...a.prefs,gust:8}},{...a,prefs:{...a.prefs,extra:false}},
+    {...a,wind:{...w,score:w.score+1}},{...a,wind:{...w,fetched:w.target}},
+    {...a,wind:{...w,cellLat:200}},{...a,localHour:99},{...a,meter:meter({observed:iso(t+20*H)})},
+    {...a,meter:meter({unit:'kph'})},{...a,meter:meter({seconds:20})},{...a,reason:'guess'},
+    {...a,wind:null},{...a,match:'missing'},{...a,meterExposure:'partial'}]){
+    assert.throws(()=>decode(a,r));
+  }
+});
+test('restore skips conflicting sources, unreadable destinations and unsaved copies',()=>{
+  const a=capture(),b={...a,id:'b'.repeat(32)},c={...a,id:'c'.repeat(32)},
+    d={...a,id:'d'.repeat(32)},e={...a,id:'e'.repeat(32)};
+  const store=fake();
+  let blocked=true;
+  const log=Log.book(()=>{if(blocked)throw Error('Unavailable');return store});
+  const input=decode(a,b,c,d,e,{...e,reason:'free'},e);
+  assert.throws(()=>log.preview(input));
+  assert(!log.add(a));
+  blocked=false;
+  store.setItem(Log.prefix+b.id,'{');
+  const earlier=JSON.stringify({...c,feel:'tolerable'});
+  store.setItem(Log.prefix+c.id,earlier);
+  const p=log.preview(input);
+  assert.deepEqual(p.counts,{missing:1,saved:0,pending:1,conflict:3});
+  assert.deepEqual(log.restore(p),{state:'done',added:1});
+  assert.deepEqual(log.unsaved(),[a]);
+  assert.equal(store.getItem(Log.prefix+b.id),'{');
+  assert.equal(store.getItem(Log.prefix+c.id),earlier);
+  assert.equal(store.getItem(Log.prefix+e.id),null);
+  assert.equal(store.getItem(Log.prefix+a.id),null);
+  assert.equal(store.getItem(Log.prefix+d.id),JSON.stringify(d));
+  assert.equal(log.preview(decode({...a,reason:'free'})).counts.conflict,1);
+});
+test('a second tab cannot silently change the reviewed set',()=>{
+  const store=fake(),first=Log.book(()=>store),second=Log.book(()=>store);
+  const a=capture(),b={...a,id:'b'.repeat(32)};
+  const docs=decode(a,b);
+  const p=first.preview(docs);
+  second.add(b);
+  assert.deepEqual(first.restore(p),{added:0,state:'changed'});
+  const q=first.preview(docs);
+  second.remove(b);
+  assert.deepEqual(first.restore(q),{added:0,state:'changed'});
+  assert.equal(store.length,0);
+  const next=first.preview(docs);
+  next.items[1].item.row.shelter='open';
+  assert.deepEqual(first.restore(next),{added:0,state:'changed'});
+  assert.equal(store.length,0);
+});
+test('an interrupted restore can use the same backup again without creating a pending save',()=>{
+  for(const mode of ['throw','silent','after']){
+    const store=fake(),put=store.setItem,book=Log.book(()=>store);
+    const a=capture(),b={...a,id:'b'.repeat(32)},c={...a,id:'c'.repeat(32)};
+    const docs=decode(a,b,c);
+    store.setItem=(k,v)=>{
+      if(k!==Log.prefix+b.id)return put(k,v);
+      if(mode==='silent')return;
+      if(mode==='after')put(k,v);
+      throw Error('Interrupted');
+    };
+    assert.deepEqual(book.restore(book.preview(docs)),{added:1,state:'interrupted'});
+    assert.equal(book.read().temporary,0);
+    assert.equal(book.preview(docs).counts.missing,mode==='after'?1:2);
+    store.setItem=put;
+    const reopened=Log.book(()=>store);
+    assert.equal(reopened.restore(reopened.preview(docs)).state,'done');
+    assert.deepEqual(reopened.read().rows,[a,b,c]);
+  }
+});
