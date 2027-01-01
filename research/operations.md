@@ -292,6 +292,12 @@ Open the alternative’s card and [compare with staying](#comparing-an-outing-wi
 
 Set **Current camp**, then expand another camp in the locations list or tap a numbered wind pick. Open **Compare with staying** below its seven-day forecast. This uses the current wind forecast, the dates above the map and your comfort settings, even when the planner suggests a different camp. The names at the top confirm the two places. Distance is straight from the current camp, including when you are searching around somewhere else.
 
+For a new two-to-seven-day comparison, the selected camp now shows its own result. **Drive falls short** explains the first failed test, even if another drive works. The preview checks free camps by default when the map shows **All fees**. The 100 km limit uses your current camp as its center. Two sites at the same forecast point share a model estimate. Check their access separately.
+
+If the wind tests pass, **Check this drive** opens the planner for this exact camp and dates, including your **Set up by** choice. A late time can still favor staying. Check the road distance, entrance and overnight permission before deciding. Opening the planner saves nothing. A new departure date clears the estimate. With a saved plan, the map keeps the outing comparison available without offering a competing drive. Use **Check before leaving** in the saved plan to review that drive.
+
+The move cutoff can be earlier than the time to gain a single hour. On a three-day drive, even two extra hours fall short. The move needs at least three. [See the comparison](map_drive.md).
+
 **Set up by** means the first full local hour available at the destination on the first date. **Unsure** shows the range from a 5 PM setup to a 9 AM setup. Choose 9 AM if already ready then or 5 PM if arriving later. Staying keeps the whole day. The drive assumes arrival that date and spends the time before setup on travel.
 
 **Total hours** counts daytime hours scoring 80 or higher from 9 AM to 5 PM. **2-hour start** lets you compare days with any two of those hours in a row against days with both hours at a specific time. For example, with setup at noon a 10 AM outing at the destination misses the first day. The next day can still count. Choosing a start changes only the day count. All times are local to each camp.

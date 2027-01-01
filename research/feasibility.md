@@ -50,6 +50,8 @@ The [transfer test](log_transfer.md) checked eight revisions of the wind log. In
 
 The [setup comparison](setup_range.md) found that 16 of 48 two-day wind picks needed an early enough arrival to justify the drive. At 5 PM, eight of those still gained some time, two tied and six favored staying. The affected trips spanned seven start dates. None of 33 five-day proposals needed a cutoff in this sample. These are forecast scenarios with overlapping dates. We still need observed setup times and local wind to evaluate actual gains.
 
+The [nearby card replay](map_drive.md) found 354 comparable five-day cards with a higher displayed Daytime score. After a noon setup, 257 gained time, 168 gained the required five hours and 38 met every move test at direct distance. The gap between the last two groups gives us a way to examine whether the other wind requirements identify more durable gains. Overlapping forecast dates limit independent evidence.
+
 ## Observations we could actually retrieve
 
 **January 1 follow-up.** The [daily download replay](station_pairs.md) checked 13 routes on 14 dates. At 25 km, the new layer gave 16 opportunities with two station groups reporting within six hours. The latest observations never fell within five minutes of each other. Looking back within those same six hours gave 14 matches, all from two routes. No route had two separate groups within 10 km of the respective pins. A future field comparison needs a simultaneous measurement at the camp left behind and a check on local exposure at each end.

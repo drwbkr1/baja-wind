@@ -6,6 +6,8 @@ The offline atlas compares Daytime and General comfort, accounts for driving and
 
 [Plan a stay](research/operations.md#stable-relocation-plans) · [Check a forecast](research/operations.md#checking-a-saved-forecast) · [Explore the evidence](research/feasibility.md) · [Learn with Python](research/learning.md)
 
+**Stage 154 · [Check a drive from the map](research/operations.md#comparing-an-outing-with-staying)** Tap a camp to see why it does or doesn't justify moving. Carry its setup time into the planner for a road check. [Higher wind picks](research/map_drive.md) · [Python exercise](research/learning.md#154-which-higher-picks-would-you-drive-to)
+
 **Stage 153 · [How late can you set up?](research/operations.md#what-is-left-after-the-drive)** The move preview now shows the comfortable hours you gain if you meet the setup deadline. Expand it to see what arriving late costs. [December replay](research/setup_range.md) · [Try it in Python](research/learning.md#153-how-late-can-you-set-up)
 
 **Stage 152 · [Restore wind check-ins](research/operations.md#restore-wind-check-ins)** Moving the atlas to another device? Preview one or more private exports offline, then restore just the missing entries. The atlas skips conflicts and preserves original forecasts. [Eight-version replay](research/log_transfer.md) · [Try it in Python](research/learning.md#152-which-check-ins-should-be-restored).

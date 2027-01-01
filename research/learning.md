@@ -4145,3 +4145,40 @@ else:
 At 2 PM, one hour remains on the first day. Add two tomorrow and subtract the hour you would have had by staying. The gain is two, exactly enough. At 3 PM, the gain is one. The [atlas](setup_range.md) shows 2–7 hours in the headline and 1–7 when you include late arrivals.
 
 Try changing `stay` to 2. Which hour becomes the deadline? Then remove 12 from the list. Why do noon and 1 PM give the same result? This exercise assumes the other wind and distance tests already passed.
+
+## 154. Which higher picks would you drive to?
+
+Suppose the map shows a better wind score and you expect to set up by noon. How many alternatives give you more comfortable time? How many also meet the other move tests?
+
+Run this from the repository root. The [public table](summary/map_drive.csv) contains counts. Each row summarizes a separate combination of ranking and stay length.
+
+```python
+import csv
+from pathlib import Path
+
+path = Path("research/summary/map_drive.csv")
+with path.open(encoding="utf8", newline="") as file:
+    rows = list(csv.DictReader(file))
+
+def breakdown(days, metric="daytime"):
+    row, = [r for r in rows if int(r["days"]) == days and r["metric"] == metric]
+    total = int(row["comparable"])
+    gain = int(row["noon_gain"])
+    enough = int(row["noon_minimum"])
+    passes = int(row["noon_pass"])
+    assert 0 <= passes <= enough <= gain <= total
+    return {
+        "no gain": total - gain,
+        "some gain, too few hours": gain - enough,
+        "enough hours, another test fails": enough - passes,
+        "passes at direct distance": passes,
+    }
+
+counts = breakdown(5)
+print(counts)
+print("Cards compared", sum(counts.values()))
+```
+
+You should find 97 cards with no gain, 89 gaining too few hours, 130 with enough hours but a different problem, and 38 that pass. Together they account for all 354 comparable higher picks. The 559 outside the fee filter never entered that calculation.
+
+Try `breakdown(2)` and `breakdown(5, "general")`. Why would dividing the passing count by 640 searches answer a different question? One search can show several passing cards. [Review the study](map_drive.md).

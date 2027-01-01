@@ -1029,6 +1029,14 @@ nav select{min-width:0}
 #pinCompareResult .pick-alert{display:block}
 #pinCompareResult strong,#outingChange{display:block;font-weight:650;color:#135a51;line-height:1.4;margin:5px 0}
 .outing-panel .setup-limit{font-weight:650;color:#854512;margin-bottom:4px}
+#outing:not([open]) .trip-fit:not(:empty)::before{content:' · '}
+#outing[open] .trip-fit{display:none}
+.trip-fit,.trip-match b{color:#75400f}
+.trip-match{margin:8px 0;padding:8px 10px;border-radius:7px;background:#f3f0e7;line-height:1.4;overflow-wrap:anywhere}
+.trip-match[data-pass]{background:#e7f3ec}
+.trip-match[data-pass] b,.trip-fit[data-pass]{color:#126354}
+.trip-match b{display:block;margin-bottom:2px}
+#outing .trip-match button{display:block;min-height:40px;margin-top:6px;color:#104c42;border-color:#91b7ae;background:#fff}
 #outingRoad{margin-top:7px;border-top:1px solid #d7e2dc}
 #outingRoad summary{padding:9px 0 3px}
 #outingRoad p{font-size:12px;line-height:1.4;margin:6px 0}
@@ -2353,13 +2361,14 @@ function showOuting(quick,s,prior){
  panel.dataset.trip=key;
  const km=initial.km<1?'&lt;1':Math.round(initial.km);
  const span=pickDates(days.length===1?days[0]:{days});
- panel.innerHTML='<summary>Compare with staying</summary>'+
+ panel.innerHTML='<summary>Compare with staying<span class="trip-fit"></span></summary>'+
    '<small>'+esc(home.name)+' → <b>'+esc(s.name)+'</b><br>'+span+' · '+km+' km direct · Local times</small>'+
    '<div class="outing-inputs"><label>Set up by<select id="outingSetup"><option value="">Unsure</option>'+outingTimes(9)+'</select></label>'+
    '<label>2-hour start<select id="outingStart"><option value="">Any time</option>'+outingTimes(7)+'</select></label></div>'+
    '<div aria-live="polite" aria-atomic="true"><table aria-label="Forecast time outside"><thead><tr><th scope="col">Daytime 80+</th>'+
    '<th scope="col">Stay</th><th scope="col">After drive</th></tr></thead><tbody></tbody></table>'+
-   '<span id="outingChange"></span><small class="setup-limit"></small><small id="outingNote"></small></div>'+
+   '<span id="outingChange"></span><small class="setup-limit"></small><small id="outingNote"></small>'+
+   '<div class="trip-match" hidden></div></div>'+
    outingRoad(home,s);
  const setup=panel.querySelector('#outingSetup'),start=panel.querySelector('#outingStart');
  if(prior?.dataset.trip===key){
@@ -2377,12 +2386,16 @@ function showOuting(quick,s,prior){
   panel.querySelector('tbody').innerHTML=rows;
   panel.querySelector('#outingChange').textContent=changeText;
   const first=days[0].month+' '+days[0].day;
-  panel.querySelector('.setup-limit').textContent=setupLimit(result,first);
+  const last=panel.querySelector('.setup-limit');
+  last.textContent=setupLimit(result,first);
   const note=by===undefined?'Setup between 9 AM and 5 PM on '+first+'.':
     at!==undefined&&by>at?'Setup misses the '+outingTime(at)+' start on '+first+'.':
     'Driving removes hours before '+outingTime(by)+' on '+first+'.';
-  panel.querySelector('#outingNote').textContent=note+' Forecast only. Your plan stays unchanged.';
+  const preview=tripPlanner.mapDrive(panel,s,dates,result,by);
+  if(preview&&last.textContent)last.textContent='For at least 1 extra hour, set up by '+outingTime(result.lastGain)+' on '+first+'.';
+  panel.querySelector('#outingNote').textContent=note+(preview?'':' Forecast only. Your plan stays unchanged.');
  }
+ panel.addEventListener('planchange',update);
  setup.onchange=start.onchange=()=>{checkClock();if(panel.isConnected)update()};
  panel.addEventListener('toggle',()=>{
   if(panel.open&&panel.isConnected&&panel.querySelector('summary')===document.activeElement)
@@ -2470,6 +2483,13 @@ function expand(s,prior){
      '<button class="main-action" id="seeMore">See more</button></div>';
  showLowDays(quick,s);
  showOuting(quick,s,prior);
+ if(home&&home!==s&&!outlook.warning&&!outlook.stale&&Planner.eligible(s)&&grid?.cell&&
+    grid.cell===outlook.bySite[home.id]?.cell){
+  const same=document.createElement('p');
+  same.className='trip-match';same.id='samePoint';
+  same.textContent='Same forecast point as your camp. The model can’t tell which site is calmer.';
+  quick.querySelector('.quick-actions').before(same);
+ }
  // An outage or a shared weather point must not hide offline road evidence.
  if(home&&s!==home&&Planner.eligible(s)&&!quick.querySelector('#outing')){
   quick.querySelector('.quick-actions').insertAdjacentHTML('beforebegin',outingRoad(home,s,true));
@@ -3004,6 +3024,7 @@ $('wx').onchange=()=>{stationFocus=null;draw()};$('fit').onclick=fit;
 /* PICK_FIT */
 /* SHARED_HOURS */
 /* SETUP_RANGE */
+/* MAP_DRIVE */
 /* DRIVE_CHANGES */
 /* PLANNER_UI */
 /* WIND_LOG */

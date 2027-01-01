@@ -214,6 +214,14 @@
 
 110. Check whether the map and the planner give a consistent explanation when a high-scoring nearby pick still favors staying. Separate shared forecast points, drive distance, setup time and too few better days. Use offline mobile layouts, compare with the saved plan and keep the winter protocol fixed.
 
+111. Compare the 130 five-day cards with enough hours at noon but a different failed test with the 38 that passed. Did the next available evidence still show a five-hour gain? Use only the next scheduled run, the same trip and setup, and account for timing and missing issues. Separate repeated pairs and dates. Forecast persistence and verified wind are different outcomes. Leave recommendations and the winter tests fixed.
+
+## 2027-01-01 UTC · Stage 154 · Check the selected drive from the map
+
+The [expanded camp](operations.md#comparing-an-outing-with-staying) now explains its own move test, including the difference between gaining an hour and earning the drive. **Check this drive** carries the camp, dates and setup into an unsaved comparison. A saved plan retains priority.
+
+The [replay](map_drive.md) checked the top three nearby picks across three stay lengths and two rankings. Of 354 comparable higher five-day Daytime cards, 38 passed all tests at noon using direct distance. [Python exercise](learning.md#154-which-higher-picks-would-you-drive-to).
+
 ## 2027-01-01 UTC · Stage 153 · Gains by the setup deadline
 
 The [move preview](operations.md#what-is-left-after-the-drive) and saved original now separate on-time gains from all setup outcomes. The cutoff notice shows what one hour of delay costs. The [replay](setup_range.md) checked every whole setup time for 118 proposals. Sixteen two-day proposals and three seven-day proposals included times that fell short. The wind rules and saved decisions are unchanged. [Python exercise](learning.md#153-how-late-can-you-set-up).

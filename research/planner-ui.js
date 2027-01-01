@@ -207,6 +207,69 @@ const tripPlanner=(()=>{
     return {...Planner.defaults,origin:home?.id,
       scope:$('price').value||Planner.defaults.scope};
   }
+  const feeNote={paid:'This camp charges a fee.',variable:'Fees vary here.',unknown:'The fee is unknown.'};
+  // The outing counts any extra hour. A move must also pass every wind test.
+  function mapDrive(panel,site,dates,outing,hour){
+    const badge=panel.querySelector('.trip-fit'),box=panel.querySelector('.trip-match');
+    badge.textContent='';
+    box.hidden=true;
+    box.replaceChildren();
+    for(const item of [badge,box])delete item.dataset.pass;
+    if(invalid||history.length||!home||outlook.warning||outlook.stale||dates.length<2)return false;
+    const windowValue=pickedWindow(home.id);
+    if(!windowValue)return false;
+    const plan=Planner.evaluate(sites,outlook,{...homeOptions(),...tripDates(windowValue)});
+    const fit=MapDrive.inspect(plan,site.id,dates,outing,hour);
+    if(!fit)return false;
+    const show=(title,reason,pass=false)=>{
+      badge.textContent=title;
+      const name=document.createElement('b');
+      name.textContent=title;
+      if(pass)for(const item of [badge,box])item.dataset.pass='';
+      box.append(name,reason);
+      box.hidden=false;
+    };
+    if(fit.facts){
+      show('Drive falls short',failedChecks(fit.facts,fit.facts.misses,fit.alt)[0]);
+    }else if(!fit.drive){
+      const reason=fit.code==='scope'?(feeNote[site.fee_status]||'Check the camp filters.')+
+        ' The preview only checks '+scopes[plan.options.scope].toLowerCase()+'.'+
+        (outing.km>plan.options.radius?' Also beyond '+plan.options.radius+' km from camp.':''):
+        fit.code==='radius'?'The move preview measures from your current camp.':'Hours shown for comparison only.';
+      show(fit.label,reason);
+    }else{
+      const {drive,trial,needed}=fit;
+      const latest=clock(trial.latest);
+      const warning=PickFit.road(plan,site.id,layers,sites);
+      const caution=warning?.kind==='over'?'All four road estimates exceed the limit.':
+        warning?.ends?warning.ends.prompt+'.':warning?.kind==='missing'?'Road data incomplete.':
+        'Check road distance and access.';
+      if(trial.outcome==='hours'){
+        show('Setup too late','Moving needs '+needed+' extra hours. Set up by '+latest+' to meet that minimum.'+
+          (warning?.kind==='over'?' '+caution:''));
+      }else if(trial.outcome==='conditional'){
+        const gain=trial.high===needed?'That gives you exactly the '+needed+' extra hours needed.':
+          'Gain '+needed+'–'+trial.high+' h by then. The move needs at least '+needed+' h extra.';
+        show('Set up by '+latest,gain+' '+caution);
+      }else{
+        const over=warning?.kind==='over';
+        show(over?'Drive may be too long':'Passes wind tests',caution,!warning);
+      }
+      const button=document.createElement('button');
+      button.type='button';
+      button.textContent='Check this drive';
+      button.onclick=()=>{
+        checkClock();
+        if(read()){check();return}
+        if(!button.isConnected||history.length||invalid||outlook.warning||home?.id!==drive.origin||
+           selected!==site||pickedWindow(home.id)!==windowValue)return;
+        edit(home.id,true,{drive,hour});
+        focusChoice();
+      };
+      box.append(button);
+    }
+    return true;
+  }
   // Explain the actual preview result. Never re-rank the visible shortlist here.
   function firstPickContext(p,dates,scope){
     const first=picks[0];
@@ -214,7 +277,6 @@ const tripPlanner=(()=>{
     const prefix=first.name+' · ';
     if(first.id===p.home.id)return prefix+'Your current camp is the first wind pick.';
     const skipped=p.excluded.find(x=>x.id===first.id)?.reason;
-    const feeNote={paid:'This camp charges a fee.',variable:'Fees vary here.',unknown:'The fee is unknown.'};
     const why={
       scope:(feeNote[first.fee_status]||'This camp is outside the selected filter.')+' The preview only checks '+scope+'.',
       radius:'Beyond the '+p.options.radius+' km comparison radius from your camp.',
@@ -377,6 +439,7 @@ const tripPlanner=(()=>{
       $('beforeDrive').textContent='Check again';
     }
     const last=history[0];
+    $('outing')?.dispatchEvent(new Event('planchange'));
     $('trip').classList.remove('road-long');
     if(last||invalid||outlook.warning){markPicks();explainStay(null)}
     $('homeAdvice').hidden=true;
@@ -2236,10 +2299,15 @@ const tripPlanner=(()=>{
     history=[{plan:p,checked:p.init},...history].slice(0,30);
     save();view();
   }
-  function edit(id,fromHome=false){
+  function edit(id,fromHome=false,request=null){
     if(invalid){view();return}
     resetDrives();
     const saved=history[0]?.plan;
+    if(request&&!saved){
+      drive=request.drive;
+      if(request.hour!==undefined)drafts.set(drive.destination,{date:drive.date,value:'',blocked:false,
+        arrival:{...drive,hour:request.hour}});
+    }
     const o=fromHome?homeOptions():saved?.options||homeOptions();
     const selection=id||!saved?pickedWindow(id):String(Planner.remaining(saved));
     display('Stay or move?',
@@ -2344,5 +2412,5 @@ const tripPlanner=(()=>{
       delete result.dataset.firstHour;
     }
   }
-  return {edit,refresh,checkTravelClock,showHome,fromHome};
+  return {edit,refresh,checkTravelClock,showHome,fromHome,mapDrive};
 })();

@@ -24,6 +24,9 @@
 !/research/check_road_ends.js
 !/research/shared_hours.js
 !/research/setup_range.js
+!/research/map_drive.js
+!/research/test_map_drive.js
+!/research/check_map_drive.js
 !/research/test_setup_range.js
 !/research/check_setup_range.js
 !/research/check_shared_hours.js

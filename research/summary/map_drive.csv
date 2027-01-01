@@ -1,0 +1,7 @@
+days,metric,searches,cards,higher,issues,starts,pairs,first_higher,first_stay,first_move,first_watch,scope,shared_grid,already_comfortable,destination,daytime,general,hours,consistency,worse_day,target,alternative,comparable,noon_gain,noon_minimum,noon_pass,small_gain,earlier_cutoff
+5,daytime,640,1860,913,20,12,77,464,312,33,119,559,0,94,65,136,0,2,7,12,33,5,354,257,168,38,189,0
+2,daytime,640,1860,913,20,12,96,463,303,48,112,529,0,165,59,81,0,2,19,0,47,11,384,194,155,52,220,17
+7,daytime,640,1860,915,20,12,74,467,312,37,118,560,0,89,36,152,0,1,9,24,37,7,355,290,187,43,184,3
+5,general,640,1860,914,20,12,73,471,315,33,123,556,0,94,67,137,0,2,7,12,33,6,358,260,169,39,189,0
+2,general,640,1860,923,20,12,96,463,300,48,115,546,0,162,60,77,0,2,19,0,46,11,377,195,156,52,216,16
+7,general,640,1860,911,20,12,73,470,311,37,122,560,0,84,34,155,0,1,9,24,37,7,351,287,186,43,178,3
