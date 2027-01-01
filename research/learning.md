@@ -4051,3 +4051,35 @@ tuesday = compare("tuesday")
 The speed and time model (`clock`) cut hourly error by 0.352 mph. It fixed zero choices and lost zero. Now compare direction with terrain and ocean added (`both`). They both scored 56, but did they always pick the same station? Look at `tuesday["both"]["fix_direction"]` and `tuesday["both"]["lose_direction"]`. Each is one.
 
 Try `compare("monday")` for an earlier forecast of exactly the same dates. Open [Wind research](operations.md#wind-research), choose **Extra wind at chosen station** and compare the last two rows. How could fewer correct choices still mean less extra wind? [Study and explanation](daily_transfer.md#smaller-errors-unchanged-decisions).
+
+## 151. What changes when you save again?
+
+**Five minutes · Standard Python.** A meter reading ends at 11:40. You tap Save two minutes later. Storage fails. Fifteen minutes later, what hour would a fresh entry use? Now start at 11:45. The five-minute difference can matter.
+
+Read the [storage replay](summary/log_recovery.csv) from the repository root. Each row compares two forecasts for the same camps. The first belongs to the original check-in. The second would be attached to a new impression when storage recovered. **Retry save** preserves the first entry.
+
+```python
+from pathlib import Path
+import csv
+
+with Path("research/summary/log_recovery.csv").open(encoding="utf8") as f:
+    rows = list(csv.DictReader(f))
+
+def compare(state, minute, delay):
+    row, = [r for r in rows if r["state"] == state
+            and int(r["minute"]) == minute and int(r["delay"]) == delay]
+    both = int(row["both"])
+    paired = both * int(row["camps"])
+    assert paired == int(row["paired"])
+    changes = int(row["changed_band"])
+    print(state, minute, delay, f"{changes}/{paired} crossed 80 ({changes / paired:.1%})")
+    return changes, paired
+
+compare("BC", 40, 15)
+compare("BC", 45, 15)
+compare("BC", 45, 90)
+```
+
+The first save would be at 11:42. A fresh entry at 11:57 still uses the 11 AM target. At 11:47 plus fifteen minutes, it uses noon. In the northern replay, **0 of 810** paired camp-hours changed bands in the first case and **65 of 780** in the second.
+
+Try `compare("BCS", 45, 90)`. Why use the number of hours with forecasts both times as the starting point? If one is missing, you cannot tell whether the two scores would have been on opposite sides of 80. These comparisons reuse weather across camps. [See which hours were missing](log_recovery.md#what-changed-in-the-replay).

@@ -1154,6 +1154,14 @@ For a useful record, try checking in at similar times on calm and windy days. An
 
 Open **Past check-ins → Export private JSON** before moving or replacing the file, changing browsers or clearing storage. If storage fails, export before closing or reloading the tab. **Delete** followed by **Confirm delete** removes a single check-in from this browser. Earlier exports retain their copies. Resetting the map and clearing saved plans leave the log intact.
 
+### Recover an unsaved check-in
+
+If you see **Kept in this tab only**, keep this tab open. **Export unsaved** downloads the temporary entries as a private JSON file. This works offline. Do it before a reload, closing the tab or clearing storage. A wind check-in export can be read by the Python summary below. It cannot be imported into the map as a pin backup.
+
+Once browser storage is working, select **Retry save**. This retries all temporary check-ins in this tab. If you closed the form, reopen **Menu → Wind check-in** in the same tab. The count shows how many remain unsaved. A partial success leaves the others available for another retry or export. Check **Past check-ins** for the saved entries.
+
+A retry preserves the time, camp, exposure, preferences and any forecast attached to the original record. It also preserves a missing forecast. Starting over can select a different hour, as the [December replay](log_recovery.md) illustrates. A conflicting copy already stored under the same ID stays untouched. The tab shows and exports the temporary copy. Keep that backup separate until you resolve the conflict. **Discard tab copy** removes the temporary entry after confirmation.
+
 Run the [offline summary](checkins.py) on one or more exports from the same traveler. Substitute local paths.
 
 ```sh
@@ -1199,6 +1207,10 @@ The [December comparison](meter_networks.md) used daytime hours from 9 AM to 5 P
 **Which hour counts?** The example period in the planning guide never fills in the actual reading. Choose the meter's real averaging period. The form shows when to save or explains why the average falls outside the check-in hour. You can still record it. Suppose you tap at 11:08 AM and save at 11:12 AM. A ten-minute average began at 10:58 AM, so the meter record is outside the check-in hour. A five-minute average would fit. A reading taken at 10:59 and saved after 11 also stays separate. The forecast shown for the check-in still needs to have arrived before 11 AM. [Try the timing check in Python](learning.md#114-does-the-whole-meter-reading-fit-in-the-hour).
 
 **Average within the forecast hour** describes time coverage only. Near the van, sensor height and obstructions can change wind substantially. The [forecast gust interval](gust_timing.md) is unresolved. Neither measured speed nor peak changes scores, verifies a visit or triggers a relocation.
+
+**Shelter at the meter** describes how exposed the instrument was to the wind during the reading. Pick **Out in the open**, **Some shelter** or **Well sheltered** only when you know. If you sat behind the van and the meter was in clear wind, choose **Well sheltered** for yourself and **Out in the open** for the meter. Leaving it blank keeps the exposure unknown. It never inherits your personal shelter. Removing a reading clears the selection.
+
+The optional top-level `meterExposure` field accepts `open`, `partial` or `sheltered` only with a meter reading. Older entries and skipped answers lack the field. In the Python summary, **At meter** groups first readings by exposure. **Within hour** counts averages contained in the check-in hour with a forecast match. **Both known** counts readings with both shelter descriptions and **Different** counts disagreements among them, including readings without forecast matches.
 
 **Private export.** The optional `meter` object retains the UTC tap time in `observed`, separately from the check-in's `recorded` time. It records speed and optional peak in the chosen unit, period in seconds (zero for instant, null for unsure), optional `heightM`, `fromDeg` and the instrument label. Keep the original meter file if available. The atlas cannot check the device's own clock or averaging definition. Use the current build to review meter fields. Older builds may only display the impression and forecast.
 

@@ -43,6 +43,7 @@
 !/research/check_pin_compare.js
 !/research/check_meter.js
 !/research/checkin_coverage.js
+!/research/log_recovery.js
 !/research/browser_weather.js
 !/research/test_browser_weather.js
 !/research/check_browser_weather.js

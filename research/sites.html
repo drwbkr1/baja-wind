@@ -807,6 +807,13 @@ nav select{min-width:0}
 #saveLog,#newLog{width:100%;min-height:43px;margin-top:10px;font-weight:600}
 #logDialog summary{cursor:pointer;font-weight:650;color:#145a50;padding:10px 0}
 #logStorage:not(:empty){margin-top:8px;padding:8px;border-radius:7px;background:#fff0dd;color:#833809}
+#logDialog #logStorage:empty{display:none}
+#logRecovery:not([hidden]){display:flex;align-items:center;flex-wrap:wrap;gap:7px;margin:8px 0 13px}
+#logRecovery button{font-size:14px;font-weight:600;min-height:42px}
+#logRecovery #retryLogs{background:#105e50;border-color:#105e50;color:white}
+#logDialog #retryReport:not(:empty){margin:7px 0 12px;font-weight:600}
+#logDialog .pending-log{font-weight:650;color:#833809}
+#meterPanel #exposureHelp{margin:0 0 10px}
 #logResult:not([hidden]){padding:12px;background:#edf6f2;border-radius:10px}
 #logResult h3{margin:0 0 7px;font-size:16px}
 #logDialog .log-row{padding:10px 0;border-top:1px solid #dbe5dd}
@@ -1522,6 +1529,13 @@ Regions divide the peninsula at 29.5°, 26.5°, 24.8° and 23.6° N. Reviewed <s
 <dialog id="logDialog" aria-labelledby="logHeading">
  <div class="site-head"><h2 id="logHeading">Wind check-in</h2><button id="closeLog">Close</button></div>
  <div class="guide-body">
+  <small id="logStorage" role="status"></small>
+  <div id="logRecovery" hidden>
+   <button id="retryLogs" type="button" aria-describedby="logStorage">Retry save</button>
+   <button id="exportPending" type="button">Export unsaved</button>
+   <small>Retry keeps the original times and forecast. Export saves a private file with camp names.</small>
+  </div>
+  <small id="retryReport" role="status" tabindex="-1"></small>
   <form id="logForm">
    <label for="logCamp"><b>Where are you now?</b></label>
    <select required id="logCamp"></select>
@@ -1531,7 +1545,7 @@ Regions divide the peninsula at 29.5°, 26.5°, 24.8° and 23.6° N. Reviewed <s
     <label><input type="radio" name="feel" value="tolerable" required><span><b>Tolerable</b><small>I’d prefer less wind.</small></span></label>
     <label><input type="radio" name="feel" value="too_windy" required><span><b>Too windy</b><small>I’d head inside because of the wind.</small></span></label>
    </fieldset>
-   <label for="logShelter"><b>Shelter at your spot</b></label>
+   <label for="logShelter"><b>Shelter where you are</b></label>
    <select id="logShelter"><option value="unknown">Unsure or skip</option><option value="open">Out in the open</option>
     <option value="partial">Some shelter</option><option value="sheltered">Well sheltered</option></select>
    <label for="logReason"><b>Why now?</b> · Optional</label>
@@ -1568,6 +1582,11 @@ Regions divide the peninsula at 29.5°, 26.5°, 24.8° and 23.6° N. Reviewed <s
      <label>Height (m)<input id="meterHeight" type="number" inputmode="decimal" min="0" max="100" step="any" placeholder="Optional"></label>
      <label>From (° true)<input id="meterFrom" type="number" inputmode="decimal" min="0" max="360" step="any" placeholder="Optional"></label>
     </div>
+    <label>Shelter at the meter<select id="meterExposure" aria-describedby="exposureHelp">
+     <option value="">Unsure or skip</option><option value="open">Out in the open</option>
+     <option value="partial">Some shelter</option><option value="sheltered">Well sheltered</option>
+    </select></label>
+    <small id="exposureHelp">The meter may be in the open while you’re sheltered by the van.</small>
     <label>Meter label<input id="meterName" maxlength="40" placeholder="Optional, e.g. handheld A" autocomplete="off"></label>
     <small>Enter a peak only for the same averaging period. Height is above ground. Remove to change camp or retake the time.</small>
     <small id="meterHint" role="status" hidden></small>
@@ -1578,7 +1597,6 @@ Regions divide the peninsula at 29.5°, 26.5°, 24.8° and 23.6° N. Reviewed <s
   </form>
   <div id="logResult" role="status" hidden></div>
   <button id="newLog" hidden>Another check-in</button>
-  <small id="logStorage" role="status"></small>
   <details id="logHistory"><summary id="logCount">Past check-ins</summary>
    <button id="logExport">Export private JSON</button>
    <small>Includes camp and pin names, times, meter readings and any matched forecasts. Keep this file private. Export before changing devices or clearing browser data.</small>

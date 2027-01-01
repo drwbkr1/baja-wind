@@ -94,6 +94,8 @@ def validate(row):
     when = utc(row["recorded"])
     if "meter" in row:
         validate_meter(row["meter"],when)
+    if "meterExposure" in row:
+        check("meter" in row and row["meterExposure"] in ("open","partial","sheltered"))
     start = when.replace(minute=0, second=0, microsecond=0)
     # Both Baja clocks use whole-hour offsets. Keep the offset captured at the time.
     check(row["offset"] in ("GMT-7", "GMT-8") and
@@ -176,6 +178,30 @@ def print_reasons(rows):
     print("No forecast is a subset of total. Missed opportunities are unknown.")
 
 
+def meter_context(readings):
+    """Count sensor exposure separately from personal shelter. Missing stays unknown."""
+    counts = Counter()
+    for row in readings:
+        exposure = row.get("meterExposure","unknown")
+        known = exposure!="unknown" and row["shelter"]!="unknown"
+        counts[exposure,"total"] += 1
+        counts[exposure,"matched"] += meter_timing(row)=="within_hour"
+        counts[exposure,"both"] += known
+        counts[exposure,"different"] += known and exposure!=row["shelter"]
+    return counts
+
+
+def print_meter_context(readings):
+    counts = meter_context(readings)
+    print("At meter        Total  Within hour  Both known  Different")
+    for key in COVER:
+        if counts[key,"total"]:
+            print(f'{key.capitalize():<16}{counts[key,"total"]:>5}{counts[key,"matched"]:>13}'
+                  f'{counts[key,"both"]:>12}{counts[key,"different"]:>11}')
+    print("Within hour requires a matched forecast and a contained average.")
+    print("Both known and Different compare your shelter and the meter's across all readings.")
+
+
 def report(exports):
     unique = unique_reports(exports)
     rows = first_by_hour(unique)
@@ -196,6 +222,7 @@ def report(exports):
                   "· Outside check-in hour",timing["cross_hour"])
             print("Instant",timing["instant"],"· Unknown period",timing["unknown"])
             print("Clock coverage alone cannot establish sensor comparability.")
+            print_meter_context(readings)
             print_reasons(readings)
 
 

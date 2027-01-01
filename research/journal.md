@@ -208,6 +208,14 @@
 
 107. Audit the field wind check-in as a path to evidence at actual camps. Can we distinguish a sheltered parking spot from an open measurement, preserve the forecast available before the reading and recover a record after a connection or storage failure? Exercise the workflow with synthetic readings in isolated profiles. Keep subjective comfort, measured speed and verified location status separate. Keep the study optional and the observations private.
 
+108. Test recovery after changing devices or moving the atlas file. The map can restore missing pins but wind check-in exports still require Python for review. Evaluate a private, offline way to preview and restore missing check-ins. Check overlapping exports, conflicting IDs, clock and unit validation, interrupted writes and older records. Keep photos, pin verification, active plans and observations independent.
+
+## 2027-01-01 UTC · Stage 151 · Preserve field readings
+
+A simulated full browser kept an unsaved entry only until reload. The [wind log](operations.md#recover-an-unsaved-check-in) now offers an immediate private export and a retry that keeps the exact original entry. Meter exposure is optional and distinct from the camper's shelter. The [Python summary](checkins.py) counts the two descriptions separately and keeps missing exposure unknown.
+
+The [December replay](log_recovery.md) restored all 11,264 synthetic entries. Calculations from the 16 original response files reproduced the score changes that re-entry could have caused. Verified partial failures, conflicts, reloads, private pins, exports and missing wind. Check-ins leave plans, scores and photo verification unchanged. [Python exercise](learning.md#151-what-changes-when-you-save-again).
+
 ## 2027-01-01 UTC · Stage 150 · Wind corrections across regions
 
 The [opposite-region experiment](daily_transfer.md) found that speed and time lowered hourly error but preserved the entire daily order. Adding terrain and ocean to wind direction repaired one choice and lost another in 96 Tuesday comparisons. Omitting one training station changed 11 of 25 northern decisions. This evidence leaves the existing regional forecast and relocation rules in place.

@@ -120,6 +120,8 @@ const WindLog=(W=>{
     }else if(r.camp.id.startsWith('spot-'))return false;
     const stamp=Date.parse(r.recorded),start=Math.floor(stamp/hour)*hour;
     if(Object.hasOwn(r,'meter')&&!validMeter(r.meter,stamp))return false;
+    if(Object.hasOwn(r,'meterExposure')&&(!Object.hasOwn(r,'meter')||
+       !['open','partial','sheltered'].includes(r.meterExposure)))return false;
     const local=W.local(stamp,r.camp.state);
     if(local.hour!==r.localHour||local.offset!==r.offset)return false;
     const settings=W.settings(r.prefs);
@@ -128,7 +130,7 @@ const WindLog=(W=>{
     return ['active','previous'].includes(r.match)&&sound(r.wind,start)&&
       (r.match!=='previous'||start>=Date.parse(r.wind.init)+18*hour)&&r.wind.score===score(r.wind,settings);
   }
-  function capture(id,site,feel,cover,now,prefs,active,previous,spot,meter,reason){
+  function capture(id,site,feel,cover,now,prefs,active,previous,spot,meter,reason,meterExposure){
     const {name,state,precision}=site;
     const campId=precision==='pin'?spot:site.id;
     const local=W.local(now,state);
@@ -136,6 +138,7 @@ const WindLog=(W=>{
       localHour:local.hour,offset:local.offset,scoreVersion:1,prefs:W.settings(prefs),...match(site,now,active,previous)};
     if(row.wind)row.wind.score=score(row.wind,row.prefs);
     if(meter!==undefined)row.meter={...meter};
+    if(meterExposure!==undefined)row.meterExposure=meterExposure;
     if(reason!==undefined)row.reason=reason;
     if(!valid(row))throw Error('Check camp, clock and entry');
     return row;
@@ -151,16 +154,24 @@ const WindLog=(W=>{
   }
   // A separate key for every observation avoids read/replace races across tabs.
   function book(storage){
+    // Retain the exact serialized entry. The caller, current forecast and clock
+    // can all change before the user has room to retry a failed write.
     const pending=new Map();
+    const unsaved=()=>Array.from(pending.values(),raw=>JSON.parse(raw));
     function read(){
-      const rows=new Map(pending);
-      let unavailable=false,skipped=0;
+      const rows=new Map(unsaved().map(row=>[row.id,row]));
+      let unavailable=false,skipped=0,conflicts=0;
       try{
         const store=storage();
         for(let i=0;i<store.length;i++){
           const k=store.key(i);
           if(!k?.startsWith(prefix))continue;
           const raw=store.getItem(k);
+          const id=k.slice(prefix.length);
+          if(pending.has(id)){
+            if(pending.get(id)!==raw)conflicts++;
+            continue;
+          }
           try{
             const row=JSON.parse(raw);
             if(!valid(row)||k!==prefix+row.id)throw Error();
@@ -169,7 +180,7 @@ const WindLog=(W=>{
         }
       }catch{unavailable=true}
       return {rows:[...rows.values()].sort((a,b)=>Date.parse(b.recorded)-Date.parse(a.recorded)),
-        unavailable,skipped,temporary:pending.size};
+        unavailable,skipped,conflicts,temporary:pending.size};
     }
     function add(row){
       if(!valid(row))throw Error('Invalid check-in');
@@ -185,10 +196,24 @@ const WindLog=(W=>{
         }
       }catch{} // Storage may be blocked or full. Keep an exportable copy in this tab.
       if(duplicate)throw Error('Duplicate check-in');
-      pending.set(row.id,row);
+      pending.set(row.id,raw);
       return false;
     }
+    function retry(){
+      let saved=0;
+      for(const [id,raw] of pending){
+        try{
+          const store=storage(),key=prefix+id;
+          if(store.getItem(key)===null)store.setItem(key,raw);
+          if(store.getItem(key)!==raw)continue;
+          pending.delete(id);
+          saved++;
+        }catch{} // Keep this entry available for another retry or private export.
+      }
+      return saved;
+    }
     function remove(row){
+      if(pending.has(row.id))return pending.get(row.id)===JSON.stringify(row)&&pending.delete(row.id);
       const key=prefix+row.id;
       try{
         const store=storage(),raw=store.getItem(key);
@@ -197,11 +222,10 @@ const WindLog=(W=>{
           store.removeItem(key);
           if(store.getItem(key)!==null)return false;
         }
-      }catch{if(!pending.has(row.id))return false}
-      pending.delete(row.id);
+      }catch{return false}
       return true;
     }
-    return {read,add,remove};
+    return {read,add,remove,retry,unsaved,isPending:id=>pending.has(id)};
   }
   return {feelings,shelter,reasons,missing,prefix,valid,capture,spotId,book,validMeter,meterTiming,meterMph,meterTarget,meterWindow,meterReference};
 })(typeof module!=='undefined'?require('./wind.js'):Wind);
@@ -289,14 +313,15 @@ const WindCheckIn=typeof document==='undefined'?null:(()=>{
     const timing={unknown:'Reading only',instant:'Reading only',cross_hour:'Outside the check-in hour · reading only',
       unmatched:'No matching forecast',within_hour:'Average within the forecast hour'};
     const mph=m.unit==='mph'?'':' ('+WindLog.meterMph(m).toFixed(1)+' mph)';
-    return '<div class="meter-result"><b>Meter · '+m.speed+' '+m.unit+mph+'</b><small>'+details+'</small>'+
+    return '<div class="meter-result"><b>Meter · '+m.speed+' '+m.unit+mph+'</b>'+
+      '<small>At meter · '+shelter[row.meterExposure??'unknown']+'</small><small>'+details+'</small>'+
       '<small>'+esc(stampAt(m.observed,row.camp.state))+'</small><small>'+timing[WindLog.meterTiming(row)]+'</small></div>';
   }
   function describe(row){
     const stamp=stampAt(row.recorded,row.camp.state);
     const f=row.wind;
     return '<b>'+(row.camp.precision==='pin'?'Private pin · ':'')+esc(row.camp.name)+'</b><small>'+esc(stamp)+'</small><p>'+
-      feelings[row.feel]+' · '+shelter[row.shelter]+'</p>'+
+      (row.meter?'You · ':'')+feelings[row.feel]+' · '+shelter[row.shelter]+'</p>'+
       (row.reason?'<small>'+reasons[row.reason]+'</small>':'')+showMeter(row)+
       (f?'<small>Hourly forecast · Score '+Wind.hourLabel(f.score)+' · Wind '+Wind.num(f.speedKmh/1.609344)+
         ' mph · gusts to '+Wind.num(f.gustKmh/1.609344)+' mph</small><small>'+
@@ -356,21 +381,29 @@ const WindCheckIn=typeof document==='undefined'?null:(()=>{
     choice();
     $('logResult').hidden=$('newLog').hidden=true;
     $('logResult').replaceChildren();
+    $('retryReport').textContent='';
     $('logHistory').open=false;
     form.hidden=false;
     dialog.scrollTop=0;
   }
   function refresh(){
-    const {rows,skipped,temporary,unavailable}=book.read();
+    const {rows,skipped,temporary,unavailable,conflicts}=book.read();
     $('logStorage').textContent=[
       unavailable?'Cannot read browser storage.':'',
       temporary?temporary+' in this tab only. Export before closing or reloading.':'',
+      conflicts?conflicts+' conflicting. The tab copy is shown and exported. The stored copy stays separate.':'',
       skipped?skipped+' unreadable. Left in storage and excluded from export.':''
     ].filter(Boolean).join(' ');
+    $('logRecovery').hidden=!temporary;
+    for(const id of ['openLog','campLog'])$(id).textContent='Wind check-in'+(temporary?' · '+temporary+' unsaved':'');
     $('logCount').textContent='Past check-ins · '+rows.length;
     $('logHistory').hidden=!rows.length;
-    $('logEntries').innerHTML=rows.map(row=>'<div class="log-row">'+describe(row)+
-      '<button type="button" data-remove-log="'+row.id+'">Delete</button></div>').join('');
+    $('logEntries').innerHTML=rows.map(row=>{
+      const pending=book.isPending(row.id);
+      return '<div class="log-row">'+(pending?'<small class="pending-log">In this tab only</small>':'')+
+        describe(row)+'<button type="button" data-remove-log="'+row.id+'">'+
+        (pending?'Discard tab copy':'Delete')+'</button></div>';
+    }).join('');
     if(lastId&&!unavailable&&!rows.some(r=>r.id===lastId))reset();
     return rows;
   }
@@ -422,6 +455,7 @@ const WindCheckIn=typeof document==='undefined'?null:(()=>{
       const now=Date.now(),profile=prefs,feel=form.elements.feel.value,cover=$('logShelter').value;
       const reason=$('logReason').value||undefined;
       const meter=reading?readMeter():undefined;
+      const exposure=meter?$('meterExposure').value||undefined:undefined;
       if(meter){
         if(reading.site!==site.id||Date.parse(meter.observed)>now)
           return problem('Camp or clock changed. Remove the reading and take it again.');
@@ -443,16 +477,17 @@ const WindCheckIn=typeof document==='undefined'?null:(()=>{
         previous=data.previous;
       }
       const id=Array.from(crypto.getRandomValues(new Uint8Array(16)),v=>v.toString(16).padStart(2,'0')).join('');
-      const row=WindLog.capture(id,site,feel,cover,now,profile,active,previous,spot,meter,reason);
+      const row=WindLog.capture(id,site,feel,cover,now,profile,active,previous,spot,meter,reason,exposure);
       const saved=book.add(row);
       lastId=id;
+      $('retryReport').textContent='';
       clearTimeout(wake);
       form.hidden=true;
       $('logHistory').open=false;
       $('logResult').innerHTML='<h3>'+(saved?'Saved in this browser':'Kept in this tab only')+'</h3>'+describe(row);
       $('logResult').hidden=$('newLog').hidden=false;
       refresh();
-      $('newLog').focus();
+      $(saved?'newLog':'retryLogs').focus();
       dialog.scrollTop=0;
     }catch{
       if(live())problem(pin?'Could not check this private pin. Reopen it and check browser storage.':
@@ -464,23 +499,32 @@ const WindCheckIn=typeof document==='undefined'?null:(()=>{
     if(!b)return;
     if(!b.dataset.confirm){
       b.dataset.confirm='yes';
-      b.textContent='Confirm delete';
+      b.textContent=book.isPending(b.dataset.removeLog)?'Confirm discard':'Confirm delete';
       return;
     }
     const row=book.read().rows.find(r=>r.id===b.dataset.removeLog);
     const removed=row&&book.remove(row);
+    if(removed&&lastId===row.id)reset();
     refresh();
-    if(!removed)$('logStorage').textContent='Could not confirm deletion. Check browser storage.';
+    if(!removed)$('logStorage').textContent+=' Could not confirm deletion. Check browser storage.';
   };
-  $('logExport').onclick=()=>{
-    const rows=refresh();
+  $('retryLogs').onclick=()=>{
+    const last=book.isPending(lastId),saved=book.retry();
+    if(last&&!book.isPending(lastId))$('logResult').querySelector('h3').textContent='Saved in this browser';
+    refresh();
+    $('retryReport').textContent=saved?saved+' saved with original times.':'Retry failed. Export unsaved to keep a copy.';
+    if($('logRecovery').hidden)$('retryReport').focus();
+  };
+  function download(rows,name){
     if(!rows.length)return;
     const a=document.createElement('a');
     a.href=URL.createObjectURL(new Blob([JSON.stringify({version:1,rows},null,2)],{type:'application/json'}));
-    a.download='baja-private-checkins.json';
+    a.download=name;
     a.click();
     setTimeout(()=>URL.revokeObjectURL(a.href),1000);
-  };
+  }
+  $('logExport').onclick=()=>download(refresh(),'baja-private-checkins.json');
+  $('exportPending').onclick=()=>download(book.unsaved(),'baja-private-unsaved-checkins.json');
   window.addEventListener('storage',e=>{
     if(dialog.open&&(e.key===null||e.key.startsWith(prefix)))refresh();
   });

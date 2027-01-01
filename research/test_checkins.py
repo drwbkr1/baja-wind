@@ -28,6 +28,39 @@ def reading(**fields):
 
 
 class CheckIns(unittest.TestCase):
+    def test_exposure_is_independent_and_optional(self):
+        a = reading()
+        b = dict(a,meterExposure="sheltered")
+        for val in ("partial","open","sheltered"):
+            checkins.validate(dict(a,meterExposure=val))
+        for val in ("unknown","",None,1,["open"],{}):
+            with self.assertRaises(ValueError):
+                checkins.validate(dict(a,meterExposure=val))
+        with self.assertRaises(ValueError):
+            checkins.validate(dict(sample(),meterExposure="open"))
+        with self.assertRaises(ValueError):
+            checkins.unique_reports([export(a),export(b)])
+        counts = checkins.meter_context([a,b,dict(b,shelter="unknown"),
+                     dict(b,meterExposure="open",wind=None,match="missing"),
+                     dict(reading(seconds=0,peak=None),meterExposure="open")])
+        self.assertEqual(counts["unknown","total"],1)
+        self.assertEqual(counts["unknown","both"],0)
+        self.assertEqual(counts["sheltered","both"],1)
+        self.assertEqual(counts["sheltered","different"],1)
+        self.assertEqual(counts["open","total"],2)
+        self.assertEqual(counts["open","matched"],0)
+        self.assertEqual(counts["open","different"],0)
+
+    def test_first_meter_choice_cannot_depend_on_shelter_or_coverage(self):
+        first = dict(reading(),wind=None,match="late")
+        second = dict(reading(observed="2026-12-20T19:24:00Z"),id=f"{2:032x}",meterExposure="open")
+        out = io.StringIO()
+        with redirect_stdout(out):
+            checkins.report([export(second,first),export(first)])
+        self.assertRegex(out.getvalue(),r"Unknown\s+1\s+0\s+0\s+0")
+        self.assertNotIn("Open ",out.getvalue())
+        self.assertNotIn("Meter A",out.getvalue())
+
     def test_reasons_preserve_first_report_and_separate_meter(self):
         early = dict(sample(2, 1), wind=None, match="missing")
         later = dict(reading(), reason="planned")

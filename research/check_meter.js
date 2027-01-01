@@ -8,9 +8,9 @@ const {execFileSync}=require('node:child_process');
 const Log=require('./wind_log.js');
 const file=pathToFileURL(resolve(__dirname,'../data/sites/index.html')).href;
 
-async function exportLog(p){
+async function exportLog(p,button='#logExport'){
   const task=p.waitForEvent('download');
-  await p.click('#logExport');
+  await p.click(button);
   const d=await task,chunks=[];
   for await(const piece of await d.createReadStream())chunks.push(piece);
   await d.delete();
@@ -151,6 +151,8 @@ async function check(browser,width){
   await p.fill('#meterHeight','2');
   await p.fill('#meterFrom','330');
   await p.fill('#meterName','Meter <img>');
+  assert.equal(await p.inputValue('#meterExposure'),'');
+  await p.selectOption('#meterExposure','sheltered');
   await tick(19);await tap('#saveLog');
   assert.match(await p.innerText('#meterHint'),/earlier than the reading/);
   assert.match(await p.innerText('#logError'),/clock changed/);
@@ -159,6 +161,10 @@ async function check(browser,width){
   await tick(23);await save();
   const [first]=await rows();
   assert.equal(first.reason,'planned');
+  assert.equal(first.shelter,'open');
+  assert.equal(first.meterExposure,'sheltered');
+  assert.match(await p.innerText('#logResult'),/You · Tolerable · Open/);
+  assert.match(await p.innerText('#logResult'),/At meter · Well sheltered/);
   assert.equal(Log.meterTiming(first),'within_hour');
   assert.equal(Date.parse(first.recorded),h0+23*60000);
   assert.deepEqual(first.meter,{version:1,speed:4.1,unit:'m/s',observed:new Date(h0+20*60000).toISOString(),
@@ -175,6 +181,7 @@ async function check(browser,width){
   assert(!await p.isDisabled('#logCamp'));
   assert(!await p.isVisible('#meterPanel'));
   await tick(59);await start();
+  assert.equal(await p.inputValue('#meterExposure'),'');
   assert.equal(await p.inputValue('#meterName'),'');
   assert.equal(await p.inputValue('#meterUnit'),'');
   await p.fill('#meterSpeed','0');await p.selectOption('#meterUnit','kn');
@@ -183,10 +190,14 @@ async function check(browser,width){
   assert.match(await p.innerText('#meterHint'),/hour ended/);
   await save();
   assert.match(await p.innerText('#logResult'),/Outside the check-in hour/);
+  assert.match(await p.innerText('#logResult'),/At meter · Shelter unknown/);
+  assert(!Object.hasOwn((await rows())[0],'meterExposure'));
   assert.equal(Log.meterTiming((await rows())[0]),'cross_hour');
   await tap('#newLog');await start();await p.fill('#meterSpeed','12');
+  await p.selectOption('#meterExposure','open');
   await tap('#dropMeter');await tick(63);await save();
   assert(!Object.hasOwn((await rows())[0],'meter'));
+  assert(!Object.hasOwn((await rows())[0],'meterExposure'));
   assert.equal(await before(),baseline);
   // A reload discards the page's Date.now override. Keep the private pin
   // trial independent of the real minute at which the suite happens to run.
@@ -227,10 +238,13 @@ async function check(browser,width){
   await tick(122);
   await tap('#addMeter');
   await p.fill('#meterSpeed','16');await p.selectOption('#meterUnit','km/h');
+  await p.selectOption('#logShelter','sheltered');
+  await p.selectOption('#meterExposure','open');
   await p.selectOption('#meterPeriod','120');
   assert.match(await p.innerText('#meterHint'),/Save before/);
   await p.evaluate(()=>{
     const put=Storage.prototype.setItem;
+    window.restoreWrites=()=>{Storage.prototype.setItem=put};
     Storage.prototype.setItem=function(k,v){
       if(k.startsWith(WindLog.prefix))throw Error('Storage full');
       put.call(this,k,v);
@@ -247,6 +261,26 @@ async function check(browser,width){
   assert.equal(Date.parse(report.meter.observed),h0+122*60000);
   assert(!/meterMark|meterReference|station_km|nearest_recent/.test(JSON.stringify(four)));
   assert.equal(Log.meterTiming(report),'unmatched');
+  assert.equal(report.meterExposure,'open');
+  assert.equal(report.shelter,'sheltered');
+  assert.deepEqual(await exportLog(p,'#exportPending'),[report]);
+  await tap('#retryLogs');
+  assert.match(await p.innerText('#retryReport'),/Retry failed/);
+  await tap('#closeLog');
+  await tick(212);
+  await tap('#pinLog');
+  assert.match(await p.textContent('#openLog'),/1 unsaved/);
+  assert.deepEqual(await exportLog(p,'#exportPending'),[report]);
+  await p.evaluate(()=>restoreWrites());
+  await tap('#retryLogs');
+  assert(!await p.isVisible('#logRecovery'));
+  assert.match(await p.innerText('#retryReport'),/1 saved/);
+  assert.equal(await p.textContent('#openLog'),'Wind check-in');
+  assert.equal(await before(),baseline);
+  await p.reload();await p.evaluate(()=>Pins.ready());await open();
+  await tap('#logHistory summary');
+  assert.deepEqual(await exportLog(p),four);
+  assert.equal(await p.evaluate(()=>Pins.list()[0].verification),null);
   assert(await fit());
   assert.deepEqual(errors,[]);
   await p.close();

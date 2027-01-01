@@ -14,6 +14,16 @@ const capture=(fc=issue(),previous=null,now=t+19.5*H,site=camp,prefs={})=>
 
 const meter=(patch={})=>({version:1,observed:iso(t+19.4*H),seconds:600,unit:'m/s',speed:4,
   peak:8,heightM:2,fromDeg:0,instrument:'Meter A',...patch});
+test('personal shelter never fills in exposure at the meter',()=>{
+  const take=exposure=>Log.capture('a'.repeat(32),camp,'comfortable','partial',t+19.5*H,
+    {},issue(),null,undefined,meter(),'planned',exposure);
+  assert(!Object.hasOwn(take(),'meterExposure'));
+  for(const value of ['open','partial','sheltered']){
+    assert.deepEqual(take(value),{...take(),meterExposure:value});
+    assert(!Log.valid({...capture(),meterExposure:value}));
+  }
+  for(const invalid of ['','unknown',null,['open'],1,'toString',{}])assert.throws(()=>take(invalid));
+});
 test('reasons are explicit and do not affect the original meter or forecast',()=>{
   const take=reason=>Log.capture('a'.repeat(32),camp,'comfortable','partial',t+19.5*H,
     {},issue(),null,undefined,meter(),reason);
@@ -242,4 +252,55 @@ test('quota or blocked persistence leaves an exportable tab copy',()=>{
     assert(book.remove(row));
     assert.deepEqual(book.read().rows,[]);
   }
+});
+test('retry after partial failure freezes the original report even across a changed forecast',()=>{
+  const store=fake(),log=Log.book(()=>store);
+  let capacity=0;
+  const put=store.setItem;
+  store.setItem=(k,v)=>{if(capacity<1)throw Error('Full');capacity--;put(k,v)};
+  const a={...capture(),meter:meter(),meterExposure:'open'};
+  const b={...capture(null),id:'b'.repeat(32)};
+  const raw=JSON.stringify(a);
+  assert(!log.add(a)&&!log.add(b));
+  a.wind.speedKmh=42;
+  log.unsaved()[0].meter.heightM=99;
+  log.read().rows[0].camp.name='Changed';
+  assert.equal(log.retry(),0);
+  capacity=1;
+  assert.equal(log.retry(),1);
+  assert.deepEqual(log.unsaved(),[b]);
+  assert.equal(store.getItem(Log.prefix+a.id),raw);
+  capacity=1;
+  assert.equal(log.retry(),1);
+  assert.equal(log.retry(),0);
+  assert.equal(log.read().temporary,0);
+  assert.deepEqual(Log.book(()=>store).read().rows,[JSON.parse(raw),b]);
+});
+test('retry never replaces a conflicting saved copy or malformed record',()=>{
+  const a=capture(),key=Log.prefix+a.id;
+  for(const raw of ['{',JSON.stringify({...a,feel:'too_windy'})]){
+    const store=fake();
+    let blocked=true;
+    const log=Log.book(()=>{if(blocked)throw Error('Offline');return store});
+    assert(!log.add(a));
+    store.setItem(key,raw);
+    blocked=false;
+    assert.equal(log.retry(),0);
+    assert(log.isPending(a.id));
+    assert.equal(log.read().conflicts,1);
+    assert.deepEqual(log.read().rows,[a]);
+    assert(!log.remove({...a,feel:'too_windy'}));
+    assert(log.remove(a));
+    assert.equal(store.getItem(key),raw);
+    assert.equal(log.read().temporary,0);
+  }
+});
+test('an interrupted confirmation is safe to retry without a second write',()=>{
+  const store=fake(),saved=store.setItem,log=Log.book(()=>store);
+  let writes=0;
+  store.setItem=(k,v)=>{writes++;saved(k,v);throw Error('Interrupted')};
+  assert(!log.add(capture()));
+  assert.equal(log.retry(),1);
+  assert.equal(writes,1);
+  assert.deepEqual(log.read().rows,[capture()]);
 });

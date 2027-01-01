@@ -8,8 +8,8 @@ const {execFileSync}=require('node:child_process');
 const file=pathToFileURL(resolve(__dirname,'../data/sites/index.html')).href;
 const Log=require('./wind_log.js');
 
-async function download(p){
-  const [download]=await Promise.all([p.waitForEvent('download'),p.click('#logExport')]);
+async function download(p,button='#logExport'){
+  const [download]=await Promise.all([p.waitForEvent('download'),p.click(button)]);
   const data=[];
   for await(const part of await download.createReadStream())data.push(part);
   const result=JSON.parse(Buffer.concat(data));
@@ -115,6 +115,7 @@ async function check(browser,width){
   await p.evaluate(()=>{
     localStorage.setItem(WindLog.prefix+'broken','{');
     const put=Storage.prototype.setItem;
+    window.originalWrite=put;
     Storage.prototype.setItem=function(k,v){
       if(k.startsWith(WindLog.prefix))throw new DOMException('Full','QuotaExceededError');
       put.call(this,k,v);
@@ -127,11 +128,46 @@ async function check(browser,width){
   assert.match(await p.innerText('#logStorage'),/this tab only.*unreadable/);
   await p.click('#logHistory summary');
   assert(await fit());
-  assert.equal((await download(p)).length,2);
+  const list=await download(p);
+  assert.equal(list.length,2);
+  const [pending]=await download(p,'#exportPending');
+  assert(pending.wind&&list.some(item=>item.id===pending.id));
+  // A confirmation can fail while other entries are already persistent.
+  // Preserve the original report as forecast availability and the clock change.
+  await p.click('#newLog');
+  await p.selectOption('#logCamp',a);
+  await p.evaluate(()=>{
+    const later=Date.now()+90*60000;
+    Date.now=()=>later;
+    forecast={...forecast,failed:true};
+  });
+  await p.click('#logForm [value=too_windy]');
+  await p.click('#saveLog');
+  const [original,later]=await download(p,'#exportPending');
+  assert.deepEqual(original,pending);
+  assert.equal(later.wind,null);
+  assert.equal(later.match,'failed');
+  await p.evaluate(()=>{
+    let capacity=1;
+    const real=window.originalWrite;
+    Storage.prototype.setItem=function(k,v){
+      if(k.startsWith(WindLog.prefix)&&capacity--<1)throw Error('Full');
+      real.call(this,k,v);
+    };
+  });
+  await p.click('#retryLogs');
+  assert.match(await p.innerText('#logStorage'),/1 in this tab only/);
+  assert.match(await p.innerText('#logResult'),/Kept in this tab only/);
+  assert.deepEqual(await download(p,'#exportPending'),[later]);
+  assert(await p.evaluate(r=>localStorage.getItem(WindLog.prefix+r.id)===JSON.stringify(r),pending));
+  // Losing the unsaved copy on reload must leave both durable records intact.
   await p.reload();
   await open(p);
-  assert.equal(await p.locator('#logEntries button').count(),1);
+  assert.equal(await p.locator('#logEntries button').count(),2);
   assert.match(await p.innerText('#logStorage'),/unreadable/);
+  assert(!await p.isVisible('#logRecovery'));
+  await p.click('#logHistory summary');
+  assert.deepEqual(await download(p),list);
   assert.deepEqual(errors,[]);
   await context.close();
   console.log(width,'offline check-ins, plan, reload, two tabs, export, deletion and storage failures passed');
