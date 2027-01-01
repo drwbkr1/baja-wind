@@ -94,6 +94,8 @@ In the [late-start replay](meter_start.md), 350 of 377 paired opportunities had 
 
 The [travel-day replay](home_hours.md) isolated elapsed time by holding the 00 UTC issue fixed. At 8 AM seven of 24 moves without a warning had enough potential hours but failed the updated Daytime checks. Eight lost some of their best remaining advantage in the minute after noon, including one that crossed below the hours minimum. Compare forecast updates over identical future hours and keep the travel cost test separate when assessing a correction model.
 
+In the [December replay](daytime_replay.md), the forecast current at noon had arrived in time for a 9 AM comparison for 12 of 29 saved moves at 100 km and 20 of 45 at 200 km. By 3 PM, just one and four respectively could show it. One shared weather example accounted for every conflict between enough remaining hours and a weak Daytime result. A model comparison needs the forecast available at each decision time and separate counts for overlapping weather events.
+
 ## Observations we could actually retrieve
 
 **January 1 follow-up.** The [daily download replay](station_pairs.md) checked 13 routes on 14 dates. At 25 km, the new layer gave 16 opportunities with two station groups reporting within six hours. The latest observations never fell within five minutes of each other. Looking back within those same six hours gave 14 matches, all from two routes. No route had two separate groups within 10 km of the respective pins. A future field comparison needs a simultaneous measurement at the camp left behind and a check on local exposure at each end.

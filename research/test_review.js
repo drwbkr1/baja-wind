@@ -3,10 +3,11 @@ const test=require('node:test');
 const assert=require('node:assert/strict');
 const P=require('./planner.js');
 const W=require('./wind.js');
+const S=require('./setup_range.js');
 const HOUR=3600000,base=Date.parse('2026-12-31T12:00Z'),issued=base+10*HOUR;
 const camps=['a','b','c'].map((id,i)=>({id,name:id,state:'BC',lat:30-i/5,lon:-115,
   shore:'beach',coast:'Pacific',precision:'site',review:'check_local',kind:'dispersed',fee_status:'free_reported'}));
-function build(cycle,now,wind={},prefs=W.defaults,sites=camps){
+function weather(cycle,wind={},sites=camps){
   const init=base+cycle*12*HOUR;
   const data=Object.fromEntries(sites.map(s=>{
     const input=wind[s.id]??(s.id==='a'?14:s.id==='b'?6:12);
@@ -16,7 +17,10 @@ function build(cycle,now,wind={},prefs=W.defaults,sites=camps){
     });
     return [s.id,{lat:s.lat,lon:s.lon,speed,gust:speed.map(x=>Math.max(x,15*1.609344)),direction:speed.map(()=>20)}];
   }));
-  return W.build({hours:216,data,init:new Date(init).toISOString(),fetched:new Date(init+6*HOUR).toISOString()},sites,now,prefs);
+  return {hours:216,data,init:new Date(init).toISOString(),fetched:new Date(init+6*HOUR).toISOString()};
+}
+function build(cycle,now,wind={},prefs=W.defaults,sites=camps){
+  return W.build(weather(cycle,wind,sites),sites,now,prefs);
 }
 function start(wind={},opts={}){
   const plan=P.issue(camps,build(0,issued,wind),{origin:'a',...opts},issued);
@@ -460,6 +464,58 @@ test('the morning check uses the earlier 9 AM at either end and preserves the sa
     }
     assert.equal(JSON.stringify(entry),saved);
   }
+});
+
+test('the replay keeps the first 9 AM unchanged, with saved settings even on a later first visit',()=>{
+  for(const states of [['BC','BCS'],['BCS','BC'],['BC','BC'],['BCS','BCS']]){
+    const pair=camps.slice(0,2).map((s,i)=>({...s,state:states[i]}));
+    const road={...byNoon,km:100,blocked:false};
+    delete road.hour;
+    const entry=early({road,arrival:byNoon},pair);
+    const edge=Date.UTC(2027,0,1,states.includes('BCS')?16:17);
+    const fc=weather(1,{a:12.6,b:9},pair);
+    const atEdge=P.checkMove(entry,pair,W.build(fc,pair,edge),edge);
+    assert.deepEqual(atEdge.morning.misses,['road']);
+    for(const delay of [-1,0,1])for(const dt of [1,2*HOUR]){
+      fc.fetched=new Date(edge+delay).toISOString();
+      const now=edge+dt,live=W.build(fc,pair,now,{wind:2,gust:10,daytime:90});
+      const current=P.assess(entry,pair,live,now).entry;
+      const r=P.checkMove(current,pair,live,now);
+      const saved=JSON.stringify([current,live,r,fc]);
+      const result=S.morningReplay(current,pair,fc,live,now,r);
+      if(delay===1)assert.deepEqual(result,{state:'late'});
+      else{
+        assert.deepEqual(result.morning,atEdge.morning);
+        assert.equal(result.at,edge);
+        assert.deepEqual(result.clocks.map(s=>s.state),states);
+      }
+      assert.equal(JSON.stringify([current,live,r,fc]),saved);
+    }
+  }
+});
+
+test('a conflicting past hour, a warning or a different issue cannot supply morning evidence',()=>{
+  const edge=Date.UTC(2027,0,1,17),now=edge+3*HOUR;
+  const fc=weather(1),live=W.build(fc,camps,now);
+  const entry=P.assess(early(),camps,W.build(fc,camps,edge),edge).entry;
+  const r=P.checkMove(entry,camps,live,now);
+  const read=(file,result=r)=>S.morningReplay(entry,camps,file,live,now,result);
+  assert.equal(read(fc).state,'available');
+  for(const flag of ['failed','conflict'])assert.equal(read({...fc,[flag]:true}),null);
+  for(const change of [{review:true},{trial:{}},{state:'same'},{morning:{}},{setups:[]}])
+    assert.equal(read(fc,{...r,...change}),null);
+  for(const alter of [v=>v.data.a.speed[17]=1,v=>v.data.b.speed[17]=null,
+    v=>v.data.a.lat++,v=>v.data.a.gust[22]++,v=>v.data.b.speed.pop()]){
+    const bad=structuredClone(fc);
+    alter(bad);
+    assert.equal(read(bad),null);
+  }
+  assert.equal(read(weather(2)),null);
+  const previous=weather(1,{b:t=>t>=edge&&t<edge+2*HOUR?30:6});
+  const late=W.build(previous,camps,now);
+  const visits=P.assess(early(),camps,late,now);
+  assert.equal(visits.state,'held');
+  assert.equal(S.morningReplay(visits.entry,camps,previous,late,now,P.checkMove(visits.entry,camps,late,now)),null);
 });
 
 test('daytime honors saved road, direction, preferences and date limits even when hours look good',()=>{

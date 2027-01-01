@@ -1,0 +1,7 @@
+radius_km,origin_time,moves,outside,expired,same,warning,late,unavailable,available,short,with_hours,prior_short,same_short,windows,conflict_windows
+100,10:30,29,4,6,0,0,7,0,12,1,1,1,1,8,1
+100,12:00,29,4,6,0,0,7,0,12,1,1,1,1,8,1
+100,15:00,29,4,6,0,0,18,0,1,0,0,1,0,1,0
+200,10:30,45,5,8,0,1,11,0,20,3,2,3,3,12,1
+200,12:00,45,5,8,0,1,11,0,20,3,2,3,3,12,1
+200,15:00,45,5,8,0,1,27,0,4,1,0,3,1,4,0

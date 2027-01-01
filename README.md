@@ -6,6 +6,8 @@ The offline atlas compares Daytime and General comfort, accounts for driving and
 
 [Plan a stay](research/operations.md#stable-relocation-plans) · [Check a forecast](research/operations.md#checking-a-saved-forecast) · [Explore the evidence](research/feasibility.md) · [Learn with Python](research/learning.md)
 
+**Stage 177 · [What did the forecast say at 9 AM?](research/daytime_replay.md)** A drive can look better at noon simply because you have already used the calm morning at your current camp. Tap the saved drive to see the earlier Daytime comparison alongside the hours left. The atlas shows it only if the current forecast arrived in time. [Check the timing in Python](research/learning.md#177-which-forecast-was-available-at-9-am).
+
 **Stage 176 · [Is there still time for the saved drive?](research/home_hours.md)** On travel day, the home screen shows when you need to be set up or why the remaining hours fall short. Tap the estimate to check the drive. In a replay, one move fell below the minimum between noon and 12:01 with the forecast unchanged. [Explore the cutoff in Python](research/learning.md#176-what-can-change-in-one-minute).
 
 **Stage 175 · [Can I still start a full wind average?](research/meter_start.md)** If you missed the start, the offline guide shows the next full interval alongside the target for a running meter. In a five-day replay, waiting an hour lost three possible station comparisons and gained five. [Recreate the paired counts in Python](research/learning.md#175-what-does-a-net-gain-hide).

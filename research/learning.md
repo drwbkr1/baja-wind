@@ -4801,3 +4801,28 @@ assert possible(before) - int(after["lost"]) + int(after["gained"]) == possible(
 The number with enough potential hours fell from 22 to 21. Eight moves lost some advantage, but only one crossed the minimum. The same 24 moves appear at each time. Four others were already under wind review.
 
 Try `before = rows["12:01"]` and `after = rows["15:00"]`. The number meeting the minimum stayed at 21. Look at `rose` and `fell`. If time passes at both camps, how can moving appear to gain an hour? The [travel-day comparison](home_hours.md) explains what happens when you lose a comfortable hour at the starting camp.
+
+## 177. Which forecast was available at 9 AM?
+
+If a forecast is current at noon, could you have used it at 9 AM? Start with the [December counts](summary/daytime_replay.csv) from the repository root. Pick one search radius so overlapping trips do not count twice.
+
+```python
+import csv
+
+radius = "200"
+with open("research/summary/daytime_replay.csv", encoding="utf8") as f:
+    rows = [r for r in csv.DictReader(f) if r["radius_km"] == radius]
+
+for row in rows:
+    available = int(row["available"])
+    late = int(row["late"])
+    excluded = sum(int(row[key]) for key in
+                   ("outside", "expired", "same", "warning", "unavailable"))
+    assert available + late + excluded == int(row["moves"])
+    print(row["origin_time"], available, "replays,", late, "late forecasts,",
+          row["with_hours"], "conflicts in", row["conflict_windows"], "windows")
+```
+
+At 200 km you should see 20 replays at noon and four at 3 PM. The number with a forecast that arrived too late for a morning check rose from 11 to 27. Each row describes the same 45 hypothetical drives opened at a different time.
+
+At noon two moves could still gain five hours despite failing the Daytime check. Why does the last column say one window? Change `radius` to `"100"`. The [study](daytime_replay.md) explains how different camps can share a forecast and why adding rows would exaggerate the evidence.

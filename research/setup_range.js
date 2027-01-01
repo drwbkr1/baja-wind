@@ -95,6 +95,51 @@ const SetupRange=((P,W)=>{
     if(state!==r.outcome||cutoff!==r.setupBy)return null;
     return {state:r.morning?.misses.length?'daytime':state,need,least,best,cutoff};
   }
+  // A separate look back at the *same* issue. Do not move a receipt earlier,
+  // count elapsed hours, or write a retroactive review into the saved entry.
+  function morningReplay(entry,sites,forecast,model,now,r){
+    if(r?.state!=='remaining'||r.review||r.trial||r.morning||!r.setups?.length||
+       !P.validEntry(entry)||entry.flag||entry.plan.kind!=='move'||!Number.isFinite(now))return null;
+    const p=entry.plan,t=W.freshness(forecast,now);
+    if(t.warning||!model||model.warning||t.init!==r.init||t.init!==model.init||t.init<=p.init||
+       t.fetched!==model.fetched||t.hour!==model.hour||entry.checked>t.init||P.driveClosed(p,now))return null;
+    const pair=[p.home,P.destination(p)].map(c=>sites.find(s=>s.id===c.id));
+    if(pair.some(s=>!s||!['BC','BCS'].includes(s.state)))return null;
+    const day=p.baseline[P.departure(p)];
+    const nine=day.hours.find(h=>h.hour===9)?.utc;
+    if(!Number.isFinite(nine)||nine%3600000)return null;
+    // The two Baja clocks differ by at most an hour. Either end can start first.
+    const at=[nine-3600000,nine].find(utc=>pair.some(s=>{
+      const local=W.local(utc,s.state);
+      return local.date===day.date&&local.hour===9;
+    }));
+    if(!Number.isFinite(at)||at>=now||p.issued>at)return null;
+    const starts=pair.map(s=>W.local(at,s.state));
+    if(starts.some(d=>d.date!==day.date||![8,9].includes(d.hour)))return null;
+    if(t.fetched>at)return {state:'late'};
+    const earlier=W.build(forecast,pair,at,p.prefs);
+    if(earlier.warning)return null;
+    for(const [i,site] of pair.entries()){
+      const grid=earlier.bySite[site.id],live=model.bySite?.[site.id];
+      if(!grid||!live||grid.cell!==live.cell)return null;
+      const recorded=entry.checked===t.init?entry.checkedRoute?.[i]:null;
+      if(recorded!=null&&(!Array.isArray(recorded)||recorded.some(v=>!Array.isArray(v)||v.length!==2)))return null;
+      const prior=new Map(recorded||[]);
+      const current=new Map(live.days.flatMap(d=>d.hours.map(h=>[h.utc,h])));
+      for(const d of grid.days)for(const h of d.hours){
+        if(h.hour<9||h.hour>=17||!p.dates.includes(h.date))continue;
+        if(prior.has(h.utc)&&prior.get(h.utc)!==h.score)return null;
+        const slot=current.get(h.utc);
+        if(h.utc>=t.hour*3600000&&(!slot||slot.speed!==h.speed||slot.gust!==h.gust))return null;
+      }
+    }
+    // Project the original plan at the cutoff. A real later check may only
+    // contain the unelapsed slots, so it cannot serve as an earlier baseline.
+    const replay=P.checkMove({plan:p,checked:p.init},pair,earlier,at);
+    if(replay.state!=='remaining'||replay.review||!replay.morning)return null;
+    return {state:'available',at,morning:replay.morning,
+      clocks:starts.map((s,i)=>({hour:s.hour,state:pair[i].state}))};
+  }
   // Use the already selected forecast, local dates and elapsed-hour limits.
   // Trim before looking for a stretch. A later block may now be the best one.
   function outingDays(times){
@@ -145,7 +190,7 @@ const SetupRange=((P,W)=>{
     }
     return rows;
   }
-  return {compare,travelDay,arrivalRange,checkDay,departureHours,outingDays,outingUpdate};
+  return {compare,travelDay,arrivalRange,checkDay,departureHours,morningReplay,outingDays,outingUpdate};
 })(typeof module!=='undefined'?require('./planner.js'):Planner,
    typeof module!=='undefined'?require('./wind.js'):Wind);
 if(typeof module!=='undefined')module.exports=SetupRange;

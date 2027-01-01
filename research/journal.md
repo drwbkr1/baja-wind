@@ -260,6 +260,16 @@
 
 133. Check how a saved drive looks after the first daytime hour begins. A weak morning Daytime comparison can disappear because the full day is no longer available. Test whether the same forecast still covers all original daylight hours at both camps and whether an earlier shortfall remains relevant. Keep any retrospective comparison separate from the hours still usable. Preserve warnings, original decisions and the frozen evaluation.
 
+134. When an update arrives after the first daytime hour, test whether the complete days starting tomorrow tell a different story from the hours still usable today. Count how often the two comparisons disagree, keep shared weather windows together and show the cost of dropping the travel day. Preserve the current recommendation and warn about any shorter stay with too little coverage.
+
+## 2027-01-01 UTC · Stage 177 · The first 9 AM on the drive
+
+Opening a drive a few moments later could hide a Daytime shortfall while leaving an attractive hours estimate. The atlas now shows a [9 AM replay](daytime_replay.md) only if the active forecast arrived by the earlier 9 AM at the two camps. The setup selector and hours left stay separate. A forecast received later gets an explanation.
+
+At noon the comparison was possible for 12 of 29 original free moves at 100 km and 20 of 45 at 200 km. By 3 PM those counts had fallen to one and four. All cases with a weak Daytime result despite enough hours came from one shared weather window. [Explore the counts in Python](learning.md#177-which-forecast-was-available-at-9-am).
+
+The fixed autumn replay retained the morning results at four later openings for all 24 drives without a warning. Offline phone and desktop checks covered both state clocks, receipts on either side of the cutoff, conflicts, setup changes and recovery. All 52 simulated moves on the latest pair of tested files correctly excluded a late forecast from the replay. The 384 planning comparisons agreed with the prior build. No change to decisions, scoring, saved records or research enrollment.
+
 ## 2027-01-01 UTC · Stage 176 · The saved drive on travel day
 
 The home screen kept favoring a destination after the remaining hours fell short. It now names the saved drive, shows a setup cutoff or remaining advantage, and opens the detailed check in one tap. The saved decision stays in place. A wind warning takes priority, even after an update fails. The hours estimate disappears after arrival, a change of origin or closure of the travel window.

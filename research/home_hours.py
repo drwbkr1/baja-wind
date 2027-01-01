@@ -31,6 +31,7 @@ const results=moves.map(({week,offset,origin,target,times})=>{
   let entry={plan:p,checked:p.init};
   for(const {model,clock} of frames)entry=P.assess(entry,sites,model,clock).entry;
   const before=JSON.stringify(entry);
+  let morning;
   const checks=times.map(when=>{
     const now=Date.parse(when), last=runs[6];
     const {model,clock}=frame(sites,last,10,(now-Date.parse(last.init))/3600000);
@@ -41,6 +42,16 @@ const results=moves.map(({week,offset,origin,target,times})=>{
     assert(saved.checkDrive);
     const r=P.checkMove(entry,sites,model,now,undefined,home);
     const hint=S.departureHours(r);
+    const forecast={...last,fetched:new Date(model.fetched).toISOString()};
+    const replay=S.morningReplay(entry,sites,forecast,model,now,r);
+    if(when===times[0]){
+      morning=r.morning;
+      assert.equal(replay,null);
+      assert.equal(!!morning,!!hint);
+    }else if(hint){
+      assert.equal(replay.state,'available');
+      assert.deepEqual(replay.morning,morning);
+    }else assert.equal(replay,null);
     assert.equal(r.state,'remaining');
     assert.equal(!!hint,!saved.reference);
     assert.equal(JSON.stringify(entry),before);

@@ -73,7 +73,7 @@ async function check(browser,width){
   page.on('request',r=>{if(/^https?:/.test(r.url()))errors.push('network')});
   const tap=s=>touch?page.tap(s):page.click(s);
   const saved=()=>page.evaluate(()=>localStorage.getItem('baja.wind.plans.v1'));
-  const fits=()=>page.evaluate(()=>['html','#tripDialog','#tripContent','#driveResult','#morningCheck']
+  const fits=()=>page.evaluate(()=>['html','#tripDialog','#tripContent','#driveResult','#morningCheck','#daytimeReplay','#travelHours']
     .every(s=>[...document.querySelectorAll(s)].every(el=>el.scrollWidth<=el.clientWidth+1)));
   const open=async()=>{
     await tap('#tripButton');
@@ -130,22 +130,57 @@ async function check(browser,width){
   assert.equal(await page.innerText('#morningCheck'),note);
   await page.evaluate(()=>tick(1));
   assert.equal(await page.locator('#morningCheck').count(),0);
+  assert.equal(await page.locator('#daytimeReplay').count(),0);
   await tap('#beforeDrive');
-  assert.match(await page.innerText('#driveResult'),/Hours only/);
+  const replay=page.locator('#daytimeReplay');
+  assert(!await replay.evaluate(el=>el.open));
+  await tap('#daytimeReplay summary');
+  assert(await replay.evaluate(el=>el.open));
+  assert.match(await replay.innerText(),/9 AM replay .*Daytime fell short/);
+  assert.match(await replay.innerText(),/8 AM BC .*9 AM BCS/);
+  assert.match((await replay.innerText()).replace(/\s/g,' '),/Jan 2 loses 15.0 Daytime points/);
+  assert.match(await page.innerText('#driveResult'),/Whole hours ahead only/);
+  assert.equal(await page.locator('#readyTime option[value="9"]').count(),0);
   assert.equal(await page.locator('#morningCheck').count(),0);
+  await page.selectOption('#readyTime','12');
+  assert.match(await page.innerText('#hoursLeft'),/Moving adds 29 comfortable hours/);
+  assert(await fits());
   assert.equal(await saved(),before);
   await tap('#closeTrip');
+  assert.equal(await page.getAttribute('#travelHours','data-check'),'replay');
+  await page.evaluate(()=>tick(90*60000));
+  await tap('#travelHours');
+  assert(!await replay.evaluate(el=>el.open));
+  assert.match(await replay.innerText(),/Daytime fell short/);
+  assert.equal(await saved(),before);
+  await tap('#closeTrip');
+  // On the northern clock this is still 8 AM. The southern hour has begun.
+  for(const ms of [0,1]){
+    await page.evaluate(ms=>{
+      forecast={...forecast,fetched:new Date(Date.parse('2027-01-01T16:00Z')+ms).toISOString()};
+      refreshScores();
+    },ms);
+    await open();
+    assert.equal(await replay.count(),ms?0:1);
+    if(ms)assert.match(await page.innerText('#driveResult'),/Hours only .*arrived after 9 AM/);
+    assert.equal(await saved(),before);
+    await tap('#closeTrip');
+  }
   await page.evaluate(()=>ready('pass'));
   await open();
   assert.match(await page.innerText('#morningCheck'),/Daytime checks still pass/);
+  await page.evaluate(()=>tick(60000));
+  await tap('#beforeDrive');
+  assert.match(await replay.locator('summary').innerText(),/Daytime checks passed/);
+  assert(!await replay.evaluate(el=>el.open));
   assert.ok(await fits());
   await tap('#closeTrip');
   await page.evaluate(()=>ready('warning'));
   await open();
   assert.match(await page.innerText('#driveResult'),/Review the wind warning/);
-  assert.equal(await page.locator('#morningCheck,#readyTime').count(),0);
+  assert.equal(await page.locator('#morningCheck,#daytimeReplay,#readyTime').count(),0);
   await page.evaluate(()=>{forecast={...forecast,conflict:true};refreshScores()});
-  assert.equal(await page.locator('#morningCheck,#beforeDrive').count(),0);
+  assert.equal(await page.locator('#morningCheck,#daytimeReplay,#beforeDrive').count(),0);
   assert.deepEqual(errors,[]);
   await page.close();
   console.log(width,'cross-state morning, setup, clock expiry, warning and conflict passed');

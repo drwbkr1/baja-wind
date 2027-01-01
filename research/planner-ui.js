@@ -518,6 +518,7 @@ const tripPlanner=(()=>{
     const result=Planner.checkMove(assessment.entry,sites,outlook,now,undefined,home);
     const brief=SetupRange.departureHours(result,hour);
     if(!brief)return {unavailable:result.state==='same'?'No newer forecast to compare.':'Hours unavailable. Check the saved drive.'};
+    const replay=SetupRange.morningReplay(assessment.entry,sites,forecast,outlook,now,result);
     const {state,need,least,best,cutoff}=brief;
     const time=h=>h===12?'noon':clock(h);
     const hours=n=>n+' comfortable '+(n===1?'hour':'hours');
@@ -537,7 +538,13 @@ const tripPlanner=(()=>{
       heading=(least===best?'':'At least ')+least+' extra comfortable hours';
       note=hour?'With setup by '+time(hour)+' at destination':'Even with late setup';
     }
-    return {state,heading,note};
+    if(replay?.morning?.misses.length){
+      if(state==='short')return {state,heading,note:note+' · 9 AM Daytime check also fell short'};
+      return {state:'replay',heading:'Daytime fell short · 9 AM replay',
+        note:state==='conditional'?'For '+need+' extra hours, set up by '+time(cutoff)+' at destination':
+          heading+(hour?' with setup by '+time(hour)+' at destination':' even with late setup')};
+    }
+    return {state,heading,note,hoursOnly:!result.morning&&!replay?.morning};
   }
   function displayDeparture(info,now){
     travelHours.hidden=!info?.state;
@@ -560,8 +567,15 @@ const tripPlanner=(()=>{
     if(travelHours.hidden||!$('beforeDrive'))return;
     $('beforeDrive').click();
     if(!$('driveResult')||$('driveResult').hidden)return;
-    $('beforeDrive').focus({preventScroll:true});
-    $('beforeDrive').closest('.drive-check').scrollIntoView({block:'start'});
+    const button=$('beforeDrive'),section=button.closest('.drive-check');
+    button.focus({preventScroll:true});
+    // A due-update notice can make the sticky heading two lines taller.
+    const top=modal.querySelector('.trip-bar').getBoundingClientRect().bottom+8;
+    const start=section.getBoundingClientRect().top;
+    const bottom=modal.getBoundingClientRect().bottom-8;
+    const tight=$('hoursLeft')&&$('hoursLeft').getBoundingClientRect().bottom-start>bottom-top;
+    const align=tight&&!section.querySelector('.access-check')?button.getBoundingClientRect().top:start;
+    modal.scrollTop+=align-top;
   };
   function check(){
     // Do not leave a time-sensitive result on screen after an hourly refresh.
@@ -652,7 +666,7 @@ const tripPlanner=(()=>{
     status.textContent=locationNote+(assessment.state==='held'?
       early?.peak?'Checks here start '+localLabel(early.until)+' · Review '+reviewDate+' at 5 PM.':
       savedTrip.away?'Saved dates · '+stayDates+' · Review at 5 PM on '+reviewDate+' local time.':
-      travel?feeNotice(target)+(travel.unavailable?travel.unavailable+' ':travel.state==='daytime'?'':'Hours only · ')+
+      travel?feeNotice(target)+(travel.unavailable?travel.unavailable+' ':travel.hoursOnly?'Hours only · ':'')+
         (home?'':'From '+p.home.name+' · ')+stayDates+' · '+(caution||reportFor(p)?.title||'Check drive and access')+
         ' · Review at 5 PM on '+reviewDate+'.':
       (savedTrip.closed?'Travel window passed · ':p.kind==='move'?
@@ -1717,11 +1731,15 @@ const tripPlanner=(()=>{
       (trial?'<button id="resetTrial" hidden>Clear estimates</button>':'')+'</div>'+
       '<div id="driveResult" aria-live="polite" hidden></div></section>';
   }
-  function morningSummary(p,m){
+  function morningSummary(p,m,replay){
+    if(replay?.state==='late')return '<small class="hours-only">Hours only · This forecast arrived after 9 AM at one or both camps.</small>';
+    const past=replay?.state==='available';
+    if(past)m=replay.morning;
     if(!m)return '<small class="hours-only">Hours only · No distance or full-day test</small>';
     const alt=p.alternatives[0],km=p.options.road?.km;
     const distance=km?km+' km by road':Math.round(alt.km)+' km direct';
-    const caption=m.misses.length?'Daytime falls short':'Daytime checks still pass';
+    const caption=past?(m.misses.length?'Daytime fell short':'Daytime checks passed'):
+      m.misses.length?'Daytime falls short':'Daytime checks still pass';
     const points=n=>n.toFixed(1).replace('-','−');
     const gap=m.gain<m.requiredGain&&points(m.gain)===points(m.requiredGain)?
       'Gain just below '+points(m.requiredGain)+' points before rounding.':
@@ -1735,17 +1753,26 @@ const tripPlanner=(()=>{
       if(k==='road')return 'Too little gain for the saved road distance.';
       return reasons[k];
     };
-    return '<section id="morningCheck" aria-label="Daytime before travel"'+
-      (m.misses.length?' class="caution"':'')+'><b>'+caption+'</b>'+
+    const details=
       (m.misses.length?'<div>'+m.misses.map(rule).join(' ')+'</div>':'')+
       '<div>Before travel · Stay '+Wind.num(m.here)+' · Move '+Wind.num(m.there)+'</div>'+
       '<small>'+gap+'</small><small>'+distance+(m.limit===null?
         (alt.backtrack?' · Includes backtracking':''):' · '+limitText(alt,m.limit,km))+'</small>'+
-      '<small>General needs a full day. Saved plan unchanged.</small></section>';
+      '<small>General needs a full day. Saved plan unchanged.</small>';
+    if(past){
+      const zones=replay.clocks.every(s=>s.hour===9)?'9 AM at both camps':
+        replay.clocks.map(s=>clock(s.hour)+' '+s.state).join(' · ');
+      return '<details id="daytimeReplay"'+(m.misses.length?' class="caution"':'')+
+        '><summary>9 AM replay · '+caption+'</summary><small>'+zones+
+        '. Same forecast, including hours already started.</small>'+details+'</details>'+
+        '<small class="hours-only">Hours left · Whole hours ahead only</small>';
+    }
+    return '<section id="morningCheck" aria-label="Daytime before travel"'+
+      (m.misses.length?' class="caution"':'')+'><b>'+caption+'</b>'+details+'</section>';
   }
   // After either local midnight, only compare whole hours. An estimate uses
   // the same destination clock in both forecasts and never edits the plan.
-  function showRemaining(p,r){
+  function showRemaining(p,r,replay){
     const box=$('driveResult'),times=r.setups;
     const saved=p.options.arrival?.hour;
     const zone=byId(p.home.id).state,received=Wind.local(outlook.fetched,zone);
@@ -1759,7 +1786,7 @@ const tripPlanner=(()=>{
       times.map(({hour})=>'<option value="'+hour+'"'+(saved===hour?' selected':'')+'>'+
         time(hour)+(saved===hour?' · saved':'')+'</option>').join('')+'</select></label>':
       '<small>No full daytime hours left at the destination on '+short(leaveDay(p))+'.</small>';
-    box.innerHTML=morningSummary(p,r.morning)+
+    box.innerHTML=morningSummary(p,r.morning,replay)+
       select+'<div id="hoursLeft"></div>'+
       '<details><summary>Compare forecasts</summary><div id="gainChange"></div><div id="remainingTable"></div>'+
       '<small>Only whole hours ahead scoring 80+ count. Saved plan unchanged.<br>'+
@@ -1812,7 +1839,7 @@ const tripPlanner=(()=>{
         enough?'Enough hours even with late setup':'Setup time matters';
       const minimum=r.required+' extra '+unit(r.required);
       const note=cutoff&&cutoff<17?
-        r.morning?.misses.length?'For hours alone, '+time(cutoff)+' is the setup cutoff for '+minimum+'.':
+        r.morning?.misses.length||replay?.morning?.misses.length?'For hours alone, set up by '+(cutoff===12?'noon':time(cutoff))+' for '+minimum+'.':
         'For at least '+minimum+', set up by '+(cutoff===12?'noon':time(cutoff))+'.':
         cutoff?'Later dates alone provide at least '+minimum+'.':
         'No remaining setup time gives you '+minimum+'.';
@@ -2193,7 +2220,7 @@ const tripPlanner=(()=>{
       }
       const result=Planner.checkMove(history[0],sites,model,now,trial,home);
       $('driveResult').hidden=false;
-      if(result.setups)showRemaining(p,result);
+      if(result.setups)showRemaining(p,result,SetupRange.morningReplay(history[0],sites,forecast,model,now,result));
       else{
         $('driveResult').innerHTML=driveResult(p,result);
         if($('tryRoad'))$('tryRoad').onclick=()=>{

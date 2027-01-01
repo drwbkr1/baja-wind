@@ -905,7 +905,7 @@ If the atlas has a newer forecast, read **Travel changes alone**, **Forecast upd
 
 **On travel day, start on the home screen.** Look under the saved destination for the remaining comfortable hours. Tap that estimate to open the detailed check. If it says **Set up by noon**, you need to be ready to spend time outside at noon on the destination clock. Arriving at 12:01 leaves 1 PM as the first possible full hour. With a saved setup time the estimate uses that time. Without one it checks the range of times still possible.
 
-**Hours only** counts the advantage over staying through the end of the plan. The drive, access and full-day scores still matter. Before any daytime hours have passed, a weak Daytime gain can take priority even with enough extra hours. See the [five travel-day checks](home_hours.md). A wind warning, a change of access, an unavailable update or a closed travel window can replace the estimate with a review message. If you've arrived, set the destination as your current camp to stop seeing the drive comparison. The top wind picks remain available for browsing when weather is current. They never replace the saved decision.
+**Hours only** counts the advantage over staying through the end of the plan. The drive, access and full-day scores still matter. If the [morning comparison](#morning-daytime-check) fell short, the home screen can flag it even when moving offers enough hours. See the [five travel-day checks](home_hours.md). A wind warning, a change of access, an unavailable update or a closed travel window can replace the estimate with a review message. If you've arrived, set the destination as your current camp to stop seeing the drive comparison. The top wind picks remain available for browsing when weather is current. They never replace the saved decision.
 
 While you are still at the starting camp, open **View plan** on a saved move. Leave any trial fields blank and choose **Check before leaving**. Use **Review plan** if the atlas shows a wind warning. The check runs locally with the active forecast. [Update wind](#updating-wind-on-the-road) or reload a newer file in the same browser.
 
@@ -939,6 +939,8 @@ Wind warnings take priority. The grid also stays hidden if the original plan lac
 ### Morning Daytime check
 
 Open **View plan → Check before leaving** on the travel date with a newer forecast. If neither camp has passed 9 AM local time, look above **Set up by** for **Daytime checks still pass** or **Daytime falls short**. Check early when crossing a time zone. Once either camp has started using its first daytime hour, the atlas compares the whole hours left.
+
+**After 9 AM**, tap the estimate under the saved destination. Expand **9 AM replay** for the scores and the reason a drive fell short. This shows what the current forecast said at the first local 9 AM, even if you first opened it later. The panel shows both clocks when they differ. The forecast must have arrived by that cutoff. If a later update replaces it, the atlas explains why it can only compare [the hours left](daytime_replay.md). It never adds a past hour back into the estimate.
 
 The Daytime scores cover 9 AM to 5 PM on each destination date, before allowing for travel. The required gain uses your saved distance and any backtracking penalty. The check also looks for enough days with a clear improvement and flags a loss over ten points on any day. Changing the setup hour in destination time changes the available hours while leaving these scores alone.
 

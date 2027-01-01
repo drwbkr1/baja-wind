@@ -65,6 +65,7 @@ async function check(browser,width){
     checkClock();
   },hour);
   const brief=p.locator('#travelHours');
+  const compareForecasts=()=>p.locator('#driveResult').getByText('Compare forecasts',{exact:true}).click();
   const quiet=async()=>{
     assert(!await brief.isVisible());
     assert.equal(await brief.textContent(),'');
@@ -76,6 +77,24 @@ async function check(browser,width){
   await brief.click();
   assert.match(await p.innerText('#morningCheck'),/Daytime falls short/);
   await p.click('#closeTrip');
+  const early=await saved();
+  await advance(17);
+  assert.equal(await brief.getAttribute('data-check'),'daytime');
+  await advance(17.00001);
+  assert.equal(await brief.getAttribute('data-check'),'replay');
+  assert.match(await brief.innerText(),/Daytime fell short.*9 AM replay/);
+  await brief.click();
+  assert(await p.evaluate(()=>$('readyTime').getBoundingClientRect().bottom<=$('tripDialog').getBoundingClientRect().bottom&&
+    $('beforeDrive').getBoundingClientRect().top>=document.querySelector('.trip-bar').getBoundingClientRect().bottom));
+  await p.click('#daytimeReplay summary');
+  assert.match(await p.innerText('#daytimeReplay'),/9 AM at both camps/);
+  assert.match(await p.innerText('#hoursLeft'),/For hours alone/);
+  await p.click('#closeTrip');
+  await advance(20.01);
+  assert.equal(await brief.getAttribute('data-check'),'short');
+  assert.match(await brief.innerText(),/2 of 3.*also fell short/);
+  assert.doesNotMatch(await p.innerText('#tripStatus'),/Hours only/);
+  assert(await saved()===early);
   await setup('unknown');
   const original=await saved();
   const {home,target}=JSON.parse(original)[0].plan;
@@ -111,7 +130,7 @@ async function check(browser,width){
   await p.click('#beforeDrive');
   assert.equal(await p.locator('#trialKm').count(),0);
   assert.equal(await p.locator('#readyTime option').count(),9);
-  await p.click('#driveResult > details > summary');
+  await compareForecasts();
   const factors=()=>p.locator('#gainChange .gain-factors b').allTextContents();
   assert.deepEqual(await factors(),['0 h','−20 to −16 h']);
   assert.match(await p.innerText('#gainChange'),/Choose a setup time/);
@@ -235,7 +254,7 @@ async function check(browser,width){
   assert.equal(await p.locator('#gainChange').count(),0);
   await p.click('#beforeDrive');
   assert.equal(await p.locator('#readyTime option').count(),8);
-  await p.click('#driveResult > details > summary');
+  await compareForecasts();
   await p.click('#remainingOutdoors summary');
   await p.click('#remainingOutdoors .hour-switch label:nth-of-type(2)');
   assert.equal(await p.innerText(firstChoice+' .prior-starts'),'Saved 11 AM–3 PM*');
@@ -248,7 +267,7 @@ async function check(browser,width){
   await p.click('#tripButton');
   await p.click('#beforeDrive');
   assert.equal(await p.inputValue('#readyTime'),'12');
-  await p.click('#driveResult > details > summary');
+  await compareForecasts();
   await p.click('#remainingOutdoors summary');
   await p.click('#remainingOutdoors .hour-switch label:nth-of-type(2)');
   assert.equal(await p.innerText(firstChoice+' .prior-starts'),'Saved 12–3 PM');
@@ -283,7 +302,7 @@ async function check(browser,width){
   await p.click('#tripButton');
   await p.click('#beforeDrive');
   await p.selectOption('#readyTime','12');
-  await p.click('#driveResult > details > summary');
+  await compareForecasts();
   assert.deepEqual(await factors(),['+2 h','−2 h']);
   assert.match(await p.innerText('#gainChange'),/\+19 h/);
   assert.match(await p.innerText('#hoursLeft'),/Moving adds 19 comfortable hours/);

@@ -497,11 +497,12 @@ section.score-margin{border-top:1px solid #bccfc6;padding-top:9px}
 .drive-title.caution{color:#90401e}
 .ready-time{display:flex;align-items:center;justify-content:space-between;gap:5px;flex-wrap:wrap;font-size:13px;font-weight:600}
 #driveResult .hours-only{font-weight:600;color:#79501e;margin:0 0 10px}
-#morningCheck{background:#fffefa;border:1px solid #bbd0c8;border-radius:8px;padding:9px 10px;line-height:1.4;margin-bottom:10px}
+#morningCheck,#driveResult #daytimeReplay{background:#fffefa;border:1px solid #bbd0c8;border-radius:8px;padding:9px 10px;line-height:1.4;margin-bottom:10px}
 #morningCheck b{font-size:16px}
-#morningCheck div,#driveResult #morningCheck small{display:block;margin:3px 0 0}
-#morningCheck.caution{background:#fff1db;border-color:#d4ac72;color:#804118}
-#morningCheck.caution ~ #hoursLeft .drive-title{color:#304b49}
+#driveResult :is(#morningCheck,#daytimeReplay) :is(div,small){display:block;margin:3px 0 0}
+#driveResult #daytimeReplay summary{color:inherit;font-weight:700;padding:0}
+#driveResult :is(#morningCheck,#daytimeReplay).caution{background:#fff1db;border-color:#d4ac72;color:#804118}
+:is(#morningCheck,#daytimeReplay).caution ~ #hoursLeft .drive-title{color:#304b49}
 #driveResult .receipt{display:inline-block}
 #readyTime{max-width:100%;font:inherit;background:white;border:1px solid #98b9b0;border-radius:7px;padding:7px}
 #hoursLeft{margin-top:12px}
@@ -568,9 +569,8 @@ section.score-margin{border-top:1px solid #bccfc6;padding-top:9px}
 #travelHours span{grid-column:1;font-weight:400}
 #travelHours :is(b,span),#travelHours:not([hidden])+#tripStatus{text-wrap:balance}
 #travelHours::after{content:"›";grid-area:1/2/3/3;font-size:21px}
-#trip #travelHours[data-check="short"],#trip #travelHours[data-check="daytime"]{color:#763a09;border-color:#d9a361;background:#fff6e6}
+#trip #travelHours:is([data-check="short"],[data-check="daytime"],[data-check="replay"]){color:#763a09;border-color:#d9a361;background:#fff6e6}
 #trip #travelHours:hover{border-color:currentColor}
-.drive-check{scroll-margin-top:75px}
 #recoverForecast{display:block;margin-top:8px}
 .trip-actions #recoverForecast{margin-top:0}
 .wait-note{font-size:13px;color:#385a55}
