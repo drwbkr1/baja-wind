@@ -4301,3 +4301,33 @@ print("Changed", lost + gained, "Net change", gained - lost)
 ```
 
 Six stopped passing and three started passing. Nine changed, even though the total fell by only three. Try `changes(1)` to keep only the first forecast for each ordered pair of model points and start date. How many still change? The [study](short_stay.md) explains why the weather can overlap even after that step.
+
+## 159. Which moves did the rule actually stop?
+
+Imagine two places have four days of forecasts. Two of those days look much better at the destination. The planner asks for three. If the drive is also too long, removing the three-day requirement will make no difference. How many moves depended on that one check?
+
+Use the public [blocked moves table](summary/better_veto.csv). The rows called `all` count moves with enough extra hours but too few better days. The rows called `alone` count the subset that passed every other planner test. Predict which group lost time in light wind overall, then run this from the repository root.
+
+```python
+import csv
+from pathlib import Path
+
+with Path("research/summary/better_veto.csv").open(encoding="utf8") as stream:
+    rows = list(csv.DictReader(stream))
+
+def blocked(issue, days):
+    return {r["group"]: r for r in rows
+            if r["issue"] == issue and int(r["days"]) == days
+            and r["sector"] == "all" and r["omit"] == "none"}
+
+sample = blocked("monday", 4)
+for group in ("all", "alone"):
+    row = sample[group]
+    print(group, "Moves", row["moves"], "Hits", row["met"], "Losses", row["loss"])
+    print("Hours if taken", round(float(row["low"]), 2), "to", round(float(row["high"]), 2))
+
+other = int(sample["all"]["moves"]) - int(sample["alone"]["moves"])
+print("Moves blocked by another test too", other)
+```
+
+Five of the eight moves also failed another test. Taking all eight would have lost time. Taking only the three that passed the other checks would have gained time overall. To measure the effect of **blocking** those three moves per start, divide their total hours by 40 and change the signs. Why does the high end become the low end? Try `blocked("tuesday", 5)` and compare with [the study](better_days.md).

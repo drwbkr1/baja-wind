@@ -52,6 +52,17 @@ th:first-child{text-align:left}
 thead th{font-size:13px}
 .chosen{background:#e4eee7}
 footer{margin:16px 0}
+.studies{display:flex;gap:4px;background:#e1ebe4;border-radius:11px;padding:4px;margin:10px 0 17px;width:min(100%,450px)}
+.studies button{background:transparent;border:0;color:#21524a;flex:1;border-radius:8px;min-height:40px;font:650 14px system-ui;cursor:pointer}
+.studies [aria-pressed=true]{background:#125e55;color:white}
+#majority .filters{grid-template-columns:repeat(2,minmax(0,1fr))}
+#majority .filters label{grid-column:auto}
+#verdict{padding:14px;border:1px solid #c2d3cb;border-radius:14px;background:#fffefa;margin:13px 0}
+#verdict h2{font:700 20px/1.25 Georgia,serif;margin-bottom:6px}
+#changeHours{padding:9px 12px;border-left:4px solid #147866;background:#e9f1eb;margin-top:12px}
+#majority .detail{margin-top:10px}
+#majority th:first-child{width:27%}
+#majority td:last-child{white-space:nowrap}
 @media(max-width:590px){
  body{font-size:14px}
  main{padding:13px 12px}
@@ -72,6 +83,11 @@ footer{margin:16px 0}
 </style>
 <main>
 <p class="eyebrow">Baja stations · Nov–Dec 2026</p>
+<div class="studies" role="group" aria-label="Station trip question">
+<button aria-pressed="true" aria-controls="gains" id="gainTab">Hours gained</button>
+<button aria-pressed="false" aria-controls="majority" id="betterTab">Better days</button>
+</div>
+<section id="gains">
 <h1>Did the drive gain as much as forecast?</h1>
 <p>Average hours gained over staying in wind at or below 9 mph. Each simulated trip lasts five days with noon setup.</p>
 <div class="filters">
@@ -117,7 +133,32 @@ footer{margin:16px 0}
 <p>We tried both directions over five historical weeks at one northern pair and three southern pairs. A pair of stations can differ from a pair of camps. The forecast model may have used station reports.</p>
 <p>Methods using local reports need October observations at each station. The other fitted methods use October examples from the opposite region. The reversed model checks what happens when we measure terrain and ocean in the opposite direction.</p>
 </details>
-<footer>Exploratory station study · Sustained speed only · No gusts or road checks. These controls leave your plans unchanged. SMN, CONAGUA · Modified ECMWF IFS via Open-Meteo, CC BY 4.0.</footer>
+</section>
+<section id="majority" hidden>
+<h1>Should most days be better?</h1>
+<p>The planner looks for a Daytime score at least 10 points higher at the destination on more than half the days. Did that check help?</p>
+<div class="filters">
+<label>Stay length<select id="length"><option value="2">2 days</option><option value="3">3 days</option><option value="4" selected>4 days</option><option value="5">5 days</option></select></label>
+<label>Forecast run<select id="issue"><option value="monday">Monday</option><option value="tuesday">Tuesday</option></select></label>
+<label>Station sample<select id="sample"><option value="all">All pairs</option><option value="north">North</option><option value="south">South</option></select></label>
+<label>Other checks<select id="base"><option value="planner">Planner</option><option value="majority">Hours only</option></select></label>
+</div>
+<label><input type="checkbox" id="effort">Charge 5 extra hours per move</label>
+<div id="verdict" aria-live="polite" aria-atomic="true">
+<h2 id="stopped"></h2>
+<p id="consequence"></p>
+<p id="changeHours"></p>
+<p id="span" class="detail"></p>
+<p id="sensitivity" class="detail"></p>
+</div>
+<table aria-label="Station results with and without the better days check">
+<thead><tr><th>Most days</th><th>Moves</th><th>Hits</th><th>Hours per start</th></tr></thead>
+<tbody id="responses"></tbody></table>
+<p id="basisDays" class="detail"></p>
+<p class="detail">Both forecasts start the trip on Tuesday. We count 9 AM to 5 PM, giving up the first three hours for setup. Six ten-minute readings at or below 9 mph make one hour of light wind. Ranges reflect missing reports. The optional cost affects hours per start only.</p>
+<p class="detail">Forecast scores include gusts. Station checks cover sustained wind only. These five weeks reuse four station pairs, one north and three south. We assumed eligible sites and straight-line distances under 200 km.</p>
+</section>
+<footer>Exploratory station study · No road checks. These controls leave your plans unchanged. SMN, CONAGUA · Modified ECMWF IFS via Open-Meteo, CC BY 4.0.</footer>
 </main>
 <script>
 'use strict';
@@ -201,6 +242,66 @@ function show(){
 }
 for(const id of ['method','day','cut','cost'])get(id).onchange=show;
 show();
+const trials=/*BETTER*/{"monday_2_all":{"n":40,"ties":0,"earlier":0,"planner":{"on":{"moves":8,"hit":4,"loss":2,"open":0,"lo":209,"hi":222},"off":{"moves":8,"hit":4,"loss":2,"open":0,"lo":209,"hi":222},"lo":0,"hi":0,"pairs":0,"weeks":0},"majority":{"on":{"moves":10,"hit":5,"loss":3,"open":0,"lo":221,"hi":234},"off":{"moves":14,"hit":7,"loss":5,"open":0,"lo":214,"hi":231},"lo":3,"hi":7,"pairs":3,"weeks":3}},"monday_2_north":{"n":10,"ties":0,"earlier":0,"planner":{"on":{"moves":3,"hit":2,"loss":0,"open":0,"lo":153,"hi":153},"off":{"moves":3,"hit":2,"loss":0,"open":0,"lo":153,"hi":153},"lo":0,"hi":0,"pairs":0,"weeks":0},"majority":{"on":{"moves":3,"hit":2,"loss":0,"open":0,"lo":153,"hi":153},"off":{"moves":5,"hit":4,"loss":0,"open":0,"lo":216,"hi":216},"lo":-63,"hi":-63,"pairs":1,"weeks":2}},"monday_2_south":{"n":30,"ties":0,"earlier":0,"planner":{"on":{"moves":5,"hit":2,"loss":2,"open":0,"lo":56,"hi":69},"off":{"moves":5,"hit":2,"loss":2,"open":0,"lo":56,"hi":69},"lo":0,"hi":0,"pairs":0,"weeks":0},"majority":{"on":{"moves":7,"hit":3,"loss":3,"open":0,"lo":68,"hi":81},"off":{"moves":9,"hit":3,"loss":5,"open":0,"lo":-2,"hi":15},"lo":66,"hi":70,"pairs":2,"weeks":1}},"monday_3_all":{"n":40,"ties":0,"earlier":0,"planner":{"on":{"moves":9,"hit":5,"loss":2,"open":1,"lo":384,"hi":437},"off":{"moves":9,"hit":5,"loss":2,"open":1,"lo":384,"hi":437},"lo":0,"hi":0,"pairs":0,"weeks":0},"majority":{"on":{"moves":12,"hit":5,"loss":5,"open":1,"lo":245,"hi":325},"off":{"moves":16,"hit":8,"loss":6,"open":1,"lo":258,"hi":346},"lo":-21,"hi":-13,"pairs":3,"weeks":3}},"monday_3_north":{"n":10,"ties":0,"earlier":0,"planner":{"on":{"moves":3,"hit":2,"loss":1,"open":0,"lo":236,"hi":236},"off":{"moves":3,"hit":2,"loss":1,"open":0,"lo":236,"hi":236},"lo":0,"hi":0,"pairs":0,"weeks":0},"majority":{"on":{"moves":3,"hit":2,"loss":1,"open":0,"lo":236,"hi":236},"off":{"moves":5,"hit":4,"loss":1,"open":0,"lo":299,"hi":299},"lo":-63,"hi":-63,"pairs":1,"weeks":2}},"monday_3_south":{"n":30,"ties":0,"earlier":0,"planner":{"on":{"moves":6,"hit":3,"loss":1,"open":1,"lo":148,"hi":201},"off":{"moves":6,"hit":3,"loss":1,"open":1,"lo":148,"hi":201},"lo":0,"hi":0,"pairs":0,"weeks":0},"majority":{"on":{"moves":9,"hit":3,"loss":4,"open":1,"lo":9,"hi":89},"off":{"moves":11,"hit":4,"loss":5,"open":1,"lo":-41,"hi":47},"lo":42,"hi":50,"pairs":2,"weeks":1}},"monday_4_all":{"n":40,"ties":3,"earlier":3,"planner":{"on":{"moves":3,"hit":1,"loss":1,"open":0,"lo":125,"hi":144},"off":{"moves":6,"hit":3,"loss":2,"open":0,"lo":232,"hi":268},"lo":-124,"hi":-107,"pairs":2,"weeks":2},"majority":{"on":{"moves":7,"hit":3,"loss":3,"open":0,"lo":132,"hi":170},"off":{"moves":15,"hit":6,"loss":8,"open":0,"lo":37,"hi":134},"lo":36,"hi":95,"pairs":4,"weeks":5}},"monday_4_north":{"n":10,"ties":0,"earlier":0,"planner":{"on":{"moves":2,"hit":1,"loss":1,"open":0,"lo":140,"hi":140},"off":{"moves":2,"hit":1,"loss":1,"open":0,"lo":140,"hi":140},"lo":0,"hi":0,"pairs":0,"weeks":0},"majority":{"on":{"moves":3,"hit":2,"loss":1,"open":0,"lo":256,"hi":256},"off":{"moves":4,"hit":3,"loss":1,"open":0,"lo":309,"hi":309},"lo":-53,"hi":-53,"pairs":1,"weeks":1}},"monday_4_south":{"n":30,"ties":3,"earlier":3,"planner":{"on":{"moves":1,"hit":0,"loss":0,"open":0,"lo":-15,"hi":4},"off":{"moves":4,"hit":2,"loss":1,"open":0,"lo":92,"hi":128},"lo":-124,"hi":-107,"pairs":2,"weeks":2},"majority":{"on":{"moves":4,"hit":1,"loss":2,"open":0,"lo":-124,"hi":-86},"off":{"moves":11,"hit":3,"loss":7,"open":0,"lo":-272,"hi":-175},"lo":89,"hi":148,"pairs":3,"weeks":5}},"monday_4_week1":{"n":32,"ties":3,"earlier":3,"planner":{"on":{"moves":3,"hit":1,"loss":1,"open":0,"lo":125,"hi":144},"off":{"moves":6,"hit":3,"loss":2,"open":0,"lo":232,"hi":268},"lo":-124,"hi":-107,"pairs":2,"weeks":2},"majority":{"on":{"moves":6,"hit":3,"loss":2,"open":0,"lo":194,"hi":232},"off":{"moves":13,"hit":6,"loss":6,"open":0,"lo":222,"hi":319},"lo":-87,"hi":-28,"pairs":4,"weeks":4}},"monday_4_week2":{"n":32,"ties":3,"earlier":3,"planner":{"on":{"moves":2,"hit":1,"loss":0,"open":0,"lo":134,"hi":153},"off":{"moves":5,"hit":3,"loss":1,"open":0,"lo":241,"hi":277},"lo":-124,"hi":-107,"pairs":2,"weeks":2},"majority":{"on":{"moves":6,"hit":3,"loss":2,"open":0,"lo":141,"hi":179},"off":{"moves":13,"hit":6,"loss":6,"open":0,"lo":90,"hi":179},"lo":0,"hi":51,"pairs":4,"weeks":4}},"monday_4_week3":{"n":32,"ties":2,"earlier":2,"planner":{"on":{"moves":1,"hit":0,"loss":1,"open":0,"lo":-9,"hi":-9},"off":{"moves":3,"hit":1,"loss":2,"open":0,"lo":8,"hi":25},"lo":-34,"hi":-17,"pairs":2,"weeks":1},"majority":{"on":{"moves":4,"hit":2,"loss":2,"open":0,"lo":103,"hi":103},"off":{"moves":11,"hit":4,"loss":7,"open":0,"lo":-82,"hi":-23},"lo":126,"hi":185,"pairs":4,"weeks":4}},"monday_4_week4":{"n":32,"ties":3,"earlier":3,"planner":{"on":{"moves":3,"hit":1,"loss":1,"open":0,"lo":125,"hi":144},"off":{"moves":6,"hit":3,"loss":2,"open":0,"lo":232,"hi":268},"lo":-124,"hi":-107,"pairs":2,"weeks":2},"majority":{"on":{"moves":6,"hit":2,"loss":3,"open":0,"lo":74,"hi":112},"off":{"moves":12,"hit":4,"loss":7,"open":0,"lo":-49,"hi":31},"lo":81,"hi":123,"pairs":3,"weeks":4}},"monday_4_week5":{"n":32,"ties":1,"earlier":1,"planner":{"on":{"moves":3,"hit":1,"loss":1,"open":0,"lo":125,"hi":144},"off":{"moves":4,"hit":2,"loss":1,"open":0,"lo":215,"hi":234},"lo":-90,"hi":-90,"pairs":1,"weeks":1},"majority":{"on":{"moves":6,"hit":2,"loss":3,"open":0,"lo":16,"hi":54},"off":{"moves":11,"hit":4,"loss":6,"open":0,"lo":-33,"hi":30},"lo":24,"hi":49,"pairs":4,"weeks":4}},"monday_4_pair1":{"n":30,"ties":3,"earlier":3,"planner":{"on":{"moves":3,"hit":1,"loss":1,"open":0,"lo":125,"hi":144},"off":{"moves":6,"hit":3,"loss":2,"open":0,"lo":232,"hi":268},"lo":-124,"hi":-107,"pairs":2,"weeks":2},"majority":{"on":{"moves":6,"hit":3,"loss":2,"open":0,"lo":237,"hi":256},"off":{"moves":12,"hit":6,"loss":5,"open":0,"lo":328,"hi":389},"lo":-133,"hi":-91,"pairs":3,"weeks":4}},"monday_4_pair2":{"n":30,"ties":1,"earlier":1,"planner":{"on":{"moves":3,"hit":1,"loss":1,"open":0,"lo":125,"hi":144},"off":{"moves":4,"hit":1,"loss":2,"open":0,"lo":103,"hi":139},"lo":5,"hi":22,"pairs":1,"weeks":1},"majority":{"on":{"moves":6,"hit":2,"loss":3,"open":0,"lo":74,"hi":112},"off":{"moves":12,"hit":3,"loss":8,"open":0,"lo":-150,"hi":-53},"lo":165,"hi":224,"pairs":3,"weeks":4}},"monday_4_pair3":{"n":30,"ties":2,"earlier":2,"planner":{"on":{"moves":2,"hit":1,"loss":1,"open":0,"lo":140,"hi":140},"off":{"moves":4,"hit":3,"loss":1,"open":0,"lo":269,"hi":269},"lo":-129,"hi":-129,"pairs":1,"weeks":2},"majority":{"on":{"moves":5,"hit":3,"loss":2,"open":0,"lo":209,"hi":228},"off":{"moves":10,"hit":6,"loss":4,"open":0,"lo":205,"hi":241},"lo":-13,"hi":4,"pairs":3,"weeks":4}},"monday_4_pair4":{"n":30,"ties":3,"earlier":3,"planner":{"on":{"moves":1,"hit":0,"loss":0,"open":0,"lo":-15,"hi":4},"off":{"moves":4,"hit":2,"loss":1,"open":0,"lo":92,"hi":128},"lo":-124,"hi":-107,"pairs":2,"weeks":2},"majority":{"on":{"moves":4,"hit":1,"loss":2,"open":0,"lo":-124,"hi":-86},"off":{"moves":11,"hit":3,"loss":7,"open":0,"lo":-272,"hi":-175},"lo":89,"hi":148,"pairs":3,"weeks":5}},"monday_5_all":{"n":40,"ties":0,"earlier":0,"planner":{"on":{"moves":3,"hit":2,"loss":0,"open":0,"lo":146,"hi":182},"off":{"moves":3,"hit":2,"loss":0,"open":0,"lo":146,"hi":182},"lo":0,"hi":0,"pairs":0,"weeks":0},"majority":{"on":{"moves":10,"hit":6,"loss":3,"open":0,"lo":267,"hi":339},"off":{"moves":14,"hit":6,"loss":6,"open":0,"lo":151,"hi":283},"lo":56,"hi":116,"pairs":2,"weeks":3}},"monday_5_north":{"n":10,"ties":0,"earlier":0,"planner":{"on":{"moves":1,"hit":1,"loss":0,"open":0,"lo":41,"hi":41},"off":{"moves":1,"hit":1,"loss":0,"open":0,"lo":41,"hi":41},"lo":0,"hi":0,"pairs":0,"weeks":0},"majority":{"on":{"moves":4,"hit":3,"loss":1,"open":0,"lo":285,"hi":285},"off":{"moves":4,"hit":3,"loss":1,"open":0,"lo":285,"hi":285},"lo":0,"hi":0,"pairs":0,"weeks":0}},"monday_5_south":{"n":30,"ties":0,"earlier":0,"planner":{"on":{"moves":2,"hit":1,"loss":0,"open":0,"lo":105,"hi":141},"off":{"moves":2,"hit":1,"loss":0,"open":0,"lo":105,"hi":141},"lo":0,"hi":0,"pairs":0,"weeks":0},"majority":{"on":{"moves":6,"hit":3,"loss":2,"open":0,"lo":-18,"hi":54},"off":{"moves":10,"hit":3,"loss":5,"open":0,"lo":-134,"hi":-2},"lo":56,"hi":116,"pairs":2,"weeks":3}},"tuesday_2_all":{"n":40,"ties":0,"earlier":0,"planner":{"on":{"moves":8,"hit":4,"loss":2,"open":0,"lo":209,"hi":222},"off":{"moves":8,"hit":4,"loss":2,"open":0,"lo":209,"hi":222},"lo":0,"hi":0,"pairs":0,"weeks":0},"majority":{"on":{"moves":11,"hit":5,"loss":4,"open":0,"lo":189,"hi":208},"off":{"moves":13,"hit":6,"loss":5,"open":0,"lo":211,"hi":234},"lo":-26,"hi":-22,"pairs":2,"weeks":2}},"tuesday_2_north":{"n":10,"ties":0,"earlier":0,"planner":{"on":{"moves":3,"hit":2,"loss":0,"open":0,"lo":153,"hi":153},"off":{"moves":3,"hit":2,"loss":0,"open":0,"lo":153,"hi":153},"lo":0,"hi":0,"pairs":0,"weeks":0},"majority":{"on":{"moves":3,"hit":2,"loss":0,"open":0,"lo":153,"hi":153},"off":{"moves":4,"hit":3,"loss":0,"open":0,"lo":196,"hi":196},"lo":-43,"hi":-43,"pairs":1,"weeks":1}},"tuesday_2_south":{"n":30,"ties":0,"earlier":0,"planner":{"on":{"moves":5,"hit":2,"loss":2,"open":0,"lo":56,"hi":69},"off":{"moves":5,"hit":2,"loss":2,"open":0,"lo":56,"hi":69},"lo":0,"hi":0,"pairs":0,"weeks":0},"majority":{"on":{"moves":8,"hit":3,"loss":4,"open":0,"lo":36,"hi":55},"off":{"moves":9,"hit":3,"loss":5,"open":0,"lo":15,"hi":38},"lo":17,"hi":21,"pairs":1,"weeks":1}},"tuesday_3_all":{"n":40,"ties":0,"earlier":0,"planner":{"on":{"moves":8,"hit":4,"loss":2,"open":1,"lo":307,"hi":351},"off":{"moves":9,"hit":5,"loss":2,"open":1,"lo":350,"hi":394},"lo":-43,"hi":-43,"pairs":1,"weeks":1},"majority":{"on":{"moves":13,"hit":7,"loss":4,"open":1,"lo":414,"hi":479},"off":{"moves":15,"hit":8,"loss":5,"open":1,"lo":390,"hi":474},"lo":5,"hi":24,"pairs":2,"weeks":2}},"tuesday_3_north":{"n":10,"ties":0,"earlier":0,"planner":{"on":{"moves":3,"hit":2,"loss":1,"open":0,"lo":236,"hi":236},"off":{"moves":4,"hit":3,"loss":1,"open":0,"lo":279,"hi":279},"lo":-43,"hi":-43,"pairs":1,"weeks":1},"majority":{"on":{"moves":3,"hit":2,"loss":1,"open":0,"lo":236,"hi":236},"off":{"moves":4,"hit":3,"loss":1,"open":0,"lo":279,"hi":279},"lo":-43,"hi":-43,"pairs":1,"weeks":1}},"tuesday_3_south":{"n":30,"ties":0,"earlier":0,"planner":{"on":{"moves":5,"hit":2,"loss":1,"open":1,"lo":71,"hi":115},"off":{"moves":5,"hit":2,"loss":1,"open":1,"lo":71,"hi":115},"lo":0,"hi":0,"pairs":0,"weeks":0},"majority":{"on":{"moves":10,"hit":5,"loss":3,"open":1,"lo":178,"hi":243},"off":{"moves":11,"hit":5,"loss":4,"open":1,"lo":111,"hi":195},"lo":48,"hi":67,"pairs":1,"weeks":1}},"tuesday_4_all":{"n":40,"ties":3,"earlier":2,"planner":{"on":{"moves":4,"hit":2,"loss":1,"open":0,"lo":164,"hi":183},"off":{"moves":7,"hit":4,"loss":2,"open":0,"lo":285,"hi":321},"lo":-138,"hi":-121,"pairs":3,"weeks":3},"majority":{"on":{"moves":7,"hit":4,"loss":2,"open":0,"lo":270,"hi":289},"off":{"moves":15,"hit":8,"loss":6,"open":0,"lo":309,"hi":393},"lo":-104,"hi":-39,"pairs":4,"weeks":4}},"tuesday_4_north":{"n":10,"ties":1,"earlier":0,"planner":{"on":{"moves":2,"hit":1,"loss":1,"open":0,"lo":140,"hi":140},"off":{"moves":3,"hit":2,"loss":1,"open":0,"lo":193,"hi":193},"lo":-53,"hi":-53,"pairs":1,"weeks":1},"majority":{"on":{"moves":3,"hit":2,"loss":1,"open":0,"lo":256,"hi":256},"off":{"moves":4,"hit":3,"loss":1,"open":0,"lo":309,"hi":309},"lo":-53,"hi":-53,"pairs":1,"weeks":1}},"tuesday_4_south":{"n":30,"ties":2,"earlier":2,"planner":{"on":{"moves":2,"hit":1,"loss":0,"open":0,"lo":24,"hi":43},"off":{"moves":4,"hit":2,"loss":1,"open":0,"lo":92,"hi":128},"lo":-85,"hi":-68,"pairs":2,"weeks":2},"majority":{"on":{"moves":4,"hit":2,"loss":1,"open":0,"lo":14,"hi":33},"off":{"moves":11,"hit":5,"loss":5,"open":0,"lo":0,"hi":84},"lo":-51,"hi":14,"pairs":3,"weeks":4}},"tuesday_5_all":{"n":40,"ties":0,"earlier":0,"planner":{"on":{"moves":4,"hit":2,"loss":1,"open":0,"lo":164,"hi":164},"off":{"moves":6,"hit":3,"loss":2,"open":0,"lo":253,"hi":282},"lo":-118,"hi":-89,"pairs":2,"weeks":2},"majority":{"on":{"moves":8,"hit":4,"loss":2,"open":0,"lo":252,"hi":288},"off":{"moves":15,"hit":6,"loss":6,"open":1,"lo":179,"hi":319},"lo":-31,"hi":73,"pairs":3,"weeks":4}},"tuesday_5_north":{"n":10,"ties":0,"earlier":0,"planner":{"on":{"moves":3,"hit":2,"loss":1,"open":0,"lo":142,"hi":142},"off":{"moves":3,"hit":2,"loss":1,"open":0,"lo":142,"hi":142},"lo":0,"hi":0,"pairs":0,"weeks":0},"majority":{"on":{"moves":4,"hit":3,"loss":1,"open":0,"lo":285,"hi":285},"off":{"moves":4,"hit":3,"loss":1,"open":0,"lo":285,"hi":285},"lo":0,"hi":0,"pairs":0,"weeks":0}},"tuesday_5_south":{"n":30,"ties":0,"earlier":0,"planner":{"on":{"moves":1,"hit":0,"loss":0,"open":0,"lo":22,"hi":22},"off":{"moves":3,"hit":1,"loss":1,"open":0,"lo":111,"hi":140},"lo":-118,"hi":-89,"pairs":2,"weeks":2},"majority":{"on":{"moves":4,"hit":1,"loss":1,"open":0,"lo":-33,"hi":3},"off":{"moves":11,"hit":3,"loss":5,"open":1,"lo":-106,"hi":34},"lo":-31,"hi":73,"pairs":3,"weeks":4}}}/*BETTER_END*/;
+function better(){
+ const issue=get('issue').value,n=Number(get('length').value),base=get('base').value;
+ const primary=issue==='monday'&&n===4;
+ const sample=get('sample');
+ if(primary&&!get('omissions')){
+  const options=node('optgroup');
+  options.id='omissions';
+  options.label='Leave one out';
+  for(const kind of ['pair','week'])for(let i=1;i<=(kind==='week'?5:4);i++){
+   const option=node('option',null,'Skip '+kind+' '+i);
+   option.value=kind+i;
+   options.append(option);
+  }
+  sample.append(options);
+ }else if(!primary&&get('omissions')){
+  if(get('omissions').contains(sample.selectedOptions[0]))sample.value='all';
+  get('omissions').remove();
+ }
+ const r=trials[issue+'_'+n+'_'+sample.value],v=r[base],{on,off}=v;
+ const extra=get('effort').checked?30:0;
+ const count=off.moves-on.moves,met=off.hit-on.hit,lost=off.loss-on.loss,unknown=off.open-on.open;
+ const minimum=Math.floor(n/2)+1;
+ get('stopped').textContent=count?'The check blocked '+plural(count,'move')+' out of '+off.moves:
+   off.moves?'The check changed no decisions':'No moves passed the other checks';
+ get('consequence').textContent=count?
+   (met?met+' would have gained at least '+n+' h of light wind. ':'')+
+   (lost?lost+' would have lost time in light wind. ':'')+
+   (count-met-lost-unknown?(count-met-lost-unknown)+' fell short without a clear loss. ':'')+
+   (unknown?unknown+' had uncertain results.':''):
+   'Requiring '+minimum+' better days out of '+n+' made no difference across '+r.n+' starts.';
+ get('changeHours').textContent=(extra?'Change after moving costs':'Change in light wind')+' from adding this check · '+
+   range(v.lo+extra*count,v.hi+extra*count,6*r.n,2)+' per start ('+r.n+' starts).';
+ get('span').hidden=!count;
+ get('span').textContent=count?'Blocked moves came from '+plural(v.pairs,'pair')+' over '+plural(v.weeks,'week')+'.'+
+   (base==='planner'&&n===4?' Of those, '+r.ties+' had two better days and '+r.earlier+' passed for a three-day stay.':''):'';
+ const body=get('responses');
+ body.replaceChildren();
+ for(const [key,a] of [['Required',on],['Off',off]]){
+  const row=node('tr',a===on?'chosen':'');
+  row.append(node('th',null,key),node('td',null,a.moves),node('td',null,a.hit),
+             node('td',null,range(a.lo-extra*a.moves,a.hi-extra*a.moves,6*r.n,2)));
+  body.append(row);
+ }
+ get('basisDays').textContent='A hit gained at least '+n+' h of light wind over staying. '+
+   'Both rules require '+n+' extra forecast hours scoring 80 or more after setup. '+
+   (base==='planner'?'Both also apply the other planner checks.':'Here we skip other planner checks.')+
+   ' Stays count as zero.';
+ get('sensitivity').textContent=primary?
+   'Try skipping one pair or week in Station sample. '+(base==='planner'?'Leaving out pair 2 reverses the combined result.':'Weeks run in date order.') :
+   'Select Monday and four days to leave one pair or week out.';
+}
+for(const id of ['length','issue','sample','base','effort'])get(id).onchange=better;
+for(const id of ['gainTab','betterTab'])get(id).onclick=()=>{
+ for(const button of document.querySelectorAll('.studies button')){
+  button.setAttribute('aria-pressed',String(button.id===id));
+  get(button.getAttribute('aria-controls')).hidden=button.id!==id;
+ }
+};
+better();
 window.addEventListener('keydown',event=>{
  if(event.key==='Escape'&&!event.defaultPrevented&&parent!==window)parent.postMessage('close-wind-research','*');
 });

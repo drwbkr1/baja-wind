@@ -224,6 +224,14 @@
 
 115. The majority test becomes harder at four days. Separate a lost majority from a weaker average, then test whether needing one more good day distinguishes drives with a meaningful wind advantage in independent data. Compare against a simpler hours rule. Keep the winter evaluation separate and document when station pairs lack gust or distance evidence.
 
+116. Find out how often a single failed check explains a stay in real camp forecasts. Start with four-day comparisons in which two days are better, distinguish an otherwise viable drive from a destination with a separate road or weather problem, and keep saved decisions stable. Seek independent camp measurements before changing the majority rule.
+
+## 2027-01-01 UTC · Stage 159 · Test the extra day requirement
+
+[Better days](better_days.md) replays the actual planner at station pairs. Seven recovered runs matched the earlier forecast hours, speeds, directions and model points. Python and the atlas agreed on 320 choices before evaluation. With Monday forecasts and four days, the majority check alone stopped two hits and one loss. The average effect changed sign when one pair was omitted. The current rule stays in place.
+
+Use **Station trips → Better days** in [Wind research](gain_view.html) to change the stay, run, station sample, other checks or cost. [Count blocked moves in Python](learning.md#159-which-moves-did-the-rule-actually-stop) using public totals. The station outcomes measure sustained speed only. Winter outcomes remain sealed.
+
 ## 2027-01-01 UTC · Stage 158 · Check a shorter stay at the same camp
 
 In a [move preview](operations.md#what-is-left-after-the-drive), **Leaving early?** holds the original drive fixed through each possible last date. The table adjusts for setup and checks the same supplied road distance or the map estimates against each length's wind limit. An alternate destination stayed selected even when another would lead a new shorter search. Saved choices retain their original dates and forecast.

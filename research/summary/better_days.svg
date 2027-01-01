@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 454" width="920" height="454" role="img" aria-labelledby="title desc">
+<title id="title">What did requiring three better days out of four change?</title>
+<desc id="desc">The extra check reduced average time in light wind. Omitting the second station pair reversed that finding. Each mark spans the range allowed by missing readings.</desc>
+<rect width="920" height="454" fill="#f8f7ef"/><g font-family="Arial,sans-serif" fill="#193e3d">
+<text x="28" y="40" font-size="27" font-weight="700" text-anchor="start">What did requiring three better days out of four change?</text>
+<text x="28" y="72" font-size="16" font-weight="400" text-anchor="start">Hours of light wind per start with the extra check minus hours without it. All other planner tests stay on.</text>
+<text x="287.5" y="113" font-size="14" font-weight="700" text-anchor="middle">-0.75</text>
+<path d="M287.5 125v205" stroke="#ccd9d0"/>
+<text x="385.0" y="113" font-size="14" font-weight="700" text-anchor="middle">-0.50</text>
+<path d="M385.0 125v205" stroke="#ccd9d0"/>
+<text x="482.5" y="113" font-size="14" font-weight="700" text-anchor="middle">-0.25</text>
+<path d="M482.5 125v205" stroke="#ccd9d0"/>
+<text x="580" y="113" font-size="14" font-weight="700" text-anchor="middle">No change</text>
+<path d="M580 125v205" stroke="#587872"/>
+<text x="677.5" y="113" font-size="14" font-weight="700" text-anchor="middle">+0.25</text>
+<path d="M677.5 125v205" stroke="#ccd9d0"/>
+<text x="28" y="151" font-size="17" font-weight="700" text-anchor="start">All four pairs</text>
+<text x="247" y="151" font-size="14" font-weight="400" text-anchor="end">40 starts</text>
+<path d="M378.50 146H406.12" stroke="#a44929" stroke-width="9" stroke-linecap="round"/>
+<text x="890" y="151" font-size="17" font-weight="700" text-anchor="end">-0.52 to -0.45 h</text>
+<text x="28" y="192" font-size="17" font-weight="400" text-anchor="start">Leave out pair 1</text>
+<text x="247" y="192" font-size="14" font-weight="400" text-anchor="end">30 starts</text>
+<path d="M311.33 187H348.17" stroke="#a44929" stroke-width="9" stroke-linecap="round"/>
+<text x="890" y="192" font-size="17" font-weight="700" text-anchor="end">-0.69 to -0.59 h</text>
+<text x="28" y="233" font-size="17" font-weight="400" text-anchor="start">Leave out pair 2</text>
+<text x="247" y="233" font-size="14" font-weight="400" text-anchor="end">30 starts</text>
+<path d="M590.83 228H627.67" stroke="#0a7261" stroke-width="9" stroke-linecap="round"/>
+<text x="890" y="233" font-size="17" font-weight="700" text-anchor="end">+0.03 to +0.12 h</text>
+<text x="28" y="274" font-size="17" font-weight="400" text-anchor="start">Leave out pair 3</text>
+<text x="247" y="274" font-size="14" font-weight="400" text-anchor="end">30 starts</text>
+<path d="M300.50 269H300.50" stroke="#a44929" stroke-width="9" stroke-linecap="round"/>
+<text x="890" y="274" font-size="17" font-weight="700" text-anchor="end">-0.72 h</text>
+<text x="28" y="315" font-size="17" font-weight="400" text-anchor="start">Leave out pair 4</text>
+<text x="247" y="315" font-size="14" font-weight="400" text-anchor="end">30 starts</text>
+<path d="M311.33 310H348.17" stroke="#a44929" stroke-width="9" stroke-linecap="round"/>
+<text x="890" y="315" font-size="17" font-weight="700" text-anchor="end">-0.69 to -0.59 h</text>
+<text x="28" y="363" font-size="16" font-weight="400" text-anchor="start">Each line spans the possible values for missing wind reports. The same station pairs appear in several rows.</text>
+<text x="28" y="393" font-size="16" font-weight="400" text-anchor="start">Monday forecast · Tuesday start · Noon setup · Sustained wind at or below 9 mph · No extra travel charge</text>
+<text x="28" y="428" font-size="14" font-weight="400" text-anchor="start">November–December 2026   /   SMN, CONAGUA   /   Modified ECMWF IFS via Open-Meteo, CC BY 4.0</text>
+</g></svg>
