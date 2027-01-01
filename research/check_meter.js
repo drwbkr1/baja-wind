@@ -361,6 +361,7 @@ async function guide(browser,width){
   const tap=q=>touch?p.tap(q):p.click(q);
   await p.goto(file);
   await p.evaluate(()=>Pins.ready());
+  const initialTime=await p.evaluate(()=>Date.now());
   const saved=()=>p.evaluate(()=>JSON.stringify([localStorage,home?.id,sites,picks,prefs,stations]));
   const baseline=await saved();
   await tap('#guide > summary');await tap('#openLog');await tap('#meterGuide summary');
@@ -434,13 +435,20 @@ async function guide(browser,width){
   assert(!await p.isVisible('#meterOther'));
   assert.match(await p.innerText('#meterReference'),/Archived/);
   await p.evaluate(()=>{
-    tapTestTime-=24*3600000;
+    tapTestTime=Math.min(Date.parse(asof+'Z'),Date.parse(fileForecast.fetched))-3600000;
     dispatchEvent(new Event('pageshow'));
   });
   assert.match(await p.innerText('#meterReference'),/No station reference/);
   assert(!await p.isVisible('#meterOther'));
-  await p.evaluate(()=>resetTest());
-  assert.equal(await saved(),baseline);
+  assert(await p.evaluate(()=>outlook.warning&&!picks.length),'Future forecasts must pause picks');
+  // The page clock affects the top picks too. Compare like times after
+  // restoring the real station layer and waking the page a second time.
+  await p.evaluate(t=>{
+    resetTest();
+    tapTestTime=t;
+    dispatchEvent(new Event('pageshow'));
+  },initialTime);
+  assert((await saved())===baseline,'Guide state changed after clock recovery');
   assert.deepEqual(errors,[]);
   console.log(width,tested,'guide entries,',alt,'extra,',changed,'different minutes. Switch, age, rollback and no writes passed');
   await p.close();

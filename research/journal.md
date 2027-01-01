@@ -262,6 +262,8 @@ The [five-day replay](meter_camps.md) counted 1,280 possible readings from the 3
 
 The meter guide keeps Auto and offers the other station's minute as a manual shortcut. It shows the report ages and flags a distant or uncertain reference. No automatic observations, new log fields, model corrections or decision changes. [Compare the counts in Python](learning.md#174-do-more-matches-mean-more-observations).
 
+After forecast recovery, the guide check exposed a test error. Simulating a clock before the forecast arrived correctly hid the picks, but the check compared them with the original picks while the clock was still wrong. The test now verifies the pause, restores the time and checks the original state. It passed with both a complete forecast and a simulated failed update at four screen widths. The application logic did not change.
+
 ## 2027-01-01 UTC · Stage 173 · How close is a useful wind report?
 
 The [coverage replay](camp_stations.md) covered all 62 pins on 14 dates. At the time of collection the nearest station within 50 km passed the coastal checks and six-hour report limit in 289 of 868 cases. Looking beyond it raised that to 353. Ten camps gained coverage. Every gain had an alternative in the same geographic group. No qualifying pair from separate groups had latest reports within five minutes.
