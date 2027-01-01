@@ -66,3 +66,90 @@ test('known times, rejected drives and damaged totals never produce an on-time r
   p.alternatives=[];
   assert.equal(S.compare(p),null);
 });
+
+function travelPlan(home,away,wait=0){
+  const dates=home.map((_,i)=>'Day '+(i+1));
+  const site=(id,records)=>({id,firstComfort:records[wait].slice(),daily:records.map((slots,i)=>({
+    date:dates[i],hours:slots.length,slots})),hours:records.slice(wait).flat().length});
+  const a=site('a',home),b=site('b',away);
+  b.hoursGained=b.hours-a.hours;
+  return {kind:'stay',options:{origin:'a',days:dates.length,wait},target:'a',dates,home:a,alternatives:[b]};
+}
+
+test('first-day balance uses the entire home day and the first eligible destination slot',()=>{
+  const all=[9,10,11,12,13,14,15,16];
+  for(let mask=0;mask<256;mask++){
+    const away=all.filter((_,i)=>mask&(1<<i));
+    const p=travelPlan([[10,12,16],[]],[away,all]);
+    for(let hour=9;hour<=17;hour++){
+      const first=away.filter(x=>x>=hour).length-3;
+      assert.deepEqual(S.travelDay(p,hour),{date:'Day 1',days:2,hour,first,net:first+8,
+        since:first>0?'Day 1':'Day 2'});
+    }
+  }
+});
+
+test('waiting days do not count and a tie resets an earlier lead',()=>{
+  const p=travelPlan([[],[9,10],[],[11],[]],[[9,11,14],[9,12],[9,10],[],[14]],1);
+  const before=JSON.stringify(p);
+  assert.deepEqual(S.travelDay(p,12),{date:'Day 2',days:4,hour:12,first:-1,net:1,since:'Day 5'});
+  assert.equal(S.travelDay(p,17).since,null);
+  assert.equal(JSON.stringify(p),before);
+});
+
+test('only on-time hours appear in the summary and a specified setup replaces the range',()=>{
+  const p=travelPlan([[9,10,11],[]],[[9,10,11,12,13,14,15,16],[]]);
+  p.kind='move';p.target='b';
+  assert.equal(P.setupCutoff(p),12);
+  assert.deepEqual(S.arrivalRange(p,S.compare(p)),{date:'Day 1',low:2,high:5});
+  p.options.arrival={hour:11,origin:'a',destination:'b',date:'Day 1'};
+  assert.equal(S.travelDay(p,12),null);
+  assert.deepEqual(S.arrivalRange(p,S.compare(p)),{date:'Day 1',low:3,high:3});
+  const view=S.compare(p);
+  assert.equal(S.arrivalRange(p,{...view,high:view.high+1}),null);
+  p.options.arrival.date='Day 2';
+  assert.equal(S.travelDay(p,11),null);
+});
+
+test('partial and conflicting data cannot produce a full day or borrow a newer preview',()=>{
+  const plan=()=>travelPlan([[9,10],[]],[[11,13],[14,15]]);
+  for(const change of [
+    p=>p.home.daily[0].date='Other',p=>p.home.daily[0].slots=[10,9],
+    p=>p.home.firstComfort.pop(),p=>p.alternatives[0].hoursGained++,
+    p=>p.alternatives[0].daily[1].slots=[17],p=>delete p.home.daily[1].slots,
+    p=>p.options.road={blocked:true},p=>p.version=1,p=>p.options.days=3
+  ]){
+    const p=plan();change(p);assert.equal(S.travelDay(p,12),null);
+  }
+  for(const h of [8,18,9.5,null])assert.equal(S.travelDay(plan(),h),null);
+  assert.equal(S.checkDay(plan(),{state:'remaining'}),null);
+  assert.equal(S.checkDay(plan(),{state:'full',review:true}),null);
+});
+
+test('a later forecast and a setup trial keep the original full range separate',()=>{
+  const W=require('./wind.js');
+  const sites=['a','b'].map((id,i)=>({id,name:id,state:i?'BCS':'BC',kind:'dispersed',
+    review:'check_local',lat:26+i*.15,lon:-112,fee_status:'free_reported',coast:'Gulf'}));
+  const model=(hr,speed)=>{
+    const start=Date.parse('2026-12-31T12:00:00Z')+hr*3600000;
+    const fc={init:new Date(start).toISOString().replace('.000',''),
+      fetched:new Date(start+7*3600000).toISOString().replace('.000',''),hours:216,data:{}};
+    for(const [i,s] of sites.entries())fc.data[s.id]={lat:s.lat,lon:s.lon,km:0,
+      direction:Array(216).fill(170),speed:Array(216).fill((i?speed:17)*1.609344),gust:Array(216).fill(23)};
+    return W.build(fc,sites,Date.parse(fc.fetched),{wind:6,gust:15,daytime:65});
+  };
+  const old=model(0,4),next=model(6,5);
+  const p=P.issue(sites,old,{origin:'a',days:5,wait:2},old.fetched);
+  assert.equal(p.kind,'move');
+  const trial={origin:'a',destination:'b',date:p.dates[2],hour:12};
+  const original=JSON.stringify(p);
+  for(const current of [old,next]){
+    const r=P.checkMove({plan:p,checked:p.init},sites,current,current.fetched,trial);
+    assert.equal(r.state,'full',r.message);
+    assert.deepEqual(S.checkDay(p,r),{saved:{low:0,high:8},current:{low:5,high:5}});
+    assert.equal(S.checkDay(p,{...r,review:true}),null);
+    assert.equal(S.checkDay(p,{...r,current:{...r.current,high:5}}),null);
+    assert.equal(S.checkDay(p,{...r,daySlots:undefined}),null);
+  }
+  assert.equal(JSON.stringify(p),original);
+});

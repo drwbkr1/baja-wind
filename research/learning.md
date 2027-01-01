@@ -4431,3 +4431,38 @@ print("Without endpoint 2", change("site2"))
 ```
 
 The two speeds stay 1 mph apart. Only the middle example puts them on opposite sides of 9 mph. In the [real comparison](borrow_wind.md), one unit in a column ending in `6` represents a ten-minute reading. Divide by six to get hours and by all starts to include the times when staying was the decision. Why does leaving out one station change the result more than leaving out one pair? Count how many starts remain in each row.
+
+## 163. When does a move stay ahead?
+
+Try this five-day forecast with noon setup. Each number is the comfortable time if you move minus the time if you stay **on that day alone**. When does the trip first pull ahead? When does it stay ahead?
+
+```python
+from pathlib import Path
+import csv
+from itertools import accumulate
+
+daily = [-4, 5, -1, 1, 1]
+running = list(accumulate(daily))
+first_gain = next((i for i, hours in enumerate(running, 1) if hours > 0), None)
+lasting = None
+for day, hours in enumerate(running, 1):
+    if hours <= 0:
+        lasting = None
+    elif lasting is None:
+        lasting = day
+print(running, first_gain, lasting)
+
+with Path("research/summary/travel_day.csv").open(encoding="utf8") as stream:
+    rows = list(csv.DictReader(stream))
+
+def moves(hour, first=0):
+    row, = [r for r in rows if r["days"] == "5" and r["kind"] == "move"
+            and int(r["setup"]) == hour and int(r["first"]) == first]
+    return int(row["behind"]), int(row["comparisons"])
+
+print("Noon", moves(12))
+print("3 PM", moves(15))
+print("Earliest forecast only", moves(12, 1))
+```
+
+The first gain comes on day two. The tie on day three resets the count, so the lasting lead begins on day four. Change the last entry to −1 and see why the final tie matters. Use the [replay](travel_day.md) to compare the number of forecasts that start behind at noon and 3 PM. The two rows follow the same proposed moves.

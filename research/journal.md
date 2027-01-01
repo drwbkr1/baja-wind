@@ -232,6 +232,14 @@
 
 119. Bring the time cost of moving into real drive comparisons. Check whether the atlas makes it clear when a move gains forecast hours over the stay but leaves the traveler behind on the first day. Trace the current setup hour, wind and gust criteria, local dates and saved decision behavior before changing any explanation. Keep unverified corrections out of the live decision.
 
+120. Check how well the atlas explains the difference between the hours gained and the average Daytime score. In particular, a long stretch just above the 80-point cutoff can change the hours comparison even when the average changes little. Check sensitivity in the real campsite forecasts, then improve the explanation where it would affect a decision. Preserve the existing criteria and saved plans.
+
+## 2027-01-01 UTC · Stage 163 · Separate the travel day from the whole stay
+
+**Why stay?** compares the first day and full stay for four setup times. The original trip and preview use the same setup window as their headline gain. A pre-departure check can compare a trial with the saved travel day. No score, cutoff, route choice, monitoring or saved plan format changed.
+
+In the [forecast replay](travel_day.md), noon setup put 12 of 33 five-day moves behind on the travel day, although all 33 still had at least five extra comfortable hours overall. [Trace the lead in Python](learning.md#163-when-does-a-move-stay-ahead).
+
 ## 2027-01-01 UTC · Stage 162 · Withhold both ends of a trip
 
 The [station history comparison](borrow_wind.md) uses 928 complete October training hours and five later autumn weeks. A shared correction from a third station helped some decisions despite worse destination wind estimates. Three extra Monday successes came from one southern pair. Dropping one endpoint changed the direction of the result. We recorded a [follow-up](borrow_wind_followup.md) and found that reversing the sign could also improve the combined decisions.

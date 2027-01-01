@@ -698,10 +698,21 @@ button.access-alert{width:100%;border-color:#eed1a6}
 #tripContent .stay-detail>div{padding:11px;background:#fffefa;border:1px solid #d5dfdb;border-radius:9px}
 #tripChoice:has(.stay-detail[open])>.trip-reason{display:none}
 .stay-hours{border-top:1px solid #d5dfdb;padding-top:9px;margin-top:11px}
-.stay-hours dl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;margin:6px 0}
-.stay-hours dl>div{text-align:center;background:#efeee7;color:#3e5351;border-radius:5px;padding:5px 0;font-size:12px}
-.stay-hours dl>.enough{background:#dceddf;color:#0b584c}
-.stay-hours dd{font-weight:700;font-size:15px;margin:0;font-variant-numeric:tabular-nums}
+:is(#tripContent,#stayWhy) .setup-gains{width:100%;border-collapse:separate;border-spacing:3px;table-layout:fixed;margin:4px 0 7px;font-variant-numeric:tabular-nums}
+:is(#tripContent,#stayWhy) .setup-gains :is(th,td){padding:4px 0;border:0;text-align:center;white-space:nowrap}
+:is(#tripContent,#stayWhy) .setup-gains th{font-weight:550;font-size:12px}
+:is(#tripContent,#stayWhy) .setup-gains th:first-child{text-align:left;width:64px}
+:is(#tripContent,#stayWhy) .setup-gains td{background:#efeee7;color:#35504b;border-radius:5px;font-size:14px;font-weight:650}
+:is(#tripContent,#stayWhy) .setup-gains td.enough{background:#dceddf;color:#0b584c}
+:is(#tripContent,#stayWhy) .setup-gains td.loss{background:#fae9db;color:#883618}
+.travel-recovery{margin-bottom:6px;line-height:1.4}
+.hour-balance summary .travel-first{font-weight:650}
+.hour-balance summary .travel-first.loss{color:#883618}
+@media(max-width:360px){
+ :is(#tripContent,#stayWhy) .setup-gains th:first-child{width:54px}
+ :is(#tripContent,#stayWhy) .setup-gains th{font-size:11px}
+ :is(#tripContent,#stayWhy) .setup-gains td{font-size:12px}
+}
 .stay-distance{margin-top:6px;color:#4d5f57}
 @media(min-width:760px){
  #tripContent .stay-detail>div{display:grid;grid-template-columns:1fr 1fr;gap:18px}

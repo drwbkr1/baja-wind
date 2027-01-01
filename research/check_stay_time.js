@@ -63,7 +63,7 @@ async function check(browser,html,width){
     await tap('#whyStay');
   };
   const fit=async()=>assert.deepEqual(await p.locator(
-    'html,#trip,#stayWhy,#tripContent,#tripChoice,.stay-detail,.stay-dates,.stay-hours,.stay-hours dd')
+    'html,#trip,#stayWhy,#tripContent,#tripChoice,.stay-detail,.stay-dates,.stay-hours,.setup-gains th,.setup-gains td')
     .evaluateAll(els=>els.filter(e=>e.clientWidth&&e.scrollWidth>e.clientWidth+1).map(e=>e.tagName)),[]);
   const examples=await p.evaluate(()=>{
     const found={};
@@ -81,7 +81,7 @@ async function check(browser,html,width){
   });
   await tap('#starsOnly');
   const details='#tripChoice .stay-detail';
-  const times=scope=>p.locator(scope+' .stay-hours dd').allTextContents();
+  const times=scope=>p.locator(scope+' .setup-gains tbody tr:last-child td').allTextContents();
   const expand=async()=>{
     await tap('#tripButton');
     const summary=details+' > summary';

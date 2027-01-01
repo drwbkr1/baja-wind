@@ -139,13 +139,25 @@ const tripPlanner=(()=>{
       within:'All four map estimates fit the '+limit+' km the Daytime gain supports. Check access.',
       missing:'The Daytime gain supports up to '+limit+' km. Road estimates are incomplete.'
     })[map]:'';
+    const rows=[9,12,15,17].map(h=>SetupRange.travelDay(p,h));
+    if(rows.some(r=>!r||r.date!==check.start||r.days!==n||r.net!==gains[r.hour-9]))return '';
+    const example=rows.find(r=>r.hour===12&&r.first<0&&r.net>0)||
+      rows.find(r=>r.first<0&&r.net>0);
+    const by=h=>h===12?'noon':clock(h);
+    const trade=example?'<div class="travel-recovery">With '+by(example.hour)+
+      ' setup, moving leaves you behind on '+short(check.start)+'. '+
+      (example.since===p.dates.at(-1)?'You finish ahead on the last day.':
+        'You pull ahead for good on '+short(example.since)+'.')+'</div>':'';
+    const cells=(title,key)=>'<tr><th scope="row">'+title+'</th>'+rows.map(r=>
+      '<td class="'+(r[key]<0?'loss':key==='net'&&r.net>=n?'enough':'')+'">'+hours(r[key])+'</td>'
+    ).join('')+'</tr>';
     return '<div class="stay-hours"><strong>Comfortable hours vs. staying</strong>'+
-      '<div>Set up at the other camp on '+short(check.start)+'</div><dl>'+
-      [9,12,15,17].map(hour=>{
-        const gain=gains[hour-9];
-        return '<div'+(gain>=n?' class="enough"':'')+'><dt>'+(hour===12?'Noon':clock(hour))+
-          '</dt><dd>'+hours(gain)+'</dd></div>';
-      }).join('')+'</dl><div class="stay-timing">'+timing+
+      '<div>Set up at the other camp on '+short(check.start)+'</div>'+
+      '<table class="setup-gains" aria-label="Comfortable hours gained or lost by setup time">'+
+      '<thead><tr><th scope="col">Ready by</th>'+rows.map(r=>
+        '<th scope="col">'+(r.hour===12?'Noon':clock(r.hour))+'</th>').join('')+'</tr></thead>'+
+      '<tbody>'+cells('First day','first')+cells('All '+n+' days','net')+'</tbody></table>'+
+      trade+'<div class="stay-timing">'+timing+
       (latest!==null?' The planner still favors staying.':'')+'</div>'+
       (distance?'<div class="stay-distance">'+distance+'</div>':'')+'</div>';
   }
@@ -1297,8 +1309,11 @@ const tripPlanner=(()=>{
       all.low===high?'Setup time makes no difference here.':'The low end assumes setup at 5 PM and the high end at 9 AM.';
     const title=cutoff?'By '+clock(cutoff):p.options.wait?'From the drive on '+short(leaveDay(p)):'After setup';
     const outdoors=outdoorTable(Planner.outdoorTime(p));
+    const first=SetupRange.arrivalRange(p,result);
+    const firstLine=first?'<span class="travel-first'+(first.high<0?' loss':'')+'">Travel day · '+
+      short(first.date)+' · '+gain(first.low,first.high)+' h vs. staying</span>':'';
     return '<details class="hour-balance'+(warning?' long-drive':p.kind==='move'?'':' missed')+'"><summary>'+
-      '<strong>'+(p.version?'Original forecast · ':'Forecast · ')+line+'</strong><span>'+title+' · Stay '+stay+' h · Move '+range(low,high)+' h</span></summary>'+
+      '<strong>'+(p.version?'Original forecast · ':'Forecast · ')+line+'</strong><span>'+title+' · Stay '+stay+' h · Move '+range(low,high)+' h</span>'+firstLine+'</summary>'+
       ScoreMargin.render(ScoreMargin.preview(p,outlook,result))+
       (cutoff?'<strong class="all-setups">All setup times · 9 AM to 5 PM</strong>'+
         '<small>Includes late arrivals. Gain over staying ranges from '+delta(all.low-stay)+' to '+delta(b)+' h.</small>':'')+outdoors+
@@ -1707,6 +1722,9 @@ const tripPlanner=(()=>{
     const amount=(lo,hi=lo)=>lo===hi?lo+' h':lo+' to '+hi+' h';
     const gain=c=>amount(c.low-c.stay,c.high-c.stay);
     const row=(label,a,b)=>'<tr><th scope="row">'+label+'</th><td>'+a+'</td><td>'+b+'</td></tr>';
+    const day=SetupRange.checkDay(p,r);
+    const travelDay=day?row('Travel day only',amount(day.saved.low,day.saved.high),
+      amount(day.current.low,day.current.high)):'';
     const lines=r.shortfall?failedChecks(r.shortfall,r.misses):[];
     const why=r.review?'Check the flagged hours before relying on this comparison.':
       trial&&r.misses[0]==='road'?'Your '+trial.km+' km road distance is '+(trial.km-r.roadLimit)+
@@ -1745,7 +1763,7 @@ const tripPlanner=(()=>{
       '<table aria-label="Comfortable daytime hours after travel"><thead><tr><th>'+(partial?'Hours left':'Hours at 80+')+
       '</th><th>Saved</th><th>'+(trial?'Trial':'Latest')+'</th></tr></thead><tbody>'+
       scenario+cutoffs+row('Stay',amount(a.stay),amount(b.stay))+row('Move',amount(a.low,a.high),amount(b.low,b.high))+
-      row('Move minus stay',gain(a),gain(b))+'</tbody></table>'+
+      row('Move minus stay',gain(a),gain(b))+travelDay+'</tbody></table>'+
       (partial?'<p>Only full hours still ahead count in both columns. The travel day has begun, so full-day scores and the other move tests are unavailable.</p>':
         '<small>'+source+' if staying · '+score(r.scores[0])+'<br>'+source+' if moving · '+score(r.scores[1])+'</small>')+
       (!partial?updatedOutdoors(p,r,by):'')+windTest(p,r,!trial?.same,by)+

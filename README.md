@@ -6,6 +6,8 @@ The offline atlas compares Daytime and General comfort, accounts for driving and
 
 [Plan a stay](research/operations.md#stable-relocation-plans) · [Check a forecast](research/operations.md#checking-a-saved-forecast) · [Explore the evidence](research/feasibility.md) · [Learn with Python](research/learning.md)
 
+**Stage 163 · [When would moving put you ahead?](research/travel_day.md)** Open **Why stay?** to see the first day and the whole stay for each setup time. A trip preview now shows the travel-day difference beside the forecast gain. **Check before leaving** keeps your original time separate from a trial. [Try it in Python](research/learning.md#163-when-does-a-move-stay-ahead)
+
 **Stage 162 · [Can another station stand in?](research/borrow_wind.md)** In **Wind research → Station trips → Arrival day**, try borrowing a wind correction for a place without observations. On five autumn weeks it helped some moves while increasing destination wind error. Live forecasts and trip rules are unchanged. [Python exercise](research/learning.md#162-can-a-shared-wind-correction-change-a-decision)
 
 **Stage 161 · [Did the afternoon repay the drive?](research/first_afternoon.md)** Open **Station trips → Arrival day** under **Wind research**. See the morning lost to travel, the first afternoon and the rest of a five-day stay. Explore how requiring one extra hour that afternoon would change the historical trips. [Try it in Python](research/learning.md#161-did-the-afternoon-cover-the-morning)
