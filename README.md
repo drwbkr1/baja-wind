@@ -6,6 +6,8 @@ The offline atlas compares Daytime and General comfort, accounts for driving and
 
 [Plan a stay](research/operations.md#stable-relocation-plans) · [Check a forecast](research/operations.md#checking-a-saved-forecast) · [Explore the evidence](research/feasibility.md) · [Learn with Python](research/learning.md)
 
+**Stage 174 · [Would a meter reading line up with a station report?](research/meter_camps.md)** The offline guide can show the other station’s suggested minute. In five December days, picking that minute made 30 more camp comparisons possible. They reused station reports already matched elsewhere. [Count the distinct observations in Python](research/learning.md#174-do-more-matches-mean-more-observations).
+
 **Stage 173 · [How close is a useful wind report?](research/camp_stations.md)** The station card shows report age and location warnings before you open it. Searching beyond the nearest station found a coastal report at most six hours old within 50 km on 64 additional checks out of 868. All 64 had an option in the same geographic group. [Count camps and repeated checks in Python](research/learning.md#173-how-many-camps-gained-a-wind-reference).
 
 **Stage 172 · [Which Santa Rosalía station are we looking at?](research/rosalia.md)** Two descriptions of the same station number put it about 32 km apart. The atlas skips the disputed maritime entry and explains the change under **Nearest mapped station**. Collection continues. [Check the terrain evidence in Python](research/learning.md#172-could-the-nearest-terrain-point-be-misleading).

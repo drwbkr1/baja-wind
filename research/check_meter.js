@@ -350,10 +350,110 @@ async function roster(browser){
   console.log(rows.length,'simulated readings checked against the embedded forecasts',data.trim());
 }
 
+// Exercise the guide even when a failed update has paused forecast comparisons.
+async function guide(browser,width){
+  const touch=width<740,errors=[];
+  const p=await browser.newPage({offline:true,hasTouch:touch,timezoneId:'Asia/Tokyo',
+    viewport:{width,height:width===320?640:850}});
+  p.setDefaultTimeout(10000);
+  p.on('pageerror',e=>errors.push(e.message));
+  p.on('request',r=>{if(r.url()!==file)errors.push('Network request')});
+  const tap=q=>touch?p.tap(q):p.click(q);
+  await p.goto(file);
+  await p.evaluate(()=>Pins.ready());
+  const saved=()=>p.evaluate(()=>JSON.stringify([localStorage,home?.id,sites,picks,prefs,stations]));
+  const baseline=await saved();
+  await tap('#guide > summary');await tap('#openLog');await tap('#meterGuide summary');
+  const {tested,alt,changed}=await p.evaluate(()=>{
+    const selector=$('logCamp');
+    const check=Date.parse(asof+'Z');
+    Date.now=()=>check;
+    let tested=0,alt=0,changed=0;
+    for(const site of sites.filter(Planner.eligible)){
+      selector.value=site.id;
+      selector.dispatchEvent(new Event('change'));
+      if(selector.value!==site.id)throw Error('Missing camp');
+      const nearest=stations[site.nearest_recent];
+      const offer=StationTime.alternative(site,stations,asof,check,Planner.distance);
+      const name=$('meterReference').innerText,minute=nearest.agency==='SMN'?40:45;
+      if(!name.includes(nearest.name)||!name.includes(StationTime.read(nearest,asof,check).label)||
+         !$('meterTarget').innerText.includes(':'+minute)||$('meterMark').value)throw Error('Auto');
+      const limit=stationLimit(site,nearest);
+      if(limit&&!$('meterReason').innerText.includes(limit))throw Error('Location caution');
+      if(!!offer===$('meterOther').hidden)throw Error('Alternative mismatch');
+      if(offer){
+        alt++;
+        const second=stations[offer.id],uses=second.agency==='SMN'?40:45;
+        if(!$('meterOtherName').innerText.includes(second.name)||$('meterSwitch').hidden!==(minute===uses))
+          throw Error('Clock choice');
+        changed+=minute!==uses;
+      }
+      if($('logDialog').scrollWidth>$('logDialog').clientWidth+1)throw Error('Guide overflow');
+      tested++;
+    }
+    return {tested,alt,changed};
+  });
+  assert(tested>0);
+  // A controlled pair lets this test run when no live station uses a different minute.
+  const synthetic=await p.evaluate(()=>{
+    const s=sites.find(Planner.eligible);
+    const clock=Date.parse(asof+'Z');
+    window.tapTestTime=clock;
+    Date.now=()=>tapTestTime;
+    const utc=t=>new Date(t).toISOString().replace('.000Z','Z');
+    const real={...stations},copy={...s};
+    for(const k of Object.keys(stations))delete stations[k];
+    const first={name:'First',agency:'SEMAR',siting:['offshore'],lat:s.lat,lon:s.lon,
+      report_utc:utc(clock-3600000),receipt_utc:utc(clock)};
+    Object.assign(stations,{first,second:{...first,agency:'SMN',lat:s.lat+.01,name:'Other <img>',siting:['pass']}});
+    Object.assign(s,{nearest_recent:'first',station_km:0,station_check_utc:asof,
+      station_report_utc:first.report_utc,station_receipt_utc:first.receipt_utc});
+    window.resetTest=()=>{
+      for(const k of Object.keys(stations))delete stations[k];
+      Object.assign(stations,real);Object.assign(s,copy);
+    };
+    return s.id;
+  });
+  await p.selectOption('#logCamp',synthetic);
+  assert.equal(await p.locator('#meterOther img').count(),0);
+  assert.match(await p.innerText('#meterSwitch'),/Use :40/);
+  assert.match(await p.innerText('#meterTarget'),/:45/);
+  await tap('#meterSwitch');
+  assert.equal(await p.inputValue('#meterMark'),'40');
+  assert.match(await p.innerText('#meterTarget'),/:40/);
+  assert.match(await p.innerText('#meterStart'),/:30/);
+  assert.equal(await p.innerText('#meterMark option:first-child'),'Auto · :45');
+  assert.equal(await p.isVisible('#meterSwitch'),false);
+  assert.match(await p.innerText('#meterOtherTime'),/Using :40/);
+  await p.selectOption('#meterMark','');
+  await p.evaluate(()=>{
+    tapTestTime+=23*3600000;
+    $('meterSwitch').click();
+  });
+  assert.equal(await p.inputValue('#meterMark'),'');
+  assert(!await p.isVisible('#meterOther'));
+  assert.match(await p.innerText('#meterReference'),/Archived/);
+  await p.evaluate(()=>{
+    tapTestTime-=24*3600000;
+    dispatchEvent(new Event('pageshow'));
+  });
+  assert.match(await p.innerText('#meterReference'),/No station reference/);
+  assert(!await p.isVisible('#meterOther'));
+  await p.evaluate(()=>resetTest());
+  assert.equal(await saved(),baseline);
+  assert.deepEqual(errors,[]);
+  console.log(width,tested,'guide entries,',alt,'extra,',changed,'different minutes. Switch, age, rollback and no writes passed');
+  await p.close();
+}
+
 (async()=>{
   const browser=await chromium.launch({headless:true});
   try{
     if(process.argv.includes('--roster'))return await roster(browser);
+    if(process.argv.includes('--guide')){
+      for(const width of [320,390,768,1366])await guide(browser,width);
+      return;
+    }
     for(const width of [320,390,768,1366])await check(browser,width);
   }
   finally{await browser.close()}

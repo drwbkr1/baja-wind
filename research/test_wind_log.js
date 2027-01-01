@@ -4,6 +4,25 @@ const test=require('node:test'),assert=require('node:assert/strict');
 const Log=require('./wind_log.js');
 const H=3600000,t=Date.UTC(2026,11,18),iso=ms=>new Date(ms).toISOString();
 const camp={id:'a',name:'Example',precision:'site',state:'BC'};
+test('meter timing keeps Auto on the nearest station even when another uses a different minute',()=>{
+  const other=require('./station_time.js').alternative;
+  const utc=ms=>iso(ms).replace('.000Z','Z');
+  const asof=utc(t).slice(0,19),distance=(p,s)=>Math.abs(s.lon-p.lon);
+  const a={name:'First',lat:26,lon:-111,report_utc:utc(t-H),receipt_utc:utc(t),agency:'SEMAR',siting:['offshore']};
+  const b={...a,name:'Second',lon:-110,agency:'SMN',siting:['pass']};
+  const pin=Object.freeze({precision:'pin',lat:26,lon:-111});
+  const read=(s,now=t)=>Log.meterGuide(s,{a,b},asof,now,distance,other);
+  const saved=read(pin);
+  assert.deepEqual(saved.ref,Log.meterReference(pin,{a,b},asof,t,distance));
+  assert.equal(saved.ref.minute,45);
+  assert.equal(saved.other.minute,40);
+  assert.equal(saved.other.age,'1 h old');
+  assert.equal(read(pin,t+23*H).other,null);
+  assert.equal(read(pin,t+23*H).ref.minute,45);
+  assert.equal(read(pin,t-1),null);
+  assert.equal(read({...pin,precision:'site'}),null);
+  assert.equal(Log.meterGuide(pin,{},asof,t,distance,other),null);
+});
 function issue(init=t,fetched=init+6*H){
   const values=v=>Array(216).fill(v);
   return {init:iso(init),fetched:iso(fetched),hours:216,data:{a:{lat:25,lon:-111,

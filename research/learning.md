@@ -4725,3 +4725,26 @@ print(added["half"], "gained on at least half the dates")
 You should see 64 extra checks across ten camps. Five of those camps gained a reference on at least seven dates. The comma in `row, =` tells Python to require exactly one matching row. If you leave out a filter, you might accidentally mix two different questions.
 
 Change `"50"` to `"10"`. Now the 13 extra checks all came from one camp. That concentration matters if you want to generalize. What would you need to measure on site to tell whether the second station actually describes wind at the van? See the [coverage audit](camp_stations.md).
+
+## 174. Do more matches mean more observations?
+
+Suppose two camps share a station. If both campers can match their meter readings to the same station report, how many times did the station measure the wind?
+
+Compare two schedules on the same set of camp and station pairs. The [meter timing table](summary/meter_camps_matches.csv) includes both camp matches and distinct station-hours. Run this from the repository root.
+
+```python
+import csv
+
+with open("research/summary/meter_camps_matches.csv", encoding="utf8") as f:
+    rows = {r["rule"]: r for r in csv.DictReader(f)
+            if r["radius_km"] == "50" and r["mode"] == "card"}
+
+for field in ("matched", "matched_camps", "matched_station_hours", "by_six"):
+    before = int(rows["auto"][field])
+    after = int(rows["reference"][field])
+    print(field, before, after, "change", after - before)
+```
+
+The chosen station's minute added 30 camp matches and two camps. The number of distinct matched station-hours stayed at 186. Only 12 of the extra matches reached the archive within six hours. The `by_six` column measures delivery delay from the planned reading, not the gap between the two measurement times.
+
+Try 10 km. Which differences survive? The [timing study](meter_camps.md) explains why collecting a few well-documented readings at the van would answer a different question.

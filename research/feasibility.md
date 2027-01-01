@@ -88,6 +88,8 @@ The [Santa Rosalía terrain review](rosalia.md) found that changing the interpol
 
 The [camp coverage replay](camp_stations.md) found a station passing the coastal and six-hour screens within 10 km at seven of 62 camp pins on at least one of 14 checks. An expanded 50 km search added 64 cases across ten camps relative to choosing the nearest station. All gains had a same-group alternative. Preserve this distinction when counting independent locations for a model. Test time alignment with field instruments before treating these reports as evidence for campsite forecast skill.
 
+The [meter timing replay](meter_camps.md) found matches at four starting camps within 10 km and 13 within 50 km over five December days. The 403 possible matches at 50 km used 186 distinct station-hours. Only 140 comparisons could have been made within six hours of the reading. Use actual receipt times for any operational model and group shared reports when estimating uncertainty. Exact minute agreement cannot establish comparable averaging periods or exposure at the van.
+
 ## Observations we could actually retrieve
 
 **January 1 follow-up.** The [daily download replay](station_pairs.md) checked 13 routes on 14 dates. At 25 km, the new layer gave 16 opportunities with two station groups reporting within six hours. The latest observations never fell within five minutes of each other. Looking back within those same six hours gave 14 matches, all from two routes. No route had two separate groups within 10 km of the respective pins. A future field comparison needs a simultaneous measurement at the camp left behind and a check on local exposure at each end.

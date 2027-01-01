@@ -1324,6 +1324,10 @@ Open **Menu → Wind check-in**, choose your camp or private pin and expand **Pl
 
 The station name and straight-line distance explain the suggestion. The station could be far away or have different exposure. **Archived station** means its last report is at least 24 hours old. The guide keeps the saved reference while offline. If the reference is missing, inconsistent or dated in the future, Auto uses the :45 airport example and shows that no station reference is available. The guide requests no device location, downloads nothing, sets no alarm and saves no data.
 
+When the [station card](camp_stations.md) offers **Another station**, the guide also shows its name, network, distance, report age and suggested minute. Look for **Use :40 past** or **Use :45 past** if that minute differs from your current target. Tapping it selects the same manual choice as the dropdown. Check the start time again, especially if the meter was off. The button checks that the station is still available before changing the target. Your manual choice stays put if the station later ages out. Choose **Auto** to return to the nearest station's timing.
+
+The [camp timing replay](meter_camps.md) found more possible matches when the second station used a different schedule. Many reports arrived hours after measurement. Use the guide to plan a comparison you can make later. Matching the minute cannot establish matching wind at camp.
+
 The [December comparison](meter_networks.md) used daytime hours from 9 AM to 5 PM at six stations per network. Other stations may follow different schedules. The [airport study](meter_clock.md) found that even a minute could affect matching. Use the actual time of your reading, even when early or late. Wind scores and recommendations are unchanged.
 
 ### Recording a meter reading

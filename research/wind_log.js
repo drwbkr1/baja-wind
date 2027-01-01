@@ -25,7 +25,7 @@ const WindLog=(W=>{
   }
   // Use only the saved station layer. A private pin never needs a position
   // lookup outside this file. Never switch networks as an offline file ages.
-  function meterReference(site,stations,asof,now,distance){
+  function stationAtPin(site,stations,asof,now,distance){
     const point=p=>p&&Number.isFinite(p.lat)&&Math.abs(p.lat)<=90&&Number.isFinite(p.lon)&&Math.abs(p.lon)<=180;
     if(!point(site)||!stations||!validDate(asof+'Z')||!Number.isFinite(now)||typeof distance!=='function')return null;
     const checked=Date.parse(asof+'Z');
@@ -45,8 +45,20 @@ const WindLog=(W=>{
     if(site.precision!=='pin'&&(site.nearest_recent!==id||site.station_check_utc!==asof||
        site.station_report_utc!==s.report_utc||site.station_receipt_utc!==s.receipt_utc||
        !Number.isFinite(site.station_km)||Math.abs(site.station_km-km)>.050001))return null;
-    return {name:s.name,agency:s.agency,minute:s.agency==='SMN'?40:45,
-      km:site.precision==='pin'?Math.round(km*10)/10:site.station_km,archived:now-report>=24*hour};
+    return {id,ref:{name:s.name,agency:s.agency,minute:s.agency==='SMN'?40:45,
+      km:site.precision==='pin'?Math.round(km*10)/10:site.station_km,archived:now-report>=24*hour}};
+  }
+  function meterReference(site,stations,asof,now,distance){
+    return stationAtPin(site,stations,asof,now,distance)?.ref??null;
+  }
+  function meterGuide(site,stations,asof,now,distance,alternative){
+    const saved=stationAtPin(site,stations,asof,now,distance);
+    if(!saved)return null;
+    const option=alternative({...site,nearest_recent:saved.id},stations,asof,now,distance);
+    if(!option)return {...saved,other:null};
+    const s=stations[option.id];
+    return {...saved,other:{id:option.id,name:s.name,agency:s.agency,km:Math.round(option.km*10)/10,
+      minute:s.agency==='SMN'?40:45,age:option.time.label}};
   }
   function meterWindow(observed,seconds,now){
     if(!Number.isFinite(observed)||!Number.isFinite(now)||!(seconds>0&&periods.includes(seconds)))return null;
@@ -320,7 +332,7 @@ const WindLog=(W=>{
     }
     return {read,add,remove,retry,unsaved,preview,restore,isPending:id=>pending.has(id)};
   }
-  return {feelings,shelter,reasons,missing,prefix,valid,capture,spotId,book,parseBackups,validMeter,meterTiming,meterMph,meterTarget,meterWindow,meterReference};
+  return {feelings,shelter,reasons,missing,prefix,valid,capture,spotId,book,parseBackups,validMeter,meterTiming,meterMph,meterTarget,meterWindow,meterReference,meterGuide};
 })(typeof module!=='undefined'?require('./wind.js'):Wind);
 if(typeof module!=='undefined')module.exports=WindLog;
 const WindCheckIn=typeof document==='undefined'?null:(()=>{
@@ -364,20 +376,41 @@ const WindCheckIn=typeof document==='undefined'?null:(()=>{
       $('meterSchedule').hidden=!site;
       $('meterChoose').hidden=!!site;
       if(!site)return;
-      const ref=WindLog.meterReference(site,stations,asof,now,Planner.distance);
+      const info=WindLog.meterGuide(site,stations,asof,now,Planner.distance,StationTime.alternative);
+      const ref=info?.ref,other=info?.other;
       const suggested=ref?.minute??45;
       const minute=Number(mark.value)||suggested;
       mark.options[0].textContent='Auto · :'+suggested;
       $('meterReference').textContent=ref?
         (ref.archived?'Archived station':'Nearest saved station')+' · '+ref.name+' · '+
-          (ref.agency==='IEM'?'Airport':ref.agency)+' · '+ref.km+' km':
+          (ref.agency==='IEM'?'Airport':ref.agency)+' · '+ref.km+' km · Report '+
+          StationTime.read(stations[info.id],asof,now).label:
         'No station reference. Auto uses the airport example.';
       const reasons={
         SMN:'At :40, SMN reports often line up. At :45, two can be equally close.',
         SEMAR:'In the study, SEMAR reports usually landed at :45.',
         IEM:'More airport reports fell within five minutes of :45. More matched :40 exactly.'
       };
-      $('meterReason').textContent=reasons[ref?.agency??'IEM'];
+      const limit=ref&&stationLimit(site,stations[info.id]);
+      $('meterReason').textContent=(limit?limit+'. ':'')+reasons[ref?.agency??'IEM'];
+      $('meterReason').classList.toggle('caution',!!limit);
+      const switchMinute=$('meterSwitch');
+      $('meterOther').hidden=!other;
+      $('meterOtherName').textContent=other?'Another station · '+other.name+' · '+
+        (other.agency==='IEM'?'Airport':other.agency)+' · '+other.km+' km':'';
+      $('meterOtherTime').textContent=other?
+        'Report '+other.age+' · '+(minute===other.minute?'Using':'Try')+' :'+other.minute+' past.':'';
+      switchMinute.hidden=!other||minute===other.minute;
+      switchMinute.textContent=other?'Use :'+other.minute+' past':'';
+      switchMinute.onclick=other?()=>{
+        // A suspended page may wake with a different option. Never switch the
+        // minute unless the visible station is still the one being offered.
+        const fresh=WindLog.meterGuide(site,stations,asof,Date.now(),Planner.distance,StationTime.alternative);
+        if(selector.value!==site.id||fresh?.other?.id!==other.id||reading){clockGuide();return}
+        mark.value=String(other.minute);
+        clockGuide();
+        mark.focus();
+      }:null;
       const slot=WindLog.meterTarget(now,Number($('meterLength').value),minute);
       if(!slot)return;
       const target=(slot.now?'Target minute now':'Aim for')+' · '+timeAt(slot.end,site.state);

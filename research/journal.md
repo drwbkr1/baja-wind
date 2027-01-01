@@ -254,6 +254,14 @@
 
 130. Test the feasibility of matching voluntary field check-ins to wind reports already in the archive. Before using any measurements, compare timing opportunities at the available meter minutes for the nearest station and the additional reference. Separate the time a sensor measures wind from the time a download arrives. Check instrument conventions, siting and privacy. Keep the camp choice and meter defaults fixed.
 
+131. Test how much lead time a camper needs to start a complete meter average. Check the late-start and local-hour boundaries in the guide for different averaging lengths. Keep the actual tap time, intended interval and forecast hour separate. Before any field analysis, verify device timestamps and how a manual reading corresponds to the device export.
+
+## 2027-01-01 UTC · Stage 174 · Planning a meter comparison at camp
+
+The [five-day replay](meter_camps.md) counted 1,280 possible readings from the 32 starting camps. At 50 km, using the other station when available raised matches from 265 to 373 with the usual Auto timing. Explicitly using the selected network's minute raised that to 403. Only 140 of those reports arrived within six hours. The 30 additional matches reused station-hours. All qualifying stations were SMN.
+
+The meter guide keeps Auto and offers the other station's minute as a manual shortcut. It shows the report ages and flags a distant or uncertain reference. No automatic observations, new log fields, model corrections or decision changes. [Compare the counts in Python](learning.md#174-do-more-matches-mean-more-observations).
+
 ## 2027-01-01 UTC · Stage 173 · How close is a useful wind report?
 
 The [coverage replay](camp_stations.md) covered all 62 pins on 14 dates. At the time of collection the nearest station within 50 km passed the coastal checks and six-hour report limit in 289 of 868 cases. Looking beyond it raised that to 353. Ten camps gained coverage. Every gain had an alternative in the same geographic group. No qualifying pair from separate groups had latest reports within five minutes.
