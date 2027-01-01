@@ -236,6 +236,14 @@
 
 121. After the delayed January 1 run, check whether failures in the scheduled station collection and campsite refresh recover together. Keep the two receipt clocks separate. Return to the hours and average score comparison in item 120.
 
+122. Check whether a forecast gain of several comfortable hours survives when a camper needs a continuous stretch outside. Compare the best uninterrupted periods at both camps on the same dates and after setup. Inspect the current outing and trip explanations first. Preserve the hours rule and the saved decision.
+
+## 2027-01-01 UTC · Stage 165 · Compare the hours with the average
+
+A stay can be the right call even when another camp has more hours above the comfort cutoff. **Why?** and **Why stay?** show both counts and both Daytime averages before travel. A note flags a gain that would fall short under a nearby cutoff. The live calculation, selection, setup and saved plan are unchanged.
+
+In the [December comparison](hour_counts.md), 199 of 447 five-day stays gained hours elsewhere but fell short on Daytime improvement. Among those, 114 gained at least five hours before travel. With noon setup, 71 still did. [Compare a count with an average in Python](learning.md#165-can-you-gain-hours-and-lose-points).
+
 ## 2027-01-01 UTC · Stage 164 · Give an incomplete update a next step
 
 A partial wind response now gives a suggested time to try again in the current camp's time zone. The update result, forecast details and paused plan share the hint. Crossing that time leaves the update button available, the plan intact and the map in place. The atlas sends nothing on a timer.

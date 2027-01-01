@@ -124,8 +124,7 @@ const tripPlanner=(()=>{
     };
     return misses.map(k=>explanations[k]);
   }
-  function stayHours(p){
-    const check=StayTime.compare(sites,outlook,p,layers);
+  function stayHours(p,check){
     if(!check)return '';
     const {required:n,gains,latest,limit,map}=check;
     const hours=h=>h===0?'0 h':(h>0?'+':'−')+Math.abs(h)+' h';
@@ -161,6 +160,31 @@ const tripPlanner=(()=>{
       (latest!==null?' The planner still favors staying.':'')+'</div>'+
       (distance?'<div class="stay-distance">'+distance+'</div>':'')+'</div>';
   }
+  function stayCounts(p,check){
+    const result=ScoreMargin.stay(p,outlook,check);
+    if(!result)return '';
+    const {hours,averages,counts,sensitive}=result;
+    const rounded=averages.map(v=>v.toFixed(1));
+    const rounding=(Number(rounded[1])-Number(rounded[0])).toFixed(1)!==
+      (averages[1]-averages[0]).toFixed(1);
+    const row=(title,values)=>'<tr><th scope="row">'+title+'</th>'+
+      values.map(v=>'<td>'+v+'</td>').join('')+'</tr>';
+    let note='';
+    if(sensitive){
+      const [a,b]=counts[sensitive===75?0:2];
+      const difference=b===a?'no extra time':Math.abs(b-a)+(b>a?' more':' fewer')+
+        (Math.abs(b-a)===1?' hour':' hours');
+      note='<div class="cutoff-note">If both camps used '+sensitive+'+, moving would give you '+
+        difference+' before travel. You need '+check.required+' extra hours.</div>';
+    }
+    return '<div class="stay-counts"><table aria-label="Daytime hours and average before travel">'+
+      '<thead><tr><th scope="col">Before travel</th><th scope="col">Here</th>'+
+      '<th scope="col">Other camp</th></tr></thead><tbody>'+
+      row('Hours at 80+',counts[1])+row('Daytime avg.',rounded)+
+      '</tbody></table>Scores of 80 and 100 each count as one hour. '+
+      'Daytime averages all '+hours+' scores.'+
+      (rounding?' The change uses unrounded averages.':'')+note+'</div>';
+  }
   function stayPanel(p,facts,dialog=false){
     const hours=facts.hours;
     const time=hours===0?'Same comfortable hours':Math.abs(hours)+(hours>0?' more':' fewer')+
@@ -176,12 +200,13 @@ const tripPlanner=(()=>{
     const count=facts.misses.length;
     const title=count===1?'One check fell short':count+' checks fell short';
     const best=p.alternatives[0];
+    const check=StayTime.compare(sites,outlook,p,layers);
     const gainNote=best.gain<=0||!facts.misses.includes('daytime')?'':
       best.gain<15?' Even a short drive needs at least 15 points.':
       best.backtrack&&best.gain<20?' Backtracking raises the minimum to 20 before distance.':
       ' The direct distance puts this drive over the limit.';
     return '<div class="stay-reasons">'+heading+'<div>Forecast · '+time+' before travel</div>'+
-      '<strong>'+title+'</strong><ul>'+stayLines(p,facts).map((t,i)=>
+      stayCounts(p,check)+'<strong>'+title+'</strong><ul>'+stayLines(p,facts).map((t,i)=>
         '<li>'+esc(t+(facts.misses[i]==='daytime'?gainNote:''))+'</li>').join('')+'</ul></div>'+
       '<div class="stay-breakdown">Daytime change by date · rounded points'+
       '<div class="stay-dates'+(dialog?'':' stay-days')+'">'+facts.days.map(d=>{
@@ -190,7 +215,7 @@ const tripPlanner=(()=>{
         const date=short(d.date).replace(/ (\d+)$/,'<span> $1</span>');
         return '<div data-result="'+d.result+'"><span>'+date+'</span><b>'+change(d.gain)+
           '</b><span class="stay-label">'+label+'</span></div>';
-      }).join('')+'</div>'+stayHours(p)+'</div>';
+      }).join('')+'</div>'+stayHours(p,check)+'</div>';
   }
   function explainStay(p){
     const button=$('whyStay'),box=$('stayWhy'),facts=Planner.stayFacts(p);

@@ -1,0 +1,13 @@
+# How can a camp offer more comfortable hours and still fall short?
+
+**Stage 165 · January 1, 2027 UTC · Retrospective forecast comparison**
+
+A current five-day preview added 14 comfortable hours and 7.9 Daytime points. The drive required 15.7 points. Test how often these measures tell different stories. This question follows inspection of the atlas and earlier December results. It concerns interpretation of forecasts. It uses no travel reports or station outcomes.
+
+Reuse the [stay comparison](stay_time_design.md) without changing the search, alternatives or decisions. Keep its 20 complete December issues, 32 origins, two to seven days, free alternatives within 100 km, default preferences and the leading alternative in its original order. Check every search and all 3,840 decisions against the prior replay. Separate stays, moves and watches. Count only stays in the following analysis. Report all issues and the first issue per origin and local start date separately. The primary view is five days over all issues.
+
+Compare the same eight local hours per date at each camp, 9 AM up to 5 PM. Compare before travel to isolate the difference between counts and averages. A comfortable hour scores at least 80 before rounding. Daytime averages every hourly score. Count stays with a positive difference in comfortable hours and, within those, stays that missed the drive's Daytime gain requirement. This intersection defines the explanations to show. Count how often Daytime alone fell short. Report distinct dates, ordered routes and ordered grid pairs. Within the intersection also report nonpositive Daytime changes and positive gains below five points. Five points is a descriptive band.
+
+Within the explanations, count trips clearing the hours test before travel (at least one extra hour per date on average). Holding the camps and dates fixed, apply cutoffs of 75 and 85 separately at both ends. Count losses of that hours margin for each and either cutoff. Keep these alternatives out of every live decision. Separately count how often at least one hour per date remains at the regular cutoff with noon setup, dropping only the destination's first morning. Compare the hours test with the [travel-day totals](travel_day_design.md). Do not infer that changing the count would change the recommendation.
+
+Use Python to recompute both camps' unrounded hourly scores from the fixed archive. Verify both counts at each cutoff and both Daytime means against the browser calculation. Retain aggregate counts only. Overlapping forecasts and shared destinations limit independence. Keep forecast collection, scores, saved decisions and the winter protocol unchanged.

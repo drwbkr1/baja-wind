@@ -63,7 +63,7 @@ async function check(browser,html,width){
     await tap('#whyStay');
   };
   const fit=async()=>assert.deepEqual(await p.locator(
-    'html,#trip,#stayWhy,#tripContent,#tripChoice,.stay-detail,.stay-dates,.stay-hours,.setup-gains th,.setup-gains td')
+    'html,#trip,#stayWhy,#tripContent,#tripChoice,.stay-detail,.stay-dates,.stay-hours,.stay-counts,.stay-counts table,.setup-gains th,.setup-gains td')
     .evaluateAll(els=>els.filter(e=>e.clientWidth&&e.scrollWidth>e.clientWidth+1).map(e=>e.tagName)),[]);
   const examples=await p.evaluate(()=>{
     const found={};
@@ -105,16 +105,30 @@ async function check(browser,html,width){
   await tap('#closeTrip');
   assert.equal(await state(),before);
   await choose(examples.loss,7);
+  assert.equal(await p.locator('#stayWhy .stay-counts').count(),0);
   assert.equal(await p.locator('#stayWhy .stay-dates>div').count(),7);
   assert.match(await p.innerText('#stayWhy'),/moving adds no comfortable hours/);
   await expand();
   await fit();
   await tap('#closeTrip');
   await choose(examples.one,5);
+  const initial=await state();
+  const counts=scope=>p.locator(scope+' .stay-counts tbody td').allTextContents();
+  const want=await p.evaluate(()=>{
+    const q=Planner.evaluate(sites,outlook,{origin:home.id,days:5});
+    const a=q.alternatives[0];
+    return [String(q.home.hours),String(a.hours),q.home.daytime.toFixed(1),a.daytime.toFixed(1)];
+  });
+  assert.deepEqual(await counts('#stayWhy'),want);
+  assert.match(await p.innerText('#stayWhy .stay-counts'),/all 40 scores/);
+  await fit();
   assert.match(await p.innerText('#tripTitle'),/small Daytime gain/);
   assert.match(await p.innerText('#stayWhy'),/Even a short drive needs at least 15 points/);
   assert.deepEqual(await times('#stayWhy'),['+8 h','+5 h','+2 h','+2 h']);
   await expand();
+  assert.deepEqual(await counts(details),want);
+  assert.equal(await state(),initial);
+  await fit();
   assert.match(await p.innerText(details),/After noon, the gain falls below \+5 h/);
   await tap('#savePlan');
   const saved=()=>p.evaluate(()=>localStorage.getItem('baja.wind.plans.v1'));
@@ -125,7 +139,7 @@ async function check(browser,html,width){
   await p.reload();
   assert(!await p.isVisible('#whyStay'));
   await tap('#tripButton');
-  assert.equal(await p.locator('.stay-detail,.stay-hours').count(),0);
+  assert.equal(await p.locator('.stay-detail,.stay-hours,.stay-counts').count(),0);
   assert.equal(await saved(),first);
   assert.deepEqual(errors,[]);
   await p.close();

@@ -1,6 +1,7 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict');
 const P=require('./planner.js'),W=require('./wind.js'),M=require('./score_margin.js'),R=require('./setup_range.js');
+const Stay=require('./stay_time.js');
 
 function fixture(a=16,b=3,prefs=W.defaults){
   const sites=['a','b'].map((id,i)=>({id,name:id,kind:'dispersed',state:i?'BCS':'BC',
@@ -20,6 +21,39 @@ function fixture(a=16,b=3,prefs=W.defaults){
   }
   return {sites,model,plan,map};
 }
+
+test('a stay can gain every hour at 80 with two averages both displayed as 80.0',()=>{
+  const {sites,model,plan}=fixture(9.001,9);
+  const view=p=>M.stay(p,model,Stay.compare(sites,model,p,{}));
+  const r=view(plan);
+  assert.deepEqual(r.counts,[[40,40],[0,40],[0,0]]);
+  assert.equal(r.sensitive,75);
+  assert.deepEqual(r.averages.map(v=>v.toFixed(1)),['80.0','80.0']);
+  assert(r.averages[0]<80&&r.averages[1]===80);
+  for(const wait of [true,2,3]){
+    const delayed=P.evaluate(sites,model,{...plan.options,wait});
+    const a=view(delayed),hours=(5-Number(wait))*8;
+    assert.equal(a.hours,hours);
+    assert.deepEqual(a.counts[1],[0,hours]);
+  }
+});
+
+test('show the stricter example only if the regular gain clears the hours requirement',()=>{
+  const {sites,model,plan}=fixture(11,8.6);
+  const check=Stay.compare(sites,model,plan,{});
+  assert.equal(M.stay(plan,model,check).sensitive,85);
+  const few=fixture(11,i=>i===28?8.6:11);
+  const limited=M.stay(few.plan,few.model,Stay.compare(few.sites,few.model,few.plan,{}));
+  assert.deepEqual(limited.counts[1],[0,1]);
+  assert.equal(limited.sensitive,null);
+  for(const patch of [{warning:true},{stale:true},{status:'failed'}])
+    assert.equal(M.stay(plan,{...model,...patch},check),null);
+  for(const patch of [{version:1},{kind:'move'},{kind:'watch'},{options:{...plan.options,road:{}}}])
+    assert.equal(M.stay({...plan,...patch},model,check),null);
+  assert.equal(M.stay(plan,model,{...check,start:'stale'}),null);
+  assert.equal(M.stay(plan,model,null),null);
+  assert.equal(M.stay(plan,{...model,prefs:{...model.prefs,wind:10}},check),null);
+});
 
 test('both camps use the same unrounded cutoff, including a near miss displayed as 80',()=>{
   const r=fixture(9.001,9).map(12);

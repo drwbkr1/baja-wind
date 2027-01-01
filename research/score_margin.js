@@ -65,6 +65,23 @@ const ScoreMargin=((P,W)=>{
     return {first,last,required,rows,miss};
   }
 
+  // Explain the original comparison before subtracting travel. The setup
+  // table below it still uses the destination's first available hour.
+  function stay(p,model,check){
+    const away=p?.alternatives?.[0],home=p?.home;
+    if(!check||p?.kind!=='stay'||p.version!==undefined||!p.options||p.options.arrival||
+       p.options.road||p.options.drive||!home||!Array.isArray(p.dates)||!away?.misses?.includes('daytime')||
+       !(away.hoursGained>0)||home.hours+away.hoursGained!==away.hours||
+       check.gains?.[0]!==away.hoursGained)return null;
+    const offset=P.departure(p),dates=p.dates.slice(offset);
+    if(check.start!==dates[0]||check.required!==dates.length||dates.length<2)return null;
+    const result=compare({model,home,away,dates,offset,required:dates.length,setup:9,
+      stay:home.hours,low:away.hours,high:away.hours});
+    if(!result)return null;
+    return {hours:8*dates.length,averages:[home.daytime,away.daytime],
+      counts:result.rows.map(r=>[r.stay,r.stay+r.net[0]]),sensitive:result.miss?.score??null};
+  }
+
   function preview(p,model,balance){
     if(!p?.options||p.version!==undefined||!Array.isArray(p.dates)||!balance||
        p.options.road?.blocked||!p.alternatives?.length)return null;
@@ -105,7 +122,7 @@ const ScoreMargin=((P,W)=>{
     return compact?'<details class="'+cls+'"><summary>'+heading+'</summary>'+content+'</details>':
       '<section class="'+cls+'"><b>'+heading+'</b>'+content+'</section>';
   }
-  return {preview,outing,render};
+  return {preview,outing,render,stay};
 })(typeof module!=='undefined'?require('./planner.js'):Planner,
    typeof module!=='undefined'?require('./wind.js'):Wind);
 if(typeof module!=='undefined')module.exports=ScoreMargin;

@@ -4491,3 +4491,31 @@ for finished in (first, second):
 The suggestions are midnight and 12:01 AM on January 1. Dropping the seconds after the second attempt would leave only nine minutes and 59 seconds. The atlas also checks whether the same run will still be available to request. If another run becomes eligible at the suggested minute, it skips the hint.
 
 In the [station results](operations.md#when-to-try-again), why do 23 incomplete responses represent only six runs? Can those records tell you whether a specific campsite will have a complete forecast ten minutes later?
+
+## 165. Can you gain hours and lose points?
+
+Imagine two eight-hour days at the same two camps. Which camp offers more hours at 80+? Which one has the higher average? Try these invented scores for one day at each camp, then check the December results from the project root.
+
+```python
+import csv
+from statistics import mean
+
+here = [79] * 8
+away = [80] * 4 + [50] * 4
+
+def count(scores, cutoff=80):
+    return sum(score >= cutoff for score in scores)
+
+for scores in (here, away):
+    print(count(scores), mean(scores))
+
+with open("research/summary/hour_counts.csv", encoding="utf8", newline="") as f:
+    rows = list(csv.DictReader(f))
+five = next(r for r in rows if r["days"] == "5" and r["first"] == "0")
+both = int(five["loss75"]) + int(five["loss85"]) - int(five["either"])
+print("Fell short at both alternative cutoffs", both)
+```
+
+Here, zero hours qualify at the first camp but its average is 79. The second camp has four qualifying hours and averages 65. Change the cutoff to 75. Why does the preferred camp by hours switch even though the averages stay fixed?
+
+The [December study](hour_counts.md) found 16 cases that fell short at 75+ and 16 at 85+. Six appeared in both counts. Set `first` to `"1"` in the row selection to count only the first forecast available for each starting camp and date.

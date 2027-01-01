@@ -18,6 +18,7 @@
 !/research/stay_time.js
 !/research/check_stay_time.js
 !/research/check_travel_day.js
+!/research/check_hour_counts.js
 !/research/check_afternoon.js
 !/research/check_borrow.js
 !/research/test_stay_time.js
