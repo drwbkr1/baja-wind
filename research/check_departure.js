@@ -6,7 +6,8 @@ const {resolve}=require('node:path');
 const {pathToFileURL}=require('node:url');
 
 async function check(browser,width){
-  const p=await browser.newPage({offline:true,viewport:{width,height:width===320?640:840}});
+  const p=await browser.newPage({offline:true,hasTouch:width<=390,timezoneId:'Asia/Tokyo',
+    viewport:{width,height:width===320?640:840}});
   p.setDefaultTimeout(4000);
   const errors=[];
   p.on('request',r=>{if(/^https?:/.test(r.url()))errors.push('Network request')});
@@ -36,6 +37,9 @@ async function check(browser,width){
             return (i===1||t>=from&&t<from+2*H?7:14)*1.609344;
           }
           const good=t>=init+92*H&&t<init+95*H; // Friday noon to 3 PM in BC
+          // The original site improves enough to fail the Daytime gain test
+          // without adding an 80+ hour or triggering a destination warning.
+          if(mode==='early'&&offset&&i===0)return 11.5*1.609344;
           return (i===0?14:worse?25:offset===0||good?7:10)*1.609344;
         });
         data[site.id]={lat:30+i,lon:-115,speed,gust:speed.map(x=>Math.max(x,15*1.609344)),
@@ -44,7 +48,7 @@ async function check(browser,width){
       return {init:new Date(time).toISOString(),fetched:new Date(time+10*H).toISOString(),
         hours:216,data,failed:false};
     };
-    const start=init+10*H,now=init+(mode==='cancel'?90.5:89.5)*H;
+    const start=init+10*H,now=init+(mode==='cancel'?90.5:mode==='early'?88:89.5)*H;
     const opening=Wind.build(issue(0),[a,b],start);
     const options={origin:a.id,radius:300,scope:'all',days:5,wait:2};
     if(mode==='timed')options.arrival={origin:a.id,destination:b.id,date:'Jan 1, 2027',hour:12};
@@ -60,8 +64,49 @@ async function check(browser,width){
     Date.now=()=>Date.parse('2027-01-01T00:00Z')+hour*3600000;
     checkClock();
   },hour);
+  const brief=p.locator('#travelHours');
+  const quiet=async()=>{
+    assert(!await brief.isVisible());
+    assert.equal(await brief.textContent(),'');
+    assert.equal(await brief.getAttribute('data-check'),null);
+  };
+  await quiet();
+  await setup('early');
+  assert.equal(await brief.getAttribute('data-check'),'daytime');
+  await brief.click();
+  assert.match(await p.innerText('#morningCheck'),/Daytime falls short/);
+  await p.click('#closeTrip');
   await setup('unknown');
   const original=await saved();
+  const {home,target}=JSON.parse(original)[0].plan;
+  await p.selectOption('#home',home.id);
+  assert.match(await p.innerText('#tripTitle'),/Saved drive|Check saved drive/);
+  assert.doesNotMatch(await p.innerText('#tripStatus'),/through Dec 31|Original setup/);
+  assert.equal(await brief.getAttribute('data-check'),'conditional');
+  assert.match(await brief.innerText(),/Set up by noon .*Destination time\s+For 3 extra comfortable hours through Jan 3/);
+  if(width<=390)await brief.tap();
+  else {await brief.focus();await p.keyboard.press('Enter')}
+  assert.match(await p.innerText('#hoursLeft'),/set up by noon/);
+  assert(await p.evaluate(()=>document.activeElement===$('beforeDrive')&&
+    $('beforeDrive').getBoundingClientRect().top>=document.querySelector('.trip-bar').getBoundingClientRect().bottom));
+  await p.click('#closeTrip');
+  await p.selectOption('#home',target);
+  await quiet();
+  assert.match(await p.innerText('#tripTitle'),/At saved destination/);
+  await p.selectOption('#home',home.id);
+  assert(await brief.isVisible());
+  await advance(20);
+  assert.match(await brief.innerText(),/Set up by noon/);
+  await advance(20.00001);
+  assert.equal(await brief.getAttribute('data-check'),'short');
+  assert.match(await brief.innerText(),/Too few extra hours left\s+At best, moving adds 2 of 3 hours needed/);
+  assert.doesNotMatch(await p.innerText('#tripTitle'),/Wind favors|Consider moving/);
+  await brief.click();
+  assert.match(await p.innerText('#hoursLeft'),/No remaining setup time/);
+  await p.click('#closeTrip');
+  await advance(17.5);
+  assert.match(await brief.innerText(),/Set up by noon/);
+  assert(await saved()===original);
   await p.click('#tripButton');
   await p.click('#beforeDrive');
   assert.equal(await p.locator('#trialKm').count(),0);
@@ -198,6 +243,8 @@ async function check(browser,width){
   assert.equal(await p.locator('#readyTime').count(),0);
   await p.click('#closeTrip');
   await setup('timed');
+  assert.equal(await brief.getAttribute('data-check'),'enough');
+  assert.match(await brief.innerText(),/3 extra comfortable hours\s+With setup by noon/);
   await p.click('#tripButton');
   await p.click('#beforeDrive');
   assert.equal(await p.inputValue('#readyTime'),'12');
@@ -209,9 +256,12 @@ async function check(browser,width){
   assert.equal(await p.innerText(firstChoice+' .prior-starts'),'Saved 11 AM–3 PM');
   await p.selectOption('#readyTime','15');
   await advance(20.01);
+  await quiet();
   assert.equal(await p.locator('#beforeDrive').count(),0);
   await p.click('#closeTrip');
   await setup('warning');
+  await quiet();
+  assert.match(await p.innerText('#tripStatus'),/Wind warning/);
   await p.click('#tripButton');
   assert(await p.evaluate(()=>forecast!==fileForecast&&
     Object.values(forecast.data)[1].speed.every(x=>x===25*1.609344)));
@@ -224,7 +274,11 @@ async function check(browser,width){
   assert.equal(await p.locator('#readyTime').count(),0);
   assert.equal(await p.locator('#gainChange').count(),0);
   await p.click('#closeTrip');
+  await p.evaluate(()=>{forecast={...forecast,failed:true};refreshScores()});
+  await quiet();
+  assert.match(await p.innerText('#tripStatus'),/Wind warning.*paused/);
   await setup('cancel');
+  assert.match(await brief.innerText(),/Even with late setup/);
   const morning=await saved();
   await p.click('#tripButton');
   await p.click('#beforeDrive');
@@ -239,6 +293,7 @@ async function check(browser,width){
   assert.match(await p.innerText('#gainChange'),/\+14 h/);
   assert.ok(await saved()===morning);
   await p.evaluate(()=>{forecast={...forecast,conflict:true};refreshScores()});
+  await quiet();
   assert.equal(await p.locator('.outing-update').count(),0);
   assert.equal(await p.locator('#gainChange,#beforeDrive').count(),0);
   assert.ok(await saved()===morning);

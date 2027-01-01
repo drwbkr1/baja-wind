@@ -903,6 +903,10 @@ If the atlas has a newer forecast, read **Travel changes alone**, **Forecast upd
 
 ### Check before leaving
 
+**On travel day, start on the home screen.** Look under the saved destination for the remaining comfortable hours. Tap that estimate to open the detailed check. If it says **Set up by noon**, you need to be ready to spend time outside at noon on the destination clock. Arriving at 12:01 leaves 1 PM as the first possible full hour. With a saved setup time the estimate uses that time. Without one it checks the range of times still possible.
+
+**Hours only** counts the advantage over staying through the end of the plan. The drive, access and full-day scores still matter. Before any daytime hours have passed, a weak Daytime gain can take priority even with enough extra hours. See the [five travel-day checks](home_hours.md). A wind warning, a change of access, an unavailable update or a closed travel window can replace the estimate with a review message. If you've arrived, set the destination as your current camp to stop seeing the drive comparison. The top wind picks remain available for browsing when weather is current. They never replace the saved decision.
+
 While you are still at the starting camp, open **View plan** on a saved move. Leave any trial fields blank and choose **Check before leaving**. Use **Review plan** if the atlas shows a wind warning. The check runs locally with the active forecast. [Update wind](#updating-wind-on-the-road) or reload a newer file in the same browser.
 
 The table compares **Saved** and **Latest** for the same two camps. **Move minus stay** is the difference in comfortable daytime hours after accounting for travel. A negative number favors staying. Both columns start with the saved setup hour, or a range from late to early setup when the time was unknown. For a delayed departure the check excludes all dates spent at the starting camp before departure.

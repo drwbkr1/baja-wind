@@ -503,6 +503,66 @@ const tripPlanner=(()=>{
     }
   }
   $('compareHome').onclick=()=>edit(home.id,true);
+  const firstWholeHour=now=>String(Math.ceil(now/3600000));
+  const travelHours=$('travelHours');
+  let travelWake;
+  function departureNote(p,now){
+    // The saved decision and its alerts take priority over any hour count.
+    if(!savedTrip.checkDrive||savedTrip.reference)return null;
+    const date=leaveDay(p);
+    if(![p.home.id,p.target].some(id=>{
+      const site=byId(id);
+      return site&&Wind.local(now,site.state).date===date;
+    }))return null;
+    const hour=p.options.arrival?.hour;
+    const result=Planner.checkMove(assessment.entry,sites,outlook,now,undefined,home);
+    const brief=SetupRange.departureHours(result,hour);
+    if(!brief)return {unavailable:result.state==='same'?'No newer forecast to compare.':'Hours unavailable. Check the saved drive.'};
+    const {state,need,least,best,cutoff}=brief;
+    const time=h=>h===12?'noon':clock(h);
+    const hours=n=>n+' comfortable '+(n===1?'hour':'hours');
+    let heading,note;
+    if(state==='daytime'){
+      heading='Daytime gain falls short';
+      note='Check the updated wind and drive before leaving';
+    }else if(state==='conditional'){
+      heading='Set up by '+time(cutoff)+' · Destination time';
+      note='For '+need+' extra comfortable hours through '+short(p.dates.at(-1));
+    }else if(state==='short'){
+      heading=hour?'Saved setup falls short':'Too few extra hours left';
+      note=(hour?'With setup by '+time(hour)+' at destination, ':'At best, ')+(best>0?
+        'moving adds '+best+' of '+need+' hours needed':best<0?
+        'moving costs '+hours(-best):'no extra comfortable hours');
+    }else{
+      heading=(least===best?'':'At least ')+least+' extra comfortable hours';
+      note=hour?'With setup by '+time(hour)+' at destination':'Even with late setup';
+    }
+    return {state,heading,note};
+  }
+  function displayDeparture(info,now){
+    travelHours.hidden=!info?.state;
+    travelHours.querySelector('b').textContent=info?.heading||'';
+    travelHours.querySelector('span').textContent=info?.note||'';
+    if(info?.state){
+      travelHours.dataset.check=info.state;
+      travelHours.dataset.firstHour=firstWholeHour(now);
+    }else{
+      delete travelHours.dataset.firstHour;
+      delete travelHours.dataset.check;
+    }
+  }
+  travelHours.onclick=()=>{
+    const plan=history[0]?.plan;
+    checkClock();
+    if(read()){check();return}
+    if(travelHours.hidden||history[0]?.plan!==plan)return;
+    view();
+    if(travelHours.hidden||!$('beforeDrive'))return;
+    $('beforeDrive').click();
+    if(!$('driveResult')||$('driveResult').hidden)return;
+    $('beforeDrive').focus({preventScroll:true});
+    $('beforeDrive').closest('.drive-check').scrollIntoView({block:'start'});
+  };
   function check(){
     // Do not leave a time-sensitive result on screen after an hourly refresh.
     if(modal.open&&$('driveResult')&&!$('driveResult').hidden){
@@ -511,6 +571,7 @@ const tripPlanner=(()=>{
       $('beforeDrive').textContent='Check again';
     }
     const last=history[0];
+    clearTimeout(travelWake);
     $('outing')?.dispatchEvent(new Event('planchange'));
     $('trip').classList.remove('road-long');
     if(last||invalid||outlook.warning){markPicks();explainStay(null)}
@@ -522,6 +583,7 @@ const tripPlanner=(()=>{
     link.hidden=true;
     link.textContent='';
     if(!last){
+      displayDeparture(null);
       savedTrip=null;
       if(!invalid&&outlook.warning){
         $('trip').dataset.state='paused';
@@ -546,11 +608,17 @@ const tripPlanner=(()=>{
       assessment=review=null;
       return;
     }
-    assessment=Planner.assess(last,sites,outlook);
+    const now=Date.now();
+    assessment=Planner.assess(last,sites,outlook,now);
     if(assessment.entry!==last){history[0]=assessment.entry;save()}
-    review=Planner.windReview(assessment.entry,sites,outlook);
-    savedTrip=Planner.savedTrip(assessment,outlook,Date.now(),home);
+    review=Planner.windReview(assessment.entry,sites,outlook,now);
+    savedTrip=Planner.savedTrip(assessment,outlook,now,home);
     const p=last.plan,target=Planner.destination(p);
+    const travel=departureNote(p,now);
+    displayDeparture(travel,now);
+    // Drop a just-started hour without waiting for the next minute tick.
+    if(savedTrip.checkDrive&&!savedTrip.reference)
+      travelWake=setTimeout(checkClock,Math.ceil(now/3600000)*3600000-now+40);
     const labels={worse:'Review now',due:'Review due',access:'Check access',paused:'Check paused'};
     const cutoff=Planner.setupCutoff(p);
     const warning=!savedTrip.reference&&PickFit.road(p,p.target,layers,sites);
@@ -562,6 +630,7 @@ const tripPlanner=(()=>{
     const headline=here?'At saved destination · '+home.name:
       savedTrip.away?(p.kind==='move'?'Saved destination · ':'Saved camp · ')+target.name:
       savedTrip.closed?'Saved destination · '+target.name:over?'Check saved drive · '+target.name:
+      travel?'Saved drive · '+target.name:
       cutoff?'Saved wind pick · '+target.name:p.kind==='move'?moveTitle(p,target.name,warning):
       p.alternatives.length?'Stay at '+target.name:'Watching '+target.name;
     const changed=[p.home,p.alternatives[0]].find(s=>s&&s.id===assessment.changedId);
@@ -583,6 +652,9 @@ const tripPlanner=(()=>{
     status.textContent=locationNote+(assessment.state==='held'?
       early?.peak?'Checks here start '+localLabel(early.until)+' · Review '+reviewDate+' at 5 PM.':
       savedTrip.away?'Saved dates · '+stayDates+' · Review at 5 PM on '+reviewDate+' local time.':
+      travel?feeNotice(target)+(travel.unavailable?travel.unavailable+' ':travel.state==='daytime'?'':'Hours only · ')+
+        (home?'':'From '+p.home.name+' · ')+stayDates+' · '+(caution||reportFor(p)?.title||'Check drive and access')+
+        ' · Review at 5 PM on '+reviewDate+'.':
       (savedTrip.closed?'Travel window passed · ':p.kind==='move'?
         feeNotice(target)+(p.options.wait?'At '+p.home.name+' through '+p.dates[Planner.departure(p)-1].split(',')[0]:'From '+p.home.name)+' · '+
         (caution?caution+' · ':reportFor(p)?reportFor(p).title+' · ':'')+
@@ -592,8 +664,9 @@ const tripPlanner=(()=>{
       (p.kind==='move'&&p.options.wait&&!savedTrip.closed?'':p.dates[0].split(',')[0]+' – '+p.dates.at(-1).split(',')[0]+' · ')+
       'Review at 5 PM on '+reviewDate+' local time.'
       :assessment.state==='worse'&&review?
-        interval(review)+(review.state==='past'?(review.rest?.window?' · First warning passed. Check additional hours.':
-          review.restPaused?' · First warning passed. Forecast check paused.':' · Flagged hours have passed.'):' · Review the wind change.'):
+        'Wind warning · '+interval(review)+(review.state==='past'?(review.rest?.window?' · First warning passed. Check additional hours.':
+          review.restPaused?' · First warning passed. Forecast check paused.':' · Flagged hours have passed.'):
+          savedTrip.compare?' · Review the wind change.':' · Forecast check paused.'):
         assessment.state==='paused'&&(outlook.status==='superseded'||forecast?.newerFile&&outlook.stale)?
           'Newer atlas opened. Check your saved plan in that tab or reopen the updated file.':
         assessment.state==='paused'&&planUpdateAvailable()?
@@ -2611,9 +2684,12 @@ const tripPlanner=(()=>{
     else check();
   });
   read();check();
-  const firstWholeHour=now=>String(Math.ceil(now/3600000));
   function checkTravelClock(now){
     if(savedTrip&&savedTrip.closed!==Planner.driveClosed(history[0].plan,now)){refresh();return}
+    if(!travelHours.hidden&&travelHours.dataset.firstHour!==firstWholeHour(now)){
+      refresh();
+      return;
+    }
     // A check made exactly on the hour includes that slot. A moment later
     // the first whole hour can change before the forecast clock ticks again.
     const result=$('driveResult');

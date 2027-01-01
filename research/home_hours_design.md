@@ -1,0 +1,11 @@
+# What changes on the travel date if the forecast stays fixed?
+
+**Stage 176 · January 1, 2027 UTC · Retrospective design**
+
+Use all 552 starts from the [autumn departure study](departure_design.md). We already know its results, including 28 proposed moves, four warnings and a Tuesday example sensitive to noon setup. This reuses those forecasts to check the home screen. It is an exploratory replay, with no field observations, winter outcomes, training or personal plans.
+
+Reproduce the earlier table first. Keep the 23 starting camps, eight weeks, Monday through Wednesday openings, two waiting dates and three destination dates, default preferences and unknown setup. Simulate a ten-hour delivery delay for each forecast. Check each new issue through the 00 UTC run on the travel date. Hold that run fixed for the rest of the comparison, including when a later run might be available. Preserve every earlier warning. Require the same camps and original decisions at each opening.
+
+Compare 8 AM, 10:30 AM, noon, 12:01 PM and 3 PM on the destination clock. The first check still has full daytime coverage at both ends. Keep the morning Daytime and drive check separate. Later checks can count only whole comfortable hours ahead. At exactly noon the noon slot counts. A minute later it is underway. Compare earliest remaining setup to staying, and also check a 5 PM setup with no first-day hours. Count an hour at a score of at least 80 during 9 AM to 5 PM at each camp. Require at least three extra hours over the remaining stay. Verify each cutoff and remaining count using independent Python calculations from the hourly wind inputs.
+
+Report warnings separately. For the other moves count those with too few hours even at the earliest possible setup, those that require a cutoff and those with enough hours even for late setup. Count paired losses and gains in the ability to meet the minimum since the prior check. Examine changes at the noon boundary and whether dropping a comfortable hour for staying can make the relative gain rise. A gain is a forecast difference for the hours still available. It cannot improve past wind or prove that moving is worthwhile. Report distinct routes, retain repeated cases as dependent, and publish only aggregate counts.

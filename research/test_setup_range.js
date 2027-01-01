@@ -2,6 +2,38 @@
 const test=require('node:test'),assert=require('node:assert/strict');
 const P=require('./planner.js'),S=require('./setup_range.js');
 
+test('home checks use the last attainable setup, the saved time and remaining whole hours',()=>{
+  for(let mask=0;mask<256;mask++){
+    const open=Array.from({length:8},(_,i)=>i+9).filter(h=>mask&(1<<(h-9)));
+    for(const start of [9,12,13,17]){
+      const setups=Array.from({length:18-start},(_,i)=>({
+        hour:start+i,latest:4+open.filter(h=>h>=start+i).length
+      }));
+      for(const stay of [0,3,4,6,10])for(const saved of [undefined,start,17]){
+        const options=setups.filter(t=>saved===undefined||t.hour===saved);
+        const good=options.filter(t=>t.latest>=stay+3);
+        const outcome=good.length===0?'short':good.length===options.length?'enough':'conditional';
+        const setupBy=outcome==='conditional'?good.at(-1).hour:undefined;
+        const low=options.at(-1).latest,high=options[0].latest;
+        const r={state:'remaining',first:[9,start],current:{stay,low,high},required:3,
+          outcome,setups,setupBy};
+        assert.deepEqual(S.departureHours(r,saved),
+          {state:outcome,need:3,least:low-stay,best:high-stay,cutoff:setupBy});
+      }
+    }
+  }
+});
+
+test('no competing hour summary on warnings, trials or mismatched comparisons',()=>{
+  const r={state:'remaining',first:[15,16],current:{stay:2,low:4,high:5},required:3,
+    outcome:'conditional',setups:[{hour:16,latest:5},{hour:17,latest:4}],setupBy:16};
+  assert.equal(S.departureHours({...r,morning:{misses:['road']}}).state,'daytime');
+  for(const changes of [{review:true},{trial:{}},{state:'full'},{state:'same'},{state:'unavailable'},
+    {first:[16,15]},{setups:[]},{setupBy:15},{outcome:'enough'},{current:{...r.current,high:6}}])
+    assert.equal(S.departureHours({...r,...changes}),null);
+  assert.equal(S.departureHours(r,15),null);
+});
+
 test('every arrival pattern respects gaps and date boundaries at each duration',()=>{
   const last={date:'second',slots:[9,10],hours:2};
   for(let mask=0;mask<256;mask++){

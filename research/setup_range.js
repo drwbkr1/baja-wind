@@ -77,6 +77,24 @@ const SetupRange=((P,W)=>{
     const current=column(P.outdoorTime(p,r.trial?.hour??by,r),r.current);
     return saved&&current?{saved,current}:null;
   }
+  // Summarize an existing departure-day check, never a preview or a trial.
+  // With a saved setup time the comparison is for that hour alone.
+  function departureHours(r,saved){
+    if(r?.state!=='remaining'||r.review||r.trial||!r.current||!r.setups?.length)return null;
+    const {stay,low,high}=r.current,need=r.required;
+    const times=r.setups;
+    if(![stay,low,high,need].every(Number.isInteger)||low>high||need<2||need>7||
+       times[0].hour!==r.first?.[1]||times.at(-1).hour!==17||
+       !times.every(({hour,latest},i)=>Number.isInteger(hour)&&hour>=9&&
+         Number.isInteger(latest)&&latest>=0&&(!i||hour===times[i-1].hour+1&&latest<=times[i-1].latest)))return null;
+    const fixed=saved!=null?times.find(t=>t.hour===saved):null;
+    if(saved!=null&&!fixed||low!==(fixed||times.at(-1)).latest||high!==(fixed||times[0]).latest)return null;
+    const least=low-stay,best=high-stay;
+    const state=best<need?'short':least<need?'conditional':'enough';
+    const cutoff=state==='conditional'?times.filter(t=>t.latest-stay>=need).at(-1)?.hour:undefined;
+    if(state!==r.outcome||cutoff!==r.setupBy)return null;
+    return {state:r.morning?.misses.length?'daytime':state,need,least,best,cutoff};
+  }
   // Use the already selected forecast, local dates and elapsed-hour limits.
   // Trim before looking for a stretch. A later block may now be the best one.
   function outingDays(times){
@@ -127,7 +145,7 @@ const SetupRange=((P,W)=>{
     }
     return rows;
   }
-  return {compare,travelDay,arrivalRange,checkDay,outingDays,outingUpdate};
+  return {compare,travelDay,arrivalRange,checkDay,departureHours,outingDays,outingUpdate};
 })(typeof module!=='undefined'?require('./planner.js'):Planner,
    typeof module!=='undefined'?require('./wind.js'):Wind);
 if(typeof module!=='undefined')module.exports=SetupRange;

@@ -258,6 +258,16 @@
 
 132. Revisit the decision a camper actually sees when returning to the atlas on travel day. Check whether the first screen makes a saved move, its weather warning and the effect of late setup clear alongside new wind picks. Test a fresh forecast and an offline reopening with a missed update. Keep the original decision intact. For future meter work, verify the device export and field clock before comparing readings.
 
+133. Check how a saved drive looks after the first daytime hour begins. A weak morning Daytime comparison can disappear because the full day is no longer available. Test whether the same forecast still covers all original daylight hours at both camps and whether an earlier shortfall remains relevant. Keep any retrospective comparison separate from the hours still usable. Preserve warnings, original decisions and the frozen evaluation.
+
+## 2027-01-01 UTC · Stage 176 · The saved drive on travel day
+
+The home screen kept favoring a destination after the remaining hours fell short. It now names the saved drive, shows a setup cutoff or remaining advantage, and opens the detailed check in one tap. The saved decision stays in place. A wind warning takes priority, even after an update fails. The hours estimate disappears after arrival, a change of origin or closure of the travel window.
+
+The [autumn replay](home_hours.md) found 28 moves from 552 starts. Four needed wind review. At 8 AM seven of the other 24 could gain enough hours but fell short on the morning Daytime checks. In the minute after noon, eight lost some of their best remaining advantage and one fell below three extra hours. The forecast stayed fixed. [Reproduce the change in Python](learning.md#176-what-can-change-in-one-minute).
+
+Offline checks covered both setup modes, warnings, access, clock changes, closed windows and recovery. A separate comparison used 52 simulated moves from two actual forecast files. The home check agreed with the planner for each. All 384 fresh comparisons across 32 starts, two fee scopes and six durations matched the prior build. No scoring, warning or storage rules changed.
+
 ## 2027-01-01 UTC · Stage 175 · Starting a complete meter average
 
 The offline guide now distinguishes a running meter from a fresh start after the start minute passes. It shows the next full interval at camp and the UTC reading time. The suggested duration stays separate from the actual meter entry. The [late-start replay](meter_start.md) found 350 of 377 plans had a potential station match in both hours. Waiting lost three and gained five. Shared observations and different valid times limit what we can infer. [Count the changes in Python](learning.md#175-what-does-a-net-gain-hide).

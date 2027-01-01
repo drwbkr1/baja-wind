@@ -4775,3 +4775,29 @@ print(lost + gained, "plans changed out of", total("paired"))
 You should get 353 matches before and 355 after. The net gain is two, but eight plans changed. Three lost a match and five gained one. The 55 plans in the final local hour stay outside the comparison because we did not study the next hour.
 
 Change `"reference"` to `"auto"`. The table now has two rows to sum, one per target minute. What changes and what stays the same? The [late-start study](meter_start.md) explains why a later report cannot recover a missed reading.
+
+## 176. What can change in one minute?
+
+At exactly noon, someone ready to spend time outside can still use the whole noon hour. At 12:01, that hour is underway. How often did losing a slot change whether a drive offered three extra hours? Use the [public replay](summary/home_hours.csv) from the repository root.
+
+```python
+import csv
+
+with open("research/summary/home_hours.csv", encoding="utf8") as f:
+    rows = {r["local_time"]: r for r in csv.DictReader(f)}
+
+def possible(row):
+    return int(row["conditional"]) + int(row["enough"])
+
+before = rows["12:00"]
+after = rows["12:01"]
+print(possible(before), "could gain three hours at noon")
+print(possible(after), "could still do so a minute later")
+print(after["fell"], "lost some advantage")
+print(after["lost"], "fell below the minimum")
+assert possible(before) - int(after["lost"]) + int(after["gained"]) == possible(after)
+```
+
+The number with enough potential hours fell from 22 to 21. Eight moves lost some advantage, but only one crossed the minimum. The same 24 moves appear at each time. Four others were already under wind review.
+
+Try `before = rows["12:01"]` and `after = rows["15:00"]`. The number meeting the minimum stayed at 21. Look at `rose` and `fell`. If time passes at both camps, how can moving appear to gain an hour? The [travel-day comparison](home_hours.md) explains what happens when you lose a comfortable hour at the starting camp.

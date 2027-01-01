@@ -562,6 +562,15 @@ section.score-margin{border-top:1px solid #bccfc6;padding-top:9px}
 #trip #earlyLink,#tripDialog .early-link{border:0;background:none;color:#125b51;text-align:left;padding:5px 0;line-height:1.45;text-decoration:underline;text-underline-offset:3px}
 #tripDialog .early-link{display:block}
 #trip #earlyLink[hidden]{display:none}
+#trip #travelHours{width:100%;display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 10px;margin:5px 0 4px;padding:8px 10px;color:#11584c;background:#fff;border:1px solid #99bdb2;text-align:left;line-height:1.35}
+#trip #travelHours[hidden]{display:none}
+#travelHours b{font-size:15px}
+#travelHours span{grid-column:1;font-weight:400}
+#travelHours :is(b,span),#travelHours:not([hidden])+#tripStatus{text-wrap:balance}
+#travelHours::after{content:"›";grid-area:1/2/3/3;font-size:21px}
+#trip #travelHours[data-check="short"],#trip #travelHours[data-check="daytime"]{color:#763a09;border-color:#d9a361;background:#fff6e6}
+#trip #travelHours:hover{border-color:currentColor}
+.drive-check{scroll-margin-top:75px}
 #recoverForecast{display:block;margin-top:8px}
 .trip-actions #recoverForecast{margin-top:0}
 .wait-note{font-size:13px;color:#385a55}
@@ -1527,7 +1536,9 @@ We show up to three picks, one per forecast point. A tie favors free beach camps
 <label for="home" class="home-label">Current camp</label>
 <select id="home" aria-label="Select your current camp"></select>
 <div class="trip-copy" aria-live="polite"><strong id="tripTitle">Stay or move?</strong>
-<button id="whyStay" aria-controls="stayWhy" aria-expanded="false" aria-label="Why stay here?" hidden>Why?</button><small id="tripStatus"></small>
+<button id="whyStay" aria-controls="stayWhy" aria-expanded="false" aria-label="Why stay here?" hidden>Why?</button>
+<button id="travelHours" aria-haspopup="dialog" aria-controls="tripDialog" hidden><b></b><span></span></button>
+<small id="tripStatus"></small>
 <button id="earlyLink" data-early="peak" aria-haspopup="dialog" hidden></button></div>
 <button class="main-action" id="tripButton">Compare camps</button>
 <div id="stayWhy" role="region" aria-label="Why stay here?" hidden></div>
