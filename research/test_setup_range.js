@@ -110,6 +110,42 @@ test('known times, rejected drives and damaged totals never produce an on-time r
   assert.equal(S.compare(p),null);
 });
 
+test('same number of outing days can hide different dates and disjoint start times',()=>{
+  const free=[9,10,11,12,13],late=[13,14,15],none=[];
+  const away=[free,free,free,late,none,[9,10,12,13]];
+  const recent=[[9,10,11],free.slice(1),late,none,late,[9,10,12,13]];
+  const saved=travelPlan(away,away),updated=travelPlan(away,recent);
+  const a=P.outdoorTime(saved),b=P.outdoorTime(updated);
+  const before=JSON.stringify([a,b]);
+  const days=S.outingUpdate(a,b,3);
+  assert.deepEqual(days.map(r=>r.state),['kept','later','shift','lost','added','none']);
+  assert.deepEqual(days[1].shared,[10,11]);
+  assert.deepEqual(days[2].shared,[]);
+  assert.deepEqual(S.outingUpdate(a,b,2).at(-1).shared,[9,12]);
+  assert.deepEqual(S.outingUpdate(a,b,4)[1].shared,[10]);
+  assert.equal(JSON.stringify([a,b]),before);
+});
+
+test('elapsed hours and setup trim both forecasts before comparing starts',()=>{
+  const all=[9,10,11,12,13,14,15,16],daily=[all,all];
+  const p=travelPlan(daily,daily),days=p.home.daily;
+  const left=hour=>P.outdoorTime(p,hour,{first:[10,11],daySlots:[days,days]});
+  for(const hour of [undefined,9,12,15,17]){
+    const [a,b]=S.outingUpdate(P.outdoorTime(p,hour),left(hour),3);
+    assert.deepEqual(a.shared,[11,12,13,14].filter(h=>h>=(hour??9)));
+    assert.deepEqual(a.latest,a.saved);
+    assert.deepEqual(b.shared,[9,10,11,12,13,14]);
+  }
+  for(const n of [1,2.5,5,'3'])assert.equal(S.outingUpdate(left(),left(),n),null);
+  assert.equal(S.outingUpdate(left(13),left(12),3),null);
+  assert.equal(S.outingUpdate(null,left(),3),null);
+  const bad=left();
+  bad.rows[1].date='Other';
+  assert.equal(S.outingUpdate(left(),bad,3),null);
+  bad.rows[0].move.slots.push(12);
+  assert.equal(S.outingUpdate(bad,bad,3),null);
+});
+
 function travelPlan(home,away,wait=0){
   const dates=home.map((_,i)=>'Day '+(i+1));
   const site=(id,records)=>({id,firstComfort:records[wait].slice(),daily:records.map((slots,i)=>({

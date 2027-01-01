@@ -109,7 +109,25 @@ const SetupRange=((P,W)=>{
        move.at(-1).days[0]!==times.low)return null;
     return {date:rows[0].date,length:rows.length,stay,move};
   }
-  return {compare,travelDay,arrivalRange,checkDay,outingDays};
+  // Compare actual start sets, not just whether the date still has a stretch.
+  // Both columns use the same setup and the newer local availability limit.
+  function outingUpdate(original,current,duration){
+    if(![2,3,4].includes(duration)||!outingDays(original)||!outingDays(current)||
+       original.rows.length!==current.rows.length)return null;
+    const starts=(slots,from)=>slots.filter((h,i)=>h>=from&&slots[i+duration-1]===h+duration-1);
+    const rows=[];
+    for(const [i,row] of current.rows.entries()){
+      const prior=original.rows[i],from=row.move.from;
+      if(prior.date!==row.date||prior.move.from>from||prior.stay.from>row.stay.from)return null;
+      const saved=starts(prior.move.slots,from),latest=starts(row.move.slots,from);
+      const shared=saved.filter(h=>latest.includes(h));
+      const state=!saved.length?(latest.length?'added':'none'):!latest.length?'lost':
+        !shared.length?'shift':shared[0]===saved[0]?'kept':'later';
+      rows.push({date:row.date,from,saved,latest,shared,state});
+    }
+    return rows;
+  }
+  return {compare,travelDay,arrivalRange,checkDay,outingDays,outingUpdate};
 })(typeof module!=='undefined'?require('./planner.js'):Planner,
    typeof module!=='undefined'?require('./wind.js'):Wind);
 if(typeof module!=='undefined')module.exports=SetupRange;

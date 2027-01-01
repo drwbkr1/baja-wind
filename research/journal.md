@@ -240,6 +240,14 @@
 
 123. Investigate how much confidence to place in the outing dates. For a fixed destination and setup, test whether the next timely forecast preserves the same local opportunities. Keep missing updates, elapsed hours, route overlap and changes in forecast points visible. Look for existing evidence from the station studies before extending the comparison. Preserve winter holdouts.
 
+124. Test how often two forecasts agree on a three-hour outing and both miss windy conditions. Check whether the existing autumn station observations can support that comparison. Separate sustained wind from gusts, preserve missing readings and show differences by station and week. Leave the winter evaluation closed.
+
+## 2027-01-01 UTC · Stage 167 · Recheck the same outing
+
+The departure check lists saved and latest starts at the destination. On one December date the 9 AM choice vanished while 2 PM still worked. **Later** calls out a change like that even when the same number of days still qualify. Choosing a different length or setup leaves the saved plan alone.
+
+In a [replay of the 33 original five-day moves](outing_update.md), 21 received the next forecast in time. The two forecasts shared a three-hour start on 87 of the 89 originally available dates. The forecast comparison used no observations. [Try matching the times in Python](learning.md#167-can-we-keep-the-same-start).
+
 ## 2027-01-01 UTC · Stage 166 · Count days with a stretch outside
 
 **Days with time outside** compares consecutive hours under **Why stay?** and in trip comparisons. The table follows the first free hour, the local date at each camp and the forecast being inspected. The original decision and the timing of a trial stay separate.

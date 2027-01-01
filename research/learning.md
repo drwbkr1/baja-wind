@@ -4546,3 +4546,31 @@ for r in sample:
 Both 1 PM and 2 PM work. Those starts overlap and count as one qualifying date. Now take 15 out of the list. There are still three comfortable hours after noon. Can you fit the outing in?
 
 In the [December study](outing_days.md), try changing the duration from 3 to 4. The group of 93 alternatives to stays now has more cases where moving adds an outing day. How can this happen? Compare a camp with three consecutive hours each day to one with four. Both qualify for three hours. Only one qualifies for four.
+
+## 167. Can we keep the same start?
+
+Suppose we need three hours outside. The saved forecast offers 9 AM, 1 PM or 2 PM. The update only offers 2 PM. Both forecasts give us one outing day. What does the day count miss?
+
+```python
+import csv
+
+saved = {9, 13, 14}
+latest = {14}
+shared = saved & latest
+print("First choice still works?", min(saved) in latest)
+print("Shared start hours", sorted(shared))
+
+with open("research/summary/outing_update.csv", encoding="utf8") as f:
+    sample = [r for r in csv.DictReader(f) if r["sample"] == "all"]
+
+for r in sample:
+    original = int(r["original"])
+    common = int(r["kept"]) + int(r["later"])
+    assert common == int(r["common"])
+    assert original == common + int(r["shift"]) + int(r["lost"])
+    print(r["duration"], "hours", common, "of", original, "kept a start")
+```
+
+The `&` operator keeps only hours in both sets. Try `latest = {10, 11}`. The intersection is empty, even though an outing still fits. Try `latest = set()` to see the difference between a shift and a loss.
+
+In the [December results](outing_update.md), 87 of 89 three-hour opportunities kept a start. Why is the denominator 89 when 21 drives each covered five dates? Find the dates that never offered an outing in either forecast. Can you also account for all 105 dates in the four-hour row?

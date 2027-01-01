@@ -787,6 +787,14 @@ With unknown setup, the move rows show the earliest available start and later ex
 
 The saved comparison uses the original wind and dates. **Check before leaving** keeps a trial or update separate. Changing setup or inspecting a table leaves the saved plan unchanged. A stay explanation is available before saving. This comparison adds no new condition to the move decision. [See the December replay](outing_days.md) or run `node research/check_travel_day.js` and `node research/check_departure.js` with the private atlas, Playwright Core and Chromium.
 
+#### Does the same outing still fit?
+
+For a saved move with a newer forecast, choose **Check before leaving** → **Time outside · Latest** → **Days with time outside**. Under **Starts at destination**, choose two, three or four hours. The default is three. The times on each row are possible *starts*. For example, 1–2 PM means either 1 PM or 2 PM. Every hour of the outing must score at least 80 and the outing must finish by 5 PM local time.
+
+**Both** gives the earliest start the forecasts share. **Later** means the earliest saved start no longer works but a later one still does. **Shifted** means both columns offer times with no overlap. **Lost** means no time remains for that length. **New** marks a day that only the update offers.
+
+Both columns apply the same setup and exclude elapsed hours. With setup unknown, the first day assumes the earliest remaining whole hour. A later arrival can remove options. Changing setup during the departure day keeps your selected outing length. A trial using only the saved forecast cannot show a wind update. Warnings take priority. This check never edits the plan or issues a move. [Read the forecast comparison](outing_update.md).
+
 **2h starts** lists every whole-hour start when both forecast hours score at least 80. If the stretch runs from 9 AM to 1 PM, **9–11 AM** means you can start at 9, 10 or 11 and finish by 1. Separate lines show separate stretches. **None** means two consecutive hours are unavailable. Wind can still vary within an hour, as the [station comparison](two_hours.md) illustrates.
 
 Under **Check before leaving → Time outside · Latest → 2h starts**, look for **Saved** below a time. It shows where the earlier forecast offered different starts. Both forecasts use the same setup time and exclude any hour already underway. If the latest line says **None** above **Saved 3 PM**, the newer forecast has lost that last two-hour opportunity. Plans without saved hourly detail skip this comparison. [What happened when the times changed?](start_update.md)

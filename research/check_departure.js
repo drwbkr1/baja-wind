@@ -14,7 +14,7 @@ async function check(browser,width){
   await p.goto(pathToFileURL(resolve(__dirname,'../data/sites/index.html')).href);
   const key='baja.wind.plans.v1';
   const saved=()=>p.evaluate(key=>localStorage.getItem(key),key);
-  const fit=async()=>assert(await p.locator('html,#tripDialog,#tripContent,.drive-check,#driveResult,#remainingTable,#gainChange,.gain-hours,.gain-hours table')
+  const fit=async()=>assert(await p.locator('html,#tripDialog,#tripContent,.drive-check,#driveResult,#remainingTable,#gainChange,.gain-hours,.gain-hours table,.outing-update,.outing-update :is(label,select,table,td,th)')
     .evaluateAll(nodes=>nodes.every(n=>n.scrollWidth<=n.clientWidth+1)));
   const setup=async mode=>p.evaluate(({key,mode})=>{
     const H=3600000,init=Date.parse('2026-12-29T00:00Z');
@@ -71,11 +71,30 @@ async function check(browser,width){
   assert.equal(await p.locator('#remainingOutdoors .hour-strip').count(),6);
   const dayCounts=p.locator('#remainingOutdoors .outing-days');
   await dayCounts.locator('summary').click();
-  assert.deepEqual(await dayCounts.locator('tbody th').allTextContents(),
+  assert.deepEqual(await dayCounts.locator(':scope > table tbody th').allTextContents(),
     ['Stay','Move · 10 AM','Move · noon','Move · 3 PM','Move · 5 PM']);
-  assert.deepEqual(await dayCounts.locator('td').allTextContents(),
+  assert.deepEqual(await dayCounts.locator(':scope > table td').allTextContents(),
     [0,0,0,1,1,0,1,1,0,0,0,0,0,0,0].map(String));
   assert.match(await p.innerText('#remainingOutdoors'),/12 PM–3 PM\*/);
+  const starts=dayCounts.locator('.outing-update');
+  const duration=starts.getByLabel('Outing length',{exact:true});
+  const first=()=>starts.locator('table:visible tbody tr:first-child td').allTextContents();
+  assert.equal(await duration.inputValue(),'3');
+  assert.match(await starts.innerText(),/earliest setup at 10 AM/);
+  assert.match(await starts.innerText(),/1 of 3 days in your saved forecast/);
+  assert.match(await starts.innerText(),/Both 12 PM/);
+  assert.deepEqual(await first(),['10 AM–2 PM','12 PM']);
+  assert.deepEqual(await starts.locator('table:visible th span').allTextContents(),['Later','Both 12 PM','Lost','Lost']);
+  await starts.evaluate(el=>el.scrollIntoView({block:'start'}));
+  assert(await starts.evaluate(el=>el.getBoundingClientRect().top>=document.querySelector('.trip-bar').getBoundingClientRect().bottom));
+  await duration.focus();
+  await p.keyboard.press('ArrowDown');
+  assert.equal(await duration.inputValue(),'4');
+  assert.deepEqual(await first(),['10 AM–1 PM','None']);
+  await fit();
+  await duration.selectOption('2');
+  assert.deepEqual(await first(),['10 AM–3 PM','12–1 PM']);
+  await fit();
   const gains='#remainingOutdoors .gain-hours';
   await p.click('#remainingOutdoors .hour-switch label:last-of-type');
   assert(!await dayCounts.isVisible());
@@ -139,8 +158,11 @@ async function check(browser,width){
     assert.deepEqual(await factors(),['0 h','−'+loss+' h']);
     assert.match(await p.innerText('#hoursLeft'),/set up by noon/);
     const atCamp=p.locator(firstChoice);
-    assert(await dayCounts.locator('table').isVisible());
-    assert.deepEqual(await dayCounts.locator('td').allTextContents(),
+    assert(await dayCounts.locator(':scope > table').isVisible());
+    assert.equal(await duration.inputValue(),'2');
+    assert.deepEqual(await first(),[hour<=11?hour+' AM–3 PM':hour===12?'12–3 PM':
+      hour<=14?(hour-12)+'–3 PM':hour===15?'3 PM':'None',hour<=12?'12–1 PM':hour===13?'1 PM':'None']);
+    assert.deepEqual(await dayCounts.locator(':scope > table td').allTextContents(),
       [0,0,0,Number(hour<=13),Number(hour<=12),0].map(String));
     assert.equal(await atCamp.locator('i.good').count(),Math.min(3,Math.max(0,15-hour)));
     assert.equal(await atCamp.locator('i.away').count(),hour-9);
@@ -157,6 +179,7 @@ async function check(browser,width){
   await p.click('#beforeDrive');
   assert.equal(await p.locator('#readyTime option').count(),9);
   await advance(18.01);
+  assert.equal(await starts.count(),0);
   assert.equal(await p.locator('#readyTime').count(),0);
   assert.equal(await p.locator('#gainDetail').count(),0);
   assert.equal(await p.locator('#gainChange').count(),0);
@@ -187,6 +210,7 @@ async function check(browser,width){
   await p.click('#tripButton');
   await p.click('#beforeDrive');
   assert.match(await p.innerText('#driveResult'),/Review the wind warning/);
+  assert.equal(await p.locator('.outing-update').count(),0);
   assert.equal(await p.locator(gains).count(),0);
   assert.equal(await p.locator('#gainDetail').count(),0);
   assert.equal(await p.locator('#driveResult .outdoor-table').count(),0);
@@ -208,6 +232,7 @@ async function check(browser,width){
   assert.match(await p.innerText('#gainChange'),/\+14 h/);
   assert.ok(await saved()===morning);
   await p.evaluate(()=>{forecast={...forecast,conflict:true};refreshScores()});
+  assert.equal(await p.locator('.outing-update').count(),0);
   assert.equal(await p.locator('#gainChange,#beforeDrive').count(),0);
   assert.ok(await saved()===morning);
   assert.deepEqual(errors,[]);

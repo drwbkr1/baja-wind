@@ -20,6 +20,7 @@
 !/research/check_travel_day.js
 !/research/check_hour_counts.js
 !/research/check_outing_days.js
+!/research/check_outing_update.js
 !/research/check_afternoon.js
 !/research/check_borrow.js
 !/research/test_stay_time.js

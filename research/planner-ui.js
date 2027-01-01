@@ -1141,7 +1141,59 @@ const tripPlanner=(()=>{
       '<span class="stretch">Longest at 80+</span></div>'+rows.map(row).join('')+
       '<small>Bold scores reach 80. Times show the longest stretch at 80+ each day. '+travel+'</small></details>';
   }
-  function outingDays(result){
+  function outingStarts(original,current){
+    if(!original)return '';
+    const views=[2,3,4].map(n=>SetupRange.outingUpdate(original,current,n));
+    if(!views.every(Boolean))return '';
+    function times(hours){
+      const ranges=[];
+      for(const h of hours){
+        const last=ranges.at(-1);
+        if(last&&last[1]===h-1)last[1]=h;
+        else ranges.push([h,h]);
+      }
+      return ranges.map(([a,b])=>{
+        const left=a<12&&b>=12?clock(a):String(a%12||12);
+        return a===b?clock(a):left+'–<wbr>'+clock(b);
+      }).join('<br>')||'None';
+    }
+    function panel(rows,i){
+      const prior=rows.filter(r=>r.saved.length).length;
+      const common=rows.filter(r=>r.shared.length).length;
+      const summary=!prior?'No starts in the saved forecast for these hours.':
+        !common?'None of the saved starts still work.':
+        prior===1?'Both forecasts share a start on the original day.':
+        'A start still works on '+common+' of '+prior+' days in your saved forecast.';
+      const body=rows.map(({date,saved,latest,shared,state})=>{
+        const label=shared.length?'Both '+clock(shared[0]):
+          ({shift:'Shifted',lost:'Lost',added:'New',none:''})[state];
+        const later=state==='later'?'<span class="later-start">Later</span>':'';
+        return '<tr><th scope="row">'+short(date)+later+'<span>'+label+'</span></th>'+
+          '<td>'+times(saved)+'</td><td class="'+(shared.length||state==='added'?'more':
+          state==='none'?'':'less')+'">'+times(latest)+'</td></tr>';
+      }).join('');
+      return '<div data-duration="'+(i+2)+'"'+(i===1?'':' hidden')+'>'+summary+
+        '<table aria-label="'+(i+2)+'-hour outing starts at the destination">'+
+        '<thead><tr><th scope="col">Local</th><th scope="col">Saved</th><th scope="col">Latest</th></tr></thead>'+
+        '<tbody>'+body+'</tbody></table></div>';
+    }
+    const first=current.rows[0].move.from;
+    return '<section class="outing-update"><label>Starts at destination'+
+      '<select aria-label="Outing length"><option value="2">2 hours</option>'+
+      '<option value="3" selected>3 hours</option><option value="4">4 hours</option></select></label>'+
+      '<small>'+(first===17?'No daytime hours left after setup on day one.':
+        'Both assume '+(current.unknown?'the earliest setup at ':'you’re ready at ')+clock(first)+' on day one.')+
+      '</small>'+views.map(panel).join('')+
+      '<small>Start on any whole hour in a range. “Both” shows the first start the forecasts share.</small></section>';
+  }
+  function showDuration(select){
+    for(const view of select.closest('.outing-update').querySelectorAll('[data-duration]'))
+      view.hidden=view.dataset.duration!==select.value;
+  }
+  body.addEventListener('change',event=>{
+    if(event.target.matches('.outing-update select'))showDuration(event.target);
+  });
+  function outingDays(result,original=null){
     const view=SetupRange.outingDays(result);
     if(!view)return '';
     const {stay,move,date,length}=view;
@@ -1169,7 +1221,7 @@ const tripPlanner=(()=>{
       row('Stay',stay)+choices.map(r=>row('Move · '+time(r.hour),r)).join('')+
       '</tbody></table>'+(note?'<div class="outing-note">'+note+'</div>':'')+
       '<small>Move times show the first free hour at the other camp on '+short(date)+
-      ', local time. Wind can vary within an hour.</small></details>';
+      ', local time. Wind can vary within an hour.</small>'+outingStarts(original,result)+'</details>';
   }
   function outdoorTable(result,updated=false,original=null,gains=''){
     if(!result)return '';
@@ -1219,7 +1271,7 @@ const tripPlanner=(()=>{
       '<span class="show-starts">Start on any whole hour through the last shown. Both hours score 80+.'+
       (changed?' Changes use the same hours after setup in both forecasts.':'')+
       (earliest?' * Earliest setup shown. Later setup can limit your options.':'')+'</span>'+
-      ' Wind can vary within an hour.</small></div>'+outingDays(result)+gains;
+      ' Wind can vary within an hour.</small></div>'+outingDays(result,original)+gains;
   }
   function updatedOutdoors(p,r,hour){
     const result=Planner.outdoorTime(p,hour,r);
@@ -1664,8 +1716,14 @@ const tripPlanner=(()=>{
       const choice=input?times.find(t=>t.hour===Number(input.value)):times[0];
       const extra=$('remainingOutdoors'),opened=extra.querySelector('details')?.open;
       const keepDays=extra.querySelector('.outing-days')?.open;
+      const length=extra.querySelector('.outing-update select')?.value;
       const view=extra.querySelector('input:checked')?.value;
       extra.innerHTML=updatedOutdoors(p,r,choice?.hour);
+      const duration=extra.querySelector('.outing-update select');
+      if(length&&duration){
+        duration.value=length;
+        showDuration(duration);
+      }
       inspectGains(p,r);
       if(opened&&extra.firstElementChild)extra.firstElementChild.open=true;
       if(keepDays&&extra.querySelector('.outing-days'))extra.querySelector('.outing-days').open=true;

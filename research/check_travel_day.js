@@ -186,6 +186,7 @@ async function check(browser,html,width){
   assert(!await p.isVisible(title));
   await tap('#driveResult .updated-outdoors > summary');
   await verifyDays('#driveResult',[t[6]]);
+  assert.equal(await p.locator('#driveResult .outing-update').count(),0);
   await tap('#originalTrip > summary');
   assert.equal(await p.innerText(title),initial);
   assert.equal(await saved(),original);
