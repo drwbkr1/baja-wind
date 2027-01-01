@@ -196,6 +196,14 @@
 
 101. Investigate the missing road matches on two-day trips. Separate repeated origins, destinations and entrance gaps. Check whether the apparent gain still survives the wider match, retaining cases with no connection. Identify where verifying a real entrance would most improve a decision. Leave stored coordinates, route assumptions and frozen studies intact.
 
+102. Check whether evidence for the most frequently affected entrance would resolve a whole drive. Count cases where the other end also lacks a match and identify the best pair to check together. Keep the area pins in place until there is reliable evidence for an entrance.
+
+## 2027-01-01 UTC · Stage 145 · Which entrance needs checking?
+
+The two-day preview asked the driver to check entrances without identifying the affected end. The [atlas](operations.md#which-entrance-needs-checking) now links each missing match to its own local map. All 30 links opened the correct end across 21 replayed drives. The comparison retains the driver's entries.
+
+The [December replay](road_ends.md) found one start alone, 11 destinations alone and nine drives missing both matches. One approximate pin figured in 13 cases. Both wider distances fit in 16 cases, dropping to 14 with noon setup. These are repeated forecasts and estimated distances. Usable access and actual travel times remain unknown. [Count the entrances in Python](learning.md#145-how-many-entrances-need-checking).
+
 ## 2027-01-01 UTC · Stage 144 · When the shortest estimate is too long
 
 The December 31 preview highlighted a wind pick 89 km away directly, with a 101 km limit and a shortest mapped drive of 112 km. The [home screen](operations.md#check-the-road-distance) now flags that conflict before opening the comparison. A separate starting camp showed why an alternative needs its own road check. The leader fit all four estimates there and the runner-up exceeded every limit. The user still supplies the actual distance.

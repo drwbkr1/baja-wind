@@ -19,6 +19,7 @@
 !/research/pick_fit.js
 !/research/check_pick_fit.js
 !/research/check_card_roads.js
+!/research/check_road_ends.js
 !/research/test_pick_fit.js
 !/research/check_outing.js
 !/research/outing_road.js

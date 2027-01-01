@@ -59,7 +59,9 @@ function replay({sites,runs,layers}){
   return results;
 }
 
-if(process.argv.includes('--replay')){
+if(require.main!==module){
+  module.exports={replay};
+}else if(process.argv.includes('--replay')){
   process.stdout.write(JSON.stringify(replay(JSON.parse(readFileSync(0,'utf8')))));
 }else{
   browserChecks().catch(e=>{console.error(e);process.exitCode=1});

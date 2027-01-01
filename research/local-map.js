@@ -145,6 +145,6 @@ const LocalMap=(()=>{
     for(const sibling of btn.parentNode.children)sibling.setAttribute('aria-pressed',String(sibling===btn));
     redraw(root,undefined,newPlace);
   });
-  return {view,coverage,redraw};
+  return {view,coverage,redraw,usable};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=LocalMap;

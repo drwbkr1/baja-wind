@@ -6,6 +6,8 @@ The offline atlas compares Daytime and General comfort, accounts for driving and
 
 [Plan a stay](research/operations.md#stable-relocation-plans) · [Check a forecast](research/operations.md#checking-a-saved-forecast) · [Explore the evidence](research/feasibility.md) · [Learn with Python](research/learning.md)
 
+**Stage 145 · [Which entrance needs checking?](research/operations.md#which-entrance-needs-checking)** The atlas now identifies a missing road match at the start, destination or both. Open the relevant local map and return to the drive without losing your entries. Four approximate pins accounted for [all 21 incomplete two-day comparisons](research/road_ends.md). [Count the affected entrances in Python](research/learning.md#145-how-many-entrances-need-checking).
+
 **Stage 144 · [Is the drive too long?](research/operations.md#check-the-road-distance)** The home screen flags drives where even the shortest map estimate exceeds the one-way limit justified by the wind gain. Each alternative has its own check. In the [December replay](research/card_roads.md), three of 33 five-day move previews exceeded the limit on all four estimates. All three involved the same route. [Check the alternatives in Python](research/learning.md#144-would-another-drive-fit).
 
 **Stage 143 · [Which wind pick is worth the drive?](research/operations.md#why-can-the-first-wind-pick-differ-from-the-suggested-drive)** Choose your current camp to see why each wind pick fits or falls short. In a [five-day replay](research/pick_fit.md), the exact drive appeared among the three cards in 25 of 33 move previews. **Near my camp** at 100 km brought the other eight into view. [Compare the searches in Python](research/learning.md#143-where-did-the-drive-appear).

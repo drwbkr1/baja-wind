@@ -3876,3 +3876,32 @@ print(alternatives(5, "local_1"))
 Both settings use the same seven comparable searches and a 1 km radius around each pin. With unpaved roads allowed throughout, all seven leading drives fit. With those roads allowed only near the camps, three leading drives go over the limit. The two answers are **no opportunity** and **0 of 3**. Dividing either result by seven would answer a different question.
 
 Try `alternatives(7, "broad_3")`. Why is one opportunity too little to decide whether changing camps is generally worthwhile? [Read the paired comparison](card_roads.md).
+
+## 145. How many entrances need checking?
+
+One drive can have a missing road match at both ends. The same camp can appear in several drives. Predict which count will be largest among affected drives, missing matches and distinct pins.
+
+From the repository root, run this with Python's standard library.
+
+```python
+import csv
+
+with open("research/summary/road_ends.csv", encoding="utf-8", newline="") as file:
+    rows = {int(row["days"]): row for row in csv.DictReader(file)}
+
+def entrances(days):
+    row = rows[days]
+    one_end = int(row["start"]) + int(row["destination"])
+    both = int(row["both"])
+    drives = one_end + both
+    matches_missing = one_end + 2 * both
+    assert drives + int(row["other"]) == int(row["cases"])
+    assert matches_missing == int(row["uses"])
+    return drives, matches_missing, int(row["pins"])
+
+print(entrances(2))
+```
+
+You should see **(21, 30, 4)**. Nine drives each contribute a second missing match. If you were checking entrances in the field, the distinct pin count would help you plan where to look. You need the underlying site identities to count distinct pins, so the public table supplies that total.
+
+Try `entrances(5)` and `entrances(7)`. Which result shows that a single drive could require checking two different places? [Read about the road evidence](road_ends.md).

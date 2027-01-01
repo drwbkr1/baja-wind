@@ -1,7 +1,7 @@
 'use strict';
 const test=require('node:test');
 const assert=require('node:assert/strict');
-const {status,allFar,road}=require('./pick_fit.js');
+const {status,allFar,road,ends}=require('./pick_fit.js');
 const P=require('./planner.js');
 
 const dates=['a','b'];
@@ -111,4 +111,38 @@ test('an incomplete road record cannot imply four failures or a passing route',(
   }
   assert.equal(status(p,'there',dates,{warning:{kind:'over'}}).road,'over');
   assert.equal(status(p,'low',dates,{warning:{kind:'over'}}).road,undefined);
+});
+
+test('only a matching pin and road radius can name the end to check',()=>{
+  const p=preview(),a=p.alternatives[0],sites=[p.home,a];
+  for(const [i,s] of sites.entries()){
+    Object.assign(s,{coast:'Gulf',state:'test',lat:i,lon:i,km:90,gain:20,backtrack:false,precision:'area'});
+    s.pin=P.pin(s);
+  }
+  const key='here|there',layers={roadEnds:{},otherRoads:{},roadGaps:{}};
+  function set(start,destination,wide){
+    layers.roadEnds={here:{vertex:start,line:start},there:{vertex:destination,line:destination}};
+    layers.otherRoads[key]=['endpoint','endpoint',...wide];
+    layers.roadGaps[key]=[null,null,...wide.map(n=>typeof n==='number'?[n*1000,n*1000]:null)];
+    return ends(p,a,layers,sites);
+  }
+  assert.equal(set('wide','near',[100,101]).side,'start');
+  assert.equal(set('near','wide',[99,100]).side,'destination');
+  assert.equal(set('wide','wide',[101,102]).side,'both');
+  assert.equal(road(p,'there',layers,sites).ends.outcome,'over');
+  assert.equal(set('near','wide',[99,100]).outcome,'within');
+  assert.equal(set('wide','near',[100,101]).outcome,'mixed');
+  assert.equal(set('wide','near',[100,'disconnected']).outcome,'incomplete');
+  assert.equal(set('outside','near',['endpoint','endpoint']).outcome,'unmatched');
+  assert.equal(set('near','near',[100,102]),null);
+  assert.equal(set('near','outside',[100,102]),null);
+  assert.equal(set('wide','near',['endpoint','endpoint']),null);
+  set('near','wide',[99,100]);
+  assert.equal(ends(p,a,layers,[p.home,{...a,precision:'site'}]),null);
+  assert.equal(ends(p,a,layers,[{...p.home,lat:5},a]),null);
+  assert.equal(ends({...p,options:{road:{km:99}}},a,layers,sites),null);
+  assert.equal(ends(p,a,{...layers,roadEnds:undefined},sites),null);
+  layers.otherRoads[key][0]='disconnected';
+  layers.otherRoads[key][1]='disconnected';
+  assert.equal(ends(p,a,layers,sites),null);
 });

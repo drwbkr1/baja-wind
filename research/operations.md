@@ -658,6 +658,14 @@ The stricter test uses the 1 km row and the last column. Where the test omits bo
 
 Changing the setup hour keeps the table open. Entering your own road distance or ruling out the drive hides the preview. The atlas never uses a map result to fill an estimate, select a different camp or change a saved trip. A saved move with no distance can show the current map against its original cutoff when the pins still match. The map results stay out of saved plans.
 
+### Which entrance needs checking?
+
+When the national road map has no matching road point within 1 km of a pin, the preview can flag the **start**, **destination** or **both entrances**. Open **Review & save** and choose **View start map** or **View destination map** at the warning. **Back to drive** returns to the comparison with your entries intact. On a saved move with the original pins, expand **Road tests** to inspect the affected end. Map buttons appear when both local maps are available.
+
+**Both wider estimates fit** means the two road tests at a 3 km radius fit the one-way distance limit. Check the actual drive and setup hour separately. Even a short drive can leave too few comfortable hours. **No match within 3 km** leaves access unresolved. An approximate pin may mark a beach or a larger area. Check the actual entrance and local restrictions before relying on it.
+
+The local OpenStreetMap view labels its full width. The national road tests measure a radius around each pin. The two sources can disagree. [See the comparison and its limits](road_ends.md).
+
 **Offline build.** With the pinned [INEGI road package](rnc.md#sources-and-checks) and private roster, use the following commands after changes to eligible pins or coasts.
 
 ```text
@@ -666,10 +674,14 @@ python research/crossing_layer.py --verify
 python research/crossing_layer.py --other
 python research/surface_layer.py
 python research/road_gaps_layer.py
+python research/road_ends.py
+python research/road_ends.py --verify
 python research/sites.py
 ```
 
 The first two commands rebuild and check opposite coasts. The third measures all remaining eligible pairs within 300 km and independently verifies them before updating the optional file. Use `--other --verify` to recheck that file alone. The fourth command compares the surface distances in both search directions before installing them. The fifth command checks all four approach scenarios against a second graph read in reverse before installing the private `atlas-road-gaps.json`. If either optional file is missing or inconsistent, the atlas skips that comparison. The builder checks the snapshot, roster, completeness and distance relationships. A missing or inconsistent file leaves the other pairs and earlier OpenStreetMap cautions usable. Read the [original crossing replay](crossing.md) and [beach comparison](reach.md). With matching local records, Playwright Core and Chromium run `node research/check_crossing.js`, `node research/check_parking.js` and `node research/check_road_gaps.js`.
+
+The two `road_ends.py` commands compare the indexed roads with an independent scan and verify the private endpoint file. Missing or incompatible endpoint data leaves the general road warning in place. Run `node research/check_road_ends.js` to check the entrance links and the return to the drive.
 
 ### Compare another drive
 

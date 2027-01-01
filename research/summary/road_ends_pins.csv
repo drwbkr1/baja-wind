@@ -1,0 +1,10 @@
+vertex,line,pins,area_pins
+near,near,27,17
+near,wide,0,0
+near,outside,0,0
+wide,near,0,0
+wide,wide,4,4
+wide,outside,0,0
+outside,near,0,0
+outside,wide,0,0
+outside,outside,1,1

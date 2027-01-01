@@ -1,0 +1,4 @@
+days,starts,moves,cases,issues,origins,destinations,routes,start,destination,both,other,within,mixed,over,unmatched,incomplete,noon,noon_both,noon_one,missed_starts,missed_destinations,pins,area_pins,uses,area_uses,line_near,max_cases,tied_max
+2,640,48,21,12,7,5,8,1,11,9,0,16,3,1,1,0,16,14,2,3,4,4,4,30,30,0,13,1
+5,640,33,1,1,1,1,1,0,0,1,0,1,0,0,0,0,1,1,0,1,1,2,2,2,2,0,1,2
+7,640,37,5,5,2,1,2,0,1,4,0,5,0,0,0,0,4,4,0,1,1,2,2,9,9,0,5,1
