@@ -1,0 +1,20 @@
+# Do the same hours still favor the drive?
+
+**Stage 147 · January 1, 2027 UTC · Retrospective forecast study**
+
+We already know the [paired entrance counts](entrance_pairs.md), [earlier five-day results](gain_hours.md) and the latest two-day example. In that preview a noon setup showed a gain of four hours in the current forecast and seven previously. At 3 PM the current forecast favored staying. Define this analysis before counting changes across the selected route. The route was chosen after seeing repeated proposals. This is exploratory.
+
+## Fixed sample
+
+Use the exact [December selection](road_ends_design.md). Verify the original summaries and all received forecasts, including the 29 scheduled starts from December 17 at 12 UTC through December 31 at 12 UTC. Select the two-day route with the most incomplete road comparisons in either direction combined. Require the same two entrances as the leading pair in the [paired study](entrance_pairs_design.md). Keep both directions, all original direct-distance proposals and the exact dates. Include all other two-day moves as a contrast and five-day free moves as context. Keep windows and groups separate.
+
+Count forecast issues, distinct ordered and unordered trips, first local travel dates, distinct travel days and disjoint blocks of consecutive target dates for the repeated route. Count proposals by more and less frequent direction, allowing ties. Overlap is descriptive. Consecutive days or different directions need not represent separate weather systems.
+
+## Count both kinds of agreement
+
+1. **At preview.** Compare each current proposal with the immediately preceding scheduled issue where the atlas permits a comparison. Use the same local dates, setup hour, cells, settings and sites. Count how often both pass the actual drive tests at direct distance. On these agreements count how often both forecasts identify the same hours as favorable for moving. Compare the new atlas display against an independent calculation for each valid setup and unknown setup.
+2. **At update.** For each original proposal take the next scheduled issue only. Count the end of the archive separately from a missing issue. Require the next forecast to arrive by 9 AM at both camps on the drive date. Separate model point changes, wind warnings, full dates and updates after the first local midnight. Use the saved drive review, including the warning test. Assess full wind eligibility only for full dates. Count daytime hours even when a partial night prevents a full-day verdict, provided all daytime slots remain available and there is no warning. Keep missing, late and flagged cases in the denominator accounting.
+
+Compute every whole setup time from 9 AM through 5 PM. Report 9 AM, noon and 3 PM, with noon primary. Each day uses local hours starting at 9 AM through 4 PM. A comfortable hour scores at least 80 before rounding. Staying keeps all hours. Moving discards destination hours before setup on the first travel day. A favorable hour scores at least 80 only if moving. Subtract hours comfortable only if staying for net gain. Match favorable hours by local date and hour across forecasts. Count the days containing them and the number of proposals with all favorable hours on one day. For each original hour pass, test whether the net gain would still reach one hour per day if all favorable hours on its strongest date disappeared, holding losses fixed.
+
+For forward pairs, report how many original hour passes retain the required net gain, how many keep the full wind decision when measurable and how many have changed favorable hours despite sufficient net gains. Compare the most repeated route with the remaining proposals. Run the JavaScript planner against the stored receipts and reproduce the scores and counts independently in Python. Protect the archive, personal plans, winter outcomes and frozen code. Release aggregate counts only. Keep the wind rules, alerts and relocation decisions unchanged. Neither agreement nor a forecast revision measures actual wind or the value of the trip.

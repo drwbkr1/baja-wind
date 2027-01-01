@@ -36,6 +36,8 @@ The [entrance check](road_ends.md) traced all 21 incomplete two-day comparisons 
 
 The [paired entrance check](entrance_pairs.md) found that checking two particular entrances would address every missing end in 15 of 21 two-day comparisons. Nine of those repeat the same route. Two pairs tie on the number of distinct routes covered. A field study should distinguish repeated weather at one pair from geographic replication at a new pair.
 
+The [hour comparison](shared_hours.md) found that six of eight two-day proposals on a repeated route gained enough hours in both forecasts at noon setup. Only three did at 3 PM. On five-day trips, all 21 comparable noon proposals retained enough hours, but only nine of 14 with complete updates still passed the full move tests. Record when travelers finish setting up and retain the complete decision criteria in future evaluations. These counts describe forecast persistence. They cannot show that the predicted comfort materialized.
+
 ## Observations we could actually retrieve
 
 **January 1 follow-up.** The [daily download replay](station_pairs.md) checked 13 routes on 14 dates. At 25 km, the new layer gave 16 opportunities with two station groups reporting within six hours. The latest observations never fell within five minutes of each other. Looking back within those same six hours gave 14 matches, all from two routes. No route had two separate groups within 10 km of the respective pins. A future field comparison needs a simultaneous measurement at the camp left behind and a check on local exposure at each end.

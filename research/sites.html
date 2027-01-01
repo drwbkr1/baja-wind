@@ -247,6 +247,12 @@ button.from-here{padding:4px 8px;color:#116458;background:#edf4ee;margin:6px 0 0
 #tripContent .repeat-check table{font-size:13px;table-layout:fixed;font-variant-numeric:tabular-nums}
 #tripContent .repeat-check :is(td,th){text-align:right}
 #tripContent .repeat-check th:first-child{text-align:left}
+#tripContent .shared-hours{background:#edf5ef;border-radius:8px;padding:9px 11px 1px;margin:9px 0;font-size:13px}
+#tripContent .shared-hours strong{display:block;color:#125b50;font-size:14px}
+#tripContent .shared-hours dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;line-height:1.4;margin:7px 0}
+#tripContent .shared-hours dt{font-weight:650}
+#tripContent .shared-hours dd{margin:0;font-variant-numeric:tabular-nums}
+#tripContent .shared-hours dd span{white-space:nowrap;display:inline-block}
 #tripContent .drive-limits td{font-weight:600;overflow-wrap:anywhere;padding-right:8px}
 #tripContent .drive-limits thead th:not(:first-child){padding-right:8px}
 #tripContent .drive-limits td:last-child{background:#eaf4ee;color:#104f45}
@@ -2896,6 +2902,7 @@ $('wx').onchange=()=>{stationFocus=null;draw()};$('fit').onclick=fit;
 /* MAP_INPUT */
 /* LOCAL_MAP */
 /* PICK_FIT */
+/* SHARED_HOURS */
 /* PLANNER_UI */
 /* WIND_LOG */
 Pins.bind();

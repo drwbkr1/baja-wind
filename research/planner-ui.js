@@ -786,6 +786,30 @@ const tripPlanner=(()=>{
       ' Check entrances and enter actual road km above. Fuente: INEGI, Red Nacional de Caminos 2026.</small></div>';
     return {flag,text};
   }
+  function sharedTimes(p,earlier){
+    const match=SharedHours.compare(p,outlook,earlier);
+    if(!match)return '';
+    const rows=match.early.rows;
+    const count=key=>rows.reduce((n,r)=>n+r.current[key].length,0);
+    const gained=count('added'),lost=count('lost');
+    const same=rows.reduce((n,r)=>n+r.same.length,0);
+    const overlap=!same?'None of the current gains appeared in the previous forecast.':
+      gained===1?'The previous forecast also showed this hour.':
+      'The previous forecast also showed '+(same===gained?'all '+same:same+' of '+gained)+' hours.';
+    const unknown=match.early.hour!==match.late.hour;
+    const spans=rows.map(({date,same})=>{
+      if(!same.length)return '';
+      const times=SharedHours.group(same).map(({start,end})=>
+        '<span>'+clock(start)+'–'+clock(end)+'</span>').join(', ');
+      return '<dt>'+short(date)+'</dt><dd>'+times+'</dd>';
+    }).join('');
+    return '<div class="shared-hours"><strong>Comfortable only if you move</strong>'+
+      (unknown?'<small>Assumes 9 AM setup on '+short(rows[0].date)+'. Later setup removes earlier hours that day.</small>':'')+
+      '<p>'+overlap+'</p>'+
+      (spans?'<dl>'+spans+'</dl>':'')+
+      (same?'<small>Local time at each camp · 80+ away and below 80 at home in both runs.</small>':'')+
+      '<p>Current · '+gained+' h gained − '+lost+' h lost = '+(gained-lost)+' h net</p></div>';
+  }
   function previousCheck(p){
     const earlier=layers.previousIssue;
     if(p.kind!=='move'||!earlier||outlook.warning||Date.parse(earlier.init)!==outlook.init-12*3600000)return '';
@@ -818,12 +842,13 @@ const tripPlanner=(()=>{
       (by?(by===17?'setup at 5 PM or later':'setup by '+clock(by)):'setup time unknown')+'</p>'+
       '<table class="drive-limits" aria-label="Gains and travel limits for the same drive">'+
       '<thead><tr><th scope="col">Forecast</th><th scope="col">Previous</th><th scope="col">Current</th></tr></thead><tbody>'+
-      row('Extra hours',range)+row('Daytime gain',r=>Math.abs(r.gain)<.05?'0.0':sign(r.gain)+Math.abs(r.gain).toFixed(1))+
-      row('Road limit',limit)+row('Set up by',setup)+'</tbody></table>'+map.text+
+      row('Net hours',range)+row('Daytime gain',r=>Math.abs(r.gain)<.05?'0.0':sign(r.gain)+Math.abs(r.gain).toFixed(1))+
+      row('Road limit',limit)+row('Set up by',setup)+'</tbody></table>'+
       (previous.miss?'<p>Earlier result · '+esc(reasons[previous.miss])+'</p>':
         changed?'<p>Your '+(distanceMiss&&setupMiss?'distance and setup time exceed':distanceMiss?'distance exceeds':
           'setup time exceeds')+' the earlier '+(distanceMiss&&setupMiss?'limits':'limit')+'.</p>':'')+
-      '<small>Extra hours count daytime scores of 80 or more. '+
+      sharedTimes(p,model)+map.text+
+      '<small>Net hours subtract comfortable hours lost by moving. '+
       (previous.low!==previous.high||current.low!==current.high?
         'Ranges show late (5 PM) and early (9 AM) setup. ':'')+
       'Setup uses destination time on '+short(leaveDay(p))+'.</small>'+

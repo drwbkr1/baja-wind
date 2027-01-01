@@ -200,6 +200,14 @@
 
 103. Examine the wind contrast on the most repeated route in the [paired entrance study](entrance_pairs.md). Count separate forecast dates, opposite travel directions, overlap and changes across forecast updates. Determine how often the predicted benefit depends on a particular day or setup hour. Keep observed outcomes and unverified parking positions out of this forecast comparison.
 
+104. Investigate the five full updates that still gained enough hours on a five-day drive but failed a different wind test. Separate weaker destinations, better conditions at home, consistency across days, General comfort and the margin for travel. Check how much warning was available before the update. Do not open held observations.
+
+## 2027-01-01 UTC · Stage 147 · When both forecasts show the same gains
+
+The two-day preview showed four extra hours after noon setup compared with seven previously. The [forecast comparison](operations.md#did-the-previous-forecast-agree) now lists the actual hours comfortable only after moving in both runs. A phone replay covered all 81 two-day and five-day proposals with setup unknown, at noon and at 3 PM. The 191 eligible displays matched the expected dates and intervals. The other 52 correctly omitted the comparison.
+
+The [updated forecast study](shared_hours.md) found six of eight two-day proposals on the repeated route kept enough hours with noon setup, dropping to three with 3 PM setup. Only three updates allowed full checks. Nine original proposals spanned six departure dates. [Python exercise](learning.md#147-do-the-same-hours-still-favor-moving).
+
 ## 2027-01-01 UTC · Stage 146 · Check access at either end
 
 Switching the local map to Start left the surrounding access evidence on Destination. The [map](operations.md#check-access-at-either-end) now shows the selected camp's current notes and sources. An offline replay checked all 30 entrance links. Changing both sets of notes in a test copy kept the saved comparison intact. The private source review did not establish authorized overnight parking at either of the two leading pins. Both remain area references.

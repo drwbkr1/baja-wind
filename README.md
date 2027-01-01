@@ -6,6 +6,8 @@ The offline atlas compares Daytime and General comfort, accounts for driving and
 
 [Plan a stay](research/operations.md#stable-relocation-plans) · [Check a forecast](research/operations.md#checking-a-saved-forecast) · [Explore the evidence](research/feasibility.md) · [Learn with Python](research/learning.md)
 
+**Stage 147 · [Which extra hours do both forecasts show?](research/operations.md#did-the-previous-forecast-agree)** A drive preview now lists when both forecasts expect comfortable time only at the destination. Changing setup time updates the list and net gain. On [one recurring two-day route](research/shared_hours.md), six of eight comparisons gained enough time in consecutive forecasts at noon setup. Three did at 3 PM. [Try it in Python](research/learning.md#147-do-the-same-hours-still-favor-moving).
+
 **Stage 146 · [Check access at either end](research/operations.md#check-access-at-either-end)** Switch between Start and Destination on the local map to compare parking notes, overnight reports, fees and sources. The map uses current atlas notes while a saved comparison keeps the original evidence. [Why two entrances matter](research/entrance_pairs.md) · [Try the comparison in Python](research/learning.md#146-which-two-entrances-would-you-check).
 
 **Stage 145 · [Which entrance needs checking?](research/operations.md#which-entrance-needs-checking)** The atlas now identifies a missing road match at the start, destination or both. Open the relevant local map and return to the drive without losing your entries. Four approximate pins accounted for [all 21 incomplete two-day comparisons](research/road_ends.md). [Count the affected entrances in Python](research/learning.md#145-how-many-entrances-need-checking).

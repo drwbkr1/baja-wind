@@ -3932,3 +3932,30 @@ print(leaders(2, "routes"))
 The first pair appears in 18 comparisons but covers every missing end in only nine. The next appears in 15 and covers all 15. The last line keeps both choices because each covers four distinct routes, counting a drive and its reverse together.
 
 Try `leaders(1, "any_end")`. Subtract the second number from the first to find how often the other end still needs a check. [Explore the sensitivity to repeated forecasts](entrance_pairs.md).
+
+## 147. Do the same hours still favor moving?
+
+An update can keep enough comfortable time for a drive while changing when you would enjoy it. How many proposals kept enough hours in both forecasts? How many also kept the exact set of hours that favored moving?
+
+Use the public [follow-up table](summary/shared_followup.csv). Run this from the repository root with Python's standard library.
+
+```python
+import csv
+
+with open("research/summary/shared_followup.csv", encoding="utf-8", newline="") as file:
+    rows = list(csv.DictReader(file))
+
+def compare(group, setup):
+    row, = [r for r in rows if r["group"] == group and int(r["setup"]) == setup]
+    updates = int(row["comparable"])
+    enough = int(row["retained"])
+    same_hours = enough - int(row["changed"])
+    return updates, enough, same_hours
+
+for hour in (9, 12, 15):
+    print(hour, compare("repeated", hour))
+```
+
+At noon you should see **(8, 6, 1)**. Of eight trips with usable updates, six gained enough time twice. Only one of those six had exactly the same favorable hours. `changed` counts only cases that still gained enough time, so subtract it from `retained`.
+
+Try `compare("five", 12)`. Then compare `full_pass` with `full` for that row. Why can the planner favor staying even when moving offers plenty of extra hours? [Read the results](shared_hours.md).

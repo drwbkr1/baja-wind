@@ -1,0 +1,10 @@
+group,setup,passes,one_day,depends,prior,both,identical,no_overlap,current_hours,overlap
+repeated,9,9,1,4,7,4,0,0,28,22
+repeated,12,8,2,7,6,4,0,0,23,17
+repeated,15,6,4,6,4,1,0,0,3,2
+other,9,39,4,10,30,23,7,0,250,230
+other,12,35,7,16,27,22,6,0,197,179
+other,15,32,12,23,24,19,6,0,138,128
+five,9,33,0,2,31,22,0,0,442,378
+five,12,33,0,6,31,22,0,0,423,359
+five,15,33,0,12,31,22,0,0,411,347
