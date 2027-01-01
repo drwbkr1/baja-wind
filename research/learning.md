@@ -3905,3 +3905,30 @@ print(entrances(2))
 You should see **(21, 30, 4)**. Nine drives each contribute a second missing match. If you were checking entrances in the field, the distinct pin count would help you plan where to look. You need the underlying site identities to count distinct pins, so the public table supplies that total.
 
 Try `entrances(5)` and `entrances(7)`. Which result shows that a single drive could require checking two different places? [Read about the road evidence](road_ends.md).
+
+## 146. Which two entrances would you check?
+
+Suppose you can check two places. Do you choose the pair that appears in the most incomplete comparisons, or the pair that covers **every missing end** of the most comparisons? When a drive needs both entrances checked, those questions can have different answers.
+
+Run this from the repository root. Each row describes a possible selection. The table keeps the campsite names private.
+
+```python
+import csv
+
+with open("research/summary/entrance_choices.csv", encoding="utf-8", newline="") as file:
+    rows = [{k: int(v) for k, v in row.items()} for row in csv.DictReader(file)]
+
+def leaders(size, measure):
+    choices = [row for row in rows if row["size"] == size]
+    best = max(row[measure] for row in choices)
+    return [(row["any_end"], row["full"], row["routes"])
+            for row in choices if row[measure] == best]
+
+print(leaders(2, "any_end"))
+print(leaders(2, "full"))
+print(leaders(2, "routes"))
+```
+
+The first pair appears in 18 comparisons but covers every missing end in only nine. The next appears in 15 and covers all 15. The last line keeps both choices because each covers four distinct routes, counting a drive and its reverse together.
+
+Try `leaders(1, "any_end")`. Subtract the second number from the first to find how often the other end still needs a check. [Explore the sensitivity to repeated forecasts](entrance_pairs.md).

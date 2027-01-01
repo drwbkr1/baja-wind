@@ -683,6 +683,14 @@ The first two commands rebuild and check opposite coasts. The third measures all
 
 The two `road_ends.py` commands compare the indexed roads with an independent scan and verify the private endpoint file. Missing or incompatible endpoint data leaves the general road warning in place. Run `node research/check_road_ends.js` to check the entrance links and the return to the drive.
 
+### Check access at either end
+
+In **Local roads at both camps**, open **Start access** or **Destination access** above the map. Leave it open and switch between **Start** and **Destination**. The name, notes, overnight reports, fees, review date and links follow the selected pin. Changing the map width keeps the notes open. If you came from an entrance warning, **Back to drive** returns to the same control.
+
+**Current atlas** uses the evidence in the installed file, including later corrections. The date is the source review date. The original comparison retains its saved destination evidence. A change to either camp's name, coordinates or pin precision can make the old comparison's local maps unavailable. You can still inspect the current location in **Campsite details**. The notes work offline. Following an external source link requires a connection.
+
+Before relying on an area pin, check the vehicle entrance, firm parking space and permission to stay. When both entrances are uncertain, resolving only one can leave the trip unmeasured. [See the paired checks](entrance_pairs.md).
+
 ### Compare another drive
 
 When at least two camps pass the wind tests at their direct distances, open **Compare another drive** below the travel inputs. If a road estimate, veto or late setup favors staying, **See other drives** beside the decision opens the same list. You can always save the stay.

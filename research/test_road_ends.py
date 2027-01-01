@@ -6,6 +6,7 @@ from pathlib import Path
 
 import road_ends as e
 import road_end_study as study
+import entrance_pairs as pairs
 
 
 def pin(band):
@@ -112,6 +113,70 @@ class Counts(unittest.TestCase):
         for column in ("starts","moves","cases","issues","uses","noon_both","noon_one",*study.SIDES,*study.RESULTS):
             self.assertEqual(int(totals[0][column]),sum(int(r[column]) for r in received))
         self.assertEqual(sum(int(r["pins"]) for r in summary("road_ends_pins")),32)
+
+
+class PairedChecks(unittest.TestCase):
+    def test_switching_ends_does_not_change_the_route(self):
+        def case(a,b):
+            return dict(index=1,origin=a,target=b,side="both",trials=[True,True])
+        pins = dict(a=pin("wide"),b=pin("wide"))
+        rows = [pairs.classify(case(*ab),pins) for ab in ("ab","ba")]
+        selected = pairs.coverage(rows,{"a"})
+        self.assertEqual((selected["any_end"],selected["full"],selected["noon_both"]),(2,0,0))
+        both = pairs.coverage(rows,{"b","a"})
+        self.assertEqual(both,dict(size=2,cases=2,any_end=2,full=2,one=0,two=2,
+                                   issues=1,drives=2,routes=1,noon_both=2))
+        for side in ("start","destination","other"):
+            with self.assertRaises(ValueError):
+                pairs.classify(case("a","b")|dict(side=side),pins)
+
+    def test_tied_full_coverage_and_omission(self):
+        pins = {k:pin("wide") for k in "abc"}
+        pins["x"] = pin("near")
+        def case(i,k):
+            return pairs.classify(dict(index=i,origin="x",target=k,side="destination",
+                                       trials=[False,None]),pins)
+        rows = [case(i,k) for i,k in enumerate("abc")]
+        groups = {2:rows,5:[],7:[]}
+        with self.assertRaisesRegex(ValueError,"Tied pairs"):
+            pairs.compare(groups)
+        rows.extend([case(3,"a"),case(4,"b")])
+        counts, = pairs.compare(groups)["entrance_checks"]
+        self.assertEqual((counts["issue_alone"],counts["issue_tied"],counts["issue_behind"]),(1,4,0))
+        self.assertEqual((counts["route_alone"],counts["route_tied"],counts["route_behind"]),(1,0,2))
+        self.assertEqual(counts["routes_leaders"],3)
+
+    def test_public_aggregates_reconcile_with_individual_endpoints(self):
+        def numbers(name):
+            return [{k:int(v) for k,v in r.items()} for r in summary(name)]
+        original = numbers("road_ends")
+        selected = numbers("entrance_stays")
+        counts, = numbers("entrance_checks")
+        choices = numbers("entrance_choices")
+        single = [r for r in choices if r["size"]==1]
+        double = [r for r in choices if r["size"]==2]
+        n = original[0]["pins"]
+        self.assertEqual((len(single),len(double)),(n,n*(n-1)//2))
+        self.assertEqual(sum(r["any_end"] for r in single),original[0]["uses"])
+        self.assertEqual(max(r["any_end"] for r in single),original[0]["max_cases"])
+        self.assertEqual(sum(r["two"] for r in double),original[0]["both"])
+        self.assertEqual(sum(r["one"] for r in double),(n-1)*sum(r["full"] for r in single))
+        for r in choices:
+            self.assertEqual(r["one"]+r["two"],r["full"])
+            self.assertLessEqual(r["noon_both"],r["full"])
+            self.assertLessEqual(r["routes"],r["drives"])
+            self.assertLessEqual(r["full"],r["any_end"])
+        for before,after in zip(original,selected,strict=True):
+            self.assertEqual((before["days"],before["cases"]),(after["days"],after["cases"]))
+            self.assertLessEqual(after["noon_both"],before["noon_both"])
+        self.assertEqual(selected[0],{"days":2,**max(double,key=lambda d:d["full"])})
+        for field in ("issue","route"):
+            self.assertEqual(sum(counts[field+"_"+suffix] for suffix in ("alone","tied","behind")),
+                             counts["all_"+field+"s"])
+        for metric in ("full","drives","routes","noon_both"):
+            high=max(r[metric] for r in double)
+            self.assertEqual(counts[metric+"_leaders"],sum(r[metric]==high for r in double))
+            self.assertEqual(counts[metric+"_selected"],int(selected[0][metric]==high))
 
 
 if __name__=="__main__":

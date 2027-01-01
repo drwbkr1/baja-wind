@@ -4,7 +4,7 @@ const LocalMap=(()=>{
   function usable(s){
     const now=find(s.id);
     return now&&layers.approaches?.[s.id]&&(!s.pin||
-      (s.pin===[now.state,now.lat,now.lon].join(',')&&s.precision===now.precision));
+      (s.pin===[now.state,now.lat,now.lon].join(',')&&s.precision===now.precision&&s.name===now.name));
   }
   // Use the same 250 m scale as the close-up ruler, independent of zoom.
   // The closest point can lie between two vertices outside that radius.
@@ -24,7 +24,30 @@ const LocalMap=(()=>{
     }
     return track?'track':'none';
   }
-  function artwork(s,km,selectedId,showShore){
+  function sourceLinks(record){
+    const urls=[record.source_url,...(record.check_url||'').split('|')].filter(Boolean);
+    return urls.map(url=>{
+      try{
+        const u=new URL(url);
+        if(['https:','http:'].includes(u.protocol)&&!u.username&&!u.password)
+          return link(u.href,sourceName(url,urls));
+      }catch{}
+      return '';
+    }).filter(Boolean).join(' · ');
+  }
+  // Use the same current roster entry as the map. The original comparison
+  // keeps its own evidence and can predate a correction to an access note.
+  function access(s,role){
+    const held=s.review==='hold';
+    return '<details class="pin-access"><summary>'+role+' access · '+esc(s.name)+
+      (held?' · On hold':'')+'</summary><div>'+
+      '<small>Current atlas · '+(s.precision==='area'?'Area pin':'Site pin')+
+      ' · Checked '+esc(s.checked_on)+'</small>'+
+      (s.access_alert?'<p class="area-warning">'+esc(s.access_alert)+'</p>':'')+
+      '<p>'+esc(s.access_notes)+'</p><p><b>Overnight</b> · '+esc(s.overnight_evidence)+'</p>'+
+      '<p><b>Fees</b> · '+esc(s.fee_detail)+'</p><p class="pin-sources">'+sourceLinks(s)+'</p></div></details>';
+  }
+  function artwork(s,km,selectedId,showShore,paired=false){
     const tile=layers.approaches[s.id],scale=400/(km*1000);
     const places=Places.local(s,scale,selectedId);
     const groups={paved:[],unpaved:[],unknown:[],track:[],shore:[]},labels=[],occupied=[];
@@ -107,7 +130,7 @@ const LocalMap=(()=>{
       '<text x="-135" y="116">'+(km===1?'250 m':'1 km')+'</text></g></svg>';
     const near=coverage(tile.lines);
     const note=near==='road'?'':near==='track'?'Only tracks shown':'No roads or tracks shown';
-    return '<div class="pin-caption"><b>'+esc(s.name)+'</b> · '+name+'</div>'+info+'<div class="place-frame">'+map+
+    return (paired?'':'<div class="pin-caption"><b>'+esc(s.name)+'</b> · '+name+'</div>')+info+'<div class="place-frame">'+map+
       '<div class="place-tip" hidden></div><div class="place-info" hidden role="region" aria-label="Local map details"></div></div>'+
       (note?'<div class="pin-gap">'+note+' within 250 m of this pin.</div>':'')+
       '<div class="pin-key">'+(count?
@@ -121,19 +144,28 @@ const LocalMap=(()=>{
   }
   function view(camp,origin){
     if(!usable(camp)||origin&&!usable(origin))return '';
+    const current=find(camp.id);
     const toggle=(key,val,text,on)=>'<button type="button" data-'+key+'="'+esc(val)+'" aria-pressed="'+on+'">'+text+'</button>';
     const content='<div class="pin-map" data-place="'+esc(camp.id)+'" data-width="4">'+
       '<div class="pin-controls">'+(origin?'<div role="group" aria-label="Inspect both ends">'+
       toggle('place',origin.id,'Start',false)+toggle('place',camp.id,'Destination',true)+'</div>':'<strong>Local roads</strong>')+
       '<div role="group" aria-label="Map width">'+toggle('width',1,'1 km',false)+toggle('width',4,'4 km',true)+'</div></div>'+
       '<div class="place-options">'+Places.options()+'</div>'+
-      '<div class="pin-art" aria-live="polite">'+artwork(find(camp.id),4)+'</div></div>';
-    return origin?'<details class="map-check"><summary>Local roads at both camps</summary>'+content+'</details>':content;
+      (origin?'<div class="pin-notes" aria-live="polite">'+access(current,'Destination')+'</div>':'')+
+      '<div class="pin-art" aria-live="polite">'+artwork(current,4,undefined,undefined,!!origin)+'</div></div>';
+    return origin?'<details class="map-check"><summary>Local roads<span> at both camps</span></summary>'+content+'</details>':content;
   }
   function redraw(root,selectedId,newPlace=false){
     const art=root.querySelector('.pin-art');
     const expanded=newPlace?undefined:art.querySelector('.shore-check')?.open;
-    art.innerHTML=artwork(find(root.dataset.place),Number(root.dataset.width),selectedId,expanded);
+    const s=find(root.dataset.place),notes=root.querySelector('.pin-notes');
+    if(notes&&newPlace){
+      const open=notes.querySelector('details').open;
+      const start=root.querySelector('.pin-controls button[data-place]').dataset.place;
+      notes.innerHTML=access(s,start===s.id?'Start':'Destination');
+      notes.querySelector('details').open=open;
+    }
+    art.innerHTML=artwork(s,Number(root.dataset.width),selectedId,expanded,!!notes);
   }
   if(typeof document!=='undefined')document.addEventListener('click',event=>{
     const btn=event.target.closest('.pin-controls button');
@@ -145,6 +177,6 @@ const LocalMap=(()=>{
     for(const sibling of btn.parentNode.children)sibling.setAttribute('aria-pressed',String(sibling===btn));
     redraw(root,undefined,newPlace);
   });
-  return {view,coverage,redraw,usable};
+  return {view,coverage,redraw,usable,sourceLinks};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=LocalMap;

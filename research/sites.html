@@ -331,8 +331,14 @@ button.from-here{padding:4px 8px;color:#116458;background:#edf4ee;margin:6px 0 0
 #tripContent .road-caution{margin:6px 0;font-weight:650;font-size:14px;text-wrap:balance}
 .end-maps{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
 #tripContent .end-maps button,#tripContent .back-to-drive{color:#155d51;background:#f7fbf6;border-color:#86afa3}
-#tripContent .back-to-drive{margin:4px 0 8px}
-#tripContent .map-check{scroll-margin-top:66px}
+#tripContent .map-check{position:relative;scroll-margin-top:66px}
+#tripContent .back-to-drive{position:absolute;right:0;top:2px;min-height:34px;padding:5px 9px;font-size:13px}
+#tripContent .map-check[open]:has(.back-to-drive)>summary{padding-right:112px}
+#tripContent .map-check[open]:has(.back-to-drive)>summary span{display:none}
+#tripContent .pin-notes .pin-access{border:0;margin:4px 0}
+#tripContent .pin-access>summary{padding:7px 9px;background:#e2ece6;border-radius:7px}
+#tripContent .pin-access>div{padding:6px 9px 9px;line-height:1.4;background:#fffdf8}
+#tripContent .pin-access .pin-sources a{display:inline-block;padding:4px 0;max-width:100%}
 .trip-actions.long-drive{padding:12px;border-radius:10px;justify-content:flex-start}
 .long-drive .save-choice{flex-basis:100%}
 #roadAdvice{flex:1 1 260px;font-size:14px;line-height:1.4}

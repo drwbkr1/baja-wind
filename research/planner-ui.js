@@ -522,27 +522,21 @@ const tripPlanner=(()=>{
   function evidence(s,origin,editing=false){
     const e=s.evidence;
     if(!e)return '<small>This older plan has no saved access notes. Check the current site record.</small>';
-    const urls=[e.source_url,...e.check_url.split('|')];
-    const links=urls.map(url=>{
-      try{
-        const u=new URL(url);
-        if(['https:','http:'].includes(u.protocol))return link(u.href,sourceName(url,urls));
-      }catch{}
-      return '';
-    }).filter(Boolean);
+    const links=LocalMap.sourceLinks(e);
     const now=byId(s.id);
     const photos=now&&Planner.pin(now)===s.pin&&s.precision===now.precision&&s.name===now.name&&
       layers.campViews?.[s.id]?FieldGuide.photos(now):'';
-    return '<div class="camp-notes"><strong>Access · '+esc(s.name)+'</strong>'+
+    return '<div class="camp-notes"><strong>'+(editing?'Access':'Saved access')+' · '+esc(s.name)+'</strong>'+
       (s.precision==='area'?'<p class="area-warning">Area pin only. Confirm the van entrance and overnight parking separately.</p>':'')+
       (editing&&e.access_alert?'':(e.access_alert?'<p class="area-warning">'+esc(e.access_alert)+'</p>':'')+
         '<p>'+esc(e.access_notes)+'</p>')+
       (photos?'<details class="parking-view"><summary>View destination imagery · '+esc(s.name)+'</summary>'+
         '<small>From this atlas. Confirm the entrance and overnight spot separately.</small>'+photos+'</details>':'')+
       LocalMap.view(s,origin)+
-      '<details><summary>Overnight evidence &amp; fees · '+esc(e.source_date)+'</summary>'+
+      '<details><summary>'+(editing?'Destination':'Saved destination')+' · Overnight evidence &amp; fees</summary>'+
+      '<small>'+esc(s.name)+' · '+esc(e.source_date)+'</small>'+
       '<p>'+esc(e.overnight_evidence)+'</p><p>'+esc(e.fee_detail)+'</p>'+
-      '<p>Sources checked '+esc(e.checked_on)+' · '+links.join(' · ')+'</p></details></div>';
+      '<p>Sources checked '+esc(e.checked_on)+' · '+links+'</p></details></div>';
   }
   const marginText=(limit,km)=>limit===km?'At the limit. No room for a longer drive.':
     km>limit?(km-limit)+' km over the limit.':(limit-km)+' km to spare.';
@@ -2260,7 +2254,7 @@ const tripPlanner=(()=>{
         field.focus({preventScroll:true});
         field.scrollIntoView({block:'center'});
       };
-      panel.append(back);
+      panel.querySelector('summary').after(back);
       panel.scrollIntoView({block:'start'});
       return;
     }

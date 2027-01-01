@@ -128,7 +128,7 @@ def summarize(source,matched,cases):
     return dict(road_ends=overall,road_ends_pins=pin_summary,road_ends_issues=issues)
 
 
-def run():
+def replay():
     require(digest((HERE/"road_ends_design.md").read_text(encoding="utf8").encode())==DESIGN,
             "Changed comparison design")
     source,_ = archive.inputs()
@@ -140,7 +140,11 @@ def run():
     source["layers"] = layers
     result = subprocess.run(["node","check_road_ends.js","--replay"],cwd=HERE,
                             input=json.dumps(source).encode(),stdout=subprocess.PIPE,check=True,timeout=120)
-    return summarize(source,*verify(source,json.loads(result.stdout)))
+    return source,*verify(source,json.loads(result.stdout))
+
+
+def run():
+    return summarize(*replay())
 
 
 if __name__=="__main__":

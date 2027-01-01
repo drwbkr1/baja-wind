@@ -34,6 +34,8 @@ The [Loreto comparison](loreto.md) shows why this matters. On the same 104 hours
 
 The [entrance check](road_ends.md) traced all 21 incomplete two-day comparisons to four approximate pins. Measuring the full road segments left every pin in the same distance band as the nearest road vertex. Of the 21 comparisons, 16 fit both wider distance estimates and 14 still fit both with setup at noon. This identifies where an entrance check could help the planner. Neither the mapped approaches nor the assumed setup time have been verified in the field.
 
+The [paired entrance check](entrance_pairs.md) found that checking two particular entrances would address every missing end in 15 of 21 two-day comparisons. Nine of those repeat the same route. Two pairs tie on the number of distinct routes covered. A field study should distinguish repeated weather at one pair from geographic replication at a new pair.
+
 ## Observations we could actually retrieve
 
 **January 1 follow-up.** The [daily download replay](station_pairs.md) checked 13 routes on 14 dates. At 25 km, the new layer gave 16 opportunities with two station groups reporting within six hours. The latest observations never fell within five minutes of each other. Looking back within those same six hours gave 14 matches, all from two routes. No route had two separate groups within 10 km of the respective pins. A future field comparison needs a simultaneous measurement at the camp left behind and a check on local exposure at each end.

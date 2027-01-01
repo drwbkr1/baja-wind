@@ -76,6 +76,32 @@ async function check(browser,html,width){
     assert(await fits());
     const rect=await map.locator('.pin-art svg').last().boundingBox();
     assert(rect&&rect.y>45&&rect.y+rect.height<820);
+    const back=await map.locator('.back-to-drive').boundingBox();
+    assert(back&&back.y>45&&back.y+back.height<rect.y);
+    const verify=async i=>{
+      const ok=await map.evaluate((el,[id,role])=>{
+        const s=sites.find(c=>c.id===id);
+        const d=el.querySelector('.pin-access'),txt=d.innerText;
+        const refs=[s.source_url,...s.check_url.split('|')].filter(Boolean).map(url=>new URL(url).href);
+        const links=[...d.querySelectorAll('a')];
+        return d.open&&d.querySelector('summary').innerText===role+' access · '+s.name&&
+          el.querySelector('.pin-view').getAttribute('aria-label').includes(s.name)&&
+          ['Current atlas',s.access_alert||'',s.access_notes,s.overnight_evidence,s.fee_detail,s.checked_on]
+            .every(t=>txt.includes(t))&&refs.length===links.length&&
+          links.every((a,j)=>a.href===refs[j]&&a.relList.contains('noreferrer'));
+      },[pair[i],i?'Destination':'Start']);
+      assert(ok,'Wrong access evidence or references for displayed end');
+      assert(await fits());
+    };
+    await tap('.map-check .pin-access>summary');
+    await verify(index);
+    await tap('.map-check button[data-width="1"]');
+    await verify(index);
+    await tap('.map-check button[data-place="'+pair[1-index]+'"]');
+    await verify(1-index);
+    await tap('.map-check button[data-width="4"]');
+    await verify(1-index);
+    await tap('.map-check .pin-access>summary');
     await tap('#tripContent .back-to-drive');
     assert(await button.evaluate(el=>document.activeElement===el));
   }
@@ -131,11 +157,49 @@ async function check(browser,html,width){
   assert.equal(await p.inputValue('#trialKm'),String(limit));
   assert.equal(await saved(),record);
   await tap('#closeTrip');
+  // A later atlas can revise the start and destination independently. Neither
+  // current map may quietly reproduce the original note as a new observation.
+  await p.evaluate(([a,b])=>{
+    for(const [id,role] of [[a,'start'],[b,'destination']]){
+      const s=sites.find(site=>site.id===id);
+      s.access_notes='Latest '+role+' <em>note</em>';
+      s.checked_on='2027-01-01';
+      s.check_url='javascript:void(0)|bad url';
+    }
+    compare();
+  },pair);
+  await tap('#tripButton');
+  const original=p.locator('#originalTrip');
+  await original.evaluate(d=>{d.open=true});
+  await tap('#originalTrip .map-check>summary');
+  for(const [i,role] of [[1,'destination'],[0,'start']]){
+    await tap('#originalTrip .map-check button[data-place="'+pair[i]+'"]');
+    const notes=original.locator('.pin-access');
+    if(!i)assert(await notes.evaluate(d=>d.open));
+    else await notes.locator('summary').click();
+    assert((await notes.innerText()).includes('Latest '+role+' <em>note</em>'));
+    assert.equal(await notes.locator('em').count(),0);
+    assert.equal(await notes.locator('a').count(),1);
+    const check=await original.evaluate(el=>{
+      const box=el.querySelector('.camp-notes').cloneNode(true);
+      box.querySelector('.map-check').remove();
+      return box.textContent;
+    });
+    assert(!check.includes('Latest ')&&check.includes(JSON.parse(record)[0].plan.alternatives[0].evidence.access_notes));
+  }
+  assert.equal(await saved(),record);
+  await tap('#closeTrip');
+  assert(await p.evaluate(id=>{
+    const s=sites.find(site=>site.id===id),saved={...s,pin:Planner.pin(s)};
+    return !LocalMap.usable({...saved,name:s.name+' changed'})&&
+      !LocalMap.usable({...saved,pin:'changed'})&&!LocalMap.usable({...saved,precision:'site'});
+  },origin));
+  await p.reload();
   await p.selectOption('#home',target);
   assert.doesNotMatch(await p.innerText('#tripStatus'),/entrance|wider estimates/);
   await p.evaluate(()=>{Date.now=()=>Date.parse(forecast.fetched)+48*3600000;refreshScores()});
   assert.equal(await saved(),record);
   assert.deepEqual(errors,[]);
   await p.close();
-  console.log(width,'entrance maps, focus, limits, saved trial, missing layers and arrival passed');
+  console.log(width,'entrance maps, paired sources, changed evidence, focus, saved trial and arrival passed');
 }

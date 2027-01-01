@@ -198,6 +198,14 @@
 
 102. Check whether evidence for the most frequently affected entrance would resolve a whole drive. Count cases where the other end also lacks a match and identify the best pair to check together. Keep the area pins in place until there is reliable evidence for an entrance.
 
+103. Examine the wind contrast on the most repeated route in the [paired entrance study](entrance_pairs.md). Count separate forecast dates, opposite travel directions, overlap and changes across forecast updates. Determine how often the predicted benefit depends on a particular day or setup hour. Keep observed outcomes and unverified parking positions out of this forecast comparison.
+
+## 2027-01-01 UTC · Stage 146 · Check access at either end
+
+Switching the local map to Start left the surrounding access evidence on Destination. The [map](operations.md#check-access-at-either-end) now shows the selected camp's current notes and sources. An offline replay checked all 30 entrance links. Changing both sets of notes in a test copy kept the saved comparison intact. The private source review did not establish authorized overnight parking at either of the two leading pins. Both remain area references.
+
+The [pair comparison](entrance_pairs.md) found that the most frequent pin alone would cover all gaps in just four of 21 searches. Checking the leading pair covers 15, nine on the same route. Omitting that route changes the leader. [Try the counts in Python](learning.md#146-which-two-entrances-would-you-check).
+
 ## 2027-01-01 UTC · Stage 145 · Which entrance needs checking?
 
 The two-day preview asked the driver to check entrances without identifying the affected end. The [atlas](operations.md#which-entrance-needs-checking) now links each missing match to its own local map. All 30 links opened the correct end across 21 replayed drives. The comparison retains the driver's entries.
