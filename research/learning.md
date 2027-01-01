@@ -4628,3 +4628,28 @@ for r in rows:
 From 9 AM, waiting gained one success and lost four. In the remaining unresolved change, the earlier choice was unknown and the later one passed. If the earlier one would have passed, there was no gain. If it would have failed, waiting helped. That puts the net between −3 and −2.
 
 Change `"widest"` to `"last"` and predict the result before running the code. In the [interactive comparison](margin_view.html), try the same switch from noon. How much waiting does that add? The [report](shared_margin.md) compares actual choices with a separate test of how well the forecasts estimate failure.
+
+## 170. Which mistakes are we willing to make?
+
+Suppose a warning makes us check the wind again before we go outside. We would like to catch bad outings. We would also like to avoid needless checks on good days. The [station comparison](outing_transfer.md) lets us count both using a trial warning threshold of more than 50% predicted risk.
+
+```python
+import csv
+
+with open("research/summary/outing_transfer.csv", encoding="utf8") as f:
+    totals = {(int(r["setup"]), r["method"]): r for r in csv.DictReader(f)
+              if r["group"] == "all"}
+
+ready = 9
+for source in ("no_flag", "nearest", "region", "local"):
+    row = totals[ready, source]
+    false_alarms = int(row["false_flags"])
+    misses = int(row["missed"])
+    unknowns = int(row["flag_unknown"])
+    print(source, "false alarms", false_alarms, "missed", misses,
+          "known mistakes", false_alarms + misses, "unknown flags", unknowns)
+```
+
+The regional pair raised five false alarms and missed nine failures. The same station’s earlier record raised twelve false alarms and missed two. Both total fourteen known mistakes. Five regional warnings have an unknown outcome. We can’t count those as false alarms.
+
+Change `ready` to `12`. Which source catches the most failures without increasing false alarms over the regional pair? Now try `false_alarms + 2 * misses` in place of the sum. Why can your preferred source change even if every probability stays the same?

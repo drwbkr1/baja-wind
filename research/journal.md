@@ -246,6 +246,14 @@
 
 126. Test whether local station history adds information beyond a regional failure rate and time of day. Use a simple local baseline first. Keep the dates, choices and eligibility fixed. Distinguish an advantage from observing a station from any benefit that can transfer to another place. Seek an explanation for the concentration at Todos Santos without fitting to that example. Keep winter tests closed.
 
+127. Check what evidence exists at distances below 76.6 km. Start with the catalog and location histories. Count distinct instruments, shared forecast cells and adequate overlapping coverage without reading reserved outcomes. Keep the Ensenada location test and winter protocol intact. Give the camper a clear indication of what a nearby station can actually tell them.
+
+## 2027-01-01 UTC · Stage 170 · Can a nearby station stand in?
+
+The [station transfer study](outing_transfer.md) estimated the risk of exceeding the sustained wind limit on the same three-hour outings. Pooling the two regional neighbors beat taking the closest station in both weeks. A match on upwind terrain and water beat reversed bearings but still trailed pooling. Using local reports at noon helped on both error and known mistakes. In the morning, the local and pooled estimates each led to 14 known mistakes at the trial threshold. None of these sites tested transfer over less than 76.6 km.
+
+The December view in **Wind research → Outing times** now compares sources, distances and the effect of matching the start hour. [Count the tradeoff in Python](learning.md#170-which-mistakes-are-we-willing-to-make). The atlas continues to use the existing forecasts, scores and move rules.
+
 ## 2027-01-01 UTC · Stage 169 · Is waiting worth it?
 
 The [new station comparison](shared_margin.md) follows three-hour outings on the same dates and at the same stations. In the main two weeks, choosing the lowest forecast peak across both runs cost two to three successes from 9 AM and gained two from noon. Three of the four confirmed morning losses came from one station. Repeated misses at a location often coincided with high readings at another station.
