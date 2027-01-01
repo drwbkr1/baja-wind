@@ -723,7 +723,9 @@ When the planner suggests a move, expand **What if the wind forecast is off?** b
 
 **Same station for both camps** means there is only one reference to consult. It cannot tell which was calmer. Two stations can also use a single forecast point. Even a nearby station may be on the other side of a ridge or bay. Open **Nearest station** in the individual camp details to check the report time and find it on the map.
 
-**Report age** counts whole hours since the station observed wind. At 24 hours the label changes to **Archived**. Open **Report times · UTC** to see when the station reported, when the collector received it and when the layer was checked. A shared station has one age. The atlas checks the device clock each minute and when you return to the tab. A clock behind the layer check can make the comparison unavailable.
+**Report age** counts whole hours since the station observed wind. At 24 hours the label changes to **Archived**. The atlas checks the device clock each minute and when you return to the tab. A clock behind the layer check can make the comparison unavailable.
+
+**Report times** shows how far apart the two latest observations were. Open it to see which station reported earlier, both observation and receipt times and when the layer was checked. All times inside are UTC. Gaps under six minutes include seconds when needed. Longer gaps round to the nearest minute. A shared station has one age and no gap. Even simultaneous reports can come from [very different locations](station_pairs.md).
 
 **Menu → Wind stations** shows how many reports in the full layer are archived. On desktop, hover over a station cross for its age. Refreshing the forecast in the browser leaves the station layer in the file unchanged. Open a newly built copy to see newer reports when available. [See how long an offline copy stays recent](station_age.md).
 

@@ -190,6 +190,14 @@
 
 98. Check whether a new daily download restores usable station coverage near both ends of a potential drive. Separate a fresh file, an advancing speed report and a pair close enough to compare at the same time. Count repeated stations once and keep distinct trips separate from filter variations. Use historical receipts only. Keep the [weekly study](weekly.md) and winter outcomes locked.
 
+99. Audit the path from a top wind pick to a travel decision on a phone. Check whether a camper can quickly tell why the calmest visible camp may be ineligible or fail to justify a move. Compare duration, filters, road assumptions and the active saved decision before proposing a change. Prioritize the most consequential mismatch. Keep the frozen studies separate.
+
+## 2027-01-01 UTC · Stage 142 · Compare station clocks
+
+Both live five-day suggestions had recent station reports, about 70 and 100 minutes apart respectively. The [trip comparison](operations.md#station-distances-for-a-move) now shows the time gap. Exact times and the earlier station are available on demand. Checked shared references, missing clocks, date rollover, saved moves, trial updates and offline use. No change to recommendations, research enrollment or collection.
+
+The [daily replay](station_pairs.md) found earlier readings within five minutes of each other on 14 of 182 route and date combinations at 25 km. None of the 14 had both readings within an hour of collection. The nearest stations in the 10 km comparison never belonged to two different groups. A second calculation reproduced the coverage and age counts. [Python exercise](learning.md#142-how-old-is-the-best-pair).
+
 ## 2026-12-31 UTC · Stage 141 · Show the age of a station report
 
 The live trip view showed a recent collection check even though every nearest report was at least 24 hours old. [Report age](operations.md#station-distances-for-a-move) now advances offline for each side of a move. Shared stations count once. Verified both sides of the cutoff on a saved move and a departure trial at four screen widths. Saved data stayed identical. No change to scores, eligibility, alerts or forecast requests.

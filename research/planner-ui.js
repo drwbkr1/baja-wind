@@ -779,15 +779,21 @@ const tripPlanner=(()=>{
     const distances=(title,values)=>'<tr><th scope="row">'+title+'</th>'+
       values.map(k=>'<td>'+(k<.05?'&lt;0.1':k.toFixed(1))+'&nbsp;km</td>').join('')+'</tr>';
     const ages=keys.map(key=>'<td'+(ref.shared?' colspan="2"':'')+'>'+stationTag(key,now)+'</td>').join('');
-    const time=t=>'<time datetime="'+new Date(t).toISOString()+'">'+utc(t).slice(0,-4)+'</time>';
+    const gap=StationTime.interval(reports);
+    const time=t=>{
+      const iso=new Date(t).toISOString();
+      return '<time datetime="'+iso+'">'+iso.slice(0,19).replace('T',' ')+'</time>';
+    };
     const times=reports.map((r,i)=>'<small><b>'+(ref.shared?'Both camps':i?'Destination':'Start')+
-      '</b> · Reported '+time(r.report)+'<br>Received '+time(r.receipt)+'</small>').join('');
+      '</b> Reported '+time(r.report)+'<br>Received '+time(r.receipt)+'</small>').join('');
     return '<div class="wind-references"><strong>'+label+'</strong>'+
       '<table aria-label="Distances from the camp pins and station report ages"><thead><tr><th scope="col">From pin</th>'+
       '<th scope="col">Start</th><th scope="col">Destination</th></tr></thead><tbody>'+
       (km.every(Number.isFinite)?distances('IFS point',km):'')+distances('Station',ref.km)+
       '<tr class="report-age"><th scope="row">Report age</th>'+ages+'</tr></tbody></table>'+
-      '<details class="report-times"><summary>Report times · UTC</summary>'+times+
+      '<details class="report-times"><summary>Report times · '+(gap||'UTC')+'</summary>'+
+      (gap?'<small>All times UTC.'+(reports[0].report===reports[1].report?'':
+        ' Earlier reading at the '+(reports[0].report<reports[1].report?'starting':'destination')+' station.')+'</small>':'')+times+
       '<small>Layer checked '+time(ref.checked)+'. Reports are marked archived at 24 hours.</small></details>'+
       '<small>Nearest stations in this atlas. Reports don’t change scores.</small></div>';
   }

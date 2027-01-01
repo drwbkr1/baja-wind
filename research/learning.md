@@ -3781,3 +3781,32 @@ There were **12** usable dates and **5** without a check by the opening hour. Ke
 Across 744 pin-days, the count with archived reports rises from **8 to 344**. The same six-hour column counts just **100** archived station-days. Several pins can use the same instrument. A map designer cares about how many pins are affected. Someone evaluating observations needs to know how many distinct readings those pins represent.
 
 Six dates reach the halfway mark. Change both six-hour calls to four hours and run the example again. You should find three dates. Why can a fresh forecast leave that list unchanged? [Review the separate clocks](station_age.md).
+
+## 142. How old is the best pair?
+
+Suppose one station reported at 10 AM and the other at 10:04 AM. They pass a five-minute matching rule. At 11:02 AM the first report is already 62 minutes old. To require two readings from the past hour, check the **older** one.
+
+Try the [age table](summary/station_pairs_age.csv) from the project root. Each row counts every match up to an age limit. How many additional matches do we get by allowing older readings?
+
+```python
+import csv
+from pathlib import Path
+
+with Path("research/summary/station_pairs_age.csv").open(encoding="utf8") as f:
+    rows = list(csv.DictReader(f))
+
+def compare(radius):
+    selected = [r for r in rows if int(r["radius_km"]) == radius]
+    previous = 0
+    print("hours  total  added  pairs")
+    for row in sorted(selected, key=lambda r: int(r["hours"])):
+        count = int(row["route_days"])
+        print(f"{row['hours']:>5}  {count:5}  {count - previous:5}  {row['pairs']:>5}")
+        previous = count
+
+compare(25)
+```
+
+Read each line as maximum age in hours, total matched route dates, newly included route dates and distinct station pairs. For 25 km the totals are **0, 6, 12 and 14**. Raising the age limit from two hours to three adds six matches. Going from three hours to six adds only two. Adding the totals would count some dates several times.
+
+Try `compare(50)`. The first line now shows three matched route dates but only one station pair. Why would treating all three as independent measurements overstate the evidence? [See how the stations were assigned](station_pairs.md).

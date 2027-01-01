@@ -83,7 +83,8 @@ async function check(browser,width){
       assert(!await times.evaluate(el=>el.open));
       await tap(wind+' .report-times > summary');
       assert((await times.innerText()).includes('Layer checked '+asof.slice(0,16).replace('T',' ')));
-      assert.match(await times.innerText(),/Reported [\d-]+ \d\d:\d\d\s+Received /);
+      assert.match(await times.innerText(),/Reported [\d-]+ \d\d:\d\d:\d\d\s+Received /);
+      assert.match(await times.innerText(),/UTC/);
     }
     assert.equal(await p.locator(wind+' .wind-scenarios tbody tr').count(),4);
     assert(await p.locator('html,#tripDialog,.wind-test,.wind-references,.wind-references :is(th,td,strong),.report-times,.report-times small')
@@ -105,7 +106,8 @@ async function check(browser,width){
   await p.selectOption('#home',origin);
   await tap('#tripButton');
   await open('#verdict',/Same station for both camps/);
-  assert.equal(await p.locator('#verdict .report-age td[colspan="2"]').innerText(),'Under 1 h old');
+  assert.equal(await p.innerText('#verdict .report-times summary'),'Report times · UTC');
+  assert.equal(await p.locator('#verdict .report-age td[colspan="2"]').innerText(),'<1 h old');
   assert.equal(await p.locator('#verdict .report-times time').count(),3);
   assert.equal(await saved(),null);
   await tap('#savePlan');
@@ -115,9 +117,11 @@ async function check(browser,width){
   await change('age');
   await tap('#tripButton');
   await open('#originalTrip',/Each station shares/);
+  assert.equal(await p.innerText('#originalTrip .report-times summary'),'Report times · 20 s apart');
   await p.selectOption('#trialHour','9');
   await tap('#beforeDrive');
   await open('#driveResult',/Each station shares/);
+  assert.equal(await p.innerText('#driveResult .report-times summary'),'Report times · 20 s apart');
   const at=Date.parse(asof+'Z');
   const advance=async ms=>p.evaluate(t=>{
     Date.now=()=>t;
@@ -128,6 +132,9 @@ async function check(browser,width){
     for(let i=0;i<archived;i++)values[i]='24 h old Archived';
     for(const prefix of ['#originalTrip','#driveResult']){
       const view=p.locator(prefix+' .wind-references');
+      // The original comparison can collapse behind the active drive trial.
+      assert.equal(await view.locator('.report-times summary').textContent(),'Report times · 20 s apart');
+      assert.match(await view.locator('.report-times').textContent(),/Earlier reading at the starting station/);
       assert.deepEqual(await view.locator('.station-age').allTextContents(),values);
       assert.equal(await view.locator('.station-age.old').count(),archived);
       const stamps=await view.locator('time').evaluateAll(nodes=>nodes.map(n=>Date.parse(n.dateTime)));
@@ -150,6 +157,7 @@ async function check(browser,width){
     await change(state);
     await tap('#tripButton');
     await open('#originalTrip',text);
+    if(text)assert.equal(await p.innerText('#originalTrip .report-times summary'),'Report times · same time');
     assert.equal(await saved(),original);
   }
   assert.deepEqual(errors,[]);

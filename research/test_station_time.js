@@ -1,12 +1,28 @@
 'use strict';
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
-const {read,summary}=require('./station_time.js');
+const {read,summary,interval}=require('./station_time.js');
 const checked='2026-12-31T20:00:00';
 const now=Date.parse(checked+'Z');
 const hour=3600000;
 const station=Object.freeze({report_utc:'2026-12-31T01:00:00Z',receipt_utc:'2026-12-31T07:00:00Z'});
 const other=Object.freeze({report_utc:checked+'Z',receipt_utc:checked+'Z'});
+
+test('use both observation clocks, even when the displayed ages agree',()=>{
+  const base=read(other,checked,now);
+  const gap=seconds=>interval([base,{...base,report:base.report-seconds*1000}]);
+  assert.equal(interval([base]),'');
+  assert.equal(interval([{},base]),'');
+  assert.equal(gap(0),'same time');
+  assert.equal(gap(1),'1 s apart');
+  assert.equal(gap(299),'4 min 59 s apart');
+  assert.equal(gap(300),'5 min apart');
+  assert.equal(gap(-301),'5 min 1 s apart');
+  assert.equal(gap(3599),'1 h apart');
+  assert.equal(gap(4205),'1 h 10 min apart');
+  assert.equal(gap(-6035),'1 h 41 min apart');
+  assert.equal(gap(86400),'24 h apart');
+});
 
 test('report time drives the rolling age even across a year boundary',()=>{
   assert.equal(read(station,checked,now).label,'19 h old');
@@ -17,7 +33,7 @@ test('report time drives the rolling age even across a year boundary',()=>{
   assert.equal(r.receipt-r.report,6*hour);
   assert.equal(r.checked-r.receipt,13*hour);
   assert.equal(read(station,checked,now+50*hour).label,'69 h old');
-  assert.equal(read(other,checked,now+hour-1).label,'Under 1 h old');
+  assert.equal(read(other,checked,now+hour-1).label,'<1 h old');
   assert.equal(read(other,checked,now+hour).label,'1 h old');
 });
 

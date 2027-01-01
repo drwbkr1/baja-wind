@@ -12,8 +12,21 @@ const StationTime=(()=>{
       return {label:'Time unavailable',state:'invalid'};
     if(!Number.isFinite(now)||now<checked)return {label:'Check device clock',state:'clock'};
     const hours=Math.floor((now-report)/HOUR);
-    const label=hours?hours+' h old':'Under 1 h old';
+    const label=hours?hours+' h old':'<1 h old';
     return {report,receipt,checked,label,state:hours>=24?'archived':'recent'};
+  }
+  // Compare observation times before rounding. Keep seconds around the five-minute
+  // research screen and show the nearest minute for longer gaps.
+  function interval(reports){
+    if(reports.length!==2||reports.some(r=>!Number.isFinite(r?.report)))return '';
+    const seconds=Math.abs(reports[0].report-reports[1].report)/1000;
+    if(seconds===0)return 'same time';
+    if(seconds<360){
+      const m=Math.floor(seconds/60),s=seconds%60;
+      return [m?m+' min':'',s?s+' s':''].filter(Boolean).join(' ')+' apart';
+    }
+    const minutes=Math.round(seconds/60),h=Math.floor(minutes/60),m=minutes%60;
+    return [h?h+' h':'',m?m+' min':''].filter(Boolean).join(' ')+' apart';
   }
   function summary(stations,asof,now){
     const records=Object.values(stations).map(s=>read(s,asof,now));
@@ -24,6 +37,6 @@ const StationTime=(()=>{
     if(archived===records.length)return 'All reports archived';
     return archived?archived+' of '+records.length+' reports archived':'Reports under 24 h old';
   }
-  return {read,summary};
+  return {read,summary,interval};
 })();
 if(typeof module!=='undefined')module.exports=StationTime;

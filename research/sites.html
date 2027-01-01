@@ -231,6 +231,7 @@ button.from-here{padding:4px 8px;color:#116458;background:#edf4ee;margin:6px 0 0
 #tripContent .wind-references .report-times{border-top:0;margin:4px 0}
 #tripContent .wind-references .report-times summary{padding:8px 0;font-size:13px}
 #tripContent .wind-references .report-times small{margin:5px 0}
+#tripContent .report-times b{display:block}
 #tripContent .report-times time{white-space:nowrap}
 @media(max-width:360px){
  #tripContent .wind-references th:nth-child(2){width:29%}
@@ -2537,7 +2538,7 @@ function stationTitle(key,now){
  return station.name+' · '+key+' · Report '+r.label+(r.state==='archived'?' · Archived':'');
 }
 function ageText(r){
- return r.label+(r.state==='archived'?' <span class="archived">Archived</span>':'');
+ return esc(r.label)+(r.state==='archived'?' <span class="archived">Archived</span>':'');
 }
 function stationTag(key,now){
  const r=StationTime.read(stations[key],asof,now);
