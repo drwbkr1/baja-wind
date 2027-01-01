@@ -182,15 +182,43 @@ test('only the latest evidenced failure describes this issue, and success supers
   const newer=openFile(file(20000),data);
   assert.deepEqual(newer.state.attempt,{source:'File',init,at:at+20000,older:false});
   assert.equal(newer.state.forecast.missingWind,true);
+  assert.equal(newer.state.retryAt,at+11*60000);
   assert.doesNotMatch(newer.state.note,/interrupted/);
   const older=openFile(file(-20000),data);
   assert.deepEqual(older.state.attempt,{source:'Browser',init,at,older:false});
   assert.equal(older.state.forecast.missingWind,false);
+  assert.equal(older.state.retryAt,undefined);
   assert.match(older.state.note,/interrupted/);
   await attempt(older);
   assert.equal(newer.sync(),true);
   assert.equal(newer.state.attempt,undefined);
+  assert.equal(newer.state.retryAt,undefined);
   assert.equal(newer.state.forecast.failed,false);
+});
+test('only a timed incomplete response suggests another check for the same eligible run',async t=>{
+  clock(t);
+  const gap=packet(),data=store(),load=()=>openFile(old,data);
+  gap.batches[0].cells[0].hourly.wind_speed_10m[73]=null;
+  const start=Date.now();
+  await attempt(load(),gap);
+  assert.equal(load().state.retryAt,start+10*60000);
+  const copy=JSON.parse(data.getItem(B.key));
+  for(const failedAt of [null,undefined,start+1,init+6*H-1]){
+    data.setItem(B.key,JSON.stringify({...copy,failedAt}));
+    assert.equal(load().state.retryAt,undefined);
+  }
+  let at=start+1;
+  Date.now=()=>at;
+  const retry=load();
+  await attempt(retry,gap);
+  assert.equal(retry.state.retryAt,start+11*60000);
+  at=init+18*H-10*60000;
+  await attempt(retry,gap);
+  assert.equal(retry.state.retryAt,undefined);
+  assert.equal(retry.state.attempt.older,false);
+  at=init+18*H;
+  assert.equal(retry.state.attempt.older,true);
+  assert.equal(retry.state.retryAt,undefined);
 });
 test('unknown, future or mismatched failure times never supply a timestamp or reopen picks',async t=>{
   clock(t);

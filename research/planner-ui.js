@@ -1917,7 +1917,8 @@ const tripPlanner=(()=>{
   function recoveryOptions(){
     const available=planUpdateAvailable();
     const label=$('failedCheck').textContent;
-    const request=available?'<small id="planRequest">'+(label?esc(label)+'<br>':'')+'Open-Meteo receives up to '+layers.windPoints.length+
+    const request=available?'<small id="planRequest">'+(label?esc(label)+'<br>':'')+
+      '<span class="retryHint">'+esc($('retryHint').textContent)+'</span>Open-Meteo receives up to '+layers.windPoints.length+
       ' forecast points rounded to 0.01°. Your plan stays here.</small>'+
       '<div class="trip-actions"><button id="planWeather" class="main-action" aria-haspopup="dialog" aria-describedby="planRequest">'+
       (weather.state.attempt?.older?'Get newer run':forecast?.failed?'Retry wind update':'Update wind')+'</button>':'';

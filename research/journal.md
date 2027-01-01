@@ -234,6 +234,16 @@
 
 120. Check how well the atlas explains the difference between the hours gained and the average Daytime score. In particular, a long stretch just above the 80-point cutoff can change the hours comparison even when the average changes little. Check sensitivity in the real campsite forecasts, then improve the explanation where it would affect a decision. Preserve the existing criteria and saved plans.
 
+121. After the delayed January 1 run, check whether failures in the scheduled station collection and campsite refresh recover together. Keep the two receipt clocks separate. Return to the hours and average score comparison in item 120.
+
+## 2027-01-01 UTC · Stage 164 · Give an incomplete update a next step
+
+A partial wind response now gives a suggested time to try again in the current camp's time zone. The update result, forecast details and paused plan share the hint. Crossing that time leaves the update button available, the plan intact and the map in place. The atlas sends nothing on a timer.
+
+In the [December station archive](operations.md#when-to-try-again), four of six runs with missing values still had gaps on a later check at least ten minutes after the first rejection. The interval spaces out requests. The provider's actual completion time remains unknown. [Try rounding a retry time in Python](learning.md#164-when-can-i-check-again).
+
+**January 1 recovery.** The first 00 UTC response lacked leads 73 through 167 at all 34 station points. The atlas also rejected an incomplete response. At the next check two station runs were due. Manual recovery accepted 06 UTC at 13:36:05 UTC, then 00 UTC at 13:36:10. The separate 00 UTC atlas download completed at 13:36:15. All 62 forecasts matched the validated cache for all 216 hours. The three picks and trip preview returned. We kept the first station response in quarantine. There is no evidence here of when the missing fields became available or why the collector had no intervening run.
+
 ## 2027-01-01 UTC · Stage 163 · Separate the travel day from the whole stay
 
 **Why stay?** compares the first day and full stay for four setup times. The original trip and preview use the same setup window as their headline gain. A pre-departure check can compare a trial with the saved travel day. No score, cutoff, route choice, monitoring or saved plan format changed.

@@ -6,6 +6,8 @@ The offline atlas compares Daytime and General comfort, accounts for driving and
 
 [Plan a stay](research/operations.md#stable-relocation-plans) · [Check a forecast](research/operations.md#checking-a-saved-forecast) · [Explore the evidence](research/feasibility.md) · [Learn with Python](research/learning.md)
 
+**Stage 164 · [When should I try again?](research/operations.md#when-to-try-again)** If a wind update comes back with gaps, the atlas suggests a time to check again in your current camp’s time zone. You can retry sooner. Your saved plan stays in place and new comparisons wait for complete wind. [Try the clock in Python](research/learning.md#164-when-can-i-check-again)
+
 **Stage 163 · [When would moving put you ahead?](research/travel_day.md)** Open **Why stay?** to see the first day and the whole stay for each setup time. A trip preview now shows the travel-day difference beside the forecast gain. **Check before leaving** keeps your original time separate from a trial. [Try it in Python](research/learning.md#163-when-does-a-move-stay-ahead)
 
 **Stage 162 · [Can another station stand in?](research/borrow_wind.md)** In **Wind research → Station trips → Arrival day**, try borrowing a wind correction for a place without observations. On five autumn weeks it helped some moves while increasing destination wind error. Live forecasts and trip rules are unchanged. [Python exercise](research/learning.md#162-can-a-shared-wind-correction-change-a-decision)

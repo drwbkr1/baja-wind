@@ -1099,6 +1099,41 @@ If the requested run has changed, choose **Get newer run**. It starts a fresh se
 
 The computer stores `failed_at` in the matching pending forecast. The browser keeps `failedAt` alongside `failedFor`. A time is displayed only when it fits the attempted run and the active forecast's receipt. The station archive records its own requests separately. [Try the Python example](learning.md#118-can-i-resume-the-download).
 
+### When to try again
+
+After a response with missing wind values, look for **Suggested retry** in **Forecast details**, the update result or a paused saved plan. The atlas adds ten minutes to the failed request's recorded finish and rounds up to a whole minute. The time follows your current camp, or UTC if you have no camp selected. You can select **Retry wind update** sooner. After that time the hint changes to **Try again when online**. Returning to the tab updates the hint. There is no background request.
+
+The suggestion applies only to a timed failure for the run you can still request. A newer connection error replaces the advice. A conflict, unknown clock or retry time that reaches the next run's eligibility leaves the hint blank. **Get newer run** starts over after the run changes. The usual checks still apply before comparisons resume. [Work through a retry across midnight](learning.md#164-when-can-i-check-again).
+
+Ten minutes is a practical interval between manual checks. It gives no guarantee about the next response. We reviewed all 73 accepted December 2026 station runs. Six had incomplete responses in quarantine. Four of those six had another incomplete response at least ten minutes after the first.
+
+| Model starts, UTC | Accepted runs | Runs with missing values on an earlier attempt | Incomplete responses | Runs with another incomplete response at least ten minutes later |
+| --- | ---: | ---: | ---: | ---: |
+| 00 and 12 | 36 | 4 | 11 | 2 |
+| 06 and 18 | 37 | 2 | 12 | 2 |
+
+The request intervals varied. An accepted response tells us when that request succeeded. The first moment the data became available is unknown. The atlas asks for 216 hours at different points, so these counts cannot predict the success of a browser retry. The station collector and its schedule are unchanged.
+
+To reproduce the counts, run this read-only query on the station archive. The month refers to the model start. Multiple responses to one run contribute only once to the last column.
+
+```sql
+WITH gaps AS (
+  SELECT source_key, count(*) AS rejected,
+         unixepoch(max(fetched_utc)) - unixepoch(min(fetched_utc)) AS span_s
+  FROM quarantine
+  WHERE reason LIKE 'IncompleteForecast %'
+  GROUP BY source_key
+)
+SELECT CASE WHEN substr(r.key,16,2) IN ('00','12') THEN '00 and 12'
+            ELSE '06 and 18' END AS starts_utc,
+       count(*) AS accepted_runs, count(g.source_key) AS runs_with_gaps,
+       sum(coalesce(g.rejected,0)) AS incomplete_responses,
+       sum(CASE WHEN g.span_s >= 600 THEN 1 ELSE 0 END) AS repeated_after_10_min
+FROM raw AS r LEFT JOIN gaps AS g ON g.source_key = r.key
+WHERE r.key LIKE 'ifs/2026-12-%'
+GROUP BY starts_utc ORDER BY starts_utc;
+```
+
 Reopening rechecks the roster, hourly values and receipt times before using a newer copy. If two copies of the same run disagree, comparisons pause. An unreadable browser copy falls back to the file. A storage warning can mean that closing this tab will discard new weather or a failed attempt. A phone file viewer may block scripts, connections or storage. Keep a current copy from the computer as a fallback.
 
 The [December analysis](daylight_gap.md) measures time without a current file. A browser update can only help if the device has a connection. Run `node --test research/test_browser_weather.js` for synthetic checks. With the matching local archive and Playwright Core, `node research/check_browser_weather.js` replays an interrupted download, retry and saved decision in isolated offline contexts.

@@ -4466,3 +4466,28 @@ print("Earliest forecast only", moves(12, 1))
 ```
 
 The first gain comes on day two. The tie on day three resets the count, so the lasting lead begins on day four. Change the last entry to −1 and see why the final tie matters. Use the [replay](travel_day.md) to compare the number of forecasts that start behind at noon and 3 PM. The two rows follow the same proposed moves.
+
+## 164. When can I check again?
+
+Imagine two incomplete updates just before midnight UTC. One ends exactly on a minute. The other takes one second longer. Predict the displayed times before running this example.
+
+```python
+from datetime import datetime, timedelta, timezone
+
+def suggested_retry(finished):
+    target = finished + timedelta(minutes=10)
+    minute = target.replace(second=0, microsecond=0)
+    if minute < target:
+        minute += timedelta(minutes=1)
+    return minute
+
+first = datetime(2026, 12, 31, 23, 50, tzinfo=timezone.utc)
+second = first + timedelta(seconds=1)
+for finished in (first, second):
+    retry = suggested_retry(finished)
+    print(finished.isoformat(), retry.isoformat(), retry - finished)
+```
+
+The suggestions are midnight and 12:01 AM on January 1. Dropping the seconds after the second attempt would leave only nine minutes and 59 seconds. The atlas also checks whether the same run will still be available to request. If another run becomes eligible at the suggested minute, it skips the hint.
+
+In the [station results](operations.md#when-to-try-again), why do 23 incomplete responses represent only six runs? Can those records tell you whether a specific campsite will have a complete forecast ten minutes later?

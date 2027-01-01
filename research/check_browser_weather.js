@@ -205,12 +205,13 @@ async function fileFailure(browser,width){
     if(route.request().url()===url)return route.fulfill({contentType:'text/html; charset=utf-8',body:html});
     errors.push('Unexpected request');return route.abort();
   });
-  await page.addInitScript(t=>{Date.now=()=>t},Date.parse(after.fetched));
+  await page.addInitScript(t=>{Date.now=()=>t},Date.parse(at));
   await page.goto(url);
   const [north,south]=await page.evaluate(()=>['BC','BCS'].map(k=>sites.find(s=>s.state===k&&Planner.eligible(s)).id));
-  const details=async expected=>{
+  const details=async(expected,retry)=>{
     await page.click('#tripButton');
     assert.match(await page.innerText('#failedCheck'),expected);
+    assert.equal(await page.innerText('#retryHint'),'Suggested retry · '+retry);
     assert.equal(await page.innerText('#downloadTime'),'2026-12-29 16:40 UTC');
     assert.equal(await page.innerText('#newerTime'),'2026-12-29 12:00 UTC');
     assert.equal(await page.innerText('#nextLabel'),'Run to request');
@@ -219,15 +220,22 @@ async function fileFailure(browser,width){
       Math.abs(row.firstElementChild.offsetTop-row.lastElementChild.offsetTop)<3)));
     await page.keyboard.press('Escape');
   };
-  await details(/File update failed\s+2026-12-29 18:13 UTC/);
+  await details(/File update failed\s+2026-12-29 18:13 UTC/,'2026-12-29 18:24 UTC');
   await page.selectOption('#home',north);
-  await details(/Dec 29, 10:13 AM BC \(GMT-8\)/);
+  await details(/Dec 29, 10:13 AM BC \(GMT-8\)/,'Dec 29, 10:24 AM BC (GMT-8)');
   await page.selectOption('#home',south);
-  await details(/Dec 29, 11:13 AM BCS \(GMT-7\)/);
+  await details(/Dec 29, 11:13 AM BCS \(GMT-7\)/,'Dec 29, 11:24 AM BCS (GMT-7)');
   await page.reload();
   await page.click('#tripButton');
   assert.match(await page.innerText('#failedCheck'),/11:13 AM BCS/);
+  await page.focus('#getWeather');
+  await page.evaluate(()=>{Date.now=()=>Date.parse('2026-12-29T18:23:59Z');checkClock()});
+  assert.match(await page.innerText('#retryHint'),/11:24 AM BCS/);
+  await page.evaluate(()=>{Date.now=()=>Date.parse('2026-12-29T18:24:00Z');checkClock()});
+  assert.match(await page.innerText('#retryHint'),/Try again when online/);
+  assert(await page.evaluate(()=>document.activeElement===$('getWeather')&&outlook.status==='failed'));
   await page.evaluate(()=>{Date.now=()=>Date.parse('2026-12-30T06:00Z');checkClock()});
+  assert.equal(await page.textContent('#retryHint'),'');
   assert.equal(await page.innerText('#getWeather'),'Get newer run');
   assert.equal(await page.innerText('#newerTime'),'2026-12-30 00:00 UTC');
   assert.doesNotMatch(await page.innerText('#timing'),/Try again later|recheck saved/);
@@ -281,7 +289,15 @@ async function check(browser,width){
     await tap('#getWeather');
     await page.waitForFunction(()=>$('weatherStop').textContent==='Done');
     assert.deepEqual(sent,expected);
-    if(how==='missing')assert.match(await page.innerText('#weatherProgress'),/missing wind values/);
+    if(how==='missing'){
+      assert.match(await page.innerText('#weatherProgress'),/missing wind values/);
+      assert.match(await page.innerText('#resultRetry'),/Suggested retry · Dec 29, (2|3):49 PM BC/);
+      await page.evaluate(()=>{Date.now=()=>Date.parse('2026-12-30T06:00Z');checkClock()});
+      assert.equal(await page.textContent('#resultRetry'),'');
+      assert.match(await page.innerText('#weatherProgress'),/newer run/);
+      assert.doesNotMatch(await page.innerText('#weatherProgress'),/missing wind values/);
+      assert.deepEqual(sent,expected);
+    }else assert.equal(await page.textContent('#resultRetry'),'');
     if(how==='fail')assert.match(await page.innerText('#weatherProgress'),/recheck saved/);
     mode='none';await fits();await tap('#weatherStop');
   };
@@ -304,8 +320,19 @@ async function check(browser,width){
   assert(resume);resume();mode='none';
   assert(await page.evaluate(()=>!localStorage.getItem(BrowserWeather.key)&&outlook.status==='due'));
   await show();await download('missing',[0]);
-  assert.equal(await page.evaluate(()=>outlook.status),'failed');
+  assert.equal(await page.evaluate(()=>outlook.status),'old');
   assert.deepEqual(await stored(),original);
+  await page.reload();
+  assert.equal(await page.evaluate(()=>outlook.status),'failed');
+  await tap('#tripButton');
+  assert.match(await page.innerText('#planRequest'),/Suggested retry · Dec 29, (2|3):49 PM BC/);
+  assert(await page.isEnabled('#planWeather'));
+  await page.focus('#planWeather');
+  await page.evaluate(()=>{Date.now=()=>Date.parse('2026-12-29T22:49:00Z');checkClock()});
+  assert.match(await page.innerText('#planRequest'),/Try again when online/);
+  assert(await page.evaluate(()=>document.activeElement===$('planWeather')));
+  assert.deepEqual(await stored(),original);
+  await tap('#closeTrip');
   await page.reload();
   await show();
   assert.match(await page.innerText('#weatherSource'),/missing wind values/);
@@ -319,6 +346,7 @@ async function check(browser,width){
   assert.equal(await page.locator('.pick-card').count(),0);
   await show();
   assert.match(await page.innerText('#weatherSource'),/recheck saved/);
+  assert.equal(await page.textContent('#retryHint'),'');
   await download('retry',[1]);
   assert.equal(await page.textContent('#failedCheck'),'');
   assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem(BrowserWeather.key)).pending),undefined);

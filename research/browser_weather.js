@@ -235,7 +235,7 @@ const BrowserWeather=(planner=>{
       }
       if(copy.failedFor>start(forecast)&&lastFailure(forecast,copy)?.source!=='File'){
         if(forecast)forecast={...forecast,failed:true,missingWind:false};
-        note=copy.reason==='missing'?'The new run has missing wind values. Try again later.':
+        note=copy.reason==='missing'?'The new run has missing wind values.':
           copy.reason==='conflict'?'Two groups disagree at a shared forecast point. Retry both groups.':
           copy.reason==='invalid'?'The new wind data failed validation. Try again later.':
           copy.reason==='timeout'?'The update timed out. Retry when connected.':
@@ -318,7 +318,15 @@ const BrowserWeather=(planner=>{
       const attempt=lastFailure(state.forecast,saved);
       if(!attempt||state.forecast&&!state.forecast.failed)return state;
       const note=attempt.older?'A newer run is eligible. Start a fresh update.':state.note;
-      return {...state,attempt,note};
+      // Space out manual checks after a partial response. This clock says
+      // nothing about provider readiness and must never gate a download.
+      const missing=attempt.source==='File'?file.missingWind===true:saved.reason==='missing';
+      const view={...state,attempt,note};
+      if(missing&&attempt.at&&!attempt.older&&!state.forecast?.conflict){
+        const retryAt=(Math.ceil(attempt.at/60000)+10)*60000;
+        if(eligible(retryAt)===attempt.init)view.retryAt=retryAt;
+      }
+      return view;
     },sync,fileKey:notice.fileKey,
       newerFile:now=>notice.newerFile?.(state.forecast,now),
       async update(signal,progress,request){
