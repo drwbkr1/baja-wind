@@ -6,6 +6,8 @@ The offline atlas compares Daytime and General comfort, accounts for driving and
 
 [Plan a stay](research/operations.md#stable-relocation-plans) · [Check a forecast](research/operations.md#checking-a-saved-forecast) · [Explore the evidence](research/feasibility.md) · [Learn with Python](research/learning.md)
 
+**Stage 143 · [Which wind pick is worth the drive?](research/operations.md#why-can-the-first-wind-pick-differ-from-the-suggested-drive)** Choose your current camp to see why each wind pick fits or falls short. In a [five-day replay](research/pick_fit.md), the exact drive appeared among the three cards in 25 of 33 move previews. **Near my camp** at 100 km brought the other eight into view. [Compare the searches in Python](research/learning.md#143-where-did-the-drive-appear).
+
 **Stage 142 · [Did the stations report at the same time?](research/station_pairs.md)** [Report times](research/operations.md#station-distances-for-a-move) shows the gap between the latest readings on a proposed move. Within 25 km of both camps, searching earlier reports found 14 matches across just two routes. None had both readings within the last hour. [Explore report age in Python](research/learning.md#142-how-old-is-the-best-pair).
 
 **Stage 141 · [How recent is the wind report?](research/operations.md#station-distances-for-a-move)** The trip comparison shows the age of each station report and marks it archived at 24 hours, even offline. In a [December replay](research/station_age.md), six hours offline left at least half the pins with archived reports on six of twelve dates. [Compare stations and pins in Python](research/learning.md#141-when-does-a-report-become-archived).

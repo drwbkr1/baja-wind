@@ -28,6 +28,8 @@ The [Loreto comparison](loreto.md) shows why this matters. On the same 104 hours
 
 **December 16 follow-up.** In the [five-day station experiment](local_hours.md), adding upwind exposure to a model with forecast direction raised pooled hourly probability error in both extra weeks. It helped slightly in the south and hurt in the north. With noon setup, the best hourly model found none of four definite gains. A local speed offset found four, but needed history at both stations. More weather windows and comparable local observations are higher priorities than another round of features.
 
+**January 1 decision display audit.** In the [five-day comparison](pick_fit.md), the highest Daytime card on the whole map matched the exact destination in nine of 33 move previews. All three cards together included it 25 times. Searching within the same radius as the planner raised that to 33, with six gains from one forecast issue. This measures how easily a destination can appear in the results. Validating a benefit after travel still requires observations at both ends.
+
 ## Observations we could actually retrieve
 
 **January 1 follow-up.** The [daily download replay](station_pairs.md) checked 13 routes on 14 dates. At 25 km, the new layer gave 16 opportunities with two station groups reporting within six hours. The latest observations never fell within five minutes of each other. Looking back within those same six hours gave 14 matches, all from two routes. No route had two separate groups within 10 km of the respective pins. A future field comparison needs a simultaneous measurement at the camp left behind and a check on local exposure at each end.

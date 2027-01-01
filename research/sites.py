@@ -141,6 +141,7 @@ def render(folder,refresh,run):
     template = template.replace("/* PLACE_MAP */", Path(__file__).with_name("place-map.js").read_text(encoding="utf-8"))
     template = template.replace("/* FIELD_PINS */", Path(__file__).with_name("field_pins.js").read_text(encoding="utf-8"))
     template = template.replace("/* MAP_INPUT */", Path(__file__).with_name("map-input.js").read_text(encoding="utf-8"))
+    template = template.replace("/* PICK_FIT */", Path(__file__).with_name("pick_fit.js").read_text(encoding="utf-8"))
     template = template.replace("/* PLANNER_UI */", Path(__file__).with_name("planner-ui.js").read_text(encoding="utf-8"))
     template = template.replace("/* WIND_LOG */", Path(__file__).with_name("wind_log.js").read_text(encoding="utf-8"))
     payload = dict(sites=rows, shapes=background(folder), stations=stations, asof=as_of, forecast=forecast)

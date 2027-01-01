@@ -192,6 +192,14 @@
 
 99. Audit the path from a top wind pick to a travel decision on a phone. Check whether a camper can quickly tell why the calmest visible camp may be ineligible or fail to justify a move. Compare duration, filters, road assumptions and the active saved decision before proposing a change. Prioritize the most consequential mismatch. Keep the frozen studies separate.
 
+100. Check the path from a wind-qualified card to the road comparison. Count how often mapped routes would erase the wind advantage for the exact destination before setup, how often the tests disagree and how many routes lack usable evidence. Compare that subset with the alternatives that remain visible. Preserve the driver's authority over actual road distance.
+
+## 2027-01-01 UTC · Stage 143 · Where did the drive appear?
+
+In the December 31 12 UTC outlook the top five-day score was 108 km away from one starting camp. The second camp passed the wind tests but raised a road warning. The third was paid. The [cards](operations.md#why-can-the-first-wind-pick-differ-from-the-suggested-drive) now explain that difference beside the fee, with one shared note when all three are too far. Saved decisions take priority. The wind scores, map filters and travel rules are unchanged.
+
+The [replay](pick_fit.md) matched the app and Python on 11,520 views. The five-day Daytime cards showed the exact destination in 25 of 33 move previews on the whole map and all 33 within 100 km. Six of the eight gains came from one issue. Keep both views available. [Python exercise](learning.md#143-where-did-the-drive-appear).
+
 ## 2027-01-01 UTC · Stage 142 · Compare station clocks
 
 Both live five-day suggestions had recent station reports, about 70 and 100 minutes apart respectively. The [trip comparison](operations.md#station-distances-for-a-move) now shows the time gap. Exact times and the earlier station are available on demand. Checked shared references, missing clocks, date rollover, saved moves, trial updates and offline use. No change to recommendations, research enrollment or collection.

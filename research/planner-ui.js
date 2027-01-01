@@ -252,12 +252,36 @@ const tripPlanner=(()=>{
     return n===1?'One match shares your forecast point':
       n?n+' matches share your forecast point':'';
   }
+  function markPicks(plan,caution){
+    const items=Array.from($('winners').querySelectorAll('.pick-card'),card=>{
+      const id=card.dataset.id;
+      const dates=plan&&stayFor(id)?.days?.map(d=>d.date);
+      const fit=plan&&PickFit.status(plan,id,dates,{caution,otherCenter:center&&center!==home});
+      return {card,fit,km:fit&&Planner.distance(home,byId(id))};
+    });
+    const allFar=plan&&PickFit.allFar(plan,items);
+    const note=allFar?(items.length===2?'Both':'All three')+
+      ' picks are over '+plan.options.radius+' km from camp.':'';
+    if($('pickLimit').textContent!==note)$('pickLimit').textContent=note;
+    for(const {card,fit} of items){
+      const line=card.querySelector('.pick-fit');
+      if(!line)continue;
+      const duplicate=fit?.code==='shared-grid'&&card.querySelector('.home-peer');
+      if(fit?.label&&!duplicate&&!allFar){
+        card.dataset.fit=fit.code;
+        line.textContent=fit.label;
+      }else{
+        delete card.dataset.fit;
+        line.textContent='';
+      }
+    }
+  }
   function showHome(){
     updateDeadline();
     const last=history[0],extra=$('homeAdvice');
     extra.hidden=true;
     $('pickContext').textContent='';
-    if(invalid||outlook.warning||last||!home)explainStay(null);
+    if(invalid||outlook.warning||last||!home){markPicks();explainStay(null)}
     if(invalid||outlook.warning)return;
     // A saved decision takes precedence until explicitly replaced, even on a new run.
     if(last&&(!home||last.plan.home.id===home.id||last.plan.target===home.id))return;
@@ -269,6 +293,7 @@ const tripPlanner=(()=>{
     if(!home)return;
     const selection=pickedWindow(home.id);
     if(!selection){
+      markPicks();
       explainStay(null);
       const note=pickLength===1?'Choose 2–7 days to compare a move.':'Choose matching dates at your current camp.';
       if(last){
@@ -303,6 +328,7 @@ const tripPlanner=(()=>{
       extra.querySelector('span').textContent='from '+home.name+' · '+title+' · '+note;
     }else{
       $('pickContext').textContent=firstPickContext(p,dates,scope);
+      markPicks(p,caution);
       $('tripTitle').textContent=title;
       explainStay(p);
       if(p.kind==='watch')$('tripButton').textContent='See options';
@@ -329,7 +355,7 @@ const tripPlanner=(()=>{
       $('beforeDrive').textContent='Check again';
     }
     const last=history[0];
-    if(last||invalid||outlook.warning)explainStay(null);
+    if(last||invalid||outlook.warning){markPicks();explainStay(null)}
     $('homeAdvice').hidden=true;
     $('pickContext').textContent='';
     $('trip').classList.toggle('limited',!!last&&noComfort(last.plan));

@@ -16,6 +16,9 @@
 !/research/check_steps.js
 !/research/check_hour_agreement.js
 !/research/check_pick_distance.js
+!/research/pick_fit.js
+!/research/check_pick_fit.js
+!/research/test_pick_fit.js
 !/research/check_outing.js
 !/research/outing_road.js
 !/research/check_stay.js

@@ -1,0 +1,11 @@
+# Can the traveler find the preview drive on a wind card?
+
+**Stage 143 · January 1, 2027 UTC · Exploratory interface audit**
+
+The current five-day example and the [earlier first-pick study](pick_distance.md) are known. Define this comparison before counting the full panel. It tests agreement between displays of the same forecast. It cannot estimate forecast accuracy, transport cost, behavior or the value of a particular trip.
+
+Use all 29 scheduled starts from December 17 at 12 UTC through December 31 at 12 UTC in the [frozen campsite archive](gain_hours.md). Use original receipt time, keep missing issues missing and require matching local calendars. Use each of the 32 eligible current camps once per available issue. The primary view starts tomorrow and uses five full dates, Daytime, default comfort, a 100 km straight-line radius for the preview, free camps, either direction, both coasts and no road or arrival entry. Repeat for two and seven dates and for General card sorting. Keep the preview rules fixed when switching between Daytime and General.
+
+Compare three views with no other filters, one representative per model point and the existing score and tie rules. First use all fees on the whole map. Then use the 100 km nearby search from the current camp, keeping all fees. Finally keep that radius and show free camps only. Current camp may appear in the cards. A different camp on the same model point cannot stand in for the exact destination. Independently reconstruct the cards, travel comparisons, first failure, and travel choice in Python and check agreement with the browser modules. Check the selected-place and saved-plan behavior separately in the rendered atlas.
+
+For each view report the first card's role, the number of searches with every card beyond 100 km, the preview results, and where a suggested drive appeared among the three cards. Separate a different representative of its point from no card on that point. Count distinct directed drives. For moves, count both gains and losses in exact visibility between adjacent views, matching the same issue, starting camp, dates and destination. Keep the paired denominator. Report counts by issue in the primary setting, including gaps. Never add the views or durations as independent observations. Use no private trip history, check-ins, observations or winter outcomes.

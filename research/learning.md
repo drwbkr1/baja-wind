@@ -3810,3 +3810,37 @@ compare(25)
 Read each line as maximum age in hours, total matched route dates, newly included route dates and distinct station pairs. For 25 km the totals are **0, 6, 12 and 14**. Raising the age limit from two hours to three adds six matches. Going from three hours to six adds only two. Adding the totals would count some dates several times.
 
 Try `compare(50)`. The first line now shows three matched route dates but only one station pair. Why would treating all three as independent measurements overstate the evidence? [See how the stations were assigned](station_pairs.md).
+
+## 143. Where did the drive appear?
+
+In one search the top wind pick was too far away. The drive the planner wanted checked appeared second. To count how often a suggested drive appeared anywhere on a card, which number should we divide by? Try the 33 possible moves first. The other 607 searches had no drive to find.
+
+Run this from the project root with the [public table](summary/pick_fit.csv). No map or weather download is needed.
+
+```python
+import csv
+from pathlib import Path
+
+with Path("research/summary/pick_fit.csv").open(encoding="utf8") as f:
+    rows = list(csv.DictReader(f))
+
+def visibility(days, metric="daytime"):
+    views = {r["view"]: r for r in rows
+             if int(r["days"]) == days and r["metric"] == metric}
+    previous = None
+    for name in ("wide", "near", "near_free"):
+        row = views[name]
+        found = sum(int(row[k]) for k in ("one", "two", "three"))
+        moves = int(row["move"])
+        if previous is not None:
+            assert int(row["paired"]) == moves
+            assert previous + int(row["gained"]) - int(row["lost"]) == found
+        print(name, found, "of", moves)
+        previous = found
+
+visibility(5)
+```
+
+Expect **25 of 33**, **33 of 33** and **33 of 33**. The three lines follow the same possible moves. Reading the last line alone hides the eight drives that became visible when we narrowed the map. The check uses gains and losses separately because equal totals can hide different camps.
+
+Now try `visibility(2, "general")`. The last line stops one short. Inspect `peer` and `hidden` for that row. Would you count the match if the card showed a different entrance with the same forecast? [See the comparison](pick_fit.md).

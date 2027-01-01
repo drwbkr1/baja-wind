@@ -306,7 +306,11 @@ The comparison needs two eligible camps with distinct forecast points and comple
 
 Wind picks follow the dates and filters above the map. With a current camp selected, the cards also show fee status. The preview shows its own dates and search limits. The map's nearby center, radius, text, stay type and pin filters are separate from the drive comparison. A site outside the map search can still qualify for the drive.
 
-Before saving, open **Menu → How picks work** for the first pick's role in the preview. If it falls short, the explanation gives the first applicable reason, such as a shared forecast point or too little benefit for the distance. A qualifying drive can also finish behind another after accounting for distance. The explanation clears when a saved decision takes priority or a current preview is unavailable.
+Choose a current camp and two to seven full dates. Look beside each fee for the first reason a drive falls short. **All fees** shows paid options on the map while the preview starts with free camps. **Outside free preview** explains that difference. A separate fee selection applies to both. A card that passes the wind tests can still finish behind a shorter drive. **Wind favors this · Check roads** flags a road concern. Open the named camp above the cards and check the route before deciding.
+
+If every pick is too far away, one note covers the group. Try **Near my camp** at 100 km to narrow the map. When searching from another center, the card's direct distance uses that center and the preview limit still refers to your current camp. Two different sites can have the same forecast. Check the name in the preview for the exact destination, even when a filter hides it. The [December comparison](pick_fit.md) shows how often the cards included that camp.
+
+**Menu → How picks work** gives more detail about the first pick. Card explanations clear for single dates, mismatched dates, unavailable forecasts or a saved decision. The cards keep their wind ranking and do not save a move.
 
 A saved decision and its alerts take priority over the preview. Choosing a third camp can show a separate preview underneath. Selecting the [saved destination](#after-a-move) keeps attention on the stay there. Only an explicit save or replacement changes the decision.
 
