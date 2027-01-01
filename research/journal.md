@@ -242,6 +242,14 @@
 
 124. Test how often two forecasts agree on a three-hour outing and both miss windy conditions. Check whether the existing autumn station observations can support that comparison. Separate sustained wind from gusts, preserve missing readings and show differences by station and week. Leave the winter evaluation closed.
 
+125. Examine why agreed three-hour starts failed in the development data. Separate sites with recurrent errors from failures across many sites on the same weather dates. Before choosing features, test whether a simple forecast wind margin describes the pattern outside the week and station used to choose it. Preserve all missing readings and winter holdouts.
+
+## 2027-01-01 UTC · Stage 168 · Check agreement against measured wind
+
+The [three-hour station study](shared_start.md) used 150 historical station-days. Requiring agreement with the Monday forecast lost one successful outing relative to the day-of forecast in the main two weeks from 9 AM. It also avoided one failure. At noon, the success count tied and two fewer outings failed. Results varied across stations and weeks.
+
+The atlas now explains that **Both** refers to two runs of the same model. No alerts, relocation rules, forecast scores or collection settings changed. [Reconcile the outcomes in Python](learning.md#168-what-does-agreement-buy-us).
+
 ## 2027-01-01 UTC · Stage 167 · Recheck the same outing
 
 The departure check lists saved and latest starts at the destination. On one December date the 9 AM choice vanished while 2 PM still worked. **Later** calls out a change like that even when the same number of days still qualify. Choosing a different length or setup leaves the saved plan alone.

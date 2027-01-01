@@ -6,6 +6,8 @@ The offline atlas compares Daytime and General comfort, accounts for driving and
 
 [Plan a stay](research/operations.md#stable-relocation-plans) · [Check a forecast](research/operations.md#checking-a-saved-forecast) · [Explore the evidence](research/feasibility.md) · [Learn with Python](research/learning.md)
 
+**Stage 168 · [How often did two forecasts miss the same wind?](research/shared_start.md)** In the main station comparison, 13 of 44 three-hour outings that both forecasts offered exceeded the sustained wind limit. Five more had gaps. In the atlas, **Both** means two runs of the same model share a start. [Count the outcomes in Python](research/learning.md#168-what-does-agreement-buy-us)
+
 **Stage 167 · [Does the same outing still fit?](research/outing_update.md)** When you check a saved drive against new wind, expand **Time outside · Latest** and **Days with time outside**. Compare start times for two, three or four hours at the destination. A later start may save the outing. [Try the comparison in Python](research/learning.md#167-can-we-keep-the-same-start)
 
 **Stage 166 · [Will there be time for an outing?](research/outing_days.md)** Open **Days with time outside** in a stay explanation or a trip’s comfortable hours. Compare how many dates offer two, three or four hours in a row at either camp after setup. [Try finding a stretch in Python](research/learning.md#166-can-we-fit-in-a-three-hour-outing)

@@ -795,6 +795,8 @@ For a saved move with a newer forecast, choose **Check before leaving** → **Ti
 
 Both columns apply the same setup and exclude elapsed hours. With setup unknown, the first day assumes the earliest remaining whole hour. A later arrival can remove options. Changing setup during the departure day keeps your selected outing length. A trial using only the saved forecast cannot show a wind update. Warnings take priority. This check never edits the plan or issues a move. [Read the forecast comparison](outing_update.md).
 
+The two forecasts come from the same model. **Both** helps you find a time that still fits. It provides no independent wind measurement. In a [three-hour station check](shared_start.md), some shared starts had winds above the limit, especially with noon setup. Local exposure can differ even within one forecast cell.
+
 **2h starts** lists every whole-hour start when both forecast hours score at least 80. If the stretch runs from 9 AM to 1 PM, **9–11 AM** means you can start at 9, 10 or 11 and finish by 1. Separate lines show separate stretches. **None** means two consecutive hours are unavailable. Wind can still vary within an hour, as the [station comparison](two_hours.md) illustrates.
 
 Under **Check before leaving → Time outside · Latest → 2h starts**, look for **Saved** below a time. It shows where the earlier forecast offered different starts. Both forecasts use the same setup time and exclude any hour already underway. If the latest line says **None** above **Saved 3 PM**, the newer forecast has lost that last two-hour opportunity. Plans without saved hourly detail skip this comparison. [What happened when the times changed?](start_update.md)

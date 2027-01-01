@@ -4574,3 +4574,32 @@ for r in sample:
 The `&` operator keeps only hours in both sets. Try `latest = {10, 11}`. The intersection is empty, even though an outing still fits. Try `latest = set()` to see the difference between a shift and a loss.
 
 In the [December results](outing_update.md), 87 of 89 three-hour opportunities kept a start. Why is the denominator 89 when 21 drives each covered five dates? Find the dates that never offered an outing in either forecast. Can you also account for all 105 dates in the four-hour row?
+
+## 168. What does agreement buy us?
+
+Two runs of the same model offer the same start. Is that enough reason to expect light wind? Start by comparing two choices on the same 60 station-days. One uses the earliest start in the day-of forecast. The other requires the earlier Monday forecast to allow that time as well.
+
+```python
+import csv
+
+with open("research/summary/shared_start.csv", encoding="utf8") as f:
+    rows = [r for r in csv.DictReader(f) if r["period"] == "extension"
+            and r["station"] == r["issue"] == "all" and r["setup"] == "9"]
+
+def counts(method):
+    row, = [r for r in rows if r["method"] == method]
+    keys = ("success", "failure", "unknown", "abstained")
+    result = [int(row[k]) for k in keys]
+    assert sum(result) == int(row["days"])
+    return result
+
+latest = counts("latest")
+both = counts("both")
+print("Day-of only", latest)
+print("Both runs", both)
+print("Difference", [b - a for a, b in zip(latest, both)])
+```
+
+The difference is `[-1, -1, 0, 2]`. Requiring agreement removed one success and one failure. Why would it be misleading to call both withdrawals an improvement? Change the setup from 9 to 12. Compare the fixed start as well. It never abstains. How many extra failures come with its extra successes?
+
+The [study](shared_start.md) also checks which choices changed. If both rules chose the same time and a reading was missing, the unknown outcome has to be the same for both. Counting it as a possible success for just one rule would exaggerate the uncertainty in the difference.

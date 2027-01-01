@@ -1184,7 +1184,7 @@ const tripPlanner=(()=>{
       '<small>'+(first===17?'No daytime hours left after setup on day one.':
         'Both assume '+(current.unknown?'the earliest setup at ':'you’re ready at ')+clock(first)+' on day one.')+
       '</small>'+views.map(panel).join('')+
-      '<small>Start on any whole hour in a range. “Both” shows the first start the forecasts share.</small></section>';
+      '<small>Start on any whole hour in a range. “Both” marks the first start shared by two runs of the same model. Local wind can differ.</small></section>';
   }
   function showDuration(select){
     for(const view of select.closest('.outing-update').querySelectorAll('[data-duration]'))

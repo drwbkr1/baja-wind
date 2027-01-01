@@ -83,6 +83,7 @@ async function check(browser,width){
   assert.match(await starts.innerText(),/earliest setup at 10 AM/);
   assert.match(await starts.innerText(),/1 of 3 days in your saved forecast/);
   assert.match(await starts.innerText(),/Both 12 PM/);
+  assert.match(await starts.innerText(),/two runs of the same model\. Local wind can differ/);
   assert.deepEqual(await first(),['10 AM–2 PM','12 PM']);
   assert.deepEqual(await starts.locator('table:visible th span').allTextContents(),['Later','Both 12 PM','Lost','Lost']);
   await starts.evaluate(el=>el.scrollIntoView({block:'start'}));
