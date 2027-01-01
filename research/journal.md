@@ -220,6 +220,14 @@
 
 113. Check the live atlas wherever it reports extra hours. Does the wording make clear that these are forecast estimates? Can someone tell if a gain depends on hours close to the comfort cutoff, where a small wind change would erase it? Test sensitivity on existing campsite forecasts, keep the result separate from measured station wind, and preserve all saved decisions and the winter rules.
 
+114. On an open itinerary a five-day visit can end early. Test the same proposed destination at two, three and four full dates, holding the original departure and setup fixed. Separate the effects of a shorter stay from choosing a new destination or changing the weather forecast. Check whether the existing running totals make the tradeoff clear on a phone. Keep saved decisions stable.
+
+## 2027-01-01 UTC · Stage 157 · Show how much a forecast gain depends on the cutoff
+
+The [forecast hours](operations.md#what-is-left-after-the-drive) now identify estimates and compare the same setup under three common score cutoffs. A card or private pin can show whether the extra time disappears. A drive preview shows when the gain would fall below its required hours. Saved trips retain their original forecast and rules.
+
+Of 168 five-day noon comparisons, [36 were sensitive](score_margin.md). None of the 38 passing all the original wind tests fell below five hours. A simple check of the smallest gains found two more later shortfalls than the cutoff comparison. [Python exercise](learning.md#157-which-check-caught-more-shortfalls).
+
 ## 2027-01-01 UTC · Stage 156 · Measured gains on five-day station trips
 
 The [station replay](gain_size.md) found three clear five-hour successes among seven trips with at least twelve hours predicted. The northern examples gained time on average and the southern ones lost time. A stricter minimum changed the result differently across weeks. No relocation rule changed.

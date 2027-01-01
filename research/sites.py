@@ -193,6 +193,7 @@ def render(folder,refresh,run):
     template = template.replace("/* PICK_FIT */", Path(__file__).with_name("pick_fit.js").read_text(encoding="utf-8"))
     template = template.replace("/* SHARED_HOURS */", Path(__file__).with_name("shared_hours.js").read_text(encoding="utf-8"))
     template = template.replace("/* SETUP_RANGE */", Path(__file__).with_name("setup_range.js").read_text(encoding="utf-8"))
+    template = template.replace("/* SCORE_MARGIN */", Path(__file__).with_name("score_margin.js").read_text(encoding="utf-8"))
     template = template.replace("/* MAP_DRIVE */", Path(__file__).with_name("map_drive.js").read_text(encoding="utf-8"))
     template = template.replace("/* DRIVE_CHANGES */", Path(__file__).with_name("drive_changes.js").read_text(encoding="utf-8"))
     template = template.replace("/* PLANNER_UI */", Path(__file__).with_name("planner-ui.js").read_text(encoding="utf-8"))

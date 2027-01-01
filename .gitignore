@@ -8,6 +8,9 @@
 !/research/retention_view.html
 !/research/gain_view.html
 !/research/check_gain_view.js
+!/research/score_margin.js
+!/research/check_score_margin.js
+!/research/test_score_margin.js
 !/research/check_drive_retention.js
 !/research/check_transfer_view.js
 !/research/wind.js

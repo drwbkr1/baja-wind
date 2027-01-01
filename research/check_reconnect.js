@@ -131,6 +131,8 @@ async function morning(browser,width,snapshot,before,after,batches,warning){
   });
   const start=Date.parse(before.fetched),received=Date.parse(after.fetched);
   await page.addInitScript(([a,b])=>{
+    // Only the atlas owns this clock. Sandboxed research frames cannot read storage.
+    if(window!==window.top)return;
     const clock=sessionStorage.getItem('reopened')?b:a;
     Date.now=()=>clock;
   },[start,received]);
@@ -230,7 +232,7 @@ async function morning(browser,width,snapshot,before,after,batches,warning){
   }else{
     await page.selectOption('#readyTime','12');
     assert.match(await page.innerText('#morningCheck'),/Daytime checks still pass/);
-    assert.match(await page.innerText('#hoursLeft'),/Moving adds 13 comfortable hours/);
+    assert.match(await page.innerText('#hoursLeft'),/Forecast · Moving adds 13 comfortable hours/);
   }
   await fits();
   await page.evaluate(()=>sessionStorage.setItem('reopened','1'));

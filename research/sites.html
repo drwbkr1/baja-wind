@@ -357,6 +357,17 @@ button.from-here{padding:4px 8px;color:#116458;background:#edf4ee;margin:6px 0 0
 .hour-balance tbody th{font-weight:500}
 .hour-balance tbody tr:last-child>*{font-weight:700}
 .hour-balance small{display:block;margin:6px 0 10px;line-height:1.45}
+.score-margin{margin:5px 0 10px;color:#224e48;font-size:13px;line-height:1.4}
+section.score-margin{border-top:1px solid #bccfc6;padding-top:9px}
+.score-margin dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:6px 0}
+.score-margin dl div{background:#fffefa;border:1px solid #d5dfd6;border-radius:7px;text-align:center;padding:5px 1px}
+.score-margin dl .usual{background:#145f54;color:white;border-color:#145f54}
+.score-margin dt{font-size:12px}
+.score-margin dd{margin:1px 0;font-weight:680;font-variant-numeric:tabular-nums;text-wrap:balance}
+@media(max-width:370px){.score-margin dd{font-size:11px}}
+.score-margin.sensitive>b,.outing-panel .score-margin.sensitive summary{color:#864714}
+#tripContent .score-margin p,.outing-panel .score-margin p{font-size:13px;margin:5px 0}
+.score-margin small{font-size:12px}
 .tradeoffs{margin-top:12px;border-top:1px solid #c4d9ce;padding-top:10px;font-size:13px}
 .tradeoffs>div{margin:4px 0 6px;line-height:1.5}
 .tradeoffs b:first-child{color:#0a5b50}
@@ -2397,7 +2408,7 @@ function showOuting(quick,s,prior){
    '<div aria-live="polite" aria-atomic="true"><table aria-label="Forecast time outside"><thead><tr><th scope="col">Daytime 80+</th>'+
    '<th scope="col">Stay</th><th scope="col">After drive</th></tr></thead><tbody></tbody></table>'+
    '<span id="outingChange"></span><small class="setup-limit"></small><small id="outingNote"></small>'+
-   '<div class="trip-match" hidden></div></div>'+
+   '<div class="trip-match" hidden></div></div><div class="outing-margin"></div>'+
    outingRoad(home,s);
  const setup=panel.querySelector('#outingSetup'),start=panel.querySelector('#outingStart');
  if(prior?.dataset.trip===key){
@@ -2407,13 +2418,19 @@ function showOuting(quick,s,prior){
   panel.open=prior.open;
  }
  const read=b=>b.value?Number(b.value):undefined;
+ const margin=panel.querySelector('.outing-margin');
+ let restoreMargin=prior?.dataset.trip===key&&prior.querySelector('.score-margin')?.open;
  function update(){
   const by=read(setup),at=read(start);
   const result=Planner.outing(home,s,outlook,dates,by,at);
   if(!result){panel.remove();return}
   const {rows,changeText}=outingSummary(result,at);
   panel.querySelector('tbody').innerHTML=rows;
-  panel.querySelector('#outingChange').textContent=changeText;
+  panel.querySelector('#outingChange').textContent='Forecast · '+changeText;
+  const keep=restoreMargin||margin.firstElementChild?.open;
+  restoreMargin=false;
+  margin.innerHTML=ScoreMargin.render(ScoreMargin.outing(home,s,outlook,dates,by,result),true);
+  if(keep&&margin.firstElementChild)margin.firstElementChild.open=true;
   const first=days[0].month+' '+days[0].day;
   const last=panel.querySelector('.setup-limit');
   last.textContent=setupLimit(result,first);
@@ -3053,6 +3070,7 @@ $('wx').onchange=()=>{stationFocus=null;draw()};$('fit').onclick=fit;
 /* PICK_FIT */
 /* SHARED_HOURS */
 /* SETUP_RANGE */
+/* SCORE_MARGIN */
 /* MAP_DRIVE */
 /* DRIVE_CHANGES */
 /* PLANNER_UI */

@@ -135,7 +135,7 @@ const tripPlanner=(()=>{
       if(n===-facts.threshold&&v<n)return '&lt;−'+(-n);
       return n>0?'+'+n:n<0?'−'+(-n):'0';
     };
-    return '<div>'+heading+'<div>'+time+' before travel</div>'+
+    return '<div>'+heading+'<div>Forecast · '+time+' before travel</div>'+
       '<ul>'+stayLines(p,facts).map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul></div>'+
       '<div>Daytime change by date · rounded points'+
       '<div class="stay-days">'+facts.days.map(d=>{
@@ -802,7 +802,7 @@ const tripPlanner=(()=>{
     return '<div class="travel'+(net<days&&by?' veto':'')+'"><div class="trip-row">'+
       '<span>Set up by · '+short(leaveDay(p))+' at destination</span>'+
       '<strong>'+(by?clock(by)+(by===17?' or later':''):'Time unknown')+'</strong></div>'+
-      '<strong>'+esc(line)+'</strong><p>'+esc(text+cutoff)+'</p></div>';
+      '<strong>Forecast · '+esc(line)+'</strong><p>'+esc(text+cutoff)+'</p></div>';
   }
   function timing(p){
     const t=Planner.timing(p);
@@ -1264,7 +1264,8 @@ const tripPlanner=(()=>{
     const title=cutoff?'By '+clock(cutoff):p.options.wait?'From the drive on '+short(leaveDay(p)):'After setup';
     const outdoors=outdoorTable(Planner.outdoorTime(p));
     return '<details class="hour-balance'+(warning?' long-drive':p.kind==='move'?'':' missed')+'"><summary>'+
-      '<strong>'+(p.version?'Original · ':'')+line+'</strong><span>'+title+' · Stay '+stay+' h · Move '+range(low,high)+' h</span></summary>'+
+      '<strong>'+(p.version?'Original forecast · ':'Forecast · ')+line+'</strong><span>'+title+' · Stay '+stay+' h · Move '+range(low,high)+' h</span></summary>'+
+      ScoreMargin.render(ScoreMargin.preview(p,outlook,result))+
       (cutoff?'<strong class="all-setups">All setup times · 9 AM to 5 PM</strong>'+
         '<small>Includes late arrivals. Gain over staying ranges from '+delta(all.low-stay)+' to '+delta(b)+' h.</small>':'')+outdoors+
       '<div class="hour-totals">'+
@@ -1542,7 +1543,7 @@ const tripPlanner=(()=>{
         'For at least '+minimum+', set up by '+(cutoff===12?'noon':time(cutoff))+'.':
         cutoff?'Later dates alone provide at least '+minimum+'.':
         'No remaining setup time gives you '+minimum+'.';
-      $('hoursLeft').innerHTML='<div class="drive-title'+(enough?'':' caution')+'">'+title+'</div>'+
+      $('hoursLeft').innerHTML='<div class="drive-title'+(enough?'':' caution')+'">Forecast · '+title+'</div>'+
         '<p>Stay '+b.stay+' h · Move '+b.move+'</p><p>'+note+'</p>';
       $('gainChange').innerHTML=whyChanged(Planner.departureChange(p,r,choice?.hour));
       $('remainingTable').innerHTML='<table aria-label="Comfortable hours still ahead"><thead><tr>'+
@@ -2081,7 +2082,7 @@ const tripPlanner=(()=>{
     return '<details class="drive-list" id="driveList"><summary>'+title+'</summary>'+
       (shared&&choices.length>2?'<p>'+esc(choices[0].name)+' and '+esc(shared.name)+' share a wind forecast. Check access to each camp separately.</p>':'')+
       (headline?'<p class="road-headline">'+headline+(maps.broadFits?' Check which roads you can use.':'')+'</p>':'')+
-      '<p><strong>Gain over staying</strong> · A move needs +'+days+' comfortable hours after setup.</p>'+
+      '<p><strong>Forecast gain over staying</strong> · A move needs +'+days+' comfortable hours after setup.</p>'+
       '<small>'+(ranged?'Ranges include late arrivals. Low end at 5 PM setup, high end at 9 AM local. ':'')+
       (anyMap?'Map tests use a 1 km pin radius. Fits and Over compare distance only.':'Choose a camp to check its drive.')+'</small>'+rows+
       (anyMap?'<small>The left column limits unpaved rural roads to within 15 km of either camp. '+

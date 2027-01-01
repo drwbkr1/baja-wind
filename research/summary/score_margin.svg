@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="426" viewBox="0 0 940 426" role="img" aria-labelledby="title desc">
+<title id="title">Did the next forecast still offer five extra hours?</title>
+<desc id="desc">Each square is one card. Rows separate shared selections from those unique to either method. Shortfalls are counted only among timely updates.</desc>
+<rect width="940" height="426" fill="#f8f7ef"/><g font-family="Arial, sans-serif" fill="#153e3c">
+<text x="28" y="45" font-size="31" font-weight="700" text-anchor="start">Did the next forecast still offer five extra hours?</text>
+<text x="28" y="78" font-size="18" font-weight="400" text-anchor="start">Five days, noon setup   /   December 2026   /   Each square represents one comparison</text>
+<rect x="29" y="109" width="16" height="16" rx="3" fill="#ac4b26"/>
+<text x="53" y="123" font-size="17" font-weight="400" text-anchor="start">Fell short</text>
+<rect x="193" y="109" width="16" height="16" rx="3" fill="#137362"/>
+<text x="217" y="123" font-size="17" font-weight="400" text-anchor="start">Kept 5+ hours</text>
+<rect x="368" y="109" width="16" height="16" rx="3" fill="#c4d2ce"/>
+<text x="392" y="123" font-size="17" font-weight="400" text-anchor="start">No timely update</text>
+<text x="910" y="123" font-size="16" font-weight="700" text-anchor="end">Shortfalls / updates</text>
+<text x="28" y="172" font-size="18" font-weight="700" text-anchor="start">Both methods</text>
+<rect x="220" y="158" width="16" height="16" rx="3" fill="#ac4b26"/>
+<rect x="240" y="158" width="16" height="16" rx="3" fill="#ac4b26"/>
+<rect x="260" y="158" width="16" height="16" rx="3" fill="#ac4b26"/>
+<rect x="280" y="158" width="16" height="16" rx="3" fill="#ac4b26"/>
+<rect x="300" y="158" width="16" height="16" rx="3" fill="#ac4b26"/>
+<rect x="320" y="158" width="16" height="16" rx="3" fill="#ac4b26"/>
+<rect x="340" y="158" width="16" height="16" rx="3" fill="#ac4b26"/>
+<rect x="360" y="158" width="16" height="16" rx="3" fill="#ac4b26"/>
+<rect x="380" y="158" width="16" height="16" rx="3" fill="#ac4b26"/>
+<rect x="400" y="158" width="16" height="16" rx="3" fill="#ac4b26"/>
+<rect x="420" y="158" width="16" height="16" rx="3" fill="#137362"/>
+<rect x="440" y="158" width="16" height="16" rx="3" fill="#137362"/>
+<rect x="460" y="158" width="16" height="16" rx="3" fill="#137362"/>
+<rect x="480" y="158" width="16" height="16" rx="3" fill="#137362"/>
+<rect x="500" y="158" width="16" height="16" rx="3" fill="#137362"/>
+<rect x="520" y="158" width="16" height="16" rx="3" fill="#137362"/>
+<rect x="540" y="158" width="16" height="16" rx="3" fill="#137362"/>
+<rect x="560" y="158" width="16" height="16" rx="3" fill="#137362"/>
+<rect x="580" y="158" width="16" height="16" rx="3" fill="#137362"/>
+<rect x="600" y="158" width="16" height="16" rx="3" fill="#137362"/>
+<rect x="620" y="158" width="16" height="16" rx="3" fill="#137362"/>
+<rect x="640" y="158" width="16" height="16" rx="3" fill="#137362"/>
+<rect x="660" y="158" width="16" height="16" rx="3" fill="#137362"/>
+<rect x="680" y="158" width="16" height="16" rx="3" fill="#c4d2ce"/>
+<rect x="700" y="158" width="16" height="16" rx="3" fill="#c4d2ce"/>
+<rect x="720" y="158" width="16" height="16" rx="3" fill="#c4d2ce"/>
+<text x="910" y="172" font-size="20" font-weight="700" text-anchor="end">10 / 23</text>
+<text x="28" y="230" font-size="18" font-weight="700" text-anchor="start">Cutoff check only</text>
+<rect x="220" y="216" width="16" height="16" rx="3" fill="#ac4b26"/>
+<rect x="240" y="216" width="16" height="16" rx="3" fill="#137362"/>
+<rect x="260" y="216" width="16" height="16" rx="3" fill="#137362"/>
+<rect x="280" y="216" width="16" height="16" rx="3" fill="#137362"/>
+<rect x="300" y="216" width="16" height="16" rx="3" fill="#137362"/>
+<rect x="320" y="216" width="16" height="16" rx="3" fill="#137362"/>
+<rect x="340" y="216" width="16" height="16" rx="3" fill="#137362"/>
+<rect x="360" y="216" width="16" height="16" rx="3" fill="#137362"/>
+<rect x="380" y="216" width="16" height="16" rx="3" fill="#137362"/>
+<rect x="400" y="216" width="16" height="16" rx="3" fill="#137362"/>
+<text x="910" y="230" font-size="20" font-weight="700" text-anchor="end">1 / 10</text>
+<text x="28" y="288" font-size="18" font-weight="700" text-anchor="start">Small gain only</text>
+<rect x="220" y="274" width="16" height="16" rx="3" fill="#ac4b26"/>
+<rect x="240" y="274" width="16" height="16" rx="3" fill="#ac4b26"/>
+<rect x="260" y="274" width="16" height="16" rx="3" fill="#ac4b26"/>
+<rect x="280" y="274" width="16" height="16" rx="3" fill="#137362"/>
+<rect x="300" y="274" width="16" height="16" rx="3" fill="#137362"/>
+<rect x="320" y="274" width="16" height="16" rx="3" fill="#137362"/>
+<rect x="340" y="274" width="16" height="16" rx="3" fill="#137362"/>
+<rect x="360" y="274" width="16" height="16" rx="3" fill="#137362"/>
+<rect x="380" y="274" width="16" height="16" rx="3" fill="#137362"/>
+<rect x="400" y="274" width="16" height="16" rx="3" fill="#137362"/>
+<text x="910" y="288" font-size="20" font-weight="700" text-anchor="end">3 / 10</text>
+<text x="28" y="341" font-size="17" font-weight="400" text-anchor="start">The cutoff check flagged a shortfall at 75 or 85. The other method picked the smallest gains at 80.</text>
+<text x="28" y="369" font-size="17" font-weight="400" text-anchor="start">Both picked the same number per forecast. The last two rows show where their choices differed.</text>
+<text x="28" y="405" font-size="14" font-weight="400" text-anchor="start">Forecast revisions only   /   Modified ECMWF IFS via Open-Meteo   /   CC BY 4.0</text>
+</g></svg>

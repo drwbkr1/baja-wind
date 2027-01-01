@@ -65,12 +65,18 @@ async function check(browser,width){
   await tap('#pinUpdate');await p.waitForSelector('#pinWind .week');
   const before=await state();
   assert.deepEqual(await cells(),['20','20–25','5','4–5']);
+  assert.match(await p.innerText('#pinCompareResult strong'),/^Forecast ·/);
+  await tap('#pinCompare .score-margin summary');
+  const slots=()=>p.locator('#pinCompare .score-margin dd').allTextContents();
+  assert.deepEqual(await slots(),['0 to +5 h','0 to +5 h','0 to +5 h']);
   assert.ok(await fit());
   assert.match(await p.innerText('#pinCompareResult'),/Jan 1–5 · Same or 5 more hours/);
   assert.match(await p.innerText('#pinCompareResult .setup-limit'),/by 2 PM on Jan 1/);
   assert.equal(await p.locator('#pinCompare #outingRoad').count(),0);
   await p.selectOption('#pinSetup','12');
   assert.deepEqual(await cells(),['20','23','5','5']);
+  assert(await p.isVisible('#pinCompare .score-margin dl'));
+  assert.deepEqual(await slots(),['+3 h','+3 h','+3 h']);
   assert.ok(await fit());
   await p.selectOption('#pinSetup','14');
   assert.deepEqual(await cells(),['20','21','5','4']);
@@ -85,6 +91,7 @@ async function check(browser,width){
       {init:'2026-12-30T12:00:00Z',fetched:'2026-12-31T01:00:00Z'}]){
     await p.evaluate(f=>issue(f),flag);
     assert.deepEqual(await cells(),[]);
+    assert.equal(await p.locator('#pinCompare .score-margin').count(),0);
     assert.ok(await p.isDisabled('#pinSetup'));
     if(flag.shared)assert.match(await p.innerText('#pinCompareResult'),/Same forecast point/);
     await p.evaluate(()=>issue());

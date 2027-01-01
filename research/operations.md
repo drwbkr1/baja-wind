@@ -741,6 +741,12 @@ Saving keeps the displayed comparison, including the alternative scores and only
 
 ### What is left after the drive
 
+**Forecast** labels an estimate. Expand the hours in a new comparison to see [how the cutoff affects the gain](score_margin.md). Each column counts hours reaching that score at both camps, removes the destination hours before setup, then subtracts the hours at home. Teal marks the 80+ calculation used for your trip. The other columns leave scores, settings and your decision unchanged. A looser cutoff can make moving less attractive if staying gains more hours.
+
+With no setup time entered, each column uses the same setup window as the headline. A note gives a specific time when a different cutoff would put the gain below the required hours. The comparison uses the same time for both calculations. Saved decisions keep their original counts, with no new cutoff calculation attached.
+
+In **Compare with staying** on a camp card or a private pin, open the cutoff line below the forecast. There the question is whether moving gains any time, even on a one-day outing. The separate move test requires more. Neither comparison estimates the odds of having the forecast weather.
+
 When a drive qualifies on wind, select the comfortable hours line to compare **Stay** and **Move**. The comparison starts on the travel date. Both choices spend any earlier dates at your current camp.
 
 If the move needs early setup and you haven't chosen a time, the headline counts only times **through the cutoff**. For example, **Moving adds 2–7 comfortable hours** with **By 2 PM** means at least two extra hours if you're ready then. The notice shows what happens one hour later. Enter your first full hour free at the destination to test that time.

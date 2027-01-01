@@ -129,7 +129,8 @@ async function check(browser,html,width){
       assert.equal(await p.locator(notice).count(),0);
       assert.equal(await p.isVisible(summary),false);
       await tap('#originalTrip > summary');
-      assert.match(await p.innerText(summary),/^Original · Moving adds 2–7/);
+      assert.match(await p.innerText(summary),/^Original forecast · Moving adds 2–7/);
+      assert.equal(await p.locator('#originalTrip .score-margin').count(),0);
     }
     assert.equal(await saved(),original);
     await tap('#closeTrip');

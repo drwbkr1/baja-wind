@@ -353,7 +353,11 @@ const Pins=typeof document==='undefined'?null:(()=>{
     by.innerHTML='<option value="">Unsure</option>'+outingTimes(9);
     let previous,date;
     function write(html){
-      if(previous!==html){result.innerHTML=html;previous=html}
+      if(previous===html)return;
+      const keep=result.querySelector('.score-margin')?.open;
+      result.innerHTML=html;previous=html;
+      const margin=result.querySelector('.score-margin');
+      if(keep&&margin)margin.open=true;
     }
     camp.onchange=()=>{by.value='';checkClock()};
     by.onchange=checkClock;
@@ -372,12 +376,13 @@ const Pins=typeof document==='undefined'?null:(()=>{
       const {rows,changeText}=outingSummary(r);
       const limit=setupLimit(r,first.month+' '+first.day);
       const when=by.value?'Setup by '+outingTime(Number(by.value)):'Setup between 9 AM and 5 PM';
-      write(info+'<strong>'+pickDates(r)+' · '+changeText+'</strong>'+
+      const margin=ScoreMargin.outing(p,s,outlook,r.days.map(d=>d.date),by.value?Number(by.value):undefined,r,model);
+      write(info+'<strong>Forecast · '+pickDates(r)+' · '+changeText+'</strong>'+
         '<table aria-label="Comfortable hours over five days"><thead><tr><th scope="col">Daytime 80+</th>'+
         '<th scope="col">Stay here</th><th scope="col">After drive</th></tr></thead><tbody>'+rows+'</tbody></table>'+
         (limit?'<small class="setup-limit">'+limit+'</small>':'')+
         '<small>'+when+' on '+first.month+' '+first.day+' at the other camp. Counts use 9 AM–5 PM local time. '+
-        'Check roads and access. Your saved plan stays unchanged.</small>');
+        'Check roads and access. Your saved plan stays unchanged.</small>'+ScoreMargin.render(margin,true));
     };
   }
   function wind(p,fetchNow){

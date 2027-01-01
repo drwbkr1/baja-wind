@@ -56,6 +56,8 @@ The [next forecast](drive_retention.md) kept at least five hours for 25 of 25 me
 
 The [station gain comparison](gain_size.md) measured a mean gain of 1.7 to 4.1 equivalent hours for the seven Monday IFS trips predicting at least twelve. One northern pair accounted for all three clear five-hour successes in this group. Smaller predicted gains sometimes delivered more time. Ordering weeks correctly and deciding when to drive yielded different conclusions about the models. The station test uses a speed cutoff and leaves the gust-aware atlas rules unchanged.
 
+The [cutoff comparison](score_margin.md) flagged 36 of 168 five-day cards when counting hours at both camps at 75 or 85. Eleven of 33 with a timely update fell below five hours in that update at the normal cutoff of 80. The smallest starting gains caught 13 of 33. Only eleven combinations of original forecast and exact gain had observations of the next forecast in both groups. The check explains sensitivity without estimating a probability or changing any advice.
+
 ## Observations we could actually retrieve
 
 **January 1 follow-up.** The [daily download replay](station_pairs.md) checked 13 routes on 14 dates. At 25 km, the new layer gave 16 opportunities with two station groups reporting within six hours. The latest observations never fell within five minutes of each other. Looking back within those same six hours gave 14 matches, all from two routes. No route had two separate groups within 10 km of the respective pins. A future field comparison needs a simultaneous measurement at the camp left behind and a check on local exposure at each end.

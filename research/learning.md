@@ -4243,3 +4243,32 @@ for minimum in (5, 8, 12):
 The five-hour minimum gives 14 moves. The extra cost averages 70 / 40 = 1.75 hours per start. The range falls from +0.57 to +1.15 hours to −1.18 to −0.60. Staying always gives zero change. The range reflects missing reports.
 
 Try `value(12, sector="north")` and `value(12, sector="south")`. Why would averaging those answers equally misrepresent the combined result? The north has ten starts and the south has thirty. Then try `value(5, 5, "local_offset")`. What extra data would you need at a new beach? [Read the study](gain_size.md).
+
+## 157. Which check caught more shortfalls?
+
+The cutoff check found 11 later shortfalls and the smallest starting gains found 13. Did they identify different trips? Use the [public counts](summary/score_margin.csv) from the repository root. Each row describes the same five-day setup. We keep all proposals here, including repeat appearances of a route.
+
+```python
+import csv
+from pathlib import Path
+
+with Path("research/summary/score_margin.csv").open(encoding="utf8", newline="") as file:
+    rows = list(csv.DictReader(file))
+
+def counts(view):
+    row, = [r for r in rows if r["group"] == "all"
+            and r["first"] == "0" and r["view"] == view]
+    return int(row["n"]), int(row["measured"]), int(row["lost"])
+
+for method, unique in [("flag", "flag_only"), ("smallest", "smallest_only")]:
+    total = counts(method)
+    shared = counts("both")
+    exclusive = tuple(a - b for a, b in zip(total, shared))
+    assert exclusive == counts(unique)
+    n, checked, lost = exclusive
+    print(method, f"{lost} shortfalls in {checked} updates", n - checked, "unknown")
+```
+
+Both methods selected 36 comparisons. Of the 26 they shared, 23 had timely updates and ten fell short. Among the ten unique to each method, one cutoff selection and three small-gain selections fell short.
+
+Try `counts("clear")`. How many of those opening gains had no timely update? Why would treating every missing update as a successful forecast change the comparison? [Read the study](score_margin.md).
