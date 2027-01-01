@@ -4396,3 +4396,38 @@ print("South", arrival("south"))
 ```
 
 The morning costs 105 to 111 passing readings. The afternoon adds 94 to 102. Even the most favorable combination leaves three fewer readings across the 14 moves. The time windows are disjoint, so you can add their lower bounds and their upper bounds separately. What would go wrong if you averaged the two regional means with equal weights? Check the number of drives in each. The [study](first_afternoon.md) also shows why a missing report used in both directions must keep the same value.
+
+## 162. Can a shared wind correction change a decision?
+
+Imagine five hours with a 9 mph forecast at home and 8 mph away. Both places have identical wind the rest of the time. For this example the morning spent traveling would have been too windy at home to count. Before running the code, predict what happens when you add 1 mph to both places. Then try 2 mph.
+
+```python
+import csv
+from pathlib import Path
+
+def extra_hours(shift):
+    home = 9 + shift
+    away = 8 + shift
+    assert home - away == 1
+    return 5 * (int(away <= 9) - int(home <= 9))
+
+for shift in (0, 1, 2):
+    gain = extra_hours(shift)
+    print(shift, gain, "move" if gain >= 5 else "stay")
+
+with Path("research/summary/borrow_changes.csv").open(encoding="utf8") as stream:
+    rows = list(csv.DictReader(stream))
+
+def change(omit="none"):
+    row, = [r for r in rows if r["sector"] == "all" and r["omit"] == omit
+            and r["issue"] == "monday" and r["method"] == "third"
+            and r["reference"] == "raw"]
+    divisor = 6 * int(row["starts"])
+    return tuple(round(int(row[k]) / divisor, 2) for k in ("low6", "high6"))
+
+print("Hours per start", change())
+print("Without pair 1", change("pair1"))
+print("Without endpoint 2", change("site2"))
+```
+
+The two speeds stay 1 mph apart. Only the middle example puts them on opposite sides of 9 mph. In the [real comparison](borrow_wind.md), one unit in a column ending in `6` represents a ten-minute reading. Divide by six to get hours and by all starts to include the times when staying was the decision. Why does leaving out one station change the result more than leaving out one pair? Count how many starts remain in each row.

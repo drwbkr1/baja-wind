@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title desc" width="940" height="460" viewBox="0 0 940 460">
+<title id="title">What if neither station has a wind history?</title>
+<desc id="desc">The Monday gain for a borrowed wind correction is concentrated in the south. Leaving one endpoint out changes the sign.</desc>
+<rect width="940" height="460" fill="#f8f7ef"/><g font-family="Arial,sans-serif" fill="#163e3c">
+<text x="26" y="41" font-size="29" font-weight="700" text-anchor="start" fill="#163e3c">Would borrowing a wind correction help?</text>
+<text x="26" y="74" font-size="16" font-weight="400" text-anchor="start" fill="#163e3c">Change from raw IFS in five-day light-wind hours per start. Monday forecast, noon setup.</text>
+<path d="M312 119V362" stroke="#d2ded6" stroke-width="1"/>
+<text x="312" y="110" font-size="14" font-weight="400" text-anchor="middle" fill="#163e3c">−1</text>
+<path d="M386.0 119V362" stroke="#d2ded6" stroke-width="1"/>
+<text x="386.0" y="110" font-size="14" font-weight="400" text-anchor="middle" fill="#163e3c">−0.5</text>
+<path d="M460 119V362" stroke="#92aba0" stroke-width="2"/>
+<text x="460" y="110" font-size="14" font-weight="400" text-anchor="middle" fill="#163e3c">0</text>
+<path d="M534.0 119V362" stroke="#d2ded6" stroke-width="1"/>
+<text x="534.0" y="110" font-size="14" font-weight="400" text-anchor="middle" fill="#163e3c">+0.5</text>
+<path d="M608 119V362" stroke="#d2ded6" stroke-width="1"/>
+<text x="608" y="110" font-size="14" font-weight="400" text-anchor="middle" fill="#163e3c">+1</text>
+<path d="M682.0 119V362" stroke="#d2ded6" stroke-width="1"/>
+<text x="682.0" y="110" font-size="14" font-weight="400" text-anchor="middle" fill="#163e3c">+1.5</text>
+<text x="26" y="110" font-size="16" font-weight="700" text-anchor="start" fill="#163e3c">Borrow from a third station</text>
+<text x="905" y="110" font-size="16" font-weight="700" text-anchor="end" fill="#163e3c">Hours per start</text>
+<text x="26" y="152" font-size="17" font-weight="700" text-anchor="start" fill="#163e3c">All pairs · 40 starts</text>
+<path d="M460 146H616.9416666666666" stroke="#137359" opacity=".2" stroke-width="16"/>
+<path d="M605.5333333333333 146H628.35" stroke="#137359" stroke-width="9" stroke-linecap="round"/>
+<text x="905" y="152" font-size="17" font-weight="700" text-anchor="end" fill="#137359">+0.98 to +1.14</text>
+<text x="26" y="200" font-size="17" font-weight="400" text-anchor="start" fill="#163e3c">North · 10 starts</text>
+<path d="M460 194H460.0" stroke="#42618a" opacity=".2" stroke-width="16"/>
+<path d="M460.0 194H460.0" stroke="#42618a" stroke-width="9" stroke-linecap="round"/>
+<text x="905" y="200" font-size="17" font-weight="700" text-anchor="end" fill="#42618a">0.00</text>
+<text x="26" y="248" font-size="17" font-weight="400" text-anchor="start" fill="#163e3c">South · 30 starts</text>
+<path d="M460 242H669.2555555555555" stroke="#137359" opacity=".2" stroke-width="16"/>
+<path d="M654.0444444444445 242H684.4666666666667" stroke="#137359" stroke-width="9" stroke-linecap="round"/>
+<text x="905" y="248" font-size="17" font-weight="700" text-anchor="end" fill="#137359">+1.31 to +1.52</text>
+<text x="26" y="296" font-size="17" font-weight="400" text-anchor="start" fill="#163e3c">Leave out pair 1 · 30 starts</text>
+<path d="M460 290H469.8666666666667" stroke="#137359" opacity=".2" stroke-width="16"/>
+<path d="M461.64444444444445 290H478.0888888888889" stroke="#137359" stroke-width="9" stroke-linecap="round"/>
+<text x="905" y="296" font-size="17" font-weight="700" text-anchor="end" fill="#137359">+0.01 to +0.12</text>
+<text x="26" y="344" font-size="17" font-weight="400" text-anchor="start" fill="#163e3c">Leave out endpoint 2 · 20 starts</text>
+<path d="M460 338H420.5333333333333" stroke="#a24522" opacity=".2" stroke-width="16"/>
+<path d="M415.6 338H425.4666666666667" stroke="#a24522" stroke-width="9" stroke-linecap="round"/>
+<text x="905" y="344" font-size="17" font-weight="700" text-anchor="end" fill="#a24522">−0.30 to −0.23</text>
+<text x="26" y="394" font-size="16" font-weight="400" text-anchor="start" fill="#163e3c">Dark marks show the range allowed by missing reports. A stay contributes zero. The north has one pair.</text>
+<text x="26" y="435" font-size="14" font-weight="400" text-anchor="start" fill="#163e3c">Baja Wind  /  November–December 2026  /  SMN, CONAGUA  /  Modified ECMWF IFS via Open-Meteo, CC BY 4.0</text>
+</g></svg>

@@ -230,6 +230,14 @@
 
 118. Check whether a simple speed correction can help a traveler with no observation history at the destination. Compare a known-station correction with ones estimated elsewhere using only earlier weeks. Separate the effect of local history from shared regional conditions and keep the winter evaluation sealed.
 
+119. Bring the time cost of moving into real drive comparisons. Check whether the atlas makes it clear when a move gains forecast hours over the stay but leaves the traveler behind on the first day. Trace the current setup hour, wind and gust criteria, local dates and saved decision behavior before changing any explanation. Keep unverified corrections out of the live decision.
+
+## 2027-01-01 UTC · Stage 162 · Withhold both ends of a trip
+
+The [station history comparison](borrow_wind.md) uses 928 complete October training hours and five later autumn weeks. A shared correction from a third station helped some decisions despite worse destination wind estimates. Three extra Monday successes came from one southern pair. Dropping one endpoint changed the direction of the result. We recorded a [follow-up](borrow_wind_followup.md) and found that reversing the sign could also improve the combined decisions.
+
+Open **Arrival day → Can another station stand in?** to compare the source of observations, the run and the region. [Explore the threshold in Python](learning.md#162-can-a-shared-wind-correction-change-a-decision). We left operational winds, relocation thresholds and the winter protocols unchanged.
+
 ## 2027-01-01 UTC · Stage 161 · Separate a calmer afternoon from a better first day
 
 [Arrival day](first_afternoon.md) compares the first afternoon, morning given up and whole stay across five autumn weeks. Eight of the 14 Monday raw IFS proposals gained light-wind time after noon. Six were ahead by 5 PM once the lost morning counted. Adding a forecast requirement of one extra hour that afternoon helped the combined sample, but dropping one week or one pair could reverse the result. The full planner would have given up a clear five-hour success.
