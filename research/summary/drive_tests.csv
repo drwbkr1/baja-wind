@@ -1,0 +1,7 @@
+sample,result,moves,issues,starts,dates,blocks,drives,enough,home,destination,base,distance,general,hours,travel,consistency,loss,pass_without_distance
+drives,all,14,6,6,15,2,7,14,0,0,1,0,0,0,0,3,1,9
+drives,short,5,3,3,12,2,4,5,0,0,1,0,0,0,0,3,1,0
+drives,pass,9,4,4,13,2,5,9,0,0,0,0,0,0,0,0,0,9
+cells,all,13,6,6,15,2,6,13,0,0,1,0,0,0,0,2,1,9
+cells,short,4,3,3,12,2,3,4,0,0,1,0,0,0,0,2,1,0
+cells,pass,9,4,4,13,2,5,9,0,0,0,0,0,0,0,0,0,9

@@ -23,6 +23,9 @@
 !/research/shared_hours.js
 !/research/check_shared_hours.js
 !/research/test_shared_hours.js
+!/research/drive_changes.js
+!/research/check_drive_changes.js
+!/research/test_drive_changes.js
 !/research/test_pick_fit.js
 !/research/check_outing.js
 !/research/outing_road.js

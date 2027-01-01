@@ -1517,8 +1517,21 @@ const tripPlanner=(()=>{
       '<small>Estimates include straight lines to the road and round up. Check actual entrances and access. Fuente: INEGI, Red Nacional de Caminos 2026.</small>'+
       ($('trialKm')?'<button type="button" id="tryRoad" aria-controls="trialKm">Enter road km</button>':'')+'</details>';
   }
-  function changedDays(facts,lines){
+  function campChange(focus,threshold,n){
+    if(!focus)return '';
+    const {reason,date,before,after}=focus;
+    const title=date?short(date)+' · '+(reason==='worse-day'?'Loss over '+threshold:'Gain fell below +'+threshold):
+      n+'-day average';
+    const metric=reason==='general'?'General':'Daytime';
+    return '<div class="camp-change"><strong>'+title+'</strong>'+
+      '<small>'+metric+' scores · Saved → Latest</small>'+
+      ['Stay','Move'].map((label,i)=>'<div>'+label+'<b>'+before[i].toFixed(1)+' → '+
+        after[i].toFixed(1)+'</b></div>').join('')+'</div>';
+  }
+  function changedDays(p,r,lines){
+    const facts=r.shortfall;
     if(!facts)return '';
+    const focus=DriveChanges.focus(p,r);
     const {threshold,days,needed}=facts;
     const cell=gain=>{
       const win=gain>=threshold,loss=gain< -threshold;
@@ -1532,12 +1545,14 @@ const tripPlanner=(()=>{
     return '<details id="changedDays"><summary>Daily gains'+(extra.length?' · '+extra.length+
       ' more reason'+(extra.length>1?'s':''):'')+'</summary>'+
       extra.map(line=>'<p>'+esc(line)+'</p>').join('')+
+      campChange(focus,threshold,days.length)+
       '<small>Daytime points from moving instead of staying. You need +'+threshold+' on at least '+
       needed+' of '+days.length+' days and no drop over '+threshold+'.</small>'+
       '<table aria-label="Daytime points from moving instead of staying"><thead><tr><th scope="col">Date</th>'+
       '<th scope="col">Saved</th><th scope="col">Latest</th></tr></thead><tbody>'+
-      days.map(d=>'<tr><th scope="row">'+short(d.date)+'</th>'+cell(d.saved)+cell(d.gain)+'</tr>').join('')+
-      '</tbody></table><small>Rounded after checking each date. Setup affects hours only.</small></details>';
+      days.map(d=>'<tr'+(d.date===focus?.date?' class="focus-day"':'')+'><th scope="row">'+
+        short(d.date)+'</th>'+cell(d.saved)+cell(d.gain)+'</tr>').join('')+
+      '</tbody></table><small>Scores and gains round separately. Setup affects hours only.</small></details>';
   }
   function driveResult(p,r){
     if(r.message)return '<p>'+esc(r.message)+(r.state==='same'&&$('trialKm')?
@@ -1581,7 +1596,7 @@ const tripPlanner=(()=>{
     return (trial?'<div class="kicker">Trial · '+(trial.same?'Same forecast':'Updated forecast')+'</div>':'')+
       '<div class="drive-title'+(shortfall||r.review||direct&&road?.after.result!=='within'?' caution':'')+'">'+title+'</div>'+
       '<p>'+esc(why)+(trial?.same?r.misses.slice(1).map(k=>' '+esc(reasons[k])).join(''):'')+'</p>'+
-      changedDays(r.shortfall,lines)+roadChange(road,trial?.same)+effects+
+      changedDays(p,r,lines)+roadChange(road,trial?.same)+effects+
       '<strong>'+esc(p.home.name)+' → '+esc(p.alternatives[0].name)+'</strong>'+
       (direct&&!road?'<small>Direct distance only · '+limitText(p.alternatives[0],r.roadLimit)+' Check actual road km.</small>':
        trial&&!road?'<small>'+(trial.same?'Original':'Updated')+' · '+limitText(p.alternatives[0],r.roadLimit,trial.km)+'</small>':

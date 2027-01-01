@@ -1,0 +1,5 @@
+sample,result,total,minimum,missing,available,none,previous,minimum_matched,both
+drives,short,5,4,0,5,0,5,4,4
+drives,pass,9,6,1,8,0,2,5,2
+cells,short,4,3,0,4,0,4,3,3
+cells,pass,9,6,1,8,0,2,5,2

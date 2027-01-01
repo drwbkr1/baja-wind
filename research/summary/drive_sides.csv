@@ -1,0 +1,5 @@
+sample,result,total,start_only,destination_only,either,neither,start_improved,destination_worsened,both
+drives,short,5,0,2,1,2,2,4,1
+drives,pass,9,2,0,0,7,3,5,0
+cells,short,4,0,1,1,2,2,3,1
+cells,pass,9,2,0,0,7,3,5,0

@@ -46,7 +46,9 @@ async function check(browser,width,expected){
         Planner.roadGaps(layers,plan.home,a,r.roadLimit)?.result;
       if(failures&&r.misses?.join()!==failures)continue;
       if(state===updated)return {id:s.id,km,latest:r.roadLimit,distances:prior.km,target:plan.target,
-        misses:r.misses,days:r.shortfall?.days};
+        misses:r.misses,days:r.shortfall?.days,
+        values:[plan.home,a].map(s=>plan.dates.slice(-5).map(date=>
+          [...m.bySite[s.id].days,m.bySite[s.id].extraDate].find(d=>d?.date===date)?.comfort.daytime))};
     }
   },{scope,wait,old,updated,failures,f:runs[index+1]});
   assert(candidate,JSON.stringify(expected));
@@ -76,7 +78,7 @@ async function check(browser,width,expected){
   const fit=async()=>assert(await p.locator('html,#tripDialog,#driveResult,#roadChange,#roadChange :is(th,td,button),#changedDays,#changedDays :is(summary,th,td)')
     .evaluateAll(els=>els.every(e=>e.scrollWidth<=e.clientWidth+1)));
   assert.deepEqual(JSON.parse(before)[0].plan,original);
-  assert(!/roadChange|roadUpdate|roadGaps|shortfall|changedDays|INEGI/.test(before));
+  assert(!/roadChange|roadUpdate|roadGaps|shortfall|changedDays|camp-change|focus-day|INEGI/.test(before));
   const daily=p.locator('#changedDays');
   assert.equal(await daily.count(),Number(updated==='direct'));
   if(updated==='direct'){
@@ -95,6 +97,24 @@ async function check(browser,width,expected){
       consistency:/The minimum is 3/,daytime:/Daytime change is/
     })[reason]);
     assert.equal(days.length,5);
+    const panel=daily.locator('.camp-change');
+    const show=misses.some(k=>['consistency','worse-day','daytime','destination'].includes(k));
+    assert.equal(await panel.count(),Number(show));
+    if(show){
+      const [key]=days.filter(d=>misses.includes('worse-day')?d.gain< -10:
+        misses.includes('consistency')&&d.saved>=10&&d.gain<10).sort((a,b)=>a.gain-b.gain);
+      const date=key?.date.split(',')[0];
+      assert.deepEqual(await daily.locator('tr.focus-day th').allTextContents(),date?[date]:[]);
+      assert((await panel.locator('strong').textContent()).startsWith(date||'5-day average'));
+      const expected=[original.home,original.alternatives[0]].map((s,i)=>{
+        const values=candidate.values[i];
+        const saved=key?s.daily.find(d=>d.date===key.date).daytime:s.daytime;
+        const latest=key?values[days.indexOf(key)]:values.reduce((x,y)=>x+y)/5;
+        return saved.toFixed(1)+' → '+latest.toFixed(1);
+      });
+      assert.deepEqual(await panel.locator('b').allTextContents(),expected);
+      assert(await panel.locator('div,b,strong,small').evaluateAll(els=>els.every(e=>e.scrollWidth<=e.clientWidth+1)));
+    }
     for(const [i,d] of days.entries()){
       const cells=daily.locator('tbody tr').nth(i).locator('td');
       assert.deepEqual(await cells.evaluateAll(els=>els.map(e=>e.className)),
@@ -176,6 +196,7 @@ async function check(browser,width,expected){
       [27,'free',true,'mixed','over'],[27,'beach_all',false,'over','within'],
       [23,'free',false,'mixed','mixed'],[26,'free',true,'within','over'],
       [25,'free',false,'mixed','direct','consistency'],[24,'free',false,'mixed','remaining'],
+      [25,'free',false,'within','direct','daytime'],
       [1,'free',true,'mixed','direct','daytime,worse-day'],
       [5,'beach_all',true,'within','direct','destination,worse-day'],
       [25,'beach_all',true,'within','direct','daytime,consistency'],

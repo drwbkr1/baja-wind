@@ -614,6 +614,10 @@ Choose **Rule out this drive** to stay even if the distance is unknown. Neither 
 
 Open a saved move and choose **Check before leaving**. If the updated forecast no longer justifies moving, the first reason appears under the result. Expand **Daily gains** to see any other reasons and compare **Saved** with **Latest** for the same dates. Neither opening the table nor testing a different arrival changes the plan.
 
+**Stay** and **Move** show how each camp's score changed. Start with the highlighted date. A loss over 10 takes priority. Otherwise, if too few days qualify, the panel shows the previously qualifying day that fell furthest below +10. If only average scores fall short, compare the trip averages for the affected metric. Higher scores mean more comfortable conditions. The scores use your saved preferences. Scores and differences round separately.
+
+For example, suppose staying improves from 65 to 72 and moving improves from 77 to 79. Both look better, but the advantage falls from +12 to +7. That day no longer counts toward the required majority. [See what happened on five-day drives](drive_changes.md). A road, arrival or hour shortfall by itself has no score comparison here.
+
 Read each number as the Daytime score at the destination minus the score for staying, using that column's forecast. A change from **+12** to **−11** means the other camp used to look better on that date. It now looks worse by 11 points. For five days, at least three must gain 10 points or more. A single loss greater than 10 is enough to rule out the move. The planner checks unrounded values. **<+10.0** falls just short and **<−10.0** loses too much.
 
 Dates before departure are excluded. Travel and setup affect the [hours left](#what-is-left-after-the-drive), while the daily points compare full dates at each camp. A same-forecast trial has no new wind to compare. A wind warning takes priority. Once the first travel date begins at either camp, use the [remaining hours](#check-before-leaving).

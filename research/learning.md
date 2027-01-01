@@ -3959,3 +3959,32 @@ for hour in (9, 12, 15):
 At noon you should see **(8, 6, 1)**. Of eight trips with usable updates, six gained enough time twice. Only one of those six had exactly the same favorable hours. `changed` counts only cases that still gained enough time, so subtract it from `retained`.
 
 Try `compare("five", 12)`. Then compare `full_pass` with `full` for that row. Why can the planner favor staying even when moving offers plenty of extra hours? [Read the results](shared_hours.md).
+
+## 148. Would an earlier warning have helped?
+
+Imagine warning the driver whenever the previous forecast disagrees with a proposed drive. How often would that catch a later change? How often would it interrupt someone whose drive still qualifies?
+
+Use the public [warning counts](summary/drive_signals.csv) from the repository root. The `short` row contains moves that failed the next check. The `pass` row contains moves that kept qualifying. Use `available` in both rows because the previous forecast was missing for one drive.
+
+```python
+import csv
+from pathlib import Path
+
+path = Path("research/summary/drive_signals.csv")
+with path.open(encoding="utf-8", newline="") as stream:
+    rows = list(csv.DictReader(stream))
+
+def warnings(sample, rule):
+    counts = {}
+    for row in rows:
+        if row["sample"] == sample:
+            counts[row["result"]] = (int(row[rule]), int(row["available"]))
+    return counts
+
+print(warnings("drives", "previous"))
+print(warnings("drives", "minimum_matched"))
+```
+
+For `previous`, expect **5 of 5** changes caught and **2 of 8** still-qualifying drives flagged. For `minimum_matched`, flag a trip with exactly three qualifying days. That catches **4 of 5** and flags **5 of 8** still-qualifying drives.
+
+Try `warnings("cells", "previous")`. Two proposals used the same forecast cells on the same dates. After counting that pair once, how many changes remain? [Check the study](drive_changes.md) and consider why agreement between forecasts cannot tell us which camp actually had calmer weather.

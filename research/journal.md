@@ -202,6 +202,14 @@
 
 104. Investigate the five full updates that still gained enough hours on a five-day drive but failed a different wind test. Separate weaker destinations, better conditions at home, consistency across days, General comfort and the margin for travel. Check how much warning was available before the update. Do not open held observations.
 
+105. Test whether agreement between two forecasts about which location is calmer on a given day holds up against simultaneous observed speeds. Start with the autumn development pairs, separate a reversal from a smaller advantage and compare with a simple persistence baseline. Check missing hours, repeated cells and overlap before judging whether the evidence supports any change to the atlas. Keep incomplete gusts, campsite outcomes and winter tests outside this replay.
+
+## 2027-01-01 UTC · Stage 148 · Which camp changed?
+
+The saved drive review showed the change in the gap without showing both camps on the day that mattered. [Daily gains](operations.md#why-a-saved-move-falls-short) now shows both scores for a newly unfavorable day or a failed trip average. It keeps the original settings and excludes dates before departure. The offline browser replay covered 12 saved-drive scenarios at four widths, including a delayed start, setup changes, warnings and partial days.
+
+The [five-day comparison](drive_changes.md) found that all 14 complete updates retained enough comfortable hours. Three lost the required majority of days, one had a day with a loss over 10 points and one lost the basic Daytime advantage. Two failures used the same model cells and dates. The earlier issue disagreed before all five misses and two of eight comparable passes. The recommendation and alert rules remain unchanged. [Python exercise](learning.md#148-would-an-earlier-warning-have-helped).
+
 ## 2027-01-01 UTC · Stage 147 · When both forecasts show the same gains
 
 The two-day preview showed four extra hours after noon setup compared with seven previously. The [forecast comparison](operations.md#did-the-previous-forecast-agree) now lists the actual hours comfortable only after moving in both runs. A phone replay covered all 81 two-day and five-day proposals with setup unknown, at noon and at 3 PM. The 191 eligible displays matched the expected dates and intervals. The other 52 correctly omitted the comparison.

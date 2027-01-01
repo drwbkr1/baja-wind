@@ -6,6 +6,8 @@ The offline atlas compares Daytime and General comfort, accounts for driving and
 
 [Plan a stay](research/operations.md#stable-relocation-plans) · [Check a forecast](research/operations.md#checking-a-saved-forecast) · [Explore the evidence](research/feasibility.md) · [Learn with Python](research/learning.md)
 
+**Stage 148 · [Which camp changed?](research/operations.md#why-a-saved-move-falls-short)** When a saved drive falls short, open **Daily gains** to compare both camps before and after the update. [Five of 14 five-day moves](research/drive_changes.md) kept enough comfortable hours but missed another wind requirement. [Try the warning comparison in Python](research/learning.md#148-would-an-earlier-warning-have-helped).
+
 **Stage 147 · [Which extra hours do both forecasts show?](research/operations.md#did-the-previous-forecast-agree)** A drive preview now lists when both forecasts expect comfortable time only at the destination. Changing setup time updates the list and net gain. On [one recurring two-day route](research/shared_hours.md), six of eight comparisons gained enough time in consecutive forecasts at noon setup. Three did at 3 PM. [Try it in Python](research/learning.md#147-do-the-same-hours-still-favor-moving).
 
 **Stage 146 · [Check access at either end](research/operations.md#check-access-at-either-end)** Switch between Start and Destination on the local map to compare parking notes, overnight reports, fees and sources. The map uses current atlas notes while a saved comparison keeps the original evidence. [Why two entrances matter](research/entrance_pairs.md) · [Try the comparison in Python](research/learning.md#146-which-two-entrances-would-you-check).
