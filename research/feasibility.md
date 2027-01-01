@@ -86,6 +86,8 @@ The [short-range screen](short_pairs.md) found 24 catalog pairs within 50 km. Fi
 
 The [Santa Rosalía terrain review](rosalia.md) found that changing the interpolation method and testing all surface postings within 500 m left the maritime elevation mismatch unresolved. Two SEMAR descriptions for WMO 76252 put it in different geographic groups relative to the SMN station. Set the maritime ID aside for new geographic comparisons. Neither elevation agreement nor a common place name can resolve the feed’s identity.
 
+The [camp coverage replay](camp_stations.md) found a station passing the coastal and six-hour screens within 10 km at seven of 62 camp pins on at least one of 14 checks. An expanded 50 km search added 64 cases across ten camps relative to choosing the nearest station. All gains had a same-group alternative. Preserve this distinction when counting independent locations for a model. Test time alignment with field instruments before treating these reports as evidence for campsite forecast skill.
+
 ## Observations we could actually retrieve
 
 **January 1 follow-up.** The [daily download replay](station_pairs.md) checked 13 routes on 14 dates. At 25 km, the new layer gave 16 opportunities with two station groups reporting within six hours. The latest observations never fell within five minutes of each other. Looking back within those same six hours gave 14 matches, all from two routes. No route had two separate groups within 10 km of the respective pins. A future field comparison needs a simultaneous measurement at the camp left behind and a check on local exposure at each end.

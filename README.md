@@ -6,6 +6,8 @@ The offline atlas compares Daytime and General comfort, accounts for driving and
 
 [Plan a stay](research/operations.md#stable-relocation-plans) · [Check a forecast](research/operations.md#checking-a-saved-forecast) · [Explore the evidence](research/feasibility.md) · [Learn with Python](research/learning.md)
 
+**Stage 173 · [How close is a useful wind report?](research/camp_stations.md)** The station card shows report age and location warnings before you open it. Searching beyond the nearest station found a coastal report at most six hours old within 50 km on 64 additional checks out of 868. All 64 had an option in the same geographic group. [Count camps and repeated checks in Python](research/learning.md#173-how-many-camps-gained-a-wind-reference).
+
 **Stage 172 · [Which Santa Rosalía station are we looking at?](research/rosalia.md)** Two descriptions of the same station number put it about 32 km apart. The atlas skips the disputed maritime entry and explains the change under **Nearest mapped station**. Collection continues. [Check the terrain evidence in Python](research/learning.md#172-could-the-nearest-terrain-point-be-misleading).
 
 **Stage 171 · [Can nearby stations tell us which beach will be calmer?](research/short_pairs.md)** In a camp’s **Wind** tab, open **Nearest station** to see why a report may describe different conditions. The study found nine nearby pairs with recurring overlap in the recent layer. Only the two La Paz stations passed both the timing and coastal checks, and they use the same forecast point. [Recreate the counts in Python](research/learning.md#171-where-did-the-nearby-pairs-go).

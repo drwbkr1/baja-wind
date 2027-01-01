@@ -252,6 +252,14 @@
 
 129. Check how far a camper is from useful wind observations after the geographic exclusions. Count how often the nearest mapped station is inland, has uncertain siting, or is far from the camp and whether a second reference would help. Distinguish stations that share a geographic group or have stale reports. Keep this separate from validating the forecast. Prioritize showing a camper when the available evidence is thin.
 
+130. Test the feasibility of matching voluntary field check-ins to wind reports already in the archive. Before using any measurements, compare timing opportunities at the available meter minutes for the nearest station and the additional reference. Separate the time a sensor measures wind from the time a download arrives. Check instrument conventions, siting and privacy. Keep the camp choice and meter defaults fixed.
+
+## 2027-01-01 UTC · Stage 173 · How close is a useful wind report?
+
+The [coverage replay](camp_stations.md) covered all 62 pins on 14 dates. At the time of collection the nearest station within 50 km passed the coastal checks and six-hour report limit in 289 of 868 cases. Looking beyond it raised that to 353. Ten camps gained coverage. Every gain had an alternative in the same geographic group. No qualifying pair from separate groups had latest reports within five minutes.
+
+The closed station card now shows report age and a short distance or location warning. The expanded card can show another station within 50 km when it adds coverage. The map can highlight it without changing the nearest station, meter timing or recommendations. [Compare camps with checks in Python](learning.md#173-how-many-camps-gained-a-wind-reference).
+
 ## 2027-01-01 UTC · Stage 172 · Which Santa Rosalía station are we looking at?
 
 The [geographic check](rosalia.md) found no surface posting within 500 m that met the original elevation tolerance at the maritime pin. Two SEMAR descriptions put the same station number about 32 km apart. One location would share a geographic group with the separately listed SMN station. Keep the maritime reports in the archive and out of new geographic comparisons pending a dated station history.

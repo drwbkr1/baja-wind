@@ -134,6 +134,7 @@
 !/research/weekly_review.js
 !/research/check_station_pair.js
 !/research/check_station_siting.js
+!/research/check_camp_stations.js
 !/research/station_time.js
 !/research/test_station_time.js
 !/research/agreement_study.js

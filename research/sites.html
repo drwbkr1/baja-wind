@@ -99,6 +99,10 @@ svg.plot{cursor:crosshair;height:auto;fill:#4c6664;font-size:12px;margin-top:4px
 .station-info{font-size:13px;color:#345751;background:#edf4f1;border:1px solid #d4e3dc;border-radius:10px;
  margin:10px 0;padding:10px 12px;line-height:1.45;overflow-wrap:anywhere}
 .station-info button{padding:8px 12px;min-height:42px;font-size:13px;font-weight:650;background:#fffefa;color:#075e58}
+.station-info summary small{display:block;font-size:13px;font-weight:400;color:#345751;margin-top:2px}
+.station-info summary .station-limit{color:#874519;font-weight:600}
+.station-info .other-station:not(:empty){border-top:1px solid #bdcfca;margin-top:12px;padding-top:10px}
+.station-info .other-station p{margin:5px 0 8px}
 .station-info .siting{margin:9px 0;padding-left:10px;border-left:3px solid #a54b18;color:#733d1d}
 .station-info .station-links{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
 .station-info .station-links button:last-child:not(:first-child){background:transparent;border:0;text-decoration:underline}
@@ -2149,10 +2153,10 @@ function draw(){
   '<path d="M'+ring.map(p=>p.join(',')).join('L')+'Z" fill="#157b6b" fill-opacity=".07" stroke="#12675f" stroke-width="2" stroke-dasharray="6 5" vector-effect="non-scaling-stroke"/>'+
   '<circle cx="'+xy(center)[0]+'" cy="'+xy(center)[1]+'" r="'+20/zoom+'" stroke="#ad5716" stroke-width="2.5" fill="#fff1d8" vector-effect="non-scaling-stroke"/>':'';
  let pins='';
- const reference=stationFocus||selected;
+ const reference=stationFocus?.site||stationFocus||selected;
  if(!Places.starred()&&$('wx').checked)for(const [k,s] of Object.entries(stations)){
   const [x,y]=xy(s);
-  if(k===reference?.nearest_recent){
+  if(k===(stationFocus?.other||reference?.nearest_recent)){
    const [a,b]=xy(reference);
    pins+='<g class="nearest-mark" pointer-events="none"><path d="M'+a+' '+b+'L'+x+' '+y+'" stroke="#325078" stroke-dasharray="4 5" stroke-width="1.6" vector-effect="non-scaling-stroke"/>'+
     '<circle cx="'+a+'" cy="'+b+'" r="'+12/zoom+'" fill="none" stroke="#325078" stroke-width="2" vector-effect="non-scaling-stroke"/>'+
@@ -2847,6 +2851,17 @@ function stationCaution(key){
  if(flags.includes('mismatch'))return 'The station and terrain map differ in elevation by over 25 m. Local exposure is uncertain.';
  return '';
 }
+function stationLimit(site,s){
+ const flags=s.siting;
+ if(Planner.distance(site,s)>50)return 'Far from camp';
+ if(!Array.isArray(flags))return 'Setting unknown';
+ if(flags.includes('offshore'))return 'Location uncertain';
+ if(flags.includes('island'))return 'Island station';
+ if(flags.includes('inland'))return 'Inland station';
+ if(flags.includes('water_edge'))return 'At the waterline';
+ if(flags.includes('elevation')||flags.includes('mismatch'))return 'Check elevation';
+ return flags.length===1&&flags[0]==='pass'?'':'Setting unknown';
+}
 function stationTitle(key,now){
  const station=stations[key],r=StationTime.read(station,asof,now);
  const caution=stationCaution(key);
@@ -2873,6 +2888,44 @@ function stationAge(now=Date.now()){
   const key=title.dataset.station;
   if(stations[key])title.textContent=stationTitle(key,now);
  }
+ updateOtherStation(now);
+}
+function locateStation(site,key){
+ const s=stations[key];
+ $('siteDialog').close();
+ if(Places.starred())Places.stars(false);
+ stationFocus=key===site.nearest_recent?site:{site,other:key};
+ const [x,y]=xy(s),[a,b]=xy(site);
+ cx=(a+x)/2;cy=(b+y)/2;
+ zoom=Math.max(1,Math.min(60,365/Math.abs(a-x),430/Math.abs(b-y)));
+ $('wx').checked=true;draw();
+ $('map').scrollIntoView({block:'center'});
+}
+function updateOtherStation(now){
+ const box=$('wind')?.querySelector('.other-station'),site=detailSite;
+ if(!box||!site)return;
+ const other=WindLog.meterReference(site,stations,asof,now,Planner.distance)&&
+   StationTime.alternative(site,stations,asof,now,Planner.distance);
+ if(!other){
+  if(box.childElementCount)box.replaceChildren();
+  return;
+ }
+ const {id,km,time}=other,s=stations[id];
+ const show=Places.starred()?'Turn off Starred only and show other station':'Show other station on map';
+ if(box.querySelector('button')?.dataset.key===id){
+  box.querySelector('.other-age').textContent=time.label;
+  return;
+ }
+ box.innerHTML='<b>Another station · '+(Math.round(km*10)/10)+' km</b><br>'+esc(s.name)+
+   ' · Report <span class="other-age">'+esc(time.label)+'</span>'+
+   '<p>Passes the coastal location checks. Both stations may cover the same area.</p>'+
+   '<button type="button">'+show+'</button>';
+ const button=box.querySelector('button');
+ button.dataset.key=id;
+ button.onclick=()=>{
+  updateOtherStation(Date.now());
+  if(button.isConnected)locateStation(site,id);
+ };
 }
 function stationInfo(box,open,timesOpen){
  const site=detailSite,s=stations[site.nearest_recent];
@@ -2895,16 +2948,20 @@ function stationInfo(box,open,timesOpen){
  const point=!comparable?'Model point comparison unavailable':
    cell===s.point.join(',')?'Same IFS point as this camp':'Different IFS point from this camp';
  const caution=stationCaution(site.nearest_recent);
+ const limit=stationLimit(site,s);
  const show=Places.starred()?'Turn off Starred only and show station':'Show on map';
- section.innerHTML='<summary>'+(review?'Nearest mapped station':'Nearest station')+' · '+esc(s.name)+' · '+site.station_km+' km</summary>'+
-   esc(s.agency==='IEM'?'Airport via IEM':s.agency)+' · Last report '+stationTag(site.nearest_recent,Date.now())+
+ section.innerHTML='<summary>'+(review?'Nearest mapped station':'Nearest station')+' · '+site.station_km+' km'+
+   '<small>Report '+stationTag(site.nearest_recent,Date.now())+
+   (limit?' · <span class="station-limit">'+limit+'</span>':'')+'</small></summary>'+
+   '<b>'+esc(s.name)+'</b> · '+esc(s.agency==='IEM'?'Airport via IEM':s.agency)+
    '<br>'+point+
    (review?'<p class="station-review">'+note+'</p>':'')+
    (caution?'<p class="siting">'+esc(caution)+'</p>':'<p>Local shelter can change the wind at camp.</p>')+
    '<p>Station reports don’t change your scores.</p><div class="station-links"><button type="button">'+show+'</button>'+
    (times.report===undefined?'</div>':'<button type="button" aria-controls="stationTimes" aria-expanded="false">Report times</button></div>'+
     '<div class="timestamps" hidden id="stationTimes"><b>Reported</b><span>'+stamp(times.report)+'</span><b>Received</b><span>'+
-    stamp(times.receipt)+'</span><b>Layer checked</b><span>'+stamp(times.checked)+'</span></div>');
+    stamp(times.receipt)+'</span><b>Layer checked</b><span>'+stamp(times.checked)+'</span></div>')+
+    '<div class="other-station"></div>';
  const clock=section.querySelector('[aria-controls="stationTimes"]');
  if(clock)clock.onclick=()=>{
   const stamps=section.querySelector('.timestamps');
@@ -2912,16 +2969,7 @@ function stationInfo(box,open,timesOpen){
   clock.setAttribute('aria-expanded',String(!stamps.hidden));
  };
  if(open&&timesOpen&&clock)clock.click();
- section.querySelector('button').onclick=()=>{
-  $('siteDialog').close();
-  if(Places.starred())Places.stars(false);
-  stationFocus=site;
-  const [x,y]=xy(s),[a,b]=xy(site);
-  cx=(a+x)/2;cy=(b+y)/2;
-  zoom=Math.max(1,Math.min(60,365/Math.abs(a-x),430/Math.abs(b-y)));
-  $('wx').checked=true;draw();
-  $('map').scrollIntoView({block:'center'});
- };
+ section.querySelector('button').onclick=()=>locateStation(site,site.nearest_recent);
  box.append(section);
  stationAge();
 }

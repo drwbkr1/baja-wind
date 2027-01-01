@@ -17,14 +17,22 @@ async function check(browser,width){
  p.setDefaultTimeout(7000);
  p.on('pageerror',e=>errors.push(e.message));
  p.on('request',r=>{if(r.url()!==url)errors.push('Unexpected request')});
- await p.addInitScript(t=>{Date.now=()=>t},Date.parse(payload.forecast.fetched));
+ // A collection can update the station layer after the forecast was received.
+ await p.addInitScript(t=>{Date.now=()=>t},
+   Math.max(Date.parse(payload.forecast.fetched),Date.parse(payload.asof+'Z')));
  await p.goto(url);
  const tap=s=>touch?p.tap(s):p.click(s);
  const plan=()=>p.evaluate(()=>JSON.stringify([localStorage,picks.map(s=>s.id),home?.id,$('tripStatus').innerText]));
  await p.selectOption('#home',await p.evaluate(()=>sites.find(Planner.eligible).id));
  await p.selectOption('#pickLength','5');
- for(const id of ['#tripButton','#savePlan','#closeTrip'])await tap(id);
- assert(await p.evaluate(()=>!!localStorage.getItem('baja.wind.plans.v1')));
+ if(payload.forecast.failed){
+  // The installed atlas still shows stations when a partial update pauses new plans.
+  assert(await p.evaluate(()=>outlook.warning&&!picks.length&&!$('savePlan')&&
+    !localStorage.getItem('baja.wind.plans.v1')&&!!$('tripStatus').innerText));
+ }else{
+  for(const id of ['#tripButton','#savePlan','#closeTrip'])await tap(id);
+  assert(await p.evaluate(()=>!!localStorage.getItem('baja.wind.plans.v1')));
+ }
  const saved=await plan();
  await tap('#starsOnly');
  const index=await p.evaluate(()=>[...document.querySelectorAll('#list .stop')]
@@ -120,7 +128,8 @@ async function check(browser,width){
  assert.equal(count,payload.sites.length);
  assert.equal(await plan(),saved);
  assert.deepEqual(errors,[]);
- console.log(width,count,'cards, map, stars, timestamps, siting, damaged layer and saved plan passed');
+ console.log(width,count,'cards, map, stars, timestamps, siting, damaged layer and',
+   payload.forecast.failed?'paused recommendations passed':'saved plan passed');
  await p.close();
 }
 

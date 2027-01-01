@@ -37,6 +37,32 @@ const StationTime=(()=>{
     if(archived===records.length)return 'All reports archived';
     return archived?archived+' of '+records.length+' reports archived':'Reports under 24 h old';
   }
-  return {read,summary,interval};
+  // The nearest station remains the meter and map reference. Offer one other
+  // coastal location only when it adds coverage on one of the two clocks.
+  function alternative(site,stations,asof,now,distance){
+    const key=site?.nearest_recent,first=stations?.[key];
+    const flags=first?.siting,report=read(first,asof,now);
+    if(!Array.isArray(flags)||!flags.length||report.report===undefined)return null;
+    const pass=f=>Array.isArray(f)&&f.length===1&&f[0]==='pass';
+    const warned=flags.every(f=>['island','offshore','inland','water_edge','elevation','mismatch'].includes(f));
+    if(!warned&&!pass(flags))return null;
+    const fresh=r=>now-r.report<=6*HOUR;
+    if(!warned&&fresh(report))return null;
+    const mayUseOlder=warned||report.state==='archived';
+    let best=null;
+    for(const id of Object.keys(stations).sort()){
+      const s=stations[id];
+      if(id===key||!pass(s?.siting)||typeof s.name!=='string'||!s.name.trim()||
+         !['SMN','SEMAR','IEM'].includes(s.agency))continue;
+      const r=read(s,asof,now);
+      if(r.state!=='recent'||(!mayUseOlder&&!fresh(r)))continue;
+      const km=distance(site,s);
+      if(!Number.isFinite(km)||km<0||km>50)continue;
+      if(!best||(fresh(r)&&!fresh(best.time))||(fresh(r)===fresh(best.time)&&km<best.km))
+        best={id,km,time:r};
+    }
+    return best;
+  }
+  return {read,summary,interval,alternative};
 })();
 if(typeof module!=='undefined')module.exports=StationTime;

@@ -4696,3 +4696,32 @@ for r in rows:
 The 500 m circle contains 102 land samples and none matches. At 1,000 m, 32 of 412 match. The larger circle already contains the smaller one. How many matches come from the ring between 500 and 1,000 m? How many new land samples did that ring add?
 
 Try `"verde_page"` instead. The [location review](rosalia.md) explains why finding matching elevations at an alternative position cannot establish where a station measured the wind.
+
+## 173. How many camps gained a wind reference?
+
+A second station helped on 64 checks. There are only 62 camps. How can both numbers be right?
+
+Each pin was checked on 14 dates. A useful station can be available one day and absent the next. Start with the [counts by check](summary/camp_stations_coverage.csv) and then look up the [counts by camp](summary/camp_stations_pins.csv). This runs from the project root using standard Python.
+
+```python
+import csv
+from pathlib import Path
+
+def read_counts(name):
+    path = Path("research/summary") / f"camp_stations_{name}.csv"
+    with path.open(encoding="utf8") as f:
+        return [r for r in csv.DictReader(f)
+                if r["sample"] == "all" and r["elapsed_h"] == "0"
+                and r["clock"] == "through_6" and r["radius_km"] == "50"]
+
+row, = read_counts("coverage")
+gain = int(row["any_ok"]) - int(row["nearest_ok"])
+added, = [r for r in read_counts("pins") if r["metric"] == "added"]
+print(gain, "extra checks out of", row["cases"])
+print(added["ever"], "camps gained at least once out of", row["camps"])
+print(added["half"], "gained on at least half the dates")
+```
+
+You should see 64 extra checks across ten camps. Five of those camps gained a reference on at least seven dates. The comma in `row, =` tells Python to require exactly one matching row. If you leave out a filter, you might accidentally mix two different questions.
+
+Change `"50"` to `"10"`. Now the 13 extra checks all came from one camp. That concentration matters if you want to generalize. What would you need to measure on site to tell whether the second station actually describes wind at the van? See the [coverage audit](camp_stations.md).

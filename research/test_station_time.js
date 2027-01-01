@@ -1,12 +1,45 @@
 'use strict';
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
-const {read,summary,interval}=require('./station_time.js');
+const {read,summary,interval,alternative}=require('./station_time.js');
 const checked='2026-12-31T20:00:00';
 const now=Date.parse(checked+'Z');
 const hour=3600000;
 const station=Object.freeze({report_utc:'2026-12-31T01:00:00Z',receipt_utc:'2026-12-31T07:00:00Z'});
 const other=Object.freeze({report_utc:checked+'Z',receipt_utc:checked+'Z'});
+
+const sample=(km,age,flag='pass')=>({...other,km,name:'Example',agency:'SMN',siting:[flag],
+  report_utc:new Date(now-age).toISOString().replace('.000Z','Z')});
+const find=(stations,clock=now)=>alternative({nearest_recent:'a'},stations,checked,clock,(_,s)=>s.km);
+
+test('extra reference requires added coverage at the six or 24 hour screen',()=>{
+  const choices={a:sample(1,6*hour),b:sample(4,4*hour)};
+  assert.equal(find(choices),null);
+  assert.equal(find(choices,now+1).id,'b');
+  assert.equal(find(choices,now+3*hour),null);
+  assert.equal(find(choices,now+18*hour).id,'b');
+  assert.equal(find(choices,now+20*hour),null);
+  assert.equal(find(choices,now-1),null);
+});
+test('prefer six hours, then full distance, then ID. Recheck the fallback on aging',()=>{
+  const choices={a:sample(1,hour,'inland'),b:sample(10,7*hour),z:sample(50,6*hour),
+    c:sample(50,6*hour),d:sample(50.0001,hour),f:sample(2,hour,'mismatch')};
+  assert.equal(find(choices).id,'c');
+  assert.equal(find(choices,now+1).id,'b');
+  assert.equal(find(choices,now+18*hour),null);
+  choices.y=sample(49.999,hour);
+  assert.equal(find(choices).id,'y');
+});
+test('unknown siting, broken reports and missing references cannot support a suggestion',()=>{
+  const a=sample(1,hour,'offshore'),b=sample(2,hour);
+  for(const patch of [{siting:[]},{siting:['unknown']},{siting:['pass','inland']},{report_utc:''}]){
+    assert.equal(find({a:{...a,...patch},b}),null);
+    assert.equal(find({a,b:{...b,...patch}}),null);
+  }
+  for(const patch of [{name:''},{agency:''},{km:NaN},{km:Infinity},{km:-1},{receipt_utc:''}])
+    assert.equal(find({a,b:{...b,...patch}}),null);
+  assert.equal(find({b}),null);
+});
 
 test('use both observation clocks, even when the displayed ages agree',()=>{
   const base=read(other,checked,now);
