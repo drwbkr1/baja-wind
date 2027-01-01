@@ -6,6 +6,8 @@ The offline atlas compares Daytime and General comfort, accounts for driving and
 
 [Plan a stay](research/operations.md#stable-relocation-plans) · [Check a forecast](research/operations.md#checking-a-saved-forecast) · [Explore the evidence](research/feasibility.md) · [Learn with Python](research/learning.md)
 
+**Stage 169 · [Is waiting worth it?](research/shared_margin.md)** In **Menu → Wind research → Outing times**, try switching **Ready by** from 9 AM to noon. Waiting for the calmest three hours helped at noon and cost outings in the morning in the two main weeks. [Open the offline comparison](research/margin_view.html) from a local checkout or [compare choices in Python](research/learning.md#169-why-can-the-net-change-be-a-range).
+
 **Stage 168 · [How often did two forecasts miss the same wind?](research/shared_start.md)** In the main station comparison, 13 of 44 three-hour outings that both forecasts offered exceeded the sustained wind limit. Five more had gaps. In the atlas, **Both** means two runs of the same model share a start. [Count the outcomes in Python](research/learning.md#168-what-does-agreement-buy-us)
 
 **Stage 167 · [Does the same outing still fit?](research/outing_update.md)** When you check a saved drive against new wind, expand **Time outside · Latest** and **Days with time outside**. Compare start times for two, three or four hours at the destination. A later start may save the outing. [Try the comparison in Python](research/learning.md#167-can-we-keep-the-same-start)

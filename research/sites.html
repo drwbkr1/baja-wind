@@ -1154,6 +1154,7 @@ nav select{min-width:0}
 #researchChoices{background:#fffefa;display:flex;gap:3px;padding:0 10px 6px;border-bottom:1px solid #ccdcd7}
 #researchChoices button{flex:1 1 0;min-height:39px;border:0;font-size:14px;background:transparent;padding:5px;color:#295653}
 #researchChoices button[aria-pressed=true]{color:#fff;background:#09594e}
+@media(max-width:430px){#researchChoices button{font-size:13px;padding:4px 1px;min-height:44px}}
 #researchChoices[hidden],#researchChoices button[hidden],#researchDialog iframe[hidden]{display:none}
 #openResearch[hidden]{display:none}
 body:has(dialog[open]){overflow:hidden}
@@ -1497,10 +1498,12 @@ We show up to three picks, one per forecast point. A tie favors free beach camps
 <button id="stationStudy" aria-controls="researchFrame">Station winds</button>
 <button id="moveStudy" aria-controls="retentionFrame">Move forecasts</button>
 <button id="gainStudy" aria-controls="gainFrame">Station trips</button>
+<button id="marginStudy" aria-controls="marginFrame">Outing times</button>
 </div>
 <iframe id="researchFrame" hidden sandbox="allow-scripts" title="Daily wind comparison" data-page="__RESEARCH_PAGE__"></iframe>
 <iframe id="retentionFrame" hidden sandbox="allow-scripts" title="Five-day gain in the next forecast" data-page="__RETENTION_PAGE__"></iframe>
 <iframe id="gainFrame" hidden sandbox="allow-scripts" title="Forecast and measured gains at stations" data-page="__GAIN_PAGE__"></iframe>
+<iframe id="marginFrame" hidden sandbox="allow-scripts" title="Three-hour outings at stations" data-page="__MARGIN_PAGE__"></iframe>
 </dialog>
 <section id="trip" aria-label="Stay or move">
 <label for="home" class="home-label">Current camp</label>

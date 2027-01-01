@@ -153,6 +153,7 @@ def research_page(path):
         "transfer_view.html":"ade61426d2202475846b3cbeb0561d51a735ba507276b03e0bed19fc96013556",
         "retention_view.html":"746b48134be009c6e38cf105a62cfcebf60078e1c169ce87a50cde0906600eda",
         "gain_view.html":"5dff96d6a4be66f8882add8f857e56de55ba0dc8c6884da85aec300e53529b24",
+        "margin_view.html":"64484446bcf8ad61f6797a72109b7d61040b77bd60f5c31ea4864b6e82c3aae5",
     }.get(path.name)
     return escape(article,quote=True) if hashlib.sha256(article.encode()).hexdigest()==expected else ""
 
@@ -182,6 +183,7 @@ def render(folder,refresh,run):
     template = template.replace("__RESEARCH_PAGE__",research_page(Path(__file__).with_name("transfer_view.html")))
     template = template.replace("__RETENTION_PAGE__",research_page(Path(__file__).with_name("retention_view.html")))
     template = template.replace("__GAIN_PAGE__",research_page(Path(__file__).with_name("gain_view.html")))
+    template = template.replace("__MARGIN_PAGE__",research_page(Path(__file__).with_name("margin_view.html")))
     template = template.replace("/* WIND_MODULE */", Path(__file__).with_name("wind.js").read_text(encoding="utf-8"))
     template = template.replace("/* STATION_TIME */", Path(__file__).with_name("station_time.js").read_text(encoding="utf-8"))
     template = template.replace("/* PLANNER_MODULE */", Path(__file__).with_name("planner.js").read_text(encoding="utf-8"))

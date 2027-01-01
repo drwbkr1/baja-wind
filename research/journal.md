@@ -244,6 +244,14 @@
 
 125. Examine why agreed three-hour starts failed in the development data. Separate sites with recurrent errors from failures across many sites on the same weather dates. Before choosing features, test whether a simple forecast wind margin describes the pattern outside the week and station used to choose it. Preserve all missing readings and winter holdouts.
 
+126. Test whether local station history adds information beyond a regional failure rate and time of day. Use a simple local baseline first. Keep the dates, choices and eligibility fixed. Distinguish an advantage from observing a station from any benefit that can transfer to another place. Seek an explanation for the concentration at Todos Santos without fitting to that example. Keep winter tests closed.
+
+## 2027-01-01 UTC · Stage 169 · Is waiting worth it?
+
+The [new station comparison](shared_margin.md) follows three-hour outings on the same dates and at the same stations. In the main two weeks, choosing the lowest forecast peak across both runs cost two to three successes from 9 AM and gained two from noon. Three of the four confirmed morning losses came from one station. Repeated misses at a location often coincided with high readings at another station.
+
+Open **Menu → Wind research → Outing times** to change period, station, week and setup. The page contains only public counts. No automatic changes to timing, wind scores or moves. [Calculate the range in Python](learning.md#169-why-can-the-net-change-be-a-range).
+
 ## 2027-01-01 UTC · Stage 168 · Check agreement against measured wind
 
 The [three-hour station study](shared_start.md) used 150 historical station-days. Requiring agreement with the Monday forecast lost one successful outing relative to the day-of forecast in the main two weeks from 9 AM. It also avoided one failure. At noon, the success count tied and two fewer outings failed. Results varied across stations and weeks.

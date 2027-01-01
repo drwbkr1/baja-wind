@@ -114,13 +114,13 @@ async function check(browser,width){
 
 async function fallback(browser){
  const p=await browser.newPage({offline:true,hasTouch:true,viewport:{width:320,height:720}});
- const paths=['researchFrame','retentionFrame','gainFrame'];
+ const paths=['researchFrame','retentionFrame','gainFrame','marginFrame'];
  const errors=[];
  p.on('pageerror',e=>errors.push(e.message));
  const mock='https://atlas.invalid/index.html';
  let html;
  await p.route(mock,r=>r.fulfill({status:200,contentType:'text/html; charset=utf-8',body:html}));
- for(let mask=1;mask<=7;mask++){
+ for(let mask=1;mask<(1<<paths.length);mask++){
   html=catalog;
   for(const [i,id] of paths.entries())if(mask&(1<<i)){
    html=html.replace(new RegExp('(<iframe id="'+id+'"[^>]*?data-page=")[^"]*"'),'$1"');
@@ -145,7 +145,7 @@ async function fallback(browser){
   const b=el.getBBox();return b.x>=0&&b.y>=0&&b.x+b.width<=920&&b.y+b.height<=464;
  })));
  assert.deepEqual(errors,[]);
- console.log('Standalone page, chart and all seven missing page combinations passed');
+ console.log('Standalone page, chart and all fifteen missing page combinations passed');
 }
 (async()=>{
  const browser=await chromium.launch({headless:true});

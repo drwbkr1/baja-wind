@@ -78,6 +78,8 @@ In the [next scheduled forecast](outing_update.md), 21 of those 33 moves could b
 
 The [autumn station check](shared_start.md) looked at the earliest start that both forecasts allowed for a three-hour outing. In two main weeks with starts from 9 AM, 26 of 44 offers met the sustained wind limit, 13 failed and five were unresolved. Requiring agreement removed one success and one failure compared with the day-of forecast alone. The two runs share a model. Keep the agreement label descriptive and test any proposed local correction on separate locations and times before using it in decisions.
 
+The [three-hour timing comparison](shared_margin.md) found overlapping patterns. Eleven of 13 failed morning starts were at stations with failures in both weeks. Nine coincided with an exceedance elsewhere in the same UTC minute. A station’s earlier failure rate beat a baseline trained in the opposite sector on pooled squared probability error. A one-mph forecast margin had mixed results. Distinguish the advantage of local measurements from any gain that could transfer to a new campsite.
+
 ## Observations we could actually retrieve
 
 **January 1 follow-up.** The [daily download replay](station_pairs.md) checked 13 routes on 14 dates. At 25 km, the new layer gave 16 opportunities with two station groups reporting within six hours. The latest observations never fell within five minutes of each other. Looking back within those same six hours gave 14 matches, all from two routes. No route had two separate groups within 10 km of the respective pins. A future field comparison needs a simultaneous measurement at the camp left behind and a check on local exposure at each end.

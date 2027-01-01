@@ -429,6 +429,10 @@ For example, a camp 80 km away must improve Daytime by at least 19 points, or 24
 
 ### Wind research
 
+Choose **Outing times** to [compare three-hour starts](shared_margin.md). Select the earliest time you could head out, then compare the first time both forecasts allow with the calmest or last option. **Calmest in both runs** picks the start with the lowest peak across the two forecasts. **Calmest in day-of run** uses only the newer wind speeds to rank those same starts. Both break ties in favor of leaving earlier.
+
+Each block represents one outing. Blocks are grouped by outcome. The counts of gains and losses compare the same date at the same station. A range shows how missing readings could affect the difference. Try **Todos Santos**, then **San Felipe**. To see the whole period again, choose **All stations and weeks**. This offline exercise uses sustained wind at stations and leaves your plan alone. [Standalone page](margin_view.html).
+
 Choose **Station trips** to [compare the forecast with wind reports](gain_size.md). Change the forecast method, run or minimum gain. The diamond shows the forecast average for the drives that qualify. The station mark shows what the wind reports support. A mark to the left of zero means staying offered more light wind. A range accounts for missing readings. Expand **Would moving less often help?** to include stays and try a cost per drive. This historical test uses sustained wind alone and leaves your current settings unchanged.
 
 Open **Better days** in [Station trips](gain_view.html) to [test the majority rule](better_days.md). Compare the same starts with the rule on and off. **Planner** keeps the other checks. **Hours only** keeps just the minimum gain after setup. Try **Monday**, **4 days**, then **Skip pair 2** under **Station sample** to see how one station pair affects the result. The figures come from historical wind reports. These controls leave saved trips and wind settings untouched.

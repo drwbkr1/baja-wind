@@ -4603,3 +4603,28 @@ print("Difference", [b - a for a, b in zip(latest, both)])
 The difference is `[-1, -1, 0, 2]`. Requiring agreement removed one success and one failure. Why would it be misleading to call both withdrawals an improvement? Change the setup from 9 to 12. Compare the fixed start as well. It never abstains. How many extra failures come with its extra successes?
 
 The [study](shared_start.md) also checks which choices changed. If both rules chose the same time and a reading was missing, the unknown outcome has to be the same for both. Counting it as a possible success for just one rule would exaggerate the uncertainty in the difference.
+
+## 169. Why can the net change be a range?
+
+Two possible start times on the same date can share a gap in the station record. If you choose the same time under both rules, its success or failure cancels. Only changes in the chosen time can affect the difference.
+
+```python
+import csv
+
+with open("research/summary/shared_margin_choices.csv", encoding="utf8") as f:
+    rows = [r for r in csv.DictReader(f)
+            if r["period"] == "extension" and r["method"] == "widest"
+            and r["issue"] == r["station"] == "all"]
+
+for r in rows:
+    changes = [int(r[k]) for k in ("helped", "hurt", "tie", "unresolved")]
+    assert sum(changes) == int(r["delayed"])
+    known = changes[0] - changes[1]
+    low, high = int(r["low"]), int(r["high"])
+    print("Ready at", r["setup"], "changed outcomes", changes)
+    print("Known net", known, "possible net", low, "to", high)
+```
+
+From 9 AM, waiting gained one success and lost four. In the remaining unresolved change, the earlier choice was unknown and the later one passed. If the earlier one would have passed, there was no gain. If it would have failed, waiting helped. That puts the net between −3 and −2.
+
+Change `"widest"` to `"last"` and predict the result before running the code. In the [interactive comparison](margin_view.html), try the same switch from noon. How much waiting does that add? The [report](shared_margin.md) compares actual choices with a separate test of how well the forecasts estimate failure.

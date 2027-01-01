@@ -1,0 +1,5 @@
+period,setup,dates,one,multiple,uncertain_dates,failed,stations,repeat_stations,repeat_failures,same_date,same_minute,repeat_and_date,repeat_and_minute
+extension,9,10,3,4,5,13,5,3,11,10,9,9,9
+extension,12,10,6,4,0,17,5,4,16,11,7,10,6
+development,9,15,6,9,0,29,4,4,29,23,17,23,17
+development,12,15,4,11,0,30,5,4,29,26,22,25,21
