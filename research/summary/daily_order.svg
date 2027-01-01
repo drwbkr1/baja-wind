@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 906 596" role="img" aria-labelledby="t d">
+<title id="t">How often did Tuesday pick the calmer station?</title>
+<desc id="d">The newer run more often picked the calmer station when both agreed. A correction using each station’s own history did better overall.</desc>
+<rect width="906" height="596" rx="14" fill="#f5f8f5"/><g font-family="Arial, sans-serif">
+<text x="30" y="37" text-anchor="start" font-size="14" font-weight="700" fill="#12645b">BAJA WIND     /     DAILY STATION COMPARISON</text>
+<text x="875" y="37" text-anchor="end" font-size="14" font-weight="700" fill="#455f62">NOV – DEC 2026</text>
+<text x="30" y="79" text-anchor="start" font-size="31" font-weight="700" fill="#123b42">How often did Tuesday pick the calmer station?</text>
+<text x="30" y="110" text-anchor="start" font-size="17" font-weight="400" fill="#455f62">Each comparison covers one station pair for one day. Bars show shares, labels show counts.</text>
+<rect x="31.000" y="138" width="16.000" height="16" fill="#12645b"/>
+<text x="56" y="152" text-anchor="start" font-size="16" font-weight="400" fill="#123b42">Calmer station</text>
+<rect x="242.000" y="138" width="16.000" height="16" fill="#ffdca2"/>
+<text x="267" y="152" text-anchor="start" font-size="16" font-weight="400" fill="#123b42">Windier by less than 2 mph</text>
+<rect x="538.000" y="138" width="16.000" height="16" fill="#a84227"/>
+<text x="563" y="152" text-anchor="start" font-size="16" font-weight="400" fill="#123b42">Windier by 2 mph or more</text>
+<text x="31" y="195" text-anchor="start" font-size="18" font-weight="700" fill="#123b42">Same pick</text>
+<text x="31" y="214" text-anchor="start" font-size="14" font-weight="400" fill="#455f62">79 comparisons</text>
+<rect x="183.000" y="177" width="373.139" height="40" fill="#12645b"/>
+<text x="369.57" y="203" text-anchor="middle" font-size="17" font-weight="700" fill="white">51</text>
+<rect x="556.139" y="177" width="95.114" height="40" fill="#ffdca2"/>
+<text x="603.7" y="203" text-anchor="middle" font-size="17" font-weight="700" fill="#123b42">13</text>
+<rect x="651.253" y="177" width="109.747" height="40" fill="#a84227"/>
+<text x="706.13" y="203" text-anchor="middle" font-size="17" font-weight="700" fill="white">15</text>
+<text x="875" y="204" text-anchor="end" font-size="23" font-weight="700" fill="#12645b">64.6%</text>
+<text x="31" y="252" text-anchor="start" font-size="18" font-weight="700" fill="#123b42">Switched</text>
+<text x="31" y="271" text-anchor="start" font-size="14" font-weight="400" fill="#455f62">17 comparisons</text>
+<rect x="183.000" y="234" width="238.000" height="40" fill="#12645b"/>
+<text x="302.0" y="260" text-anchor="middle" font-size="17" font-weight="700" fill="white">7</text>
+<rect x="421.000" y="234" width="68.000" height="40" fill="#ffdca2"/>
+<text x="455.0" y="260" text-anchor="middle" font-size="17" font-weight="700" fill="#123b42">2</text>
+<rect x="489.000" y="234" width="272.000" height="40" fill="#a84227"/>
+<text x="625.0" y="260" text-anchor="middle" font-size="17" font-weight="700" fill="white">8</text>
+<text x="875" y="261" text-anchor="end" font-size="23" font-weight="700" fill="#12645b">41.2%</text>
+<rect x="30.000" y="303" width="845.000" height="1" fill="#bbcfc8"/>
+<text x="30" y="341" text-anchor="start" font-size="23" font-weight="700" fill="#123b42">How did simpler choices compare?</text>
+<text x="875" y="341" text-anchor="end" font-size="16" font-weight="700" fill="#455f62">Correct out of 96</text>
+<text x="31" y="381" text-anchor="start" font-size="16" font-weight="400" fill="#123b42">Tuesday forecast</text>
+<rect x="301.000" y="368" width="504.000" height="16" fill="#dae5e0"/>
+<rect x="301.000" y="368" width="304.500" height="16" fill="#547784"/>
+<text x="875" y="382" text-anchor="end" font-size="18" font-weight="700" fill="#123b42">58</text>
+<text x="31" y="413" text-anchor="start" font-size="16" font-weight="400" fill="#123b42">Repeat Sunday’s observations</text>
+<rect x="301.000" y="400" width="504.000" height="16" fill="#dae5e0"/>
+<rect x="301.000" y="400" width="309.750" height="16" fill="#547784"/>
+<text x="875" y="414" text-anchor="end" font-size="18" font-weight="700" fill="#123b42">59</text>
+<text x="31" y="445" text-anchor="start" font-size="16" font-weight="400" fill="#123b42">Keep Monday’s forecast</text>
+<rect x="301.000" y="432" width="504.000" height="16" fill="#dae5e0"/>
+<rect x="301.000" y="432" width="320.250" height="16" fill="#547784"/>
+<text x="875" y="446" text-anchor="end" font-size="18" font-weight="700" fill="#123b42">61</text>
+<text x="31" y="477" text-anchor="start" font-size="16" font-weight="400" fill="#123b42">October average by station</text>
+<rect x="301.000" y="464" width="504.000" height="16" fill="#dae5e0"/>
+<rect x="301.000" y="464" width="341.250" height="16" fill="#547784"/>
+<text x="875" y="478" text-anchor="end" font-size="18" font-weight="700" fill="#123b42">65</text>
+<text x="31" y="509" text-anchor="start" font-size="16" font-weight="700" fill="#123b42">Tuesday with station corrections</text>
+<rect x="301.000" y="496" width="504.000" height="16" fill="#dae5e0"/>
+<rect x="301.000" y="496" width="378.000" height="16" fill="#12645b"/>
+<text x="875" y="510" text-anchor="end" font-size="18" font-weight="700" fill="#123b42">72</text>
+<text x="30" y="554" text-anchor="start" font-size="15" font-weight="400" fill="#455f62">Five weeks  ·  Four overlapping pairs  ·  9 AM to 5 PM local  ·  IFS and SMN reports</text>
+<text x="30" y="578" text-anchor="start" font-size="15" font-weight="400" fill="#455f62">Station corrections use October readings from the same instruments. Campsite performance is unknown.</text>
+</g></svg>

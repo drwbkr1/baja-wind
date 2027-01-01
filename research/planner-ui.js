@@ -824,7 +824,7 @@ const tripPlanner=(()=>{
     const headline=!shared?'This drive fell short in the previous forecast':
       changed?'Earlier forecast · '+[distanceMiss?(shared.km===null?'Direct distance only':shared.km+' km limit'):'',
         setupMiss?'Set up by '+clock(shared.setup):''].filter(Boolean).join(' · '):
-      (shared.km===null?'Both pass at direct distance':'Both forecasts allow up to '+shared.km+' km')+
+      (shared.km===null?'Both pass at direct distance':'Both forecasts · Wind-based drive limit '+shared.km+' km')+
         (shared.setup<17?' · Set up by '+clock(shared.setup):'');
     const sign=n=>n>0?'+':n<0?'−':'';
     const signed=n=>sign(n)+Math.abs(n);
@@ -837,6 +837,7 @@ const tripPlanner=(()=>{
       ' '+new Date(t).toISOString().slice(11,16);
     const run=(label,m)=>'<tr><th scope="row">'+label+'</th><td>'+stamp(m.init)+'</td><td>'+stamp(m.fetched)+'</td></tr>';
     return '<details class="repeat-check"><summary><span class="wind-limit">'+headline+'</span>'+map.flag+'</summary>'+
+      (shared&&!changed?'<small>Both forecasts use one model. They can agree and still miss local wind.</small>':'')+
       '<p>'+esc(alt.name)+' versus staying · '+span(p)+' · '+
       (p.options.road?.km?p.options.road.km+' km by road':'direct distance')+' · '+
       (by?(by===17?'setup at 5 PM or later':'setup by '+clock(by)):'setup time unknown')+'</p>'+
@@ -854,7 +855,8 @@ const tripPlanner=(()=>{
       'Setup uses destination time on '+short(leaveDay(p))+'.</small>'+
       '<small>Road limits use the wind gain. '+(map.text?'':'Check the actual one-way distance. ')+
       (shared&&shared.km===null?'No whole-kilometre entry fits both runs. ':'')+
-      'Both runs use the same model. Only the current run decides this preview.</small>'+
+      (shared&&!changed?'':'Both forecasts use one model. ')+
+      'Only the current run decides this preview.</small>'+
       '<table aria-label="Forecast times in UTC"><thead><tr><th>UTC</th><th>Model start</th><th>Retrieved</th></tr></thead>'+
       '<tbody>'+run('Previous',model)+run('Current',outlook)+'</tbody></table></details>';
   }

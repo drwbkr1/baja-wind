@@ -6,6 +6,8 @@ The offline atlas compares Daytime and General comfort, accounts for driving and
 
 [Plan a stay](research/operations.md#stable-relocation-plans) · [Check a forecast](research/operations.md#checking-a-saved-forecast) · [Explore the evidence](research/feasibility.md) · [Learn with Python](research/learning.md)
 
+**Stage 149 · [When two forecasts agree](research/daily_order.md)** Across 25 dates and four station pairs, both runs picked the same station in 79 comparisons with enough reports. The chosen station was calmer 51 times. The [drive preview](research/operations.md#did-the-previous-forecast-agree) explains the shared distance limit and why the model can still miss local wind. [Compare the choices in Python](research/learning.md#149-when-is-the-newer-forecast-right).
+
 **Stage 148 · [Which camp changed?](research/operations.md#why-a-saved-move-falls-short)** When a saved drive falls short, open **Daily gains** to compare both camps before and after the update. [Five of 14 five-day moves](research/drive_changes.md) kept enough comfortable hours but missed another wind requirement. [Try the warning comparison in Python](research/learning.md#148-would-an-earlier-warning-have-helped).
 
 **Stage 147 · [Which extra hours do both forecasts show?](research/operations.md#did-the-previous-forecast-agree)** A drive preview now lists when both forecasts expect comfortable time only at the destination. Changing setup time updates the list and net gain. On [one recurring two-day route](research/shared_hours.md), six of eight comparisons gained enough time in consecutive forecasts at noon setup. Three did at 3 PM. [Try it in Python](research/learning.md#147-do-the-same-hours-still-favor-moving).

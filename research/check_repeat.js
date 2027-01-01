@@ -56,10 +56,12 @@ async function check(browser,width){
     const trial=samples[key];
     await page.selectOption('#home',trial.home);
     await page.click('#tripButton');
-    assert.match(await panel.locator('summary').innerText(),key==='one'?/fell short/:/Both forecasts allow up to/);
+    assert.match(await panel.locator('summary').innerText(),key==='one'?/fell short/:/Both forecasts · Wind-based drive limit \d+ km/);
     await panel.locator('summary').focus();
     await page.keyboard.press('Enter');
     await fit();
+    assert.match(await panel.innerText(),/Both forecasts use one model\./);
+    assert.equal(await panel.locator('summary + small').filter({hasText:'still miss local wind'}).count(),Number(key==='both'));
     const rows=panel.locator('.drive-limits tbody tr');
     assert.equal(await rows.count(),4);
     assert.equal(parseInt((await rows.first().locator('td').first().innerText()).split(' to ').at(-1)),trial.net);
@@ -145,7 +147,7 @@ async function delayed(browser,width){
     await page.selectOption('#duration','date2-5');
     await page.click('#tripOptions summary');await page.selectOption('#planScope','beach_all');
     const panel=page.locator('.repeat-check'),summary=panel.locator('summary');
-    const original='Both forecasts allow up to '+km+' km · Set up by '+clock(setup);
+    const original='Both forecasts · Wind-based drive limit '+km+' km · Set up by '+clock(setup);
     assert.equal(await summary.innerText(),original);
     await summary.click();
     const cells=()=>panel.locator('.drive-limits tbody td').allTextContents();
@@ -161,6 +163,7 @@ async function delayed(browser,width){
     assert.deepEqual((await cells()).slice(0,2),trial.net.map(signed));
     await page.selectOption('#settledBy',String(setup+1));
     assert.equal(await summary.innerText(),'Earlier forecast · Set up by '+clock(setup));
+    assert.equal(await panel.locator('summary + small').count(),0);
     await page.fill('#roadKm',String(km+1));
     assert.equal(await summary.innerText(),'Earlier forecast · '+km+' km limit · Set up by '+clock(setup));
     assert.match(await panel.innerText(),/distance and setup time exceed/);

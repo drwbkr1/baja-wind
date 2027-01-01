@@ -40,6 +40,8 @@ The [hour comparison](shared_hours.md) found that six of eight two-day proposals
 
 In the [five-day update study](drive_changes.md), three of five misses lost the required majority of days. Two of those used identical forecast cells and dates. Keeping only one copy leaves four misses in 13 full updates. An earlier disagreement identified all four, with two false alarms among eight comparable passes. The small sample and overlapping weather make this a prompt for manual review. Keep the existing weekly study frozen and check daily differences against paired observations separately before revising the policy.
 
+In the [daily station comparison](daily_order.md), two runs agreeing on the calmer station picked correctly 51/79 times. The newer run picked correctly on 7/17 switches. Correcting Tuesday with each station's own October history raised correct picks from 58 to 72 out of 96. A fixed October choice scored 65. The lead over the fixed choice reversed when one southern pair was omitted. Test transfer separately at locations with no local history. These repeated observations support a benchmark at known instruments and leave skill at unmeasured camps unresolved.
+
 ## Observations we could actually retrieve
 
 **January 1 follow-up.** The [daily download replay](station_pairs.md) checked 13 routes on 14 dates. At 25 km, the new layer gave 16 opportunities with two station groups reporting within six hours. The latest observations never fell within five minutes of each other. Looking back within those same six hours gave 14 matches, all from two routes. No route had two separate groups within 10 km of the respective pins. A future field comparison needs a simultaneous measurement at the camp left behind and a check on local exposure at each end.

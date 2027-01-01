@@ -3988,3 +3988,32 @@ print(warnings("drives", "minimum_matched"))
 For `previous`, expect **5 of 5** changes caught and **2 of 8** still-qualifying drives flagged. For `minimum_matched`, flag a trip with exactly three qualifying days. That catches **4 of 5** and flags **5 of 8** still-qualifying drives.
 
 Try `warnings("cells", "previous")`. Two proposals used the same forecast cells on the same dates. After counting that pair once, how many changes remain? [Check the study](drive_changes.md) and consider why agreement between forecasts cannot tell us which camp actually had calmer weather.
+
+## 149. When is the newer forecast right?
+
+You can get closer to the true difference in wind speed and still pick the wrong station. Suppose the first location is 1 mph calmer. Monday predicted it would be 4 mph calmer. Tuesday predicted it would be 1 mph windier. The error fell from 3 mph to 2 mph, but only Monday picked the calmer spot.
+
+Use Python from the repository root to check this tradeoff in the [autumn comparisons](summary/daily_methods.csv). The rows cover the same station pairs and dates. `hit` counts correct choices, `n` counts comparisons with usable readings and `mae` gives the average absolute error in the predicted difference in mph.
+
+```python
+import csv
+from pathlib import Path
+
+path = Path("research/summary/daily_methods.csv")
+with path.open(encoding="utf-8", newline="") as stream:
+    rows = {(r["group"], r["method"]): r for r in csv.DictReader(stream)}
+
+def compare(group):
+    for method in ("monday", "tuesday", "sunday", "october", "corrected"):
+        row = rows[group, method]
+        hits, n = int(row["hit"]), int(row["n"])
+        error = float(row["mae"])
+        print(f"{method:10}  {hits}/{n}  {hits/n:.1%}  {error:.2f} mph")
+
+compare("all")
+compare("switch")
+```
+
+Across all 96 comparisons, the error in the wind difference fell from **4.15 to 4.10 mph**. Correct choices fell from **61 to 58**. When the forecast switched, Tuesday fixed seven choices and lost ten. Try `compare("agree")`. Why do the first two rows have identical hit rates but different errors?
+
+The October correction used readings at the same instruments. Look at [the four station pairs](daily_order.md#what-did-the-local-correction-learn). Which pair changes your conclusion about the value of that correction when compared with always picking the station that was calmer in October?

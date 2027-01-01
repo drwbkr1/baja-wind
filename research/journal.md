@@ -204,6 +204,14 @@
 
 105. Test whether agreement between two forecasts about which location is calmer on a given day holds up against simultaneous observed speeds. Start with the autumn development pairs, separate a reversal from a smaller advantage and compare with a simple persistence baseline. Check missing hours, repeated cells and overlap before judging whether the evidence supports any change to the atlas. Keep incomplete gusts, campsite outcomes and winter tests outside this replay.
 
+106. Can an unmeasured location benefit from information learned elsewhere? Compare the [daily station rankings](daily_order.md) with wind corrections trained entirely in the opposite sector on the October data. Test simple speed and clock baselines before adding direction, terrain and water exposure. Retain the reversed-bearing control, check feature ranges and report changes by pair and week. Separate this exploratory transfer test from the local offset, the winter benchmark and any live recommendation.
+
+## 2027-01-01 UTC · Stage 149 · Agreement and daily wind
+
+The two-day preview displayed a shared distance limit that could look like a suggested drive. [Review & save](operations.md#did-the-previous-forecast-agree) now labels it as a wind-based drive limit and explains the risk of shared model error next to the comparison. No change to alerts, distances or ranking.
+
+The [daily study](daily_order.md) matched 4,608 of 4,800 ten-minute report pairs. On 96 usable comparisons, the newer forecast fixed seven choices and lost ten. The October station correction picked the calmer location 72 times. Its advantage over the fixed October choice depended on one pair. The [follow-up](daily_order_followup.md) checked whole-week reassignments and omissions. Only aggregate results are public. [Python exercise](learning.md#149-when-is-the-newer-forecast-right).
+
 ## 2027-01-01 UTC · Stage 148 · Which camp changed?
 
 The saved drive review showed the change in the gap without showing both camps on the day that mattered. [Daily gains](operations.md#why-a-saved-move-falls-short) now shows both scores for a newly unfavorable day or a failed trip average. It keeps the original settings and excludes dates before departure. The offline browser replay covered 12 saved-drive scenarios at four widths, including a delayed start, setup changes, warnings and partial days.
