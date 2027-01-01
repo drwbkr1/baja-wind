@@ -4182,3 +4182,33 @@ print("Cards compared", sum(counts.values()))
 You should find 97 cards with no gain, 89 gaining too few hours, 130 with enough hours but a different problem, and 38 that pass. Together they account for all 354 comparable higher picks. The 559 outside the fee filter never entered that calculation.
 
 Try `breakdown(2)` and `breakdown(5, "general")`. Why would dividing the passing count by 640 searches answer a different question? One search can show several passing cards. [Review the study](map_drive.md).
+
+## 155. How much can missing updates change the answer?
+
+Suppose every timely forecast kept the five extra hours you hoped for. Would you tell someone that every forecast did? Use the [published counts](summary/drive_retention.csv) to put a range around what we know. Run this from the repository root.
+
+```python
+import csv
+from pathlib import Path
+
+path = Path("research/summary/drive_retention.csv")
+with path.open(encoding="utf8", newline="") as file:
+    rows = list(csv.DictReader(file))
+
+def follow_up(group, view="all"):
+    row, = [r for r in rows if r["group"] == group and r["view"] == view]
+    total = int(row["n"])
+    checked = int(row["measured"])
+    kept = int(row["retained"])
+    unknown = total - checked
+    assert 0 <= kept <= checked <= total
+    return kept, checked, unknown, kept / total, (kept + unknown) / total
+
+for group in ("passed", "largest", "other"):
+    kept, checked, unknown, low, high = follow_up(group)
+    print(group, f"{kept}/{checked} kept", unknown, "unknown", f"{low:.0%} to {high:.0%}")
+```
+
+The planner kept 25 of 25 measured gains. Its 13 unknown results leave a range from 25/38 to 38/38. The largest-gains rule kept 24 of 25 with the same number unknown. Why does the lower bound use 38 as the denominator?
+
+Try `follow_up("passed_only")` and `follow_up("largest_only")` to remove shared picks. Then compare `follow_up("passed", "first")` with `follow_up("other", "first")`. This keeps the earliest proposal per forecast cell pair and travel date in each group. Can two different start dates still share weather? [Read the comparison](drive_retention.md).

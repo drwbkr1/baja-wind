@@ -216,6 +216,14 @@
 
 111. Compare the 130 five-day cards with enough hours at noon but a different failed test with the 38 that passed. Did the next available evidence still show a five-hour gain? Use only the next scheduled run, the same trip and setup, and account for timing and missing issues. Separate repeated pairs and dates. Forecast persistence and verified wind are different outcomes. Leave recommendations and the winter tests fixed.
 
+112. Check whether a larger forecast advantage in hours translates into more observed hours at the calmer station. Use the autumn development pairs, match the same dates and setup, report missing hours and compare against simple baselines. Keep a sustained-wind proxy separate from gust-aware campsite comfort. Leave the winter tests and planner fixed.
+
+## 2027-01-01 UTC · Stage 155 · Do forecast gains last?
+
+The [five-day comparison](drive_retention.md) followed 168 nearby cards into the next scheduled forecast. Planner picks kept five hours on 25 of 25 timely updates. The largest gains kept 24 of 25. Both lacked 13 updates and shared 17 measured cards. Only 11 of 17 planner picks checked before midnight passed every wind test again.
+
+Open [Wind research](operations.md#wind-research) to compare selections and see where the evidence runs thin. No recommendation changed. [Python exercise](learning.md#155-how-much-can-missing-updates-change-the-answer).
+
 ## 2027-01-01 UTC · Stage 154 · Check the selected drive from the map
 
 The [expanded camp](operations.md#comparing-an-outing-with-staying) now explains its own move test, including the difference between gaining an hour and earning the drive. **Check this drive** carries the camp, dates and setup into an unsaved comparison. A saved plan retains priority.

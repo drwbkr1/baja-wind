@@ -5,6 +5,8 @@
 !/research/*.py
 !/research/sites.html
 !/research/transfer_view.html
+!/research/retention_view.html
+!/research/check_drive_retention.js
 !/research/check_transfer_view.js
 !/research/wind.js
 !/research/wind_log.js

@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 452" width="940" height="452" role="img" aria-labelledby="title desc">
+<title id="title">Did the next forecast keep the five-hour gain?</title>
+<desc id="desc">Bars show shares of all opening cards. Unavailable updates are included. Counts on the right show retained gains among timely updates.</desc>
+<rect width="940" height="452" fill="#f7f7f0"/>
+<g font-family="Segoe UI,Arial,sans-serif" fill="#193f3d">
+<text x="28" y="44" font-size="30" font-weight="700" text-anchor="start">Did the next forecast keep the five-hour gain?</text>
+<text x="28" y="76" font-size="18" font-weight="400" text-anchor="start">Five days, noon setup  /  December 2026  /  All higher nearby picks gaining at least five hours</text>
+<rect x="30.00" y="105" width="16.00" height="16" fill="#107263"/>
+<text x="55" y="120" font-size="17" font-weight="400" text-anchor="start">Kept five hours</text>
+<rect x="266.00" y="105" width="16.00" height="16" fill="#bc532e"/>
+<text x="291" y="120" font-size="17" font-weight="400" text-anchor="start">Fell short</text>
+<rect x="477.00" y="105" width="16.00" height="16" fill="#ccd6d4"/>
+<text x="502" y="120" font-size="17" font-weight="400" text-anchor="start">No timely update</text>
+<text x="908" y="120" font-size="16" font-weight="700" text-anchor="end">Kept / measured</text>
+<text x="28" y="171" font-size="19" font-weight="700" text-anchor="start">Planner tests</text>
+<rect x="213.00" y="148" width="347.37" height="32" fill="#107263"/>
+<rect x="560.37" y="148" width="180.63" height="32" fill="#ccd6d4"/>
+<text x="908" y="172" font-size="21" font-weight="700" text-anchor="end">25 / 25</text>
+<text x="28" y="237" font-size="19" font-weight="700" text-anchor="start">Largest gains</text>
+<rect x="213.00" y="214" width="333.47" height="32" fill="#107263"/>
+<rect x="546.47" y="214" width="13.89" height="32" fill="#bc532e"/>
+<rect x="560.37" y="214" width="180.63" height="32" fill="#ccd6d4"/>
+<text x="908" y="238" font-size="21" font-weight="700" text-anchor="end">24 / 25</text>
+<text x="28" y="303" font-size="19" font-weight="700" text-anchor="start">Other cards</text>
+<rect x="213.00" y="280" width="328.98" height="32" fill="#107263"/>
+<rect x="541.98" y="280" width="93.42" height="32" fill="#bc532e"/>
+<rect x="635.40" y="280" width="105.60" height="32" fill="#ccd6d4"/>
+<text x="908" y="304" font-size="21" font-weight="700" text-anchor="end">81 / 104</text>
+<text x="28" y="355" font-size="17" font-weight="400" text-anchor="start">Each bar includes all opening cards in that group. Other cards missed at least one planner test.</text>
+<text x="28" y="385" font-size="17" font-weight="400" text-anchor="start">Largest gains selects the same number per forecast as the planner. The two groups overlap.</text>
+<text x="28" y="425" font-size="15" font-weight="400" text-anchor="start">Forecast persistence only  /  Modified ECMWF IFS via Open-Meteo  /  CC BY 4.0</text>
+</g></svg>

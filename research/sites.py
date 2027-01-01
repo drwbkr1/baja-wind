@@ -149,7 +149,10 @@ def research_page(path):
         article = path.read_text(encoding="utf8")
     except (OSError,UnicodeError):
         return ""
-    expected = "ade61426d2202475846b3cbeb0561d51a735ba507276b03e0bed19fc96013556"
+    expected = {
+        "transfer_view.html":"ade61426d2202475846b3cbeb0561d51a735ba507276b03e0bed19fc96013556",
+        "retention_view.html":"746b48134be009c6e38cf105a62cfcebf60078e1c169ce87a50cde0906600eda",
+    }.get(path.name)
     return escape(article,quote=True) if hashlib.sha256(article.encode()).hexdigest()==expected else ""
 
 
@@ -176,6 +179,7 @@ def render(folder,refresh,run):
                              geometry=dict(type="Point", coordinates=list(reversed(loc)))))
     template = Path(__file__).with_name("sites.html").read_text(encoding="utf-8")
     template = template.replace("__RESEARCH_PAGE__",research_page(Path(__file__).with_name("transfer_view.html")))
+    template = template.replace("__RETENTION_PAGE__",research_page(Path(__file__).with_name("retention_view.html")))
     template = template.replace("/* WIND_MODULE */", Path(__file__).with_name("wind.js").read_text(encoding="utf-8"))
     template = template.replace("/* STATION_TIME */", Path(__file__).with_name("station_time.js").read_text(encoding="utf-8"))
     template = template.replace("/* PLANNER_MODULE */", Path(__file__).with_name("planner.js").read_text(encoding="utf-8"))

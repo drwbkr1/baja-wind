@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Five days after a move · Baja Wind</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;color:#173d3c;background:#f7f7ef}
+main{max-width:930px;margin:auto;padding:24px clamp(14px,3vw,36px)}
+h1,h2,p{margin:0}
+h1{font:clamp(25px,4vw,35px)/1.1 Georgia,serif;letter-spacing:-.4px;margin:7px 0 11px}
+.kicker{font-size:12px;color:#146555;text-transform:uppercase;font-weight:750;letter-spacing:1.3px}
+.intro{max-width:80ch}
+label,summary{font-weight:650}
+label{display:block;margin:20px 0 8px}
+select{display:block;max-width:100%;width:445px;color:inherit;background:#fffefa;border:1px solid #8aa69d;border-radius:8px;font:inherit;font-weight:600;min-height:43px;padding:6px 8px;margin-top:5px}
+:focus-visible{outline:3px solid #985620;outline-offset:2px}
+#description,footer{font-size:14px;color:#3e5d59}
+#description{margin-top:14px}
+#plot{background:#fffefa;border:1px solid #c4d3cb;border-radius:13px;margin-top:14px;padding:18px}
+.legend,.totals{display:flex;gap:6px 18px;flex-wrap:wrap;font-size:13px}
+.legend span,.totals span{display:flex;align-items:center;gap:6px}
+.legend{color:#34524b;margin-bottom:13px}
+i{width:13px;height:13px;display:inline-block;border-radius:3px}
+.kept{background:#0a7464}
+.lost{background:#b85029}
+.unknown{background:repeating-linear-gradient(120deg,#dce5e1 0 4px,#bdcdca 4px 6px)}
+.series+.series{border-top:1px solid #d6ded9;margin-top:17px;padding-top:15px}
+.head{display:flex;align-items:baseline;justify-content:space-between;gap:5px 12px;flex-wrap:wrap}
+h2{font-size:17px;font-weight:650}
+.head strong{font-size:16px;color:#0c685b}
+.track{display:flex;overflow:hidden;border-radius:5px;margin:9px 0;height:24px}
+.track span{min-width:0}
+.totals{font-variant-numeric:tabular-nums;color:#3d5955}
+#finding{margin-top:16px;background:#e8f1ea;padding:12px 14px;border-left:4px solid #147866}
+details{border-bottom:1px solid #cbd6cc;padding:3px 0}
+summary{padding:11px 0;cursor:pointer}
+details p{margin:0 0 12px}
+.detail{font-size:14px}
+.detail b{display:block}
+footer{margin-top:16px;font-size:13px}
+@media(max-width:520px){
+ main{padding:14px 12px}body{font-size:14px}
+ label{margin-top:12px}select{font-size:14px;padding:5px 4px}
+ #plot{padding:12px 10px}.track{height:17px}
+ .legend,.totals{font-size:12px;gap:4px 10px}
+ h2,.head strong{font-size:15px}.head{display:grid}
+ .series+.series{padding-top:10px;margin-top:11px}
+}
+</style>
+<main>
+<header>
+<p class="kicker">Baja · December 2026</p>
+<h1>Did the next forecast keep the gain?</h1>
+<p class="intro">Each drive offered at least five extra comfortable hours. We checked the same five days with setup by noon.</p>
+</header>
+<label>Compare choices
+<select id="compare">
+<option value="largest">Planner vs. largest gains</option>
+<option value="unique">Where the methods differ</option>
+<option value="all">All qualifying hour gains</option>
+<option value="first">Fewer repeated trips</option>
+<option value="5-7">Starting gain of 5–7 h</option>
+<option value="8-11">Starting gain of 8–11 h</option>
+<option value="12-40">Starting gain of 12+ h</option>
+</select></label>
+<section id="plot" aria-label="Extra hours in the next scheduled forecast">
+<div class="legend"><span><i class="kept"></i>Kept 5+ h</span><span><i class="lost"></i>Below 5 h</span><span><i class="unknown"></i>No timely update</span></div>
+<div id="rows" aria-live="polite" aria-atomic="true"></div>
+<p id="description"></p>
+<p id="finding"></p>
+</section>
+<details><summary>Which updates could we use?</summary>
+<p>We checked the next scheduled run only. It had to arrive by 9 AM at both camps. The striped part includes missing or late forecasts and cards from the last run.</p>
+<div id="missing" class="detail"></div>
+</details>
+<details><summary>Would the drive still pass every test?</summary>
+<p>We could recheck all wind tests only before midnight at both camps. After midnight, some nighttime hours had passed. Those morning updates can still tell us about daytime hours.</p>
+<div id="full" class="detail"></div>
+</details>
+<details><summary>How much do these counts tell us?</summary>
+<p>These are forecast changes. We have no observations here of actual campsite comfort. A single search can contribute several cards. The same routes and weather repeat over overlapping dates.</p>
+<p>We used 168 higher-scoring nearby picks from 20 original forecasts and 22 routes, counting directions separately. The move rules use straight-line distance here. Verify roads, overnight access and travel time before relying on a drive.</p>
+<p>Try the starting gain ranges. A camp with more hours to spare can lose several and still meet the minimum. Small groups give weak comparisons.</p>
+</details>
+<footer>Exploratory replay · Five-day Daytime ranking · Free preview within 100 km · Modified ECMWF IFS via Open-Meteo, CC BY 4.0. This page runs offline and leaves saved plans unchanged.</footer>
+</main>
+<script>
+'use strict';
+const data=/*COUNTS*/{"passed_all":{"n":38,"end":3,"missing":6,"grid":0,"late":4,"full":17,"morning":8,"measured":25,"retained":25,"small":0,"tie":0,"loss":0,"full_retained":17,"full_pass":11,"lower":25,"upper":38,"median":15.0},"passed_first":{"n":25,"end":0,"missing":6,"grid":0,"late":1,"full":15,"morning":3,"measured":18,"retained":18,"small":0,"tie":0,"loss":0,"full_retained":15,"full_pass":10,"lower":18,"upper":25,"median":15.0},"passed_5-7":{"n":2,"end":0,"missing":1,"grid":0,"late":0,"full":0,"morning":1,"measured":1,"retained":1,"small":0,"tie":0,"loss":0,"full_retained":0,"full_pass":0,"lower":1,"upper":2,"median":7.0},"passed_8-11":{"n":3,"end":0,"missing":1,"grid":0,"late":0,"full":0,"morning":2,"measured":2,"retained":2,"small":0,"tie":0,"loss":0,"full_retained":0,"full_pass":0,"lower":2,"upper":3,"median":10.0},"passed_12-40":{"n":33,"end":3,"missing":4,"grid":0,"late":4,"full":17,"morning":5,"measured":22,"retained":22,"small":0,"tie":0,"loss":0,"full_retained":17,"full_pass":11,"lower":22,"upper":33,"median":15.0},"other_all":{"n":130,"end":5,"missing":13,"grid":0,"late":8,"full":47,"morning":57,"measured":104,"retained":81,"small":18,"tie":0,"loss":5,"full_retained":33,"full_pass":3,"lower":81,"upper":107,"median":8.0},"other_first":{"n":91,"end":1,"missing":12,"grid":0,"late":3,"full":44,"morning":31,"measured":75,"retained":54,"small":16,"tie":0,"loss":5,"full_retained":30,"full_pass":3,"lower":54,"upper":70,"median":8.0},"other_5-7":{"n":51,"end":2,"missing":5,"grid":0,"late":5,"full":22,"morning":17,"measured":39,"retained":22,"small":14,"tie":0,"loss":3,"full_retained":10,"full_pass":2,"lower":22,"upper":34,"median":6.0},"other_8-11":{"n":44,"end":1,"missing":4,"grid":0,"late":1,"full":14,"morning":24,"measured":38,"retained":34,"small":3,"tie":0,"loss":1,"full_retained":13,"full_pass":1,"lower":34,"upper":40,"median":9.0},"other_12-40":{"n":35,"end":2,"missing":4,"grid":0,"late":2,"full":11,"morning":16,"measured":27,"retained":25,"small":1,"tie":0,"loss":1,"full_retained":10,"full_pass":0,"lower":25,"upper":33,"median":13.0},"all_all":{"n":168,"end":8,"missing":19,"grid":0,"late":12,"full":64,"morning":65,"measured":129,"retained":106,"small":18,"tie":0,"loss":5,"full_retained":50,"full_pass":14,"lower":106,"upper":145,"median":10.0},"largest_all":{"n":38,"end":3,"missing":6,"grid":0,"late":4,"full":17,"morning":8,"measured":25,"retained":24,"small":1,"tie":0,"loss":0,"full_retained":17,"full_pass":8,"lower":24,"upper":37,"median":17.0},"both_all":{"n":27,"end":3,"missing":4,"grid":0,"late":3,"full":14,"morning":3,"measured":17,"retained":17,"small":0,"tie":0,"loss":0,"full_retained":14,"full_pass":8,"lower":17,"upper":27,"median":18.0},"passed_only_all":{"n":11,"end":0,"missing":2,"grid":0,"late":1,"full":3,"morning":5,"measured":8,"retained":8,"small":0,"tie":0,"loss":0,"full_retained":3,"full_pass":3,"lower":8,"upper":11,"median":13.0},"largest_only_all":{"n":11,"end":0,"missing":2,"grid":0,"late":1,"full":3,"morning":5,"measured":8,"retained":7,"small":1,"tie":0,"loss":0,"full_retained":3,"full_pass":0,"lower":7,"upper":10,"median":16.0}}/*END*/;
+const get=id=>document.getElementById(id);
+const groups={
+ largest:['Planner tests','Largest gains','passed_all','largest_all',
+  'Both methods picked 38 cards. For each forecast, we matched the number that passed the planner by taking the largest initial hour gains.',
+  'Only one timely result separates the methods. They shared 17 measured cards. This sample gives little reason to prefer one method.'],
+ unique:['Planner only','Largest gains only','passed_only_all','largest_only_all',
+  'Remove the cards both methods picked. Each side keeps the same number of opening cards per forecast.',
+  'Only eight results on each side could distinguish these choices. The other three on each side lack a timely update.'],
+ all:['Passed all tests','Missed another test','passed_all','other_all',
+  'All 168 cards reached the five-hour minimum. The planner also checked score improvements, conditions at home and the pattern across days.',
+  'The typical starting gain among measured cards was 15 hours for those that passed and 8 for the others. A larger margin can help a gain survive.'],
+ first:['Passed all tests','Missed another test','passed_first','other_first',
+  'Within each group, keep the earliest card for each pair of forecast points and travel start date, even if that first card had no update.',
+  'Several camps can share a forecast point. Counting the earliest card reduces repetition, though consecutive stays still overlap.']
+};
+function node(tag,text,cls){
+ const el=document.createElement(tag);
+ if(cls)el.className=cls;
+ if(text!==undefined)el.textContent=text;
+ return el;
+}
+function note(id,title,message){
+ const p=node('p');
+ p.append(node('b',title),message);
+ get(id).append(p);
+}
+function series(title,key){
+ const r=data[key],short=r.measured-r.retained,absent=r.n-r.measured;
+ const row=node('div',undefined,'series'),head=node('div',undefined,'head');
+ row.dataset.key=key;
+ head.append(node('h2',title),node('strong',r.retained+' of '+r.measured+' '+(r.measured===1?'update':'updates')+' kept 5+ h'));
+ const bar=node('div',undefined,'track'),numbers=node('div',undefined,'totals');
+ bar.setAttribute('aria-hidden','true');
+ for(const [n,cls,label] of [[r.retained,'kept','kept'],[short,'lost','below'],[absent,'unknown','unavailable']]){
+  const block=node('span',undefined,cls);
+  block.style.width=(100*n/r.n)+'%';
+  bar.append(block);
+  numbers.append(node('span',n+' '+label));
+ }
+ row.append(head,bar,numbers);
+ get('rows').append(row);
+ note('missing',title+' · '+r.n+' opening cards',r.missing+' missing, '+r.late+' late, '+r.end+' at the end of the archive. Counting all unavailable cases as failures or successes gives a range of '+r.lower+' to '+r.upper+' out of '+r.n+'.');
+ note('full',title,r.full?r.full_retained+' of '+r.full+' early updates kept five hours. '+r.full_pass+' of '+r.full+' passed every wind test. Morning updates covered hours only ('+r.morning+').':'No updates before midnight. Morning updates covered hours only ('+r.morning+').');
+}
+function show(){
+ const choice=get('compare').value;
+ const [left,right,a,b,blurb,finding]=groups[choice]||['Passed all tests','Missed another test','passed_'+choice,'other_'+choice,
+  'Compare cards with a similar initial gain. Each group includes trips without a timely update.',
+  'Starting gains can still differ inside a range. Check how many updates were actually available before drawing conclusions.'];
+ for(const id of ['rows','missing','full'])get(id).replaceChildren();
+ get('description').textContent=blurb;
+ series(left,a);series(right,b);
+ get('finding').textContent=finding;
+}
+get('compare').onchange=show;
+show();
+window.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&!e.defaultPrevented&&parent!==window)parent.postMessage('close-wind-research','*');
+});
+</script>
+</html>

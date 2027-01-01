@@ -52,6 +52,8 @@ The [setup comparison](setup_range.md) found that 16 of 48 two-day wind picks ne
 
 The [nearby card replay](map_drive.md) found 354 comparable five-day cards with a higher displayed Daytime score. After a noon setup, 257 gained time, 168 gained the required five hours and 38 met every move test at direct distance. The gap between the last two groups gives us a way to examine whether the other wind requirements identify more durable gains. Overlapping forecast dates limit independent evidence.
 
+The [next forecast](drive_retention.md) kept at least five hours for 25 of 25 measured planner picks and 81 of 104 other qualifying cards. The groups began with median gains of 15 and eight hours. Choosing the largest initial gains at the same count per forecast kept 24 of 25. That comparison shares 17 measured picks with the planner. We cannot yet attribute the difference to additional wind tests or infer actual comfort at camp.
+
 ## Observations we could actually retrieve
 
 **January 1 follow-up.** The [daily download replay](station_pairs.md) checked 13 routes on 14 dates. At 25 km, the new layer gave 16 opportunities with two station groups reporting within six hours. The latest observations never fell within five minutes of each other. Looking back within those same six hours gave 14 matches, all from two routes. No route had two separate groups within 10 km of the respective pins. A future field comparison needs a simultaneous measurement at the camp left behind and a check on local exposure at each end.
