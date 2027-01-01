@@ -1,0 +1,13 @@
+# How many days have time for an outing?
+
+**Stage 166 · January 1, 2027 UTC · Retrospective design**
+
+The [earlier two-hour comparison](stretches.md) examined selected moves. The [December replay](travel_day.md) showed that a gain can come after the travel date. A current five-day stay preview offered 14 extra hours elsewhere without comparing continuous stretches at both camps. We have already inspected these forecasts. This is a descriptive comparison of forecast summaries, using no station outcomes, trip logs or personal observations.
+
+Use the same 20 complete December forecasts, 32 starting camps, free alternatives within 100 km on distinct model points and original destination order as the [stay replay](stay_time_design.md). Keep every search from two through seven days. Exclude watches from paired comparisons. Split the selected moves from stays with an alternative. Never optimize the destination or setup hour for the result.
+
+For each drive, keep the same local dates at each end. Score 9 AM through the hour beginning at 4 PM, requiring at least 80 before rounding. At the destination remove the first morning before the chosen setup time. At home keep all eight hours. Use each whole hour from 9 AM through 5 PM as a separate setup scenario. Count a date once if at least one stretch lasts two, three or four consecutive hours. Never join across a gap or midnight. At each duration also count dates with enough total hours but no qualifying stretch. Recompute the daily scores in Python from the archived forecasts. Compare both ends with JavaScript, the existing two-hour counts and the earlier travel totals.
+
+The primary view is five days with noon setup and three consecutive hours. Among comparisons with at least one extra comfortable hour per day on average after setup, count those gaining, tying and losing outing days. Count those with enough total hours for a day but no qualifying stretch at each camp. Distinguish cases where the destination has more dates with enough total hours but no more dates with consecutive hours. Count distinct start dates, routes and ordered pairs of forecast cells. Repeat on the earliest issue per starting camp and local start date. Report all durations, setup times and stay lengths, preserving original decisions. Overlapping forecasts, repeated routes and shared weather limit independence.
+
+Keep only aggregate tables in public. This comparison cannot establish how often wind stays calm between forecast samples, how campers use their time or whether moving improves actual outcomes. Preserve the planner, frozen evaluation code, saved decisions and field data. Confirm the interface respects missing forecasts, setup edits, saved versus updated forecasts, elapsed hours and phone layouts.

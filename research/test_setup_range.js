@@ -2,6 +2,49 @@
 const test=require('node:test'),assert=require('node:assert/strict');
 const P=require('./planner.js'),S=require('./setup_range.js');
 
+test('every arrival pattern respects gaps and date boundaries at each duration',()=>{
+  const last={date:'second',slots:[9,10],hours:2};
+  for(let mask=0;mask<256;mask++){
+    const slots=Array.from({length:8},(_,i)=>i+9).filter(h=>mask&(1<<(h-9)));
+    const first={date:'first',slots,hours:slots.length};
+    const camp={daily:[first,last]};
+    const p={dates:['first','second'],home:camp,alternatives:[camp],options:{}};
+    const times=P.outdoorTime(p),v=S.outingDays(times);
+    assert.deepEqual(v.stay,v.move[0]);
+    assert.equal(v.move.length,9);
+    for(const [i,trial] of v.move.entries()){
+      const pattern=mask.toString(2).padStart(8,'0').split('').reverse().slice(i).join('');
+      const days=[2,3,4].map(n=>Number(pattern.includes('1'.repeat(n)))+Number(n===2));
+      const total=pattern.replaceAll('0','').length;
+      assert.equal(trial.hours,total+2);
+      assert.deepEqual(trial.days,days);
+      assert.deepEqual(trial.split,[2,3,4].map((n,j)=>Number(total>=n)+Number(n===2)-days[j]));
+      assert.deepEqual(S.outingDays(P.outdoorTime(p,i+9)).move,[trial]);
+    }
+  }
+});
+
+test('no waiting dates, elapsed hours, duplicate days or unvalidated lengths in the day counts',()=>{
+  const daily=['wait','first','second'].map(date=>({date,hours:4,slots:[9,10,11,12]}));
+  const p={dates:daily.map(r=>r.date),home:{daily},alternatives:[{daily}],options:{wait:true}};
+  const left=daily.slice(1);
+  const times=P.outdoorTime(p,undefined,{first:[10,13],daySlots:[left,left]});
+  const v=S.outingDays(times);
+  assert.equal(v.date,'first');
+  assert.equal(v.length,2);
+  assert.equal(v.move[0].hour,13);
+  assert.deepEqual(v.stay.days,[2,2,1]);
+  assert.deepEqual(v.move[0].days,[1,1,1]);
+  assert.equal(S.outingDays(null),null);
+  assert.equal(S.outingDays({...times,high:2}),null);
+  assert.equal(S.outingDays({...times,rows:[times.rows[1],times.rows[1]]}),null);
+  const stale=structuredClone(times);
+  stale.rows[0].stay.longest.start=9;
+  assert.equal(S.outingDays(stale),null);
+  times.rows[0].move.slots.push(12);
+  assert.equal(S.outingDays(times),null);
+});
+
 function plan(slots,later,home=0,wait=0){
   const dates=Array.from({length:2+wait},(_,i)=>'Day '+(i+1));
   const daily=(first,last)=>dates.map((date,i)=>({date,hours:i<wait?8:i===wait?first:last}));

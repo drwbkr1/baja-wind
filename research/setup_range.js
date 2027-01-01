@@ -1,5 +1,5 @@
 // A move preview includes the cutoff hour. Keep the full span for the detailed tables.
-const SetupRange=(P=>{
+const SetupRange=((P,W)=>{
   function compare(p){
     const all=P.hourBalance(p);
     if(!all)return null;
@@ -77,6 +77,39 @@ const SetupRange=(P=>{
     const current=column(P.outdoorTime(p,r.trial?.hour??by,r),r.current);
     return saved&&current?{saved,current}:null;
   }
-  return {compare,travelDay,arrivalRange,checkDay};
-})(typeof module!=='undefined'?require('./planner.js'):Planner);
+  // Use the already selected forecast, local dates and elapsed-hour limits.
+  // Trim before looking for a stretch. A later block may now be the best one.
+  function outingDays(times){
+    const rows=times?.rows;
+    if(!Array.isArray(rows)||rows.length<2||rows.length>7||typeof times.unknown!=='boolean'||
+       new Set(rows.map(r=>r?.date)).size!==rows.length)return null;
+    for(const [i,r] of rows.entries()){
+      if(!r?.date)return null;
+      for(const c of [r.stay,r.move]){
+        if(!Number.isInteger(c?.from)||c.from<9||c.from>17||i&&c.from!==9||
+           !Array.isArray(c.slots)||!c.slots.every((v,j)=>Number.isInteger(v)&&v>=c.from&&
+             v<17&&(!j||v>c.slots[j-1])))return null;
+        const best=W.longestStretch(c.slots);
+        if(c.longest?.start!==best?.start||c.longest?.end!==best?.end)return null;
+      }
+    }
+    const count=(side,hour)=>{
+      const spans=rows.map((r,i)=>{
+        const slots=r[side].slots.filter(h=>i||h>=hour);
+        const best=W.longestStretch(slots);
+        return {length:slots.length,run:best?best.end-best.start:0};
+      });
+      const days=[2,3,4].map(n=>spans.filter(s=>s.run>=n).length);
+      const split=[2,3,4].map(n=>spans.filter(s=>s.length>=n&&s.run<n).length);
+      return {hour,days,split,hours:spans.reduce((s,t)=>s+t.length,0)};
+    };
+    const stay=count('stay',rows[0].stay.from),start=rows[0].move.from;
+    const move=Array.from({length:times.unknown?18-start:1},(_,j)=>count('move',start+j));
+    if(stay.days[0]!==times.stay||move[0].days[0]!==times.high||
+       move.at(-1).days[0]!==times.low)return null;
+    return {date:rows[0].date,length:rows.length,stay,move};
+  }
+  return {compare,travelDay,arrivalRange,checkDay,outingDays};
+})(typeof module!=='undefined'?require('./planner.js'):Planner,
+   typeof module!=='undefined'?require('./wind.js'):Wind);
 if(typeof module!=='undefined')module.exports=SetupRange;

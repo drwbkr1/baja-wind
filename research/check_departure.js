@@ -69,9 +69,16 @@ async function check(browser,width){
   assert.match(await p.innerText('#driveResult'),/Received Jan 1 at 2:00 AM BC/);
   await p.click('#remainingOutdoors summary');
   assert.equal(await p.locator('#remainingOutdoors .hour-strip').count(),6);
+  const dayCounts=p.locator('#remainingOutdoors .outing-days');
+  await dayCounts.locator('summary').click();
+  assert.deepEqual(await dayCounts.locator('tbody th').allTextContents(),
+    ['Stay','Move · 10 AM','Move · noon','Move · 3 PM','Move · 5 PM']);
+  assert.deepEqual(await dayCounts.locator('td').allTextContents(),
+    [0,0,0,1,1,0,1,1,0,0,0,0,0,0,0].map(String));
   assert.match(await p.innerText('#remainingOutdoors'),/12 PM–3 PM\*/);
   const gains='#remainingOutdoors .gain-hours';
   await p.click('#remainingOutdoors .hour-switch label:last-of-type');
+  assert(!await dayCounts.isVisible());
   assert.match(await p.innerText(gains),/3 of 23 extra hours still favor moving/);
   assert.match(await p.innerText(gains),/5 PM setup · 0 h net/);
   assert.equal(await p.locator(gains+' td.revised').count(),20);
@@ -132,6 +139,9 @@ async function check(browser,width){
     assert.deepEqual(await factors(),['0 h','−'+loss+' h']);
     assert.match(await p.innerText('#hoursLeft'),/set up by noon/);
     const atCamp=p.locator(firstChoice);
+    assert(await dayCounts.locator('table').isVisible());
+    assert.deepEqual(await dayCounts.locator('td').allTextContents(),
+      [0,0,0,Number(hour<=13),Number(hour<=12),0].map(String));
     assert.equal(await atCamp.locator('i.good').count(),Math.min(3,Math.max(0,15-hour)));
     assert.equal(await atCamp.locator('i.away').count(),hour-9);
     assert.equal(await atCamp.innerText(),hour>=17?'No time left':hour>=15?'None at 80+':

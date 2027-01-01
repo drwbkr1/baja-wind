@@ -72,6 +72,8 @@ The [cutoff comparison](score_margin.md) flagged 36 of 168 five-day cards when c
 
 In a [separate count of stays](hour_counts.md), the leading alternative gained comfortable hours but missed the required improvement in the Daytime average in 199 of 447 five-day cases. This happened even with a flat or lower average in 26 cases. Restricting the comparison to the earliest available forecast per start left 125 of 267 stays with the same tradeoff. The local hours measure a preference under a model forecast. A field study is needed to establish how well either measure represents actual comfort.
 
+At noon setup, 32 of 33 original five-day moves offered another day with three consecutive comfortable hours in the [December outings comparison](outing_days.md). The 33 forecasts covered just nine routes. Among 93 stay alternatives gaining five or more hours, four offered fewer days with three hours in a row. These outcomes concern the shape of the forecast. Field observations are needed to evaluate continuity within each hour.
+
 ## Observations we could actually retrieve
 
 **January 1 follow-up.** The [daily download replay](station_pairs.md) checked 13 routes on 14 dates. At 25 km, the new layer gave 16 opportunities with two station groups reporting within six hours. The latest observations never fell within five minutes of each other. Looking back within those same six hours gave 14 matches, all from two routes. No route had two separate groups within 10 km of the respective pins. A future field comparison needs a simultaneous measurement at the camp left behind and a check on local exposure at each end.

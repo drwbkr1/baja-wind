@@ -238,6 +238,14 @@
 
 122. Check whether a forecast gain of several comfortable hours survives when a camper needs a continuous stretch outside. Compare the best uninterrupted periods at both camps on the same dates and after setup. Inspect the current outing and trip explanations first. Preserve the hours rule and the saved decision.
 
+123. Investigate how much confidence to place in the outing dates. For a fixed destination and setup, test whether the next timely forecast preserves the same local opportunities. Keep missing updates, elapsed hours, route overlap and changes in forecast points visible. Look for existing evidence from the station studies before extending the comparison. Preserve winter holdouts.
+
+## 2027-01-01 UTC · Stage 166 · Count days with a stretch outside
+
+**Days with time outside** compares consecutive hours under **Why stay?** and in trip comparisons. The table follows the first free hour, the local date at each camp and the forecast being inspected. The original decision and the timing of a trial stay separate.
+
+The [December replay](outing_days.md) found 32 of 33 five-day moves with noon setup gained at least one day with three consecutive comfortable hours. The same was true for 66 of 93 alternatives to stays that cleared the total hours test. The same forecasts cover many overlapping dates. [Find a stretch in Python](learning.md#166-can-we-fit-in-a-three-hour-outing).
+
 ## 2027-01-01 UTC · Stage 165 · Compare the hours with the average
 
 A stay can be the right call even when another camp has more hours above the comfort cutoff. **Why?** and **Why stay?** show both counts and both Daytime averages before travel. A note flags a gain that would fall short under a nearby cutoff. The live calculation, selection, setup and saved plan are unchanged.

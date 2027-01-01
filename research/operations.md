@@ -779,6 +779,14 @@ Open **All setup times** by expanding the hours line. The details include late a
 
 **Stretches** shows when you could spend time outside at each camp. Read across one date at a time. The eight bars run from 9 AM to 5 PM in each camp's local time. Teal hours reach 80 and gray hours fall below 80. Dashes mark time lost to travel or hours already underway or past during a departure check. The times above the bars show the longest uninterrupted run, with the earlier one winning a tie. Each heading counts dates with at least two consecutive hours at 80 or higher. The [two-hour example](stretches.md) leaves all scores and decision rules unchanged.
 
+#### Days with time outside
+
+Open **Why?** beside a stay or **Why stay?** in a trip preview. For a proposed drive, open the comfortable hours and choose **Stretches**. Expand **Days with time outside** to compare dates with at least two, three or four consecutive hours scoring 80+. A four-hour stretch also counts in the two shorter columns. Two shorter stretches separated by a windy hour stay separate. Compare each column with **Stay**. Green means more dates at the other camp and amber means fewer.
+
+With unknown setup, the move rows show the earliest available start and later examples at noon, 3 PM and 5 PM on the first travel date. At 5 PM the destination has no daytime hours left that date. With setup specified, look for the single move row. During a departure check, hours already underway or past are excluded at each end. Times are local. The table cannot establish continuous calm between forecast samples.
+
+The saved comparison uses the original wind and dates. **Check before leaving** keeps a trial or update separate. Changing setup or inspecting a table leaves the saved plan unchanged. A stay explanation is available before saving. This comparison adds no new condition to the move decision. [See the December replay](outing_days.md) or run `node research/check_travel_day.js` and `node research/check_departure.js` with the private atlas, Playwright Core and Chromium.
+
 **2h starts** lists every whole-hour start when both forecast hours score at least 80. If the stretch runs from 9 AM to 1 PM, **9–11 AM** means you can start at 9, 10 or 11 and finish by 1. Separate lines show separate stretches. **None** means two consecutive hours are unavailable. Wind can still vary within an hour, as the [station comparison](two_hours.md) illustrates.
 
 Under **Check before leaving → Time outside · Latest → 2h starts**, look for **Saved** below a time. It shows where the earlier forecast offered different starts. Both forecasts use the same setup time and exclude any hour already underway. If the latest line says **None** above **Saved 3 PM**, the newer forecast has lost that last two-hour opportunity. Plans without saved hourly detail skip this comparison. [What happened when the times changed?](start_update.md)

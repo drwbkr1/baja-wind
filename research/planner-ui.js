@@ -158,7 +158,8 @@ const tripPlanner=(()=>{
       '<tbody>'+cells('First day','first')+cells('All '+n+' days','net')+'</tbody></table>'+
       trade+'<div class="stay-timing">'+timing+
       (latest!==null?' The planner still favors staying.':'')+'</div>'+
-      (distance?'<div class="stay-distance">'+distance+'</div>':'')+'</div>';
+      (distance?'<div class="stay-distance">'+distance+'</div>':'')+
+      outingDays(Planner.outdoorTime(p))+'</div>';
   }
   function stayCounts(p,check){
     const result=ScoreMargin.stay(p,outlook,check);
@@ -1140,6 +1141,36 @@ const tripPlanner=(()=>{
       '<span class="stretch">Longest at 80+</span></div>'+rows.map(row).join('')+
       '<small>Bold scores reach 80. Times show the longest stretch at 80+ each day. '+travel+'</small></details>';
   }
+  function outingDays(result){
+    const view=SetupRange.outingDays(result);
+    if(!view)return '';
+    const {stay,move,date,length}=view;
+    const choices=move.filter((m,i)=>!i||[12,15,17].includes(m.hour));
+    const time=h=>h===12?'noon':clock(h);
+    const row=(label,r)=>'<tr><th scope="row">'+label+'</th>'+r.days.map((days,i)=>{
+      const effect=days>stay.days[i]?'more':days<stay.days[i]?'less':'';
+      return '<td class="'+effect+'">'+days+'</td>';
+    }).join('')+'</tr>';
+    const example=choices.find(r=>r.hour===12)??choices[0];
+    const extra=example.hours-stay.hours;
+    const split=example.split[1];
+    const label='If you’re ready at '+time(example.hour)+', ';
+    const note=extra>0&&example.days[1]<=stay.days[1]?
+      label+'moving adds '+extra+' hour'+(extra===1?'':'s')+' but '+
+        (example.days[1]===stay.days[1]?'gives you no extra days':'leaves fewer days')+
+        ' with 3 hours in a row.':
+      split?label+'the other camp has '+split+(split===1?' day':' days')+
+        ' with at least 3 comfortable hours but no 3-hour stretch.':'';
+    return '<details class="outing-days"><summary>Days with time outside</summary>'+
+      '<div>Count days with at least 2, 3 or 4 hours in a row scoring 80+.</div>'+
+      '<table aria-label="Days with consecutive comfortable hours">'+
+      '<thead><tr><th scope="col">Out of '+length+' days</th><th scope="col">2 h</th>'+
+      '<th scope="col">3 h</th><th scope="col">4 h</th></tr></thead><tbody>'+
+      row('Stay',stay)+choices.map(r=>row('Move · '+time(r.hour),r)).join('')+
+      '</tbody></table>'+(note?'<div class="outing-note">'+note+'</div>':'')+
+      '<small>Move times show the first free hour at the other camp on '+short(date)+
+      ', local time. Wind can vary within an hour.</small></details>';
+  }
   function outdoorTable(result,updated=false,original=null,gains=''){
     if(!result)return '';
     const {rows,stay,low,high,unknown}=result;
@@ -1188,7 +1219,7 @@ const tripPlanner=(()=>{
       '<span class="show-starts">Start on any whole hour through the last shown. Both hours score 80+.'+
       (changed?' Changes use the same hours after setup in both forecasts.':'')+
       (earliest?' * Earliest setup shown. Later setup can limit your options.':'')+'</span>'+
-      ' Wind can vary within an hour.</small></div>'+gains;
+      ' Wind can vary within an hour.</small></div>'+outingDays(result)+gains;
   }
   function updatedOutdoors(p,r,hour){
     const result=Planner.outdoorTime(p,hour,r);
@@ -1632,10 +1663,12 @@ const tripPlanner=(()=>{
     function update(){
       const choice=input?times.find(t=>t.hour===Number(input.value)):times[0];
       const extra=$('remainingOutdoors'),opened=extra.querySelector('details')?.open;
+      const keepDays=extra.querySelector('.outing-days')?.open;
       const view=extra.querySelector('input:checked')?.value;
       extra.innerHTML=updatedOutdoors(p,r,choice?.hour);
       inspectGains(p,r);
       if(opened&&extra.firstElementChild)extra.firstElementChild.open=true;
+      if(keepDays&&extra.querySelector('.outing-days'))extra.querySelector('.outing-days').open=true;
       const selected=view&&extra.querySelector('[value="'+view+'"]');
       if(selected)selected.checked=true;
       const counts=(key,stay)=>{
@@ -2265,6 +2298,7 @@ const tripPlanner=(()=>{
     modal.dataset.issue=String(outlook.init);
     previewed=null;
     const keepBalanceOpen=$('verdict').querySelector('.hour-balance')?.open;
+    const keepDays=$('verdict').querySelector('.hour-balance .outing-days')?.open;
     const keepShortOpen=$('verdict').querySelector('.short-stay')?.open;
     const hourView=$('verdict').querySelector('.hour-switch input:checked')?.value;
     const keepScoresOpen=$('verdict').querySelector('.full-scores')?.open;
@@ -2356,6 +2390,8 @@ const tripPlanner=(()=>{
     $('tripExtras').innerHTML=previousCheck(p)+otherDrives(initial)+comparisonDetails(p);
     if(keepEarlierOpen&&same&&result.querySelector('.repeat-check'))result.querySelector('.repeat-check').open=true;
     if(keepBalanceOpen&&same&&result.querySelector('.hour-balance'))result.querySelector('.hour-balance').open=true;
+    if(keepDays&&same&&result.querySelector('.hour-balance .outing-days'))
+      result.querySelector('.hour-balance .outing-days').open=true;
     if(keepShortOpen&&same&&result.querySelector('.short-stay'))result.querySelector('.short-stay').open=true;
     if(same&&hourView){
       const tab=result.querySelector('.hour-switch input[value="'+hourView+'"]');

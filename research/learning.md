@@ -4519,3 +4519,30 @@ print("Fell short at both alternative cutoffs", both)
 Here, zero hours qualify at the first camp but its average is 79. The second camp has four qualifying hours and averages 65. Change the cutoff to 75. Why does the preferred camp by hours switch even though the averages stay fixed?
 
 The [December study](hour_counts.md) found 16 cases that fell short at 75+ and 16 at 85+. Six appeared in both counts. Set `first` to `"1"` in the row selection to count only the first forecast available for each starting camp and date.
+
+## 166. Can we fit in a three-hour outing?
+
+The list below contains the start hours of comfortable slots on one local date. Before running the code, predict which three-hour starts are still available after noon. A start at 14 means 2 PM to 5 PM.
+
+```python
+import csv
+
+def starts(slots, ready, duration):
+    available = {h for h in slots if ready <= h < 17}
+    return [h for h in sorted(available)
+            if all(hour in available for hour in range(h, h + duration))]
+
+slots = [9, 10, 11, 13, 14, 15, 16]
+print(starts(slots, 12, 3))
+
+with open("research/summary/outing_days.csv", encoding="utf8", newline="") as f:
+    sample = [r for r in csv.DictReader(f)
+              if (r["first"], r["days"], r["setup"], r["duration"]) == ("0", "5", "12", "3")]
+
+for r in sample:
+    print(r["kind"], r["more"], "of", r["enough"], "gained an outing day")
+```
+
+Both 1 PM and 2 PM work. Those starts overlap and count as one qualifying date. Now take 15 out of the list. There are still three comfortable hours after noon. Can you fit the outing in?
+
+In the [December study](outing_days.md), try changing the duration from 3 to 4. The group of 93 alternatives to stays now has more cases where moving adds an outing day. How can this happen? Compare a camp with three consecutive hours each day to one with four. Both qualify for three hours. Only one qualifies for four.

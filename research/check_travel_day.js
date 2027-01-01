@@ -76,7 +76,7 @@ async function check(browser,html,width){
     await p.selectOption('#pickLength',String(days));
   };
   const fit=async()=>assert.deepEqual(await p.locator(
-    'html,#trip,#stayWhy,#tripContent,#tripChoice,.setup-gains,.setup-gains th,.setup-gains td,.travel-first')
+    'html,#trip,#stayWhy,#tripContent,#tripChoice,.setup-gains,.setup-gains th,.setup-gains td,.travel-first,.outing-days,.outing-days table,.outing-days th,.outing-days td')
     .evaluateAll(els=>els.filter(e=>e.clientWidth&&e.scrollWidth>e.clientWidth+1).map(e=>e.tagName)),[]);
   const samples=await p.evaluate(()=>{
     const found={};
@@ -89,7 +89,12 @@ async function check(browser,html,width){
           const slots=(camp,i,h)=>outlook.bySite[camp.id].days[i+1].hours
             .filter(w=>w.hour>=h&&w.hour<17&&w.score>=80).length;
           const daily=plan.dates.map((d,i)=>slots(a,i,i?9:hour)-slots(plan.home,i,9));
-          return [daily[0],daily.reduce((x,y)=>x+y,0)];
+          const daysWith=(camp,from)=>[2,3,4].map(n=>plan.dates.filter((d,i)=>{
+            const slots=outlook.bySite[camp.id].days[i+1].hours
+              .filter(w=>w.hour>=(i?9:from)&&w.hour<17&&w.score>=80).map(w=>w.hour);
+            return slots.some((h,j)=>slots[j+n-1]===h+n-1);
+          }).length);
+          return [daily[0],daily.reduce((x,y)=>x+y,0),daysWith(plan.home,9),daysWith(a,hour)];
         };
         const [first,net]=trial(12);
         if(days===5&&plan.kind==='stay'&&first<0&&net>=5)
@@ -102,6 +107,17 @@ async function check(browser,html,width){
   });
   assert(samples.stay&&samples.cut);
   const signed=n=>n===0?'0':(n>0?'+':'−')+Math.abs(n);
+  const verifyDays=async(selector,trials,open=false)=>{
+    const detail=p.locator(selector+' .outing-days');
+    if(!open){
+      assert(!await detail.locator('table').isVisible());
+      await detail.locator('summary').click();
+    }
+    assert(await detail.locator('table').isVisible());
+    const want=[...trials[0][2],...trials.flatMap(t=>t[3])];
+    assert.deepEqual(await detail.locator('td').allTextContents(),want.map(String));
+    await fit();
+  };
   const rows=async selector=>{
     const table=p.locator(selector+' .setup-gains');
     assert.deepEqual(await table.locator('tbody th').allTextContents(),['First day','All 5 days']);
@@ -109,6 +125,7 @@ async function check(browser,html,width){
     const expected=[0,1].flatMap(i=>samples.stay.trials.map(t=>signed(t[i])+' h'));
     assert.deepEqual(await table.locator('td').allTextContents(),expected);
     assert.match(await p.innerText(selector+' .travel-recovery'),/noon setup.*behind/);
+    await verifyDays(selector,samples.stay.trials);
     await fit();
   };
   await tap('#starsOnly');
@@ -131,15 +148,20 @@ async function check(browser,html,width){
   const t=samples.cut.trials;
   const initial=expected(t[5][0],t[0][0]);
   assert.equal(await p.innerText(title),initial);
+  await tap('.hour-balance > summary');
+  const all=[t[0],t[3],t[6],t[8]];
+  await verifyDays('.hour-balance',all);
   await fit();
   for(const [j,[first,net]] of t.entries()){
     await p.selectOption('#settledBy',String(j+9));
     assert.equal(await p.innerText(title),expected(first,first));
     assert.equal((await p.innerText('#tripChoice h3')).startsWith('Stay'),net<2);
+    await verifyDays('.hour-balance',[t[j]],true);
     await fit();
   }
   await p.fill('#roadKm','1');
   assert.equal(await p.locator(title).count(),0);
+  assert.equal(await p.locator('#tripChoice .outing-days').count(),0);
   await p.fill('#roadKm','');
   await p.selectOption('#settledBy','');
   assert.equal(await p.innerText(title),initial);
@@ -153,6 +175,8 @@ async function check(browser,html,width){
   await tap('#tripButton');
   assert.match(await p.innerText('.hour-balance summary'),/^Original/);
   assert.equal(await p.innerText(title),initial);
+  await tap('.hour-balance > summary');
+  await verifyDays('.hour-balance',all);
   await p.selectOption('#trialHour','15');
   await tap('#beforeDrive');
   const day=p.locator('#driveResult tr').filter({hasText:'Travel day only'});
@@ -160,6 +184,8 @@ async function check(browser,html,width){
   assert.deepEqual(await day.locator('td').allTextContents(),
     [(savedLow===savedHigh?savedLow:savedLow+' to '+savedHigh)+' h',t[6][0]+' h']);
   assert(!await p.isVisible(title));
+  await tap('#driveResult .updated-outdoors > summary');
+  await verifyDays('#driveResult',[t[6]]);
   await tap('#originalTrip > summary');
   assert.equal(await p.innerText(title),initial);
   assert.equal(await saved(),original);

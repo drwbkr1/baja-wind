@@ -6,6 +6,8 @@ The offline atlas compares Daytime and General comfort, accounts for driving and
 
 [Plan a stay](research/operations.md#stable-relocation-plans) · [Check a forecast](research/operations.md#checking-a-saved-forecast) · [Explore the evidence](research/feasibility.md) · [Learn with Python](research/learning.md)
 
+**Stage 166 · [Will there be time for an outing?](research/outing_days.md)** Open **Days with time outside** in a stay explanation or a trip’s comfortable hours. Compare how many dates offer two, three or four hours in a row at either camp after setup. [Try finding a stretch in Python](research/learning.md#166-can-we-fit-in-a-three-hour-outing)
+
 **Stage 165 · [More comfortable hours, still a stay?](research/hour_counts.md)** Open **Why?** next to a stay recommendation. When the other camp adds hours but misses the Daytime target, compare both camps before travel. See when a small change to what counts as comfortable would cost you the hours you need. [Try it in Python](research/learning.md#165-can-you-gain-hours-and-lose-points)
 
 **Stage 164 · [When should I try again?](research/operations.md#when-to-try-again)** If a wind update comes back with gaps, the atlas suggests a time to check again in your current camp’s time zone. You can retry sooner. Your saved plan stays in place and new comparisons wait for complete wind. [Try the clock in Python](research/learning.md#164-when-can-i-check-again)

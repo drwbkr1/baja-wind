@@ -438,6 +438,17 @@ section.score-margin{border-top:1px solid #bccfc6;padding-top:9px}
 .hour-strip i{height:6px;flex:1;background:#bfcec9;border-radius:2px}
 .hour-strip .good{background:#11756a}
 .hour-strip .away{background:linear-gradient(transparent 40%,#7a918f 40% 60%,transparent 60%)}
+.hour-switch:has([value=totals]:checked)~.outing-days{display:none}
+:is(#tripContent,#stayWhy) .outing-days{margin-top:9px;border-top:1px solid #ceded6;font-size:13px;line-height:1.45}
+:is(#tripContent,#stayWhy) .outing-days>summary{padding:11px 0;cursor:pointer;color:#115b50;font-weight:650;font-size:14px}
+:is(#tripContent,#stayWhy) .outing-days table{width:100%;margin:7px 0;border-collapse:separate;border-spacing:3px;table-layout:fixed;font-variant-numeric:tabular-nums}
+:is(#tripContent,#stayWhy) .outing-days :is(th,td){text-align:center;padding:4px 0;border:0;font-size:13px;white-space:normal}
+:is(#tripContent,#stayWhy) .outing-days th:first-child{text-align:left;width:46%;font-size:12px}
+:is(#tripContent,#stayWhy) .outing-days td{font-weight:650;background:#eeefe8;border-radius:5px}
+:is(#tripContent,#stayWhy) .outing-days td.more{color:#104b40;background:#d7ede2}
+:is(#tripContent,#stayWhy) .outing-days td.less{color:#823a16;background:#f9e7d9}
+.outing-days .outing-note{color:#71441e;margin:5px 0}
+.outing-days small{display:block;color:#49625b;font-size:12px}
 @media(max-width:420px){
  #tripContent .outdoor-table tr :is(td,th),#tripContent .outdoor-table thead th{font-size:11px;padding-inline:1px}
  .hour-switch label{font-size:11px}
