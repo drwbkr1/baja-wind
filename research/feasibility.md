@@ -54,6 +54,8 @@ The [nearby card replay](map_drive.md) found 354 comparable five-day cards with 
 
 The [next forecast](drive_retention.md) kept at least five hours for 25 of 25 measured planner picks and 81 of 104 other qualifying cards. The groups began with median gains of 15 and eight hours. Choosing the largest initial gains at the same count per forecast kept 24 of 25. That comparison shares 17 measured picks with the planner. We cannot yet attribute the difference to additional wind tests or infer actual comfort at camp.
 
+The [station gain comparison](gain_size.md) measured a mean gain of 1.7 to 4.1 equivalent hours for the seven Monday IFS trips predicting at least twelve. One northern pair accounted for all three clear five-hour successes in this group. Smaller predicted gains sometimes delivered more time. Ordering weeks correctly and deciding when to drive yielded different conclusions about the models. The station test uses a speed cutoff and leaves the gust-aware atlas rules unchanged.
+
 ## Observations we could actually retrieve
 
 **January 1 follow-up.** The [daily download replay](station_pairs.md) checked 13 routes on 14 dates. At 25 km, the new layer gave 16 opportunities with two station groups reporting within six hours. The latest observations never fell within five minutes of each other. Looking back within those same six hours gave 14 matches, all from two routes. No route had two separate groups within 10 km of the respective pins. A future field comparison needs a simultaneous measurement at the camp left behind and a check on local exposure at each end.

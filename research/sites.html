@@ -1074,7 +1074,7 @@ nav select{min-width:0}
 #researchChoices{background:#fffefa;display:flex;gap:3px;padding:0 10px 6px;border-bottom:1px solid #ccdcd7}
 #researchChoices button{flex:1 1 0;min-height:39px;border:0;font-size:14px;background:transparent;padding:5px;color:#295653}
 #researchChoices button[aria-pressed=true]{color:#fff;background:#09594e}
-#researchChoices[hidden],#researchDialog iframe[hidden]{display:none}
+#researchChoices[hidden],#researchChoices button[hidden],#researchDialog iframe[hidden]{display:none}
 #openResearch[hidden]{display:none}
 body:has(dialog[open]){overflow:hidden}
 .site-head{position:sticky;top:0;z-index:3;background:#fffefa;border-bottom:1px solid #dce2d8;padding:10px 17px}
@@ -1415,9 +1415,11 @@ We show up to three picks, one per forecast point. A tie favors free beach camps
 <div id="researchChoices" role="group" aria-label="Study" hidden>
 <button id="stationStudy" aria-controls="researchFrame">Station winds</button>
 <button id="moveStudy" aria-controls="retentionFrame">Move forecasts</button>
+<button id="gainStudy" aria-controls="gainFrame">Station trips</button>
 </div>
 <iframe id="researchFrame" hidden sandbox="allow-scripts" title="Daily wind comparison" data-page="__RESEARCH_PAGE__"></iframe>
 <iframe id="retentionFrame" hidden sandbox="allow-scripts" title="Five-day gain in the next forecast" data-page="__RETENTION_PAGE__"></iframe>
+<iframe id="gainFrame" hidden sandbox="allow-scripts" title="Forecast and measured gains at stations" data-page="__GAIN_PAGE__"></iframe>
 </dialog>
 <section id="trip" aria-label="Stay or move">
 <label for="home" class="home-label">Current camp</label>
@@ -1774,8 +1776,11 @@ $('more').onclick=()=>{
 $('settings').onclick=openSettings;
 {
  const dialog=$('researchDialog');
- const pages=[$('stationStudy'),$('moveStudy')].map(button=>({button,frame:$(button.getAttribute('aria-controls'))}))
-   .filter(item=>item.frame.dataset.page.startsWith('<!doctype html>'));
+ const pages=Array.from($('researchChoices').querySelectorAll('button'),button=>{
+  const frame=$(button.getAttribute('aria-controls'));
+  button.hidden=!frame.dataset.page.startsWith('<!doctype html>');
+  return {button,frame};
+ }).filter(item=>!item.button.hidden);
  let active=pages[0];
  function study(item){
   active=item;

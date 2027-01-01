@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Station trips · Baja Wind</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#193e3d;background:#f8f7ef;font:15px/1.45 system-ui,sans-serif}
+main{max-width:930px;margin:auto;padding:23px clamp(12px,3vw,36px)}
+h1,h2,p{margin:0}
+h1{font:clamp(24px,3.8vw,34px)/1.12 Georgia,serif;margin:6px 0 10px;letter-spacing:-.35px}
+h2{font-size:16px}
+.eyebrow{color:#147062;font-size:12px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase}
+.filters{display:grid;grid-template-columns:minmax(0,2.1fr) repeat(2,minmax(0,1fr));gap:9px 13px;margin:18px 0 13px}
+label,summary{font-weight:650;cursor:pointer}
+label{display:block;min-width:0;font-size:14px}
+select{display:block;min-height:42px;width:100%;background:#fffefa;border:1px solid #8ba79f;border-radius:8px;font:inherit;color:inherit;padding:5px;margin-top:4px}
+:focus-visible{outline:3px solid #ac5a2a;outline-offset:2px}
+#plot{border:1px solid #c2d3cb;border-radius:14px;background:#fffefa;padding:14px 18px}
+.legend,.head,.numbers,.ticks{display:flex;align-items:baseline;justify-content:space-between;gap:4px 10px;flex-wrap:wrap}
+.legend{justify-content:flex-start;color:#3c5d57;font-size:13px;gap:4px 16px}
+.legend span{display:flex;align-items:center;gap:8px}
+.legend i{display:inline-block}
+.estimate{background:#335e95;width:10px;height:10px;transform:rotate(45deg)}
+.actual{background:#126e60;height:7px;width:21px;border-radius:5px}
+.ticks{display:grid;grid-template-columns:1fr auto 1fr;margin:12px 5px 0;color:#48645c;font-size:12px}
+.ticks span:last-child{text-align:right}
+.legend .actual{background:linear-gradient(90deg,#ab5029 50%,#126e60 50%)}
+.line{position:relative;height:25px;margin:4px 5px;background:linear-gradient(90deg,#f8ebe2 50%,#e6f2eb 50%);border-radius:4px}
+.line:before{position:absolute;left:50%;top:-1px;bottom:-1px;content:"";border-left:1px solid #778d88}
+.line i{position:absolute;top:7px;margin-left:-5px}
+.line .actual{top:9px;min-width:7px;margin:0;transform:translateX(-50%)}
+.down{background:#ab5029}
+.cross{background:#726553}
+.line .estimate{box-shadow:0 0 0 2px #fffefa}
+.row{padding:9px 0}
+.row+.row{border-top:1px solid #d8e0d8}
+.head span,.foot,footer,.ticks,.detail{font-size:13px;color:#45635f}
+.numbers{font-variant-numeric:tabular-nums;font-size:14px}
+.forecast{color:#315a8f}
+#finding{margin-top:6px;background:#e9f1eb;border-left:4px solid #147866;padding:10px 12px}
+details{border-bottom:1px solid #c8d6ce}
+summary{padding:13px 0}
+details p,details .detail,details label{margin:0 0 12px}
+details label{max-width:320px}
+details p+p{margin-top:10px}
+input{accent-color:#086151;width:18px;height:18px;vertical-align:middle;margin:0 6px 2px 0}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;margin-bottom:12px}
+td,th{text-align:right;padding:7px 5px;border-bottom:1px solid #d2dfd6}
+th:first-child{text-align:left}
+thead th{font-size:13px}
+.chosen{background:#e4eee7}
+footer{margin:16px 0}
+@media(max-width:590px){
+ body{font-size:14px}
+ main{padding:13px 12px}
+ .filters{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 9px;margin:10px 0}
+ .filters label:first-child{grid-column:1/-1}
+ select{min-height:38px;padding:3px;font-size:14px;margin-top:2px}
+ #plot{padding:11px 10px}
+ .legend,.head span,.ticks{font-size:12px}
+ .ticks{margin-top:8px}
+ .row{padding:8px 0}
+ .numbers{font-size:13px}
+ .line{height:20px}
+ .line i{top:5px}
+ .line .actual{top:7px}
+ h2{font-size:15px}
+ td,th,thead th{font-size:12px;padding:7px 2px}
+}
+</style>
+<main>
+<p class="eyebrow">Baja stations · Nov–Dec 2026</p>
+<h1>Did the drive gain as much as forecast?</h1>
+<p>Average hours gained over staying in wind at or below 9 mph. Each simulated trip lasts five days with noon setup.</p>
+<div class="filters">
+<label>Forecast method
+<select id="method">
+<option value="raw">Original IFS forecast</option>
+<optgroup label="Trained in the other region">
+<option value="donor_rate">October hourly rate</option>
+<option value="speed">Wind speed</option>
+<option value="clock">Speed and time</option>
+<option value="direction">Add wind direction</option>
+<option value="geography">Add terrain and ocean</option>
+<option value="reverse">Reverse terrain bearings</option>
+</optgroup>
+<optgroup label="Uses local October reports">
+<option value="local_rate">Local hourly rate</option>
+<option value="local_offset">Local speed correction</option>
+</optgroup></select></label>
+<label>Forecast run<select id="day"><option value="monday">Monday</option><option value="tuesday">Tuesday</option></select></label>
+<label>Minimum gain<select id="cut"><option value="5">5+ hours</option><option value="8">8+ hours</option><option value="12" selected>12+ hours</option></select></label>
+</div>
+<section id="plot" aria-label="Average change in light wind hours per selected drive">
+<div class="legend"><span><i class="estimate"></i>Forecast</span><span><i class="actual"></i>Station reports</span></div>
+<div class="ticks" aria-hidden="true"><span>−25 h</span><span>Stay · 0</span><span>+25 h</span></div>
+<div id="results" aria-live="polite" aria-atomic="true"></div>
+<p id="finding"></p>
+</section>
+<details><summary>Would moving less often help?</summary>
+<label><input type="checkbox" id="cost">Charge 5 extra hours per move</label>
+<p class="detail" id="basis"></p>
+<table aria-label="Average hours gained per start over staying"><thead><tr><th>Minimum</th><th>Moves</th><th>Missed</th><th>Hours per start</th></tr></thead><tbody id="policy"></tbody></table>
+<p id="change"></p>
+<p class="detail">Missed counts trips that would have gained at least five hours but the rule declined. The optional cost represents the effort of moving. It applies after the lost setup time and leaves the forecast and the five-hour success test unchanged.</p>
+</details>
+<details><summary>Which week was better for the same drive?</summary>
+<p>For each route, we compared two weeks at a time. Did the week with the larger predicted gain also have the larger gain in the reports?</p>
+<div id="ranks"></div>
+<p class="detail">Five weeks give ten comparisons per direction. The same weeks appear repeatedly. These comparisons use all starts regardless of the minimum above.</p>
+</details>
+<details><summary>What counts as an hour?</summary>
+<p>Six ten-minute wind reports at or below 9 mph count as one equivalent hour. They can occur at different times. The range covers missing readings that could fall on either side of the cutoff.</p>
+<p>Staying keeps 40 daytime hours from Tuesday through Saturday, 9 AM to 5 PM. A move gives up the first three hours. Both forecast runs refer to that same stay.</p>
+<p>We tried both directions over five historical weeks at one northern pair and three southern pairs. A pair of stations can differ from a pair of camps. The forecast model may have used station reports.</p>
+<p>Methods using local reports need October observations at each station. The other fitted methods use October examples from the opposite region. The reversed model checks what happens when we measure terrain and ocean in the opposite direction.</p>
+</details>
+<footer>Exploratory station study · Sustained speed only · No gusts or road checks. These controls leave your plans unchanged. SMN, CONAGUA · Modified ECMWF IFS via Open-Meteo, CC BY 4.0.</footer>
+</main>
+<script>
+'use strict';
+const data=/*COUNTS*/{"monday_raw":{"all":{"n":40,"choices":{"5":{"moves":14,"met":5,"lost":6,"unknown":1,"missed":7,"forecast":13.5,"lo":136,"hi":276,"delta":[0,0]},"8":{"moves":12,"met":5,"lost":5,"unknown":0,"missed":7,"forecast":14.75,"lo":183,"hi":315,"delta":[39,47]},"12":{"moves":7,"met":3,"lost":3,"unknown":0,"missed":9,"forecast":18.0,"lo":72,"hi":173,"delta":[-103,-64]}},"all":[38,28,6,0,8],"both5":[9,4,2,0,3]},"north":{"n":10,"choices":{"5":{"moves":4,"met":3,"lost":1,"unknown":0,"missed":1,"forecast":17.5,"lo":285,"hi":285,"delta":[0,0]},"8":{"moves":4,"met":3,"lost":1,"unknown":0,"missed":1,"forecast":17.5,"lo":285,"hi":285,"delta":[0,0]},"12":{"moves":4,"met":3,"lost":1,"unknown":0,"missed":1,"forecast":17.5,"lo":285,"hi":285,"delta":[0,0]}},"all":[16,4,0,0,0],"both5":[0,2,0,0,0]},"south":{"n":30,"choices":{"5":{"moves":10,"met":2,"lost":5,"unknown":1,"missed":6,"forecast":11.9,"lo":-149,"hi":-9,"delta":[0,0]},"8":{"moves":8,"met":2,"lost":4,"unknown":0,"missed":6,"forecast":13.375,"lo":-102,"hi":30,"delta":[39,47]},"12":{"moves":3,"met":0,"lost":2,"unknown":0,"missed":8,"forecast":18.666667,"lo":-213,"hi":-112,"delta":[-103,-64]}},"all":[22,24,6,0,8],"both5":[9,2,2,0,3]}},"monday_donor_rate":{"all":{"n":40,"choices":{"5":{"moves":0,"met":0,"lost":0,"unknown":0,"missed":12,"forecast":null,"lo":0,"hi":0,"delta":[0,0]},"8":{"moves":0,"met":0,"lost":0,"unknown":0,"missed":12,"forecast":null,"lo":0,"hi":0,"delta":[0,0]},"12":{"moves":0,"met":0,"lost":0,"unknown":0,"missed":12,"forecast":null,"lo":0,"hi":0,"delta":[0,0]}},"all":[0,0,80,0,0],"both5":[0,0,0,0,0]},"north":{"n":10,"choices":{"5":{"moves":0,"met":0,"lost":0,"unknown":0,"missed":4,"forecast":null,"lo":0,"hi":0,"delta":[0,0]},"8":{"moves":0,"met":0,"lost":0,"unknown":0,"missed":4,"forecast":null,"lo":0,"hi":0,"delta":[0,0]},"12":{"moves":0,"met":0,"lost":0,"unknown":0,"missed":4,"forecast":null,"lo":0,"hi":0,"delta":[0,0]}},"all":[0,0,20,0,0],"both5":[0,0,0,0,0]},"south":{"n":30,"choices":{"5":{"moves":0,"met":0,"lost":0,"unknown":0,"missed":8,"forecast":null,"lo":0,"hi":0,"delta":[0,0]},"8":{"moves":0,"met":0,"lost":0,"unknown":0,"missed":8,"forecast":null,"lo":0,"hi":0,"delta":[0,0]},"12":{"moves":0,"met":0,"lost":0,"unknown":0,"missed":8,"forecast":null,"lo":0,"hi":0,"delta":[0,0]}},"all":[0,0,60,0,0],"both5":[0,0,0,0,0]}},"monday_speed":{"all":{"n":40,"choices":{"5":{"moves":2,"met":1,"lost":0,"unknown":0,"missed":11,"forecast":7.759003,"lo":120,"hi":156,"delta":[0,0]},"8":{"moves":1,"met":0,"lost":0,"unknown":0,"missed":12,"forecast":9.743115,"lo":-23,"hi":13,"delta":[-143,-143]},"12":{"moves":0,"met":0,"lost":0,"unknown":0,"missed":12,"forecast":null,"lo":0,"hi":0,"delta":[-156,-120]}},"all":[49,20,0,0,11],"both5":[0,0,0,0,0]},"north":{"n":10,"choices":{"5":{"moves":1,"met":1,"lost":0,"unknown":0,"missed":3,"forecast":5.774891,"lo":143,"hi":143,"delta":[0,0]},"8":{"moves":0,"met":0,"lost":0,"unknown":0,"missed":4,"forecast":null,"lo":0,"hi":0,"delta":[-143,-143]},"12":{"moves":0,"met":0,"lost":0,"unknown":0,"missed":4,"forecast":null,"lo":0,"hi":0,"delta":[-143,-143]}},"all":[17,3,0,0,0],"both5":[0,0,0,0,0]},"south":{"n":30,"choices":{"5":{"moves":1,"met":0,"lost":0,"unknown":0,"missed":8,"forecast":9.743115,"lo":-23,"hi":13,"delta":[0,0]},"8":{"moves":1,"met":0,"lost":0,"unknown":0,"missed":8,"forecast":9.743115,"lo":-23,"hi":13,"delta":[0,0]},"12":{"moves":0,"met":0,"lost":0,"unknown":0,"missed":8,"forecast":null,"lo":0,"hi":0,"delta":[-13,23]}},"all":[32,17,0,0,11],"both5":[0,0,0,0,0]}},"monday_clock":{"all":{"n":40,"choices":{"5":{"moves":1,"met":0,"lost":0,"unknown":0,"missed":12,"forecast":9.128403,"lo":-23,"hi":13,"delta":[0,0]},"8":{"moves":1,"met":0,"lost":0,"unknown":0,"missed":12,"forecast":9.128403,"lo":-23,"hi":13,"delta":[0,0]},"12":{"moves":0,"met":0,"lost":0,"unknown":0,"missed":12,"forecast":null,"lo":0,"hi":0,"delta":[-13,23]}},"all":[49,20,0,0,11],"both5":[0,0,0,0,0]},"north":{"n":10,"choices":{"5":{"moves":0,"met":0,"lost":0,"unknown":0,"missed":4,"forecast":null,"lo":0,"hi":0,"delta":[0,0]},"8":{"moves":0,"met":0,"lost":0,"unknown":0,"missed":4,"forecast":null,"lo":0,"hi":0,"delta":[0,0]},"12":{"moves":0,"met":0,"lost":0,"unknown":0,"missed":4,"forecast":null,"lo":0,"hi":0,"delta":[0,0]}},"all":[17,3,0,0,0],"both5":[0,0,0,0,0]},"south":{"n":30,"choices":{"5":{"moves":1,"met":0,"lost":0,"unknown":0,"missed":8,"forecast":9.128403,"lo":-23,"hi":13,"delta":[0,0]},"8":{"moves":1,"met":0,"lost":0,"unknown":0,"missed":8,"forecast":9.128403,"lo":-23,"hi":13,"delta":[0,0]},"12":{"moves":0,"met":0,"lost":0,"unknown":0,"missed":8,"forecast":null,"lo":0,"hi":0,"delta":[-13,23]}},"all":[32,17,0,0,11],"both5":[0,0,0,0,0]}},"monday_direction":{"all":{"n":40,"choices":{"5":{"moves":5,"met":2,"lost":2,"unknown":0,"missed":10,"forecast":7.44149,"lo":59,"hi":124,"delta":[0,0]},"8":{"moves":1,"met":0,"lost":0,"unknown":0,"missed":12,"forecast":12.346195,"lo":-23,"hi":13,"delta":[-111,-82]},"12":{"moves":1,"met":0,"lost":0,"unknown":0,"missed":12,"forecast":12.346195,"lo":-23,"hi":13,"delta":[-111,-82]}},"all":[47,22,0,0,11],"both5":[1,0,0,0,1]},"north":{"n":10,"choices":{"5":{"moves":2,"met":1,"lost":1,"unknown":0,"missed":3,"forecast":6.117094,"lo":-7,"hi":-7,"delta":[0,0]},"8":{"moves":0,"met":0,"lost":0,"unknown":0,"missed":4,"forecast":null,"lo":0,"hi":0,"delta":[7,7]},"12":{"moves":0,"met":0,"lost":0,"unknown":0,"missed":4,"forecast":null,"lo":0,"hi":0,"delta":[7,7]}},"all":[18,2,0,0,0],"both5":[1,0,0,0,0]},"south":{"n":30,"choices":{"5":{"moves":3,"met":1,"lost":1,"unknown":0,"missed":7,"forecast":8.324422,"lo":66,"hi":131,"delta":[0,0]},"8":{"moves":1,"met":0,"lost":0,"unknown":0,"missed":8,"forecast":12.346195,"lo":-23,"hi":13,"delta":[-118,-89]},"12":{"moves":1,"met":0,"lost":0,"unknown":0,"missed":8,"forecast":12.346195,"lo":-23,"hi":13,"delta":[-118,-89]}},"all":[29,20,0,0,11],"both5":[0,0,0,0,1]}},"monday_geography":{"all":{"n":40,"choices":{"5":{"moves":5,"met":1,"lost":1,"unknown":1,"missed":11,"forecast":8.312388,"lo":116,"hi":189,"delta":[0,0]},"8":{"moves":2,"met":1,"lost":0,"unknown":0,"missed":11,"forecast":12.028872,"lo":105,"hi":141,"delta":[-48,-11]},"12":{"moves":1,"met":0,"lost":0,"unknown":0,"missed":12,"forecast":14.446191,"lo":-23,"hi":13,"delta":[-176,-139]}},"all":[45,24,0,0,11],"both5":[2,1,0,0,1]},"north":{"n":10,"choices":{"5":{"moves":0,"met":0,"lost":0,"unknown":0,"missed":4,"forecast":null,"lo":0,"hi":0,"delta":[0,0]},"8":{"moves":0,"met":0,"lost":0,"unknown":0,"missed":4,"forecast":null,"lo":0,"hi":0,"delta":[0,0]},"12":{"moves":0,"met":0,"lost":0,"unknown":0,"missed":4,"forecast":null,"lo":0,"hi":0,"delta":[0,0]}},"all":[16,4,0,0,0],"both5":[0,0,0,0,0]},"south":{"n":30,"choices":{"5":{"moves":5,"met":1,"lost":1,"unknown":1,"missed":7,"forecast":8.312388,"lo":116,"hi":189,"delta":[0,0]},"8":{"moves":2,"met":1,"lost":0,"unknown":0,"missed":7,"forecast":12.028872,"lo":105,"hi":141,"delta":[-48,-11]},"12":{"moves":1,"met":0,"lost":0,"unknown":0,"missed":8,"forecast":14.446191,"lo":-23,"hi":13,"delta":[-176,-139]}},"all":[29,20,0,0,11],"both5":[2,1,0,0,1]}},"monday_reverse":{"all":{"n":40,"choices":{"5":{"moves":6,"met":2,"lost":2,"unknown":0,"missed":10,"forecast":8.51536,"lo":81,"hi":146,"delta":[0,0]},"8":{"moves":3,"met":1,"lost":0,"unknown":0,"missed":11,"forecast":10.9499,"lo":127,"hi":163,"delta":[17,46]},"12":{"moves":2,"met":1,"lost":0,"unknown":0,"missed":11,"forecast":12.254363,"lo":105,"hi":141,"delta":[-5,24]}},"all":[49,20,0,0,11],"both5":[2,0,0,0,1]},"north":{"n":10,"choices":{"5":{"moves":2,"met":1,"lost":1,"unknown":0,"missed":3,"forecast":5.81862,"lo":-7,"hi":-7,"delta":[0,0]},"8":{"moves":0,"met":0,"lost":0,"unknown":0,"missed":4,"forecast":null,"lo":0,"hi":0,"delta":[7,7]},"12":{"moves":0,"met":0,"lost":0,"unknown":0,"missed":4,"forecast":null,"lo":0,"hi":0,"delta":[7,7]}},"all":[18,2,0,0,0],"both5":[1,0,0,0,0]},"south":{"n":30,"choices":{"5":{"moves":4,"met":1,"lost":1,"unknown":0,"missed":7,"forecast":9.863729,"lo":88,"hi":153,"delta":[0,0]},"8":{"moves":3,"met":1,"lost":0,"unknown":0,"missed":7,"forecast":10.9499,"lo":127,"hi":163,"delta":[10,39]},"12":{"moves":2,"met":1,"lost":0,"unknown":0,"missed":7,"forecast":12.254363,"lo":105,"hi":141,"delta":[-12,17]}},"all":[31,18,0,0,11],"both5":[1,0,0,0,1]}},"monday_local_rate":{"all":{"n":40,"choices":{"5":{"moves":10,"met":5,"lost":0,"unknown":1,"missed":7,"forecast":9.325816,"lo":345,"hi":517,"delta":[0,0]},"8":{"moves":10,"met":5,"lost":0,"unknown":1,"missed":7,"forecast":9.325816,"lo":345,"hi":517,"delta":[0,0]},"12":{"moves":0,"met":0,"lost":0,"unknown":0,"missed":12,"forecast":null,"lo":0,"hi":0,"delta":[-517,-345]}},"all":[0,0,80,0,0],"both5":[0,0,20,0,0]},"north":{"n":10,"choices":{"5":{"moves":0,"met":0,"lost":0,"unknown":0,"missed":4,"forecast":null,"lo":0,"hi":0,"delta":[0,0]},"8":{"moves":0,"met":0,"lost":0,"unknown":0,"missed":4,"forecast":null,"lo":0,"hi":0,"delta":[0,0]},"12":{"moves":0,"met":0,"lost":0,"unknown":0,"missed":4,"forecast":null,"lo":0,"hi":0,"delta":[0,0]}},"all":[0,0,20,0,0],"both5":[0,0,0,0,0]},"south":{"n":30,"choices":{"5":{"moves":10,"met":5,"lost":0,"unknown":1,"missed":3,"forecast":9.325816,"lo":345,"hi":517,"delta":[0,0]},"8":{"moves":10,"met":5,"lost":0,"unknown":1,"missed":3,"forecast":9.325816,"lo":345,"hi":517,"delta":[0,0]},"12":{"moves":0,"met":0,"lost":0,"unknown":0,"missed":8,"forecast":null,"lo":0,"hi":0,"delta":[-517,-345]}},"all":[0,0,60,0,0],"both5":[0,0,20,0,0]}},"monday_local_offset":{"all":{"n":40,"choices":{"5":{"moves":13,"met":8,"lost":2,"unknown":1,"missed":4,"forecast":12.0,"lo":556,"hi":670,"delta":[0,0]},"8":{"moves":10,"met":8,"lost":1,"unknown":0,"missed":4,"forecast":13.9,"lo":671,"hi":720,"delta":[50,115]},"12":{"moves":6,"met":4,"lost":1,"unknown":0,"missed":8,"forecast":16.666667,"lo":322,"hi":358,"delta":[-312,-234]}},"all":[49,20,1,0,10],"both5":[7,4,0,0,0]},"north":{"n":10,"choices":{"5":{"moves":4,"met":3,"lost":1,"unknown":0,"missed":1,"forecast":17.5,"lo":285,"hi":285,"delta":[0,0]},"8":{"moves":4,"met":3,"lost":1,"unknown":0,"missed":1,"forecast":17.5,"lo":285,"hi":285,"delta":[0,0]},"12":{"moves":4,"met":3,"lost":1,"unknown":0,"missed":1,"forecast":17.5,"lo":285,"hi":285,"delta":[0,0]}},"all":[16,4,0,0,0],"both5":[0,2,0,0,0]},"south":{"n":30,"choices":{"5":{"moves":9,"met":5,"lost":1,"unknown":1,"missed":3,"forecast":9.555556,"lo":271,"hi":385,"delta":[0,0]},"8":{"moves":6,"met":5,"lost":0,"unknown":0,"missed":3,"forecast":11.5,"lo":386,"hi":435,"delta":[50,115]},"12":{"moves":2,"met":1,"lost":0,"unknown":0,"missed":7,"forecast":15.0,"lo":37,"hi":73,"delta":[-312,-234]}},"all":[33,16,1,0,10],"both5":[7,2,0,0,0]}},"tuesday_raw":{"all":{"n":40,"choices":{"5":{"moves":14,"met":5,"lost":7,"unknown":0,"missed":7,"forecast":13.428571,"lo":-19,"hi":113,"delta":[0,0]},"8":{"moves":11,"met":4,"lost":5,"unknown":0,"missed":8,"forecast":15.454545,"lo":97,"hi":210,"delta":[97,116]},"12":{"moves":7,"met":2,"lost":3,"unknown":0,"missed":10,"forecast":18.0,"lo":-49,"hi":52,"delta":[-61,-30]}},"all":[37,30,2,0,11],"both5":[6,4,1,0,5]},"north":{"n":10,"choices":{"5":{"moves":4,"met":3,"lost":1,"unknown":0,"missed":1,"forecast":16.5,"lo":285,"hi":285,"delta":[0,0]},"8":{"moves":4,"met":3,"lost":1,"unknown":0,"missed":1,"forecast":16.5,"lo":285,"hi":285,"delta":[0,0]},"12":{"moves":3,"met":2,"lost":1,"unknown":0,"missed":2,"forecast":18.333333,"lo":142,"hi":142,"delta":[-143,-143]}},"all":[18,2,0,0,0],"both5":[1,1,0,0,0]},"south":{"n":30,"choices":{"5":{"moves":10,"met":2,"lost":6,"unknown":0,"missed":6,"forecast":12.2,"lo":-304,"hi":-172,"delta":[0,0]},"8":{"moves":7,"met":1,"lost":4,"unknown":0,"missed":7,"forecast":14.857143,"lo":-188,"hi":-75,"delta":[97,116]},"12":{"moves":4,"met":0,"lost":2,"unknown":0,"missed":8,"forecast":17.75,"lo":-191,"hi":-90,"delta":[82,113]}},"all":[19,28,2,0,11],"both5":[5,3,1,0,5]}},"tuesday_donor_rate":{"all":{"n":40,"choices":{"5":{"moves":0,"met":0,"lost":0,"unknown":0,"missed":12,"forecast":null,"lo":0,"hi":0,"delta":[0,0]},"8":{"moves":0,"met":0,"lost":0,"unknown":0,"missed":12,"forecast":null,"lo":0,"hi":0,"delta":[0,0]},"12":{"moves":0,"met":0,"lost":0,"unknown":0,"missed":12,"forecast":null,"lo":0,"hi":0,"delta":[0,0]}},"all":[0,0,80,0,0],"both5":[0,0,0,0,0]},"north":{"n":10,"choices":{"5":{"moves":0,"met":0,"lost":0,"unknown":0,"missed":4,"forecast":null,"lo":0,"hi":0,"delta":[0,0]},"8":{"moves":0,"met":0,"lost":0,"unknown":0,"missed":4,"forecast":null,"lo":0,"hi":0,"delta":[0,0]},"12":{"moves":0,"met":0,"lost":0,"unknown":0,"missed":4,"forecast":null,"lo":0,"hi":0,"delta":[0,0]}},"all":[0,0,20,0,0],"both5":[0,0,0,0,0]},"south":{"n":30,"choices":{"5":{"moves":0,"met":0,"lost":0,"unknown":0,"missed":8,"forecast":null,"lo":0,"hi":0,"delta":[0,0]},"8":{"moves":0,"met":0,"lost":0,"unknown":0,"missed":8,"forecast":null,"lo":0,"hi":0,"delta":[0,0]},"12":{"moves":0,"met":0,"lost":0,"unknown":0,"missed":8,"forecast":null,"lo":0,"hi":0,"delta":[0,0]}},"all":[0,0,60,0,0],"both5":[0,0,0,0,0]}},"tuesday_speed":{"all":{"n":40,"choices":{"5":{"moves":3,"met":0,"lost":1,"unknown":0,"missed":12,"forecast":6.753584,"lo":-40,"hi":25,"delta":[0,0]},"8":{"moves":1,"met":0,"lost":0,"unknown":0,"missed":12,"forecast":8.370571,"lo":-23,"hi":13,"delta":[-12,17]},"12":{"moves":0,"met":0,"lost":0,"unknown":0,"missed":12,"forecast":null,"lo":0,"hi":0,"delta":[-25,40]}},"all":[44,25,0,0,11],"both5":[0,0,0,0,1]},"north":{"n":10,"choices":{"5":{"moves":0,"met":0,"lost":0,"unknown":0,"missed":4,"forecast":null,"lo":0,"hi":0,"delta":[0,0]},"8":{"moves":0,"met":0,"lost":0,"unknown":0,"missed":4,"forecast":null,"lo":0,"hi":0,"delta":[0,0]},"12":{"moves":0,"met":0,"lost":0,"unknown":0,"missed":4,"forecast":null,"lo":0,"hi":0,"delta":[0,0]}},"all":[17,3,0,0,0],"both5":[0,0,0,0,0]},"south":{"n":30,"choices":{"5":{"moves":3,"met":0,"lost":1,"unknown":0,"missed":8,"forecast":6.753584,"lo":-40,"hi":25,"delta":[0,0]},"8":{"moves":1,"met":0,"lost":0,"unknown":0,"missed":8,"forecast":8.370571,"lo":-23,"hi":13,"delta":[-12,17]},"12":{"moves":0,"met":0,"lost":0,"unknown":0,"missed":8,"forecast":null,"lo":0,"hi":0,"delta":[-25,40]}},"all":[27,22,0,0,11],"both5":[0,0,0,0,1]}},"tuesday_clock":{"all":{"n":40,"choices":{"5":{"moves":3,"met":0,"lost":1,"unknown":0,"missed":12,"forecast":6.59742,"lo":-40,"hi":25,"delta":[0,0]},"8":{"moves":1,"met":0,"lost":0,"unknown":0,"missed":12,"forecast":8.038965,"lo":-23,"hi":13,"delta":[-12,17]},"12":{"moves":0,"met":0,"lost":0,"unknown":0,"missed":12,"forecast":null,"lo":0,"hi":0,"delta":[-25,40]}},"all":[42,27,0,0,11],"both5":[0,0,0,0,1]},"north":{"n":10,"choices":{"5":{"moves":0,"met":0,"lost":0,"unknown":0,"missed":4,"forecast":null,"lo":0,"hi":0,"delta":[0,0]},"8":{"moves":0,"met":0,"lost":0,"unknown":0,"missed":4,"forecast":null,"lo":0,"hi":0,"delta":[0,0]},"12":{"moves":0,"met":0,"lost":0,"unknown":0,"missed":4,"forecast":null,"lo":0,"hi":0,"delta":[0,0]}},"all":[17,3,0,0,0],"both5":[0,0,0,0,0]},"south":{"n":30,"choices":{"5":{"moves":3,"met":0,"lost":1,"unknown":0,"missed":8,"forecast":6.59742,"lo":-40,"hi":25,"delta":[0,0]},"8":{"moves":1,"met":0,"lost":0,"unknown":0,"missed":8,"forecast":8.038965,"lo":-23,"hi":13,"delta":[-12,17]},"12":{"moves":0,"met":0,"lost":0,"unknown":0,"missed":8,"forecast":null,"lo":0,"hi":0,"delta":[-25,40]}},"all":[25,24,0,0,11],"both5":[0,0,0,0,1]}},"tuesday_direction":{"all":{"n":40,"choices":{"5":{"moves":6,"met":2,"lost":2,"unknown":0,"missed":10,"forecast":7.878717,"lo":81,"hi":146,"delta":[0,0]},"8":{"moves":2,"met":0,"lost":1,"unknown":0,"missed":12,"forecast":9.629564,"lo":-62,"hi":3,"delta":[-143,-143]},"12":{"moves":0,"met":0,"lost":0,"unknown":0,"missed":12,"forecast":null,"lo":0,"hi":0,"delta":[-146,-81]}},"all":[41,28,0,0,11],"both5":[0,2,0,0,1]},"north":{"n":10,"choices":{"5":{"moves":2,"met":1,"lost":1,"unknown":0,"missed":3,"forecast":7.068538,"lo":-7,"hi":-7,"delta":[0,0]},"8":{"moves":0,"met":0,"lost":0,"unknown":0,"missed":4,"forecast":null,"lo":0,"hi":0,"delta":[7,7]},"12":{"moves":0,"met":0,"lost":0,"unknown":0,"missed":4,"forecast":null,"lo":0,"hi":0,"delta":[7,7]}},"all":[16,4,0,0,0],"both5":[0,1,0,0,0]},"south":{"n":30,"choices":{"5":{"moves":4,"met":1,"lost":1,"unknown":0,"missed":7,"forecast":8.283807,"lo":88,"hi":153,"delta":[0,0]},"8":{"moves":2,"met":0,"lost":1,"unknown":0,"missed":8,"forecast":9.629564,"lo":-62,"hi":3,"delta":[-150,-150]},"12":{"moves":0,"met":0,"lost":0,"unknown":0,"missed":8,"forecast":null,"lo":0,"hi":0,"delta":[-153,-88]}},"all":[25,24,0,0,11],"both5":[0,1,0,0,1]}},"tuesday_geography":{"all":{"n":40,"choices":{"5":{"moves":7,"met":2,"lost":2,"unknown":1,"missed":10,"forecast":8.60859,"lo":111,"hi":184,"delta":[0,0]},"8":{"moves":5,"met":2,"lost":1,"unknown":0,"missed":10,"forecast":9.578196,"lo":131,"hi":196,"delta":[12,20]},"12":{"moves":1,"met":0,"lost":0,"unknown":0,"missed":12,"forecast":12.035806,"lo":-23,"hi":13,"delta":[-171,-134]}},"all":[43,26,0,0,11],"both5":[3,3,0,0,1]},"north":{"n":10,"choices":{"5":{"moves":1,"met":0,"lost":1,"unknown":0,"missed":4,"forecast":5.219283,"lo":-48,"hi":-48,"delta":[0,0]},"8":{"moves":0,"met":0,"lost":0,"unknown":0,"missed":4,"forecast":null,"lo":0,"hi":0,"delta":[48,48]},"12":{"moves":0,"met":0,"lost":0,"unknown":0,"missed":4,"forecast":null,"lo":0,"hi":0,"delta":[48,48]}},"all":[19,1,0,0,0],"both5":[0,0,0,0,0]},"south":{"n":30,"choices":{"5":{"moves":6,"met":2,"lost":1,"unknown":1,"missed":6,"forecast":9.173475,"lo":159,"hi":232,"delta":[0,0]},"8":{"moves":5,"met":2,"lost":1,"unknown":0,"missed":6,"forecast":9.578196,"lo":131,"hi":196,"delta":[-36,-28]},"12":{"moves":1,"met":0,"lost":0,"unknown":0,"missed":8,"forecast":12.035806,"lo":-23,"hi":13,"delta":[-219,-182]}},"all":[24,25,0,0,11],"both5":[3,3,0,0,1]}},"tuesday_reverse":{"all":{"n":40,"choices":{"5":{"moves":8,"met":3,"lost":3,"unknown":0,"missed":9,"forecast":8.865209,"lo":74,"hi":151,"delta":[0,0]},"8":{"moves":4,"met":1,"lost":1,"unknown":0,"missed":11,"forecast":11.526352,"lo":88,"hi":153,"delta":[2,14]},"12":{"moves":2,"met":1,"lost":0,"unknown":0,"missed":11,"forecast":13.064234,"lo":150,"hi":150,"delta":[-1,76]}},"all":[45,24,0,0,11],"both5":[4,1,0,0,2]},"north":{"n":10,"choices":{"5":{"moves":2,"met":1,"lost":1,"unknown":0,"missed":3,"forecast":6.362886,"lo":-7,"hi":-7,"delta":[0,0]},"8":{"moves":0,"met":0,"lost":0,"unknown":0,"missed":4,"forecast":null,"lo":0,"hi":0,"delta":[7,7]},"12":{"moves":0,"met":0,"lost":0,"unknown":0,"missed":4,"forecast":null,"lo":0,"hi":0,"delta":[7,7]}},"all":[18,2,0,0,0],"both5":[1,0,0,0,0]},"south":{"n":30,"choices":{"5":{"moves":6,"met":2,"lost":2,"unknown":0,"missed":6,"forecast":9.699317,"lo":81,"hi":158,"delta":[0,0]},"8":{"moves":4,"met":1,"lost":1,"unknown":0,"missed":7,"forecast":11.526352,"lo":88,"hi":153,"delta":[-5,7]},"12":{"moves":2,"met":1,"lost":0,"unknown":0,"missed":7,"forecast":13.064234,"lo":150,"hi":150,"delta":[-8,69]}},"all":[27,22,0,0,11],"both5":[3,1,0,0,2]}},"tuesday_local_rate":{"all":{"n":40,"choices":{"5":{"moves":10,"met":5,"lost":0,"unknown":1,"missed":7,"forecast":9.325816,"lo":345,"hi":517,"delta":[0,0]},"8":{"moves":10,"met":5,"lost":0,"unknown":1,"missed":7,"forecast":9.325816,"lo":345,"hi":517,"delta":[0,0]},"12":{"moves":0,"met":0,"lost":0,"unknown":0,"missed":12,"forecast":null,"lo":0,"hi":0,"delta":[-517,-345]}},"all":[0,0,80,0,0],"both5":[0,0,20,0,0]},"north":{"n":10,"choices":{"5":{"moves":0,"met":0,"lost":0,"unknown":0,"missed":4,"forecast":null,"lo":0,"hi":0,"delta":[0,0]},"8":{"moves":0,"met":0,"lost":0,"unknown":0,"missed":4,"forecast":null,"lo":0,"hi":0,"delta":[0,0]},"12":{"moves":0,"met":0,"lost":0,"unknown":0,"missed":4,"forecast":null,"lo":0,"hi":0,"delta":[0,0]}},"all":[0,0,20,0,0],"both5":[0,0,0,0,0]},"south":{"n":30,"choices":{"5":{"moves":10,"met":5,"lost":0,"unknown":1,"missed":3,"forecast":9.325816,"lo":345,"hi":517,"delta":[0,0]},"8":{"moves":10,"met":5,"lost":0,"unknown":1,"missed":3,"forecast":9.325816,"lo":345,"hi":517,"delta":[0,0]},"12":{"moves":0,"met":0,"lost":0,"unknown":0,"missed":8,"forecast":null,"lo":0,"hi":0,"delta":[-517,-345]}},"all":[0,0,60,0,0],"both5":[0,0,20,0,0]}},"tuesday_local_offset":{"all":{"n":40,"choices":{"5":{"moves":13,"met":7,"lost":1,"unknown":2,"missed":5,"forecast":12.384616,"lo":682,"hi":781,"delta":[0,0]},"8":{"moves":11,"met":6,"lost":1,"unknown":1,"missed":6,"forecast":13.363637,"lo":590,"hi":647,"delta":[-134,-92]},"12":{"moves":6,"met":5,"lost":1,"unknown":0,"missed":7,"forecast":16.666667,"lo":428,"hi":428,"delta":[-353,-254]}},"all":[40,27,2,0,11],"both5":[5,4,2,0,0]},"north":{"n":10,"choices":{"5":{"moves":4,"met":3,"lost":1,"unknown":0,"missed":1,"forecast":16.75,"lo":285,"hi":285,"delta":[0,0]},"8":{"moves":4,"met":3,"lost":1,"unknown":0,"missed":1,"forecast":16.75,"lo":285,"hi":285,"delta":[0,0]},"12":{"moves":4,"met":3,"lost":1,"unknown":0,"missed":1,"forecast":16.75,"lo":285,"hi":285,"delta":[0,0]}},"all":[18,2,0,0,0],"both5":[1,1,0,0,0]},"south":{"n":30,"choices":{"5":{"moves":9,"met":4,"lost":0,"unknown":2,"missed":4,"forecast":10.444444,"lo":397,"hi":496,"delta":[0,0]},"8":{"moves":7,"met":3,"lost":0,"unknown":1,"missed":5,"forecast":11.428571,"lo":305,"hi":362,"delta":[-134,-92]},"12":{"moves":2,"met":2,"lost":0,"unknown":0,"missed":6,"forecast":16.5,"lo":143,"hi":143,"delta":[-353,-254]}},"all":[22,25,2,0,11],"both5":[4,3,2,0,0]}}}/*END*/;
+const get=id=>document.getElementById(id);
+const labels={north:'North',south:'South',all:'Combined'};
+const plural=(n,word)=>n+' '+word+(n===1?'':'s');
+function node(tag,name,text){
+ const el=document.createElement(tag);
+ if(name)el.className=name;
+ if(text!==undefined)el.textContent=text;
+ return el;
+}
+function signed(x,digits=1){
+ const value=Math.abs(x).toFixed(digits);
+ return (Number(value)===0?'':x<0?'−':'+')+value;
+}
+function range(lo,hi,unit,digits=1){
+ const a=signed(lo/unit,digits),b=signed(hi/unit,digits);
+ return (a===b?a:a+' to '+b)+' h';
+}
+function plot(key,r){
+ const row=node('div','row'),head=node('div','head');
+ row.dataset.region=key;
+ const coverage={north:'1 pair',south:'3 pairs',all:'4 pairs'};
+ head.append(node('h2',null,labels[key]),node('span',null,coverage[key]+' tested · '+plural(r.moves,'drive')));
+ row.append(head);
+ if(r.moves){
+  const line=node('div','line'),pred=node('i','estimate');
+  line.setAttribute('aria-hidden','true');
+  const reports=node('i','actual'+(r.hi<0?' down':r.lo<0?' cross':''));
+  const left=r.lo/(6*r.moves),right=r.hi/(6*r.moves);
+  pred.style.left=50+2*r.forecast+'%';
+  reports.style.left=50+left+right+'%';
+  reports.style.width=2*(right-left)+'%';
+  if(Math.abs(r.forecast-(left+right)/2)<3+(right-left)/2){
+   pred.style.top='1px';
+   reports.style.top='auto';
+   reports.style.bottom='1px';
+  }
+  line.append(reports,pred);
+  const vals=node('div','numbers');
+  vals.append(node('span','forecast','Forecast '+signed(r.forecast)+' h'),
+              node('strong',null,'Reports '+range(r.lo,r.hi,6*r.moves)));
+  row.append(line,vals);
+ }else row.append(node('p','foot','No drives met this minimum.'));
+ get('results').append(row);
+}
+function policy(all,cut){
+ const extra=get('cost').checked?30:0;
+ get('basis').textContent='Both regions · All '+all.n+' starts, including stays. Staying every time gives zero hours of change.';
+ const body=get('policy');
+ body.replaceChildren();
+ for(const [n,v] of Object.entries(all.choices)){
+  const tr=node('tr',Number(n)===cut?'chosen':'');
+  tr.append(node('th',null,n+' h'),node('td',null,v.moves),node('td',null,v.missed),
+            node('td',null,range(v.lo-extra*v.moves,v.hi-extra*v.moves,6*all.n,2)));
+  body.append(tr);
+ }
+ const r=all.choices[cut],saved=extra*(all.choices[5].moves-r.moves);
+ get('change').textContent=cut===5?'Choose 8 or 12 hours to compare with the five-hour rule.':
+  'Change from requiring five hours on the same starts · '+range(r.delta[0]+saved,r.delta[1]+saved,6*all.n,2)+' per start.';
+}
+function show(){
+ const sample=data[get('day').value+'_'+get('method').value],cut=Number(get('cut').value);
+ get('results').replaceChildren();
+ get('ranks').replaceChildren();
+ for(const [key,title] of Object.entries(labels)){
+  plot(key,sample[key].choices[cut]);
+  const [right,wrong,skip,tie,unknown]=sample[key].all;
+  const item=node('p');
+  item.append(node('b',null,title+' · '),right+' correct, '+wrong+' reversed, '+skip+' forecast ties, '+tie+' report ties, '+unknown+' uncertain.');
+  get('ranks').append(item);
+ }
+ const r=sample.all.choices[cut];
+ get('finding').textContent=r.moves?
+  r.met+' of '+plural(r.moves,'drive')+' clearly gained at least 5 h. '+r.lost+' lost time. '+
+  (r.unknown?'Missing reports leave the 5 h test open for '+r.unknown+'. ':'')+'Ranges reflect missing readings.':
+  (sample.all.choices[5].moves?'Try a smaller minimum to see drives for this method.':'This method never suggested moving, even at 5 h. Staying missed '+plural(r.missed,'clear gain')+' of 5 h or more.');
+ policy(sample.all,cut);
+}
+for(const id of ['method','day','cut','cost'])get(id).onchange=show;
+show();
+window.addEventListener('keydown',event=>{
+ if(event.key==='Escape'&&!event.defaultPrevented&&parent!==window)parent.postMessage('close-wind-research','*');
+});
+</script>
+</html>

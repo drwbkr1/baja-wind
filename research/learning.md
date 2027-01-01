@@ -4212,3 +4212,34 @@ for group in ("passed", "largest", "other"):
 The planner kept 25 of 25 measured gains. Its 13 unknown results leave a range from 25/38 to 38/38. The largest-gains rule kept 24 of 25 with the same number unknown. Why does the lower bound use 38 as the denominator?
 
 Try `follow_up("passed_only")` and `follow_up("largest_only")` to remove shared picks. Then compare `follow_up("passed", "first")` with `follow_up("other", "first")`. This keeps the earliest proposal per forecast cell pair and travel date in each group. Can two different start dates still share weather? [Read the comparison](drive_retention.md).
+
+## 156. How much does a move cost?
+
+A forecast rule suggests driving 14 times in 40 starts. If the effort of one drive feels like giving up five extra hours outside, should we subtract five hours from every start?
+
+Try this with the [public comparison](summary/gain_minimum.csv) from the repository root. The recorded gains already account for the first three hours spent driving and setting up. The extra cost lets you put a value on the inconvenience.
+
+```python
+import csv
+from pathlib import Path
+
+with Path("research/summary/gain_minimum.csv").open(encoding="utf8", newline="") as file:
+    rows = list(csv.DictReader(file))
+
+def value(minimum, effort=0, method="raw", sector="all"):
+    row, = [r for r in rows if r["day"] == "monday" and r["omit"] == "none"
+            and r["sector"] == sector and r["method"] == method
+            and int(r["minimum"]) == minimum]
+    moves, starts = int(row["moves"]), int(row["starts"])
+    charge = effort * moves / starts
+    return (moves, float(row["low"]) - charge, float(row["high"]) - charge)
+
+for minimum in (5, 8, 12):
+    for effort in (0, 5):
+        moves, low, high = value(minimum, effort)
+        print(minimum, effort, moves, f"{low:+.2f} to {high:+.2f} h per start")
+```
+
+The five-hour minimum gives 14 moves. The extra cost averages 70 / 40 = 1.75 hours per start. The range falls from +0.57 to +1.15 hours to −1.18 to −0.60. Staying always gives zero change. The range reflects missing reports.
+
+Try `value(12, sector="north")` and `value(12, sector="south")`. Why would averaging those answers equally misrepresent the combined result? The north has ten starts and the south has thirty. Then try `value(5, 5, "local_offset")`. What extra data would you need at a new beach? [Read the study](gain_size.md).

@@ -6,6 +6,8 @@ The offline atlas compares Daytime and General comfort, accounts for driving and
 
 [Plan a stay](research/operations.md#stable-relocation-plans) · [Check a forecast](research/operations.md#checking-a-saved-forecast) · [Explore the evidence](research/feasibility.md) · [Learn with Python](research/learning.md)
 
+**Stage 156 · [Did the drive gain as much as forecast?](research/gain_size.md)** In **Menu → Wind research → Station trips**, compare predicted and measured gains at station pairs. Try a higher minimum or add a cost for moving. [Python exercise](research/learning.md#156-how-much-does-a-move-cost)
+
 **Stage 155 · [Did the next forecast keep the five-hour gain?](research/drive_retention.md)** Open **Menu → Wind research → Move forecasts** to compare the planner with simply choosing the largest gains. Inspect missing updates, repeated trips and the full wind decision. [Python exercise](research/learning.md#155-how-much-can-missing-updates-change-the-answer)
 
 **Stage 154 · [Check a drive from the map](research/operations.md#comparing-an-outing-with-staying)** Tap a camp to see why it does or doesn't justify moving. Carry its setup time into the planner for a road check. [Higher wind picks](research/map_drive.md) · [Python exercise](research/learning.md#154-which-higher-picks-would-you-drive-to)

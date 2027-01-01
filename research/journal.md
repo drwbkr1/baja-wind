@@ -218,6 +218,14 @@
 
 112. Check whether a larger forecast advantage in hours translates into more observed hours at the calmer station. Use the autumn development pairs, match the same dates and setup, report missing hours and compare against simple baselines. Keep a sustained-wind proxy separate from gust-aware campsite comfort. Leave the winter tests and planner fixed.
 
+113. Check the live atlas wherever it reports extra hours. Does the wording make clear that these are forecast estimates? Can someone tell if a gain depends on hours close to the comfort cutoff, where a small wind change would erase it? Test sensitivity on existing campsite forecasts, keep the result separate from measured station wind, and preserve all saved decisions and the winter rules.
+
+## 2027-01-01 UTC · Stage 156 · Measured gains on five-day station trips
+
+The [station replay](gain_size.md) found three clear five-hour successes among seven trips with at least twelve hours predicted. The northern examples gained time on average and the southern ones lost time. A stricter minimum changed the result differently across weeks. No relocation rule changed.
+
+Use [Station trips](operations.md#wind-research) offline to compare nine methods, two forecast dates and three minimum gains. [Python exercise](learning.md#156-how-much-does-a-move-cost).
+
 ## 2027-01-01 UTC · Stage 155 · Do forecast gains last?
 
 The [five-day comparison](drive_retention.md) followed 168 nearby cards into the next scheduled forecast. Planner picks kept five hours on 25 of 25 timely updates. The largest gains kept 24 of 25. Both lacked 13 updates and shared 17 measured cards. Only 11 of 17 planner picks checked before midnight passed every wind test again.

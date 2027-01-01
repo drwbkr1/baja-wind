@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 464" width="920" height="464" role="img" aria-labelledby="title desc">
+<title id="title">When the forecast promised at least twelve extra hours</title>
+<desc id="desc">On average, the four northern drives gained hours of light wind. The three southern drives lost hours. Lines span the limits from missing reports.</desc>
+<rect width="920" height="464" fill="#f8f7ef"/><g font-family="Arial, sans-serif" fill="#153e3c">
+<text x="28" y="46" font-size="31" font-weight="700" text-anchor="start">When a drive promised at least 12 extra hours</text>
+<text x="28" y="78" font-size="18" font-weight="400" text-anchor="start">Five days of light wind  /  Monday forecast  /  Mean gain over staying after noon setup</text>
+<text x="28" y="120" font-size="16" font-weight="700" text-anchor="start">Station pairs</text>
+<text x="436" y="120" font-size="16" font-weight="700" text-anchor="middle">Hours gained or lost</text>
+<text x="890" y="120" font-size="16" font-weight="700" text-anchor="end">Forecast  /  Reports</text>
+<path d="M216 160V352" stroke="#d2ded9"/>
+<text x="216" y="150" font-size="15" font-weight="400" text-anchor="middle">-20</text>
+<path d="M326 160V352" stroke="#d2ded9"/>
+<text x="326" y="150" font-size="15" font-weight="400" text-anchor="middle">-10</text>
+<path d="M436 160V352" stroke="#81958f"/>
+<text x="436" y="150" font-size="15" font-weight="400" text-anchor="middle">0</text>
+<path d="M546 160V352" stroke="#d2ded9"/>
+<text x="546" y="150" font-size="15" font-weight="400" text-anchor="middle">+10</text>
+<path d="M656 160V352" stroke="#d2ded9"/>
+<text x="656" y="150" font-size="15" font-weight="400" text-anchor="middle">+20</text>
+<text x="28" y="191" font-size="20" font-weight="700" text-anchor="start">North</text>
+<text x="28" y="211" font-size="16" font-weight="400" text-anchor="start">4 drives</text>
+<path d="M621.5 182l7 -7 7 7 -7 7z" fill="#325e95"/>
+<path d="M566.62 203H566.62" stroke="#0a7261" stroke-width="7" stroke-linecap="round"/>
+<text x="890" y="188" font-size="17" font-weight="400" text-anchor="end">+17.5 h</text>
+<text x="890" y="211" font-size="17" font-weight="700" text-anchor="end">+11.9 h</text>
+<text x="28" y="255" font-size="20" font-weight="700" text-anchor="start">South</text>
+<text x="28" y="275" font-size="16" font-weight="400" text-anchor="start">3 drives</text>
+<path d="M634.33 246l7 -7 7 7 -7 7z" fill="#325e95"/>
+<path d="M305.83 267H367.56" stroke="#a44929" stroke-width="7" stroke-linecap="round"/>
+<text x="890" y="252" font-size="17" font-weight="400" text-anchor="end">+18.7 h</text>
+<text x="890" y="275" font-size="17" font-weight="700" text-anchor="end">-11.8 to -6.2 h</text>
+<text x="28" y="319" font-size="20" font-weight="700" text-anchor="start">Combined</text>
+<text x="28" y="339" font-size="16" font-weight="400" text-anchor="start">7 drives</text>
+<path d="M627.0 310l7 -7 7 7 -7 7z" fill="#325e95"/>
+<path d="M454.86 331H481.31" stroke="#0a7261" stroke-width="7" stroke-linecap="round"/>
+<text x="890" y="316" font-size="17" font-weight="400" text-anchor="end">+18.0 h</text>
+<text x="890" y="339" font-size="17" font-weight="700" text-anchor="end">+1.7 to +4.1 h</text>
+<text x="28" y="387" font-size="16" font-weight="400" text-anchor="start">Blue diamonds show forecasts. Green and rust marks span the range allowed by missing readings.</text>
+<text x="28" y="414" font-size="16" font-weight="400" text-anchor="start">Six reports at or below 9 mph count as one hour. One northern pair and three southern pairs were eligible.</text>
+<text x="28" y="443" font-size="14" font-weight="400" text-anchor="start">November–December 2026   /   SMN, CONAGUA   /   Modified ECMWF IFS via Open-Meteo, CC BY 4.0</text>
+</g></svg>
