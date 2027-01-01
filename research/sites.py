@@ -158,25 +158,44 @@ def research_page(path):
     return escape(article,quote=True) if hashlib.sha256(article.encode()).hexdigest()==expected else ""
 
 
+def map_stations(rows, reports, as_of, forecast):
+    """One map layer for camps, comparisons and meter timing. Keep the collector intact."""
+    # Two SEMAR descriptions put this identifier in different areas. See rosalia.md.
+    disputed = "STA_ROSALIA_SEM"
+    stations = {k:s for k,s in reports.items() if k!=disputed}
+    for r in rows:
+        for field in ("nearest_recent","station_km","station_check_utc","station_report_utc",
+                      "station_receipt_utc","station_same_point","station_point_init","station_review"):
+            r.pop(field,None)
+        loc = (r["lat"], r["lon"])
+        order = sorted((distance(loc,(s["lat"],s["lon"])),k) for k,s in reports.items())
+        if order and order[0][1]==disputed:
+            r["station_review"] = "rosalia"
+        nearest = next((item for item in order if item[1] in stations), None)
+        if nearest is None:
+            continue
+        km,key = nearest
+        s = stations[key]
+        r.update(nearest_recent=key, station_km=round(km,1), station_check_utc=as_of,
+                 station_report_utc=s["report_utc"], station_receipt_utc=s["receipt_utc"])
+        grid = forecast["data"].get(r["id"]) if forecast else None
+        if grid and s.get("point") and s.get("init")==forecast["init"]:
+            r.update(station_same_point=s["point"] == [grid["lat"], grid["lon"]],
+                     station_point_init=s["init"])
+    return stations
+
+
 def render(folder,refresh,run):
     rows = read_sites(folder/"campsites.csv")
     targets, points, run.version = request_points(rows)
     run.phase = "forecast"
     run.forecast = forecast = outlook(folder, rows, refresh)
     run.phase = "render"
-    as_of, stations = overlay(folder.parent/"archive", forecast["init"] if forecast else None)
+    as_of, reports = overlay(folder.parent/"archive", forecast["init"] if forecast else None)
+    stations = map_stations(rows, reports, as_of, forecast)
     features = []
     for r in rows:
         loc = (r["lat"], r["lon"])
-        if stations:
-            km, key = min((distance(loc, (s["lat"], s["lon"])), k) for k,s in stations.items())
-            s = stations[key]
-            r.update(nearest_recent=key, station_km=round(km,1), station_check_utc=as_of,
-                     station_report_utc=s["report_utc"], station_receipt_utc=s["receipt_utc"])
-            grid = forecast["data"].get(r["id"]) if forecast else None
-            if grid and s.get("point"):
-                r.update(station_same_point=s["point"] == [grid["lat"], grid["lon"]],
-                         station_point_init=s["init"])
         features.append(dict(type="Feature", id=r["id"], properties=r,
                              geometry=dict(type="Point", coordinates=list(reversed(loc)))))
     template = Path(__file__).with_name("sites.html").read_text(encoding="utf-8")

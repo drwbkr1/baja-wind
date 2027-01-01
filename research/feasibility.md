@@ -84,6 +84,8 @@ In the [station transfer test](outing_transfer.md), pooling two stations in the 
 
 The [short-range screen](short_pairs.md) found 24 catalog pairs within 50 km. Fifteen had recurring overlap in autumn, 13 passed the individual reporting checks, and one also passed both coastal siting checks. That pair shares a La Paz forecast point. No pair qualifies for a distinct-area comparison under the existing criteria. The Santa Rosalía records merit further siting work. A possible location disagreement at San Felipe also needs dated evidence. Keep the original catalog and winter design fixed.
 
+The [Santa Rosalía terrain review](rosalia.md) found that changing the interpolation method and testing all surface postings within 500 m left the maritime elevation mismatch unresolved. Two SEMAR descriptions for WMO 76252 put it in different geographic groups relative to the SMN station. Set the maritime ID aside for new geographic comparisons. Neither elevation agreement nor a common place name can resolve the feed’s identity.
+
 ## Observations we could actually retrieve
 
 **January 1 follow-up.** The [daily download replay](station_pairs.md) checked 13 routes on 14 dates. At 25 km, the new layer gave 16 opportunities with two station groups reporting within six hours. The latest observations never fell within five minutes of each other. Looking back within those same six hours gave 14 matches, all from two routes. No route had two separate groups within 10 km of the respective pins. A future field comparison needs a simultaneous measurement at the camp left behind and a check on local exposure at each end.

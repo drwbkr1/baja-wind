@@ -2876,6 +2876,14 @@ function stationAge(now=Date.now()){
 }
 function stationInfo(box,open,timesOpen){
  const site=detailSite,s=stations[site.nearest_recent];
+ const review=site.station_review==='rosalia';
+ const note='We skipped the SEMAR entry for Santa Rosalía. Its two published positions are about 32 km apart.';
+ if(review&&!s){
+  const message=document.createElement('p');
+  message.className='station-review';
+  message.textContent=note+' No other station is available in this layer.';
+  box.append(message);
+ }
  if(!s)return;
  const section=document.createElement('details');
  section.className='station-info';
@@ -2888,9 +2896,10 @@ function stationInfo(box,open,timesOpen){
    cell===s.point.join(',')?'Same IFS point as this camp':'Different IFS point from this camp';
  const caution=stationCaution(site.nearest_recent);
  const show=Places.starred()?'Turn off Starred only and show station':'Show on map';
- section.innerHTML='<summary>Nearest station · '+esc(s.name)+' · '+site.station_km+' km</summary>'+
+ section.innerHTML='<summary>'+(review?'Nearest mapped station':'Nearest station')+' · '+esc(s.name)+' · '+site.station_km+' km</summary>'+
    esc(s.agency==='IEM'?'Airport via IEM':s.agency)+' · Last report '+stationTag(site.nearest_recent,Date.now())+
    '<br>'+point+
+   (review?'<p class="station-review">'+note+'</p>':'')+
    (caution?'<p class="siting">'+esc(caution)+'</p>':'<p>Local shelter can change the wind at camp.</p>')+
    '<p>Station reports don’t change your scores.</p><div class="station-links"><button type="button">'+show+'</button>'+
    (times.report===undefined?'</div>':'<button type="button" aria-controls="stationTimes" aria-expanded="false">Report times</button></div>'+

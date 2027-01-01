@@ -8,6 +8,8 @@ const {pathToFileURL}=require('node:url');
 const file=resolve(__dirname,'../data/sites/index.html');
 const url=pathToFileURL(file).href;
 const payload=JSON.parse(readFileSync(file,'utf8').match(/(\{"sites":.*\});\r?\n/)[1]);
+assert(!Object.hasOwn(payload.stations,'STA_ROSALIA_SEM'));
+assert(!payload.sites.some(s=>s.nearest_recent==='STA_ROSALIA_SEM'));
 
 async function check(browser,width){
  const errors=[],touch=width<400;
@@ -76,6 +78,10 @@ async function check(browser,width){
    stationInfo(el,true,true);
    const node=read(),caution=node.querySelector('.siting');
    if((caution?.innerText||'')!==stationCaution(key))throw Error('Wrong site');
+   const review=site.station_review==='rosalia';
+   if(review!==!!node.querySelector('.station-review')||
+      review!==node.innerText.includes('Nearest mapped station'))throw Error('Wrong station explanation');
+   if(review&&!node.innerText.includes('32 km apart'))throw Error('Missing position conflict');
    if(!node.clientWidth||node.scrollWidth>node.clientWidth+1)throw Error('Hidden or overflowing card');
    if(!node.innerText.includes('Show on map'))throw Error('Unexpected exit action');
    checked++;
@@ -104,6 +110,9 @@ async function check(browser,width){
   if(refresh().querySelector('.timestamps')||!read().innerText.includes('Time unavailable'))throw Error('Invalid clock');
   delete stations[key];
   if(refresh())throw Error('Missing station');
+  detailSite={...detailSite,station_review:'rosalia'};
+  if(refresh()||!el.innerText.includes('No other station')||el.querySelector('button'))
+    throw Error('Station unavailable fallback');
   if(before!==JSON.stringify(Planner.evaluate(sites,outlook,{origin:home.id,days:5})))throw Error('Decision changed');
   $('siteDialog').close();
   return checked;

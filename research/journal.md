@@ -250,6 +250,14 @@
 
 128. Investigate the Santa Rosalía surface mismatch before considering the pair for future research. Preserve the location and elevation screens. Compare nearby terrain, shoreline and the documented station position to establish whether the discrepancy is sensitive to grid placement. Keep station measurements, the Ensenada test and winter outcomes out of that check. Seek dated siting and reporting evidence for both records.
 
+129. Check how far a camper is from useful wind observations after the geographic exclusions. Count how often the nearest mapped station is inland, has uncertain siting, or is far from the camp and whether a second reference would help. Distinguish stations that share a geographic group or have stale reports. Keep this separate from validating the forecast. Prioritize showing a camper when the available evidence is thin.
+
+## 2027-01-01 UTC · Stage 172 · Which Santa Rosalía station are we looking at?
+
+The [geographic check](rosalia.md) found no surface posting within 500 m that met the original elevation tolerance at the maritime pin. Two SEMAR descriptions put the same station number about 32 km apart. One location would share a geographic group with the separately listed SMN station. Keep the maritime reports in the archive and out of new geographic comparisons pending a dated station history.
+
+The atlas uses the remaining mapped stations consistently for distances, move context and optional meter timing. Camp details explain the omission where it matters. The station collector, comfort and move logic and frozen studies are unchanged. [Inspect the neighborhood counts in Python](learning.md#172-could-the-nearest-terrain-point-be-misleading).
+
 ## 2027-01-01 UTC · Stage 171 · Station context at short distances
 
 The [close-pair audit](short_pairs.md) recovered 24 pairs within 50 km, of which 14 appeared in the January 1 layer. Nine of those 14 had recurring overlap and five retained it at the exact target minute. Only La Paz passed both the individual and coastal checks with recurring overlap on the main clock. Its two IDs belonged to one geographic group.

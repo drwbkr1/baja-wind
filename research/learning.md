@@ -4675,3 +4675,24 @@ for step in ("recurring", "coverage", "siting", "different_group"):
 The sequence is 14 → 9 → 9 → 1 → 0. The first test asks whether the pair supplied enough matching reports in at least 12 of 16 three-day windows. The second tests the two records individually. The last two check coastal siting and geographic separation.
 
 Try starting with `kept = pairs` to include stations outside the January layer. Why does this add more pairs with overlapping hours but leave the final result unchanged? Look for La Paz in the [table](summary/short_pairs_overlap.csv). Compare `windows` with `target_windows`. Two reports can be close together in time while both are early for the forecast.
+
+## 172. Could the nearest terrain point be misleading?
+
+The maritime record for Santa Rosalía lists 3 m elevation. The nearest surface posting is about 37 m. If the pin were slightly off, would a neighboring posting agree within the existing 25 m tolerance?
+
+```python
+import csv
+
+with open("research/summary/rosalia_terrain.csv", encoding="utf8") as f:
+    rows = [r for r in csv.DictReader(f) if r["location"] == "STA_ROSALIA_SEM"]
+
+for r in rows:
+    matched = int(r["within_25m"])
+    total = int(r["peninsula"])
+    print(r["radius_m"], "m", matched, "of", total,
+          f"{matched / total:.1%}" if total else "no land samples")
+```
+
+The 500 m circle contains 102 land samples and none matches. At 1,000 m, 32 of 412 match. The larger circle already contains the smaller one. How many matches come from the ring between 500 and 1,000 m? How many new land samples did that ring add?
+
+Try `"verde_page"` instead. The [location review](rosalia.md) explains why finding matching elevations at an alternative position cannot establish where a station measured the wind.

@@ -1,0 +1,7 @@
+location,smn_km,maritime_km,near_smn,listed_m,nearest_m,bilinear_m,nearest_within,bilinear_within,shore_km,zone
+STA_ROSALIA,0.000,32.351,1,82,70.84,73.16,1,1,0.599,peninsula
+STA_ROSALIA_SEM,32.351,0.000,0,3,37.00,36.88,0,0,4.679,peninsula
+rosalia_page,32.352,0.004,0,3,37.00,36.84,0,0,4.677,peninsula
+verde_page,0.835,31.737,1,31,30.52,23.19,1,1,0.189,peninsula
+verde_no_seconds,0.940,31.514,1,31,49.96,42.85,1,1,0.295,peninsula
+kay_2022,0.374,32.423,1,,,,,,,
