@@ -4,6 +4,8 @@ import csv
 from datetime import datetime, timedelta
 import io
 import json
+import shutil
+import subprocess
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
@@ -64,6 +66,48 @@ class BuildHistory(unittest.TestCase):
 
     def build(self,refresh=True):
         return sites.build(self.folder,refresh)
+
+    @unittest.skipUnless(shutil.which("node"),"Node required for syntax check")
+    def test_script_conflict_keeps_both_artifacts_and_records_a_failed_render(self):
+        self.build()
+        original = {f:f.read_bytes() for f in (self.html,self.folder/"campsites.geojson")}
+        self.site["name"] = "Edited example"
+        self.roster()
+        read = Path.read_text
+        def broken(path,*args,**kwargs):
+            text = read(path,*args,**kwargs)
+            # Both fragments parse separately but conflict when assembled.
+            if path.name in ("planner-ui.js","pick_fit.js"):
+                text += "\nconst duplicateDeclaration=1;\n"
+            return text
+        with patch.object(Path,"read_text",broken),self.assertRaisesRegex(sites.ScriptError,"script line"):
+            self.build(False)
+        for path,data in original.items():
+            self.assertEqual(path.read_bytes(),data)
+        events = [json.loads(path.read_bytes())["body"] for path in self.logs.glob("*.json")]
+        failure, = [e for e in events if e.get("error")]
+        self.assertEqual(failure["phase"],"render")
+        self.assertIsNone(failure["page"])
+        self.assertTrue(all(v["mode"]=="pending" for v in failure["outputs"].values()))
+        self.assertEqual(self.build(False),0)
+        self.assertIn(b"Edited example",self.html.read_bytes())
+
+    def test_syntax_check_gets_public_template_only_and_handles_missing_runtime(self):
+        with patch("sites.shutil.which",return_value="node"),patch("sites.subprocess.run") as run:
+            run.return_value.returncode = 0
+            self.build()
+            script = run.call_args.kwargs["input"]
+            self.assertIn(b"__LAYERS__",script)
+            self.assertIn(b"__CATALOG__",script)
+            self.assertNotIn(self.site["name"].encode(),script)
+            run.side_effect = subprocess.TimeoutExpired("node",15)
+            with self.assertRaises(sites.ScriptError):
+                self.build(False)
+        with patch("sites.shutil.which",return_value=None):
+            self.assertEqual(self.build(False),0)
+            self.assertIn("Skipped atlas JavaScript syntax check",self.output.getvalue())
+        with self.assertRaises(sites.ScriptError):
+            sites.check_script("<script>__LAYERS__</script>")
 
     def audit(self,by=None):
         self.output.seek(0)

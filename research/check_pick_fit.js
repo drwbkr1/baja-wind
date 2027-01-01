@@ -35,13 +35,15 @@ function replay({sites,runs}){
   }
   return rows;
 }
-if(process.argv.includes('--replay')){
+if(require.main!==module){
+  module.exports={browserChecks};
+}else if(process.argv.includes('--replay')){
   process.stdout.write(JSON.stringify(replay(JSON.parse(readFileSync(0,'utf8')))));
 }else{
   browserChecks().catch(e=>{console.error(e);process.exitCode=1});
 }
 
-async function browserChecks(){
+async function browserChecks(checkPage=check){
   const {resolve}=require('node:path'),{execFileSync}=require('node:child_process');
   const file=readFileSync(resolve(__dirname,'../data/sites/index.html'),'utf8');
   const begin=file.indexOf('{"sites":'),end=file.indexOf('\n',begin);
@@ -55,7 +57,7 @@ async function browserChecks(){
   const html=file.slice(0,begin)+JSON.stringify({...data,...fixture,asof,stations:{}}).replaceAll('<','\\u003c')+
     ';\ndelete layers.previousIssue;Date.now=()=>'+Date.parse(fixture.forecast.fetched)+';'+file.slice(end);
   const browser=await require('playwright-core').chromium.launch({headless:true});
-  try{for(const width of [320,390,768,1366])await check(browser,html,width)}
+  try{for(const width of [320,390,768,1366])await checkPage(browser,html,width)}
   finally{await browser.close()}
 }
 
@@ -91,7 +93,7 @@ async function check(browser,html,width){
   await p.selectOption('#home',mixed);
   assert.deepEqual(await codes(),['radius','target','scope']);
   assert.deepEqual(await p.evaluate(()=>picks.map(s=>s.id)),before);
-  assert.match(await p.innerText('[data-fit=target]'),/Check roads|Drive to check/);
+  assert.match(await p.innerText('[data-fit=target]'),/All 4 estimates over limit/);
   assert.match(await p.innerText('[data-fit=scope]'),/Paid.*Outside free preview/s);
   assert.equal(await p.innerText('[data-fit=target] strong'),await p.innerText('#tripTitle button'));
   assert(await p.evaluate(()=>{

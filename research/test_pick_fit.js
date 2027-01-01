@@ -1,7 +1,8 @@
 'use strict';
 const test=require('node:test');
 const assert=require('node:assert/strict');
-const {status,allFar}=require('./pick_fit.js');
+const {status,allFar,road}=require('./pick_fit.js');
+const P=require('./planner.js');
 
 const dates=['a','b'];
 function preview(){
@@ -72,4 +73,42 @@ test('only multiple distant cards can share a warning, including distant paid ca
   assert(!allFar(p,[far,{...paid,km:NaN}]));
   assert(!allFar(p,[far,{fit:null,km:120}]));
   assert(!allFar(null,[paid,far]));
+});
+
+test('card road evidence is specific to pins, distance, eligibility and estimate source',()=>{
+  const p=preview(),sites=[p.home,...p.alternatives];
+  for(const [i,s] of sites.entries()){
+    Object.assign(s,{coast:'Gulf',state:'BC',lat:i,lon:i,km:90,gain:20,backtrack:false});
+    s.pin=P.pin(s);
+  }
+  const layers={otherRoads:{},roadGaps:{}};
+  for(const [id,km] of [['there',100],['peer',101],['low',105]]){
+    layers.otherRoads['here|'+id]=Array(4).fill(km);
+    layers.roadGaps['here|'+id]=Array(4).fill([1000*km,1000*km]);
+  }
+  const check=id=>road(p,id,layers,sites);
+  assert.equal(check('there'),null);
+  const warning=check('peer');
+  assert.deepEqual(warning,{kind:'over',limit:100,shortest:101});
+  const card=status(p,'peer',dates,{warning});
+  assert.equal(card.code,'alternative');
+  assert.match(card.label,/Same forecast.*over limit/);
+  assert.equal(check('low'),null);
+  assert.equal(check('unknown'),null);
+  assert.equal(road(p,'peer',layers,sites.map(s=>s===p.home?{...s,lat:10}:s)),null);
+  assert.equal(road(p,'peer',layers,sites.map(s=>s.id==='peer'?{...s,lon:20}:s)),null);
+  assert.equal(road({...p,version:1},'peer',layers,sites),null);
+  p.options.road={km:98};
+  assert.equal(check('peer'),null);
+});
+
+test('an incomplete road record cannot imply four failures or a passing route',()=>{
+  const p=preview();
+  for(const kind of ['missing','surface','radius','both']){
+    const result=status(p,'there',dates,{warning:{kind}});
+    assert.equal(result.road,kind);
+    assert.doesNotMatch(result.label,/over limit|Wind favors/);
+  }
+  assert.equal(status(p,'there',dates,{warning:{kind:'over'}}).road,'over');
+  assert.equal(status(p,'low',dates,{warning:{kind:'over'}}).road,undefined);
 });

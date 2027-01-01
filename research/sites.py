@@ -5,6 +5,8 @@ import gzip
 import hashlib
 import json
 import re
+import shutil
+import subprocess
 from datetime import date
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -111,6 +113,34 @@ def build(folder=ROOT, refresh=False):
         return result
 
 
+class ScriptError(RuntimeError):
+    pass
+
+
+def check_script(template):
+    """Compile the combined public script without running it or passing any local layers."""
+    if (template.count("<script>")!=1 or template.count("</script>")!=1 or
+            template.count("__LAYERS__")!=1 or template.count("__CATALOG__")!=1):
+        raise ScriptError("Unexpected atlas template. No atlas files replaced.")
+    script = template.split("<script>",1)[1].partition("</script>")[0]
+    if "__LAYERS__" not in script or "__CATALOG__" not in script:
+        raise ScriptError("Missing atlas data slots. No atlas files replaced.")
+    node = shutil.which("node")
+    if not node:
+        print("Node unavailable. Skipped atlas JavaScript syntax check.")
+        return
+    # Script mode matches the page's single classic script. No DOM or network is needed.
+    compile_only = "new (require('node:vm').Script)(require('node:fs').readFileSync(0,'utf8'),{filename:'atlas.js'})"
+    try:
+        check = subprocess.run([node,"-e",compile_only],input=script.encode(),capture_output=True,timeout=15)
+    except (OSError,subprocess.TimeoutExpired) as e:
+        raise ScriptError("Atlas JavaScript check could not finish. No atlas files replaced.") from e
+    if check.returncode:
+        line = re.search(rb"atlas\.js:(\d+)",check.stderr)
+        where = " at script line "+line[1].decode() if line else ""
+        raise ScriptError("Atlas JavaScript check failed"+where+". No atlas files replaced.")
+
+
 def render(folder,refresh,run):
     rows = read_sites(folder/"campsites.csv")
     targets, points, run.version = request_points(rows)
@@ -144,6 +174,7 @@ def render(folder,refresh,run):
     template = template.replace("/* PICK_FIT */", Path(__file__).with_name("pick_fit.js").read_text(encoding="utf-8"))
     template = template.replace("/* PLANNER_UI */", Path(__file__).with_name("planner-ui.js").read_text(encoding="utf-8"))
     template = template.replace("/* WIND_LOG */", Path(__file__).with_name("wind_log.js").read_text(encoding="utf-8"))
+    check_script(template)
     payload = dict(sites=rows, shapes=background(folder), stations=stations, asof=as_of, forecast=forecast)
     layers = read_layers(folder)
     layers["windVersion"] = run.version
@@ -193,7 +224,7 @@ if __name__ == "__main__":
     parser.add_argument("--refresh", action="store_true", help="Fetch the latest eligible full IFS cycle")
     try:
         raise SystemExit(build(refresh=parser.parse_args().refresh))
-    except BuildBusy as error:
+    except (BuildBusy,ScriptError) as error:
         parser.exit(2,str(error)+"\n")
     except PermissionError:
         parser.exit(2,"Atlas build could not finish. Check local file access and run "

@@ -576,6 +576,12 @@ Choosing the comparison changes **Free beach camps** to all beach fees, or **Fre
 
 ### Check the road distance
 
+**Drive may be too long** appears when all four national road estimates, including the approaches at both ends, exceed the distance justified by the Daytime gain. Compare the shortest estimate with the one-way limit on the home screen. Select **Check drive** to open that comparison. Enter the distance you expect to drive in **One-way road km**. An estimate exactly at the limit passes the distance check. A longer one favors staying. Setup time and overnight access still matter.
+
+The amber card refers to the road to that particular camp. A neighboring camp may share its wind forecast and have a different entrance. **Check unpaved roads** or **Check entrances** means the estimates disagree. **Incomplete road data** means at least one estimate is unavailable or unmeasured. If only the 3 km search matched, check the gap between the mapped road and the pin. With no usable road layer at all, cards can lack a road label. See the [paired comparisons](card_roads.md).
+
+The map never enters a distance, changes the rankings or selects a substitute. Saving with an unknown distance keeps it unknown. **Check saved drive** compares current road evidence at unchanged pins with the original wind limit. It does not trigger a forecast alert. A due review, a later wind warning, arrival and expired travel dates take priority.
+
 Set **Current camp** and expand the camp you are considering. A dated road report appears when the two endpoints match a reviewed pair. Open it for the note, source links and the date the sources were last checked. You can read it offline even when the forecast favors staying. Opening a source requires a connection. Confirm the actual route and conditions locally. A report can be out of date, and a drive without one may never have been reviewed.
 
 The same reports appear beside the relevant drive in **Review & save** and when checking an active saved move. They supply no route, distance or automatic veto. Changing a saved endpoint's location removes its old report from view. The notes stay out of saved plans and exports.
@@ -588,7 +594,7 @@ When wind favors a move, look for a road caution beside the home preview. In **R
 
 Both [map checks](shortcuts.md) are approximate. The optimistic one permits impossible shortcuts. The stricter one can miss roads. No caution can also mean the area has no comparable map data. Neither check supplies a road distance, changes wind order, triggers an alert or revises a saved decision. Enter your own one-way estimate to test the drive. The field shows how far over the cutoff you are when the estimate is too long.
 
-**Wind favors** identifies a wind pick with travel details still to check. A passing move can say **Consider moving** once you have entered both road distance and setup time. Saving the plan with only a setup time leaves the wind wording in place.
+**Wind favors** and **Drive to check** identify wind picks with travel details still to check. A passing move can say **Consider moving** once you have entered both road distance and setup time. Entering only a setup time leaves the distance unconfirmed.
 
 The search radius and initial ranking use straight-line distances. When wind favors a move, **Daytime score cutoff** shows the longest whole-kilometre drive that still meets the Daytime gain requirement. For example, a 20-point gain with no backtracking covers 100 km. At 101 km the planner favors staying. The cutoff uses the unrounded scores. It says nothing about whether a road exists or how long the drive will take.
 
@@ -930,6 +936,8 @@ With a complete local atlas, Node, Playwright Core and Chromium, run `node resea
 Run `python research/atlas_history.py` from the project root to check the installed file. It works offline. For a past cutoff use a complete UTC time, for example `python research/atlas_history.py --by 2026-12-30T20:24:00Z`. A past check considers records completed by the cutoff. It cannot verify what was in another browser or on another device. Times before recording began are unknown.
 
 Every `python research/sites.py` build, including `--refresh`, checks the weather embedded in the HTML and reads the installed file back to verify its digest. Separate start and finish records go in the private `data/sites/builds` directory. They hold UTC clocks, build mode, a forecast point set identifier, digests and outcome fields. They do not contain names, coordinates, URLs, personal pins or travel decisions. Leave them with the private archive. The records rely on a filesystem that supports hard links. If history storage fails, the builder warns and still attempts to deliver a working map.
+
+With Node.js available, the builder compiles the combined browser script before inserting local data or replacing either output. A syntax error, timeout or failed checker leaves both files intact and records a failed render when history is available. The reported line counts from the start of the combined script. A Python-only machine prints a skip notice and can still refresh. File and syntax checks alone cannot confirm that the controls work. Open the atlas after a code change. Run `node research/check_card_roads.js` with the original private replay inputs, Playwright Core and Chromium to test road warnings, distance entry and saved plans offline.
 
 - **First confirmed** means the earliest verified build on record for each issue. A later cached rebuild cannot establish its first publication time. The forecast receipt clock has one-second resolution. Only a receipt stamp after the build started supports the displayed timing bound.
 - **Ready** means the recorded forecast matched the original archive for the current roster and was usable when the file was checked. The report checks its age again at the requested cutoff. A forecast expires 24 hours after initialization. A failed refresh can install an older forecast marked **fallback**. A page without weather is **map_only**.

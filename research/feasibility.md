@@ -30,6 +30,8 @@ The [Loreto comparison](loreto.md) shows why this matters. On the same 104 hours
 
 **January 1 decision display audit.** In the [five-day comparison](pick_fit.md), the highest Daytime card on the whole map matched the exact destination in nine of 33 move previews. All three cards together included it 25 times. Searching within the same radius as the planner raised that to 33, with six gains from one forecast issue. This measures how easily a destination can appear in the results. Validating a benefit after travel still requires observations at both ends.
 
+**January 1 road comparison.** The [paired road replay](card_roads.md) found seven five-day searches with complete data for a leader and at least one qualifying alternative. Restricting unpaved roads to the vicinity of camp put three leaders over their limits. No measured alternative fit those searches under the same restriction. Across all 33 proposals, the three that failed every road setting came from just one route. Repeated map estimates do not validate actual travel distances or wind benefits.
+
 ## Observations we could actually retrieve
 
 **January 1 follow-up.** The [daily download replay](station_pairs.md) checked 13 routes on 14 dates. At 25 km, the new layer gave 16 opportunities with two station groups reporting within six hours. The latest observations never fell within five minutes of each other. Looking back within those same six hours gave 14 matches, all from two routes. No route had two separate groups within 10 km of the respective pins. A future field comparison needs a simultaneous measurement at the camp left behind and a check on local exposure at each end.

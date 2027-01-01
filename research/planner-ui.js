@@ -20,6 +20,12 @@ const tripPlanner=(()=>{
     const gaps=gapTest(p,a,test.limit);
     const factor=Planner.roadFactor(gaps);
     if(factor)return roadFactors[factor];
+    if(gaps?.result==='missing'){
+      if(gaps.states.every(s=>s==='endpoint'))return 'No road match at one or both pins';
+      if(gaps.states[0]==='endpoint'&&gaps.states[1]==='endpoint'&&
+         gaps.km.slice(2).every(n=>Number.isInteger(n)&&n>0))return 'Road match only at 3 km · Check entrances';
+      return 'Incomplete road data';
+    }
     if(gaps?.states.includes('gap'))return 'Check the last stretch';
     if(gaps?.states.includes('rounded'))return 'Check exact road km';
     if(test.primary==='over'&&test.wider==='over')return 'Road tests over wind limit';
@@ -56,9 +62,12 @@ const tripPlanner=(()=>{
   // The search and the drive comparison can pick different representatives of one forecast.
   const sharedDrive=p=>p.kind==='move'&&p.alternatives[0].cell&&p.alternatives.slice(1).find(a=>
     a.cell===p.alternatives[0].cell&&a.misses?.length===0);
-  const leadIn=p=>sharedDrive(p)?'Drive to check · ':'Wind favors ';
-  const moveTitle=(p,name)=>(p.options.arrival&&p.options.road?.km?'Consider moving to ':leadIn(p))+name+
+  const leadIn=(p,warning)=>warning?.kind==='over'?'Drive may be too long · ':
+    sharedDrive(p)||warning?'Drive to check · ':'Wind favors ';
+  const moveTitle=(p,name,warning)=>(p.options.arrival&&p.options.road?.km?'Consider moving to ':leadIn(p,warning))+name+
     (p.options.wait?' on '+leaveDay(p).split(',')[0]:'');
+  const driveLimitText=({shortest,limit},saved=false)=>'Shortest map estimate '+shortest+
+    ' km · '+(saved?'Saved limit ':'Limit ')+limit+' km one way';
   const affected=(p,flag)=>flag&&p.dates.slice(0,Planner.departure(p)).includes(flag.date)?p.home:Planner.destination(p);
   const beforeTrip=p=>Planner.departure(p)===1?short(p.dates[0]):
     short(p.dates[0])+' – '+short(p.dates[Planner.departure(p)-1]);
@@ -256,7 +265,8 @@ const tripPlanner=(()=>{
     const items=Array.from($('winners').querySelectorAll('.pick-card'),card=>{
       const id=card.dataset.id;
       const dates=plan&&stayFor(id)?.days?.map(d=>d.date);
-      const fit=plan&&PickFit.status(plan,id,dates,{caution,otherCenter:center&&center!==home});
+      const warning=PickFit.road(plan,id,layers,sites);
+      const fit=plan&&PickFit.status(plan,id,dates,{caution,warning,otherCenter:center&&center!==home});
       return {card,fit,km:fit&&Planner.distance(home,byId(id))};
     });
     const allFar=plan&&PickFit.allFar(plan,items);
@@ -266,9 +276,11 @@ const tripPlanner=(()=>{
     for(const {card,fit} of items){
       const line=card.querySelector('.pick-fit');
       if(!line)continue;
+      delete card.dataset.road;
       const duplicate=fit?.code==='shared-grid'&&card.querySelector('.home-peer');
       if(fit?.label&&!duplicate&&!allFar){
         card.dataset.fit=fit.code;
+        if(fit.road)card.dataset.road=fit.road;
         line.textContent=fit.label;
       }else{
         delete card.dataset.fit;
@@ -279,6 +291,7 @@ const tripPlanner=(()=>{
   function showHome(){
     updateDeadline();
     const last=history[0],extra=$('homeAdvice');
+    if(!last)$('trip').classList.remove('road-long');
     extra.hidden=true;
     $('pickContext').textContent='';
     if(invalid||outlook.warning||last||!home){markPicks();explainStay(null)}
@@ -308,7 +321,9 @@ const tripPlanner=(()=>{
     const options={...homeOptions(),...tripDates(selection)},p=Planner.evaluate(sites,outlook,options);
     const same=sharedWatch(p);
     const empty={beach:'No comparable free beach nearby',free:'No comparable free camp nearby'};
-    const title=p.kind==='move'?leadIn(p)+p.alternatives[0].name:
+    const warning=PickFit.road(p,p.target,layers,sites);
+    const over=warning?.kind==='over';
+    const title=p.kind==='move'?leadIn(p,warning)+p.alternatives[0].name:
       p.kind==='watch'?(same||empty[options.scope]||'No comparable camp nearby'):p.kind==='stay'?
         'Stay here · '+stayTitle(p.alternatives[0]):'Comparison unavailable';
     const scope=scopes[options.scope].toLowerCase();
@@ -320,7 +335,8 @@ const tripPlanner=(()=>{
     const dates=p.dates?pickDates({days:forecastDays(home.id).slice(Planner.departure(p),options.days)}):'';
     const note=p.reason||((target?feeNotice(p.alternatives[0]):'')+dates+' · '+scope+' within '+options.radius+' km direct'+
       (same?' · No separate forecast to compare':'')+(hidden?' · Hidden by filters':'')+
-      (caution?' · '+caution+' · Check road km':
+      (over?' · '+driveLimitText(warning)+(['Check the last stretch','Check exact road km'].includes(caution)?' · '+caution:''):
+       caution?' · '+caution+' · Check road km':
        shared?(rank?' · Shares forecast with pick '+rank:' · Shared forecast')+' · Compare access':
        p.kind==='move'?' · '+(reportFor(p)?.title||'Check drive and access'):noComfort(p)?' · No calm daytime hours at 80+':''));
     if(last){
@@ -330,6 +346,10 @@ const tripPlanner=(()=>{
       $('pickContext').textContent=firstPickContext(p,dates,scope);
       markPicks(p,caution);
       $('tripTitle').textContent=title;
+      if(over){
+        $('trip').classList.add('road-long');
+        $('tripButton').textContent='Check drive';
+      }
       explainStay(p);
       if(p.kind==='watch')$('tripButton').textContent='See options';
       if(target){
@@ -341,7 +361,7 @@ const tripPlanner=(()=>{
           if(hidden)seeMore('about',1,target);
           else{choose(target,true);reveal(target)}
         };
-        $('tripTitle').replaceChildren(leadIn(p),link);
+        $('tripTitle').replaceChildren(leadIn(p,warning),link);
       }
       $('tripStatus').textContent=note;
     }
@@ -355,6 +375,7 @@ const tripPlanner=(()=>{
       $('beforeDrive').textContent='Check again';
     }
     const last=history[0];
+    $('trip').classList.remove('road-long');
     if(last||invalid||outlook.warning){markPicks();explainStay(null)}
     $('homeAdvice').hidden=true;
     $('pickContext').textContent='';
@@ -395,12 +416,16 @@ const tripPlanner=(()=>{
     const p=last.plan,target=Planner.destination(p);
     const labels={worse:'Review now',due:'Review due',access:'Check access',paused:'Check paused'};
     const cutoff=Planner.setupCutoff(p);
+    const warning=!savedTrip.reference&&PickFit.road(p,p.target,layers,sites);
+    const over=warning?.kind==='over';
+    $('trip').classList.toggle('road-long',over);
     const caution=assessment.state==='held'&&!savedTrip.closed&&p.kind==='move'&&!p.options.road&&
-      (mapLabel(p)||riskLabel[risk(p)]);
+      (over?driveLimitText(warning,true):mapLabel(p)||riskLabel[risk(p)]);
     const here=savedTrip.location==='destination';
     const headline=here?'At saved destination · '+home.name:
       savedTrip.away?(p.kind==='move'?'Saved destination · ':'Saved camp · ')+target.name:
-      savedTrip.closed?'Saved destination · '+target.name:cutoff?'Saved wind pick · '+target.name:p.kind==='move'?moveTitle(p,target.name):
+      savedTrip.closed?'Saved destination · '+target.name:over?'Check saved drive · '+target.name:
+      cutoff?'Saved wind pick · '+target.name:p.kind==='move'?moveTitle(p,target.name,warning):
       p.alternatives.length?'Stay at '+target.name:'Watching '+target.name;
     const changed=[p.home,p.alternatives[0]].find(s=>s&&s.id===assessment.changedId);
     const flagged=assessment.state==='worse'&&assessment.entry.flag;
@@ -649,6 +674,7 @@ const tripPlanner=(()=>{
   function roadCaution(warning){
     const {kind,limit}=warning;
     if(kind==='over')return 'All four map estimates exceed the '+limit+' km wind limit.';
+    if(kind==='missing')return 'Incomplete road data. Check both entrances and the one-way distance.';
     if(kind==='surface')return 'Only the tests allowing unpaved roads farther from camp fit the wind limit.';
     if(kind==='radius')return 'Only the wider search around both pins fits. Check the entrances.';
     return 'Both the entrances and the unpaved roads change which estimates fit.';
@@ -1144,8 +1170,9 @@ const tripPlanner=(()=>{
   function choice(p,{invalidDistance=false,archived=false,warning=null}={}){
     const best=p.alternatives[0],move=p.kind==='move',saved=p.version!==undefined;
     const cutoff=Planner.setupCutoff(p);
+    const over=warning?.kind==='over';
     const headline=archived?(move?'Original wind pick · '+best.name:best?'Saved stay · '+p.home.name:'No comparable camp found'):
-      cutoff?'Possible move · '+best.name:move?moveTitle(p,best.name):best?'Stay at '+p.home.name:'No comparable camp found';
+      cutoff&&!over?'Possible move · '+best.name:move?moveTitle(p,best.name,warning):best?'Stay at '+p.home.name:'No comparable camp found';
     const facts=Planner.stayFacts(p),same=sharedWatch(p);
     const why=invalidDistance?'Enter a valid distance or leave the field blank.':
       !best?(same?same+'. A shared forecast cannot tell which camp is calmer. '+
@@ -1157,7 +1184,7 @@ const tripPlanner=(()=>{
     const notice=archived||invalidDistance||!cutoff?'':'<div class="setup-notice"><strong>'+
       (saved?'Original setup cutoff · ':'Set up by ')+clock(cutoff)+' on '+short(leaveDay(p))+
       '</strong><small>Later setup leaves fewer than '+Planner.remaining(p)+' extra comfortable hours.</small></div>';
-    return '<div class="trip-row"><h3 tabindex="-1">'+esc(invalidDistance?'Check the distance':headline)+'</h3><small>'+
+    return '<div class="trip-row'+(over?' road-long':'')+'"><h3 tabindex="-1">'+esc(invalidDistance?'Check the distance':headline)+'</h3><small>'+
       (move?esc(feeNotice(best)):'')+span(p)+'</small></div>'+
       (checked&&!move?'<small>Drive to '+esc(best.name)+'</small>':'')+
       (p.options.wait?'<p class="wait-note">'+beforeTrip(p)+' · '+esc(p.home.name)+'</p>':'')+
@@ -1240,7 +1267,7 @@ const tripPlanner=(()=>{
         (best.coast!==p.home.coast?'Different coasts or regions. ':'')+
         'Drive time unknown. Check the road, fees and overnight permission.</div>':'');
   }
-  const verdict=p=>choice(p,{archived:savedTrip.reference})+comparisonDetails(p,false,savedTrip.reference)+(p.kind==='move'||p.options.arrival||p.options.road?evidence(p.alternatives[0],p.home):'')+
+  const verdict=p=>choice(p,{archived:savedTrip.reference,warning:savedTrip.reference?null:PickFit.road(p,p.target,layers,sites)})+comparisonDetails(p,false,savedTrip.reference)+(p.kind==='move'||p.options.arrival||p.options.road?evidence(p.alternatives[0],p.home):'')+
     savedRoad(p)+tripDetail(p,false);
   function breakdown(p){
     const alt=p.alternatives[0];
@@ -2080,7 +2107,7 @@ const tripPlanner=(()=>{
     if(p.kind==='unavailable'){$('tripChoice').textContent='';$('tripExtras').textContent='';$('tripDetail').textContent=p.reason;return}
     previewed=fingerprint(p,outlook);
     const warning=Planner.roadWarning(layers,sites,p);
-    $('tripChoice').innerHTML=choice(p,{warning});
+    $('tripChoice').innerHTML=choice(p,{warning:warning||PickFit.road(p,p.target,layers,sites)});
     backupChoice(p);
     $('tripExtras').innerHTML=previousCheck(p)+otherDrives(initial)+comparisonDetails(p);
     if(keepEarlierOpen&&same&&result.querySelector('.repeat-check'))result.querySelector('.repeat-check').open=true;
@@ -2096,7 +2123,7 @@ const tripPlanner=(()=>{
     if(p.kind==='watch')offerComparisons(p);
     const cutoff=Planner.setupCutoff(p);
     const decision=cutoff?'Set up by '+clock(cutoff)+' on '+leaveDay(p).split(',')[0]+' at '+alt.name:
-      p.kind==='move'?moveTitle(p,alt.name):(p.kind==='stay'?'Stay at ':'Watch ')+p.home.name;
+      p.kind==='move'?moveTitle(p,alt.name,warning):(p.kind==='stay'?'Stay at ':'Watch ')+p.home.name;
     const jump=p.kind==='stay'&&$('driveList')?'<button type="button" id="seeDrives" aria-controls="driveList">See other drives</button>':'';
     $('tripDetail').innerHTML=tripDetail(p,true)+'<div class="trip-actions'+(warning?' long-drive':'')+'">'+jump+'<div class="save-choice"><strong>'+esc(decision)+
       '</strong><small>Review '+short(p.dates.at(-1))+' · 5 PM local</small></div>'+
@@ -2203,7 +2230,10 @@ const tripPlanner=(()=>{
   $('tripButton').onclick=()=>{
     checkClock();
     if(!invalid&&!history.length&&outlook.warning)forecastDetails();
-    else if(!invalid&&!history.length&&home)edit(home.id,true);
+    else if(!invalid&&!history.length&&home){
+      edit(home.id,true);
+      if($('tripChoice')?.querySelector('.road-long'))focusChoice();
+    }
     else view();
   };
   // A plan replaced in another atlas tab takes precedence over an old preview.

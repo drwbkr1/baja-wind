@@ -194,6 +194,16 @@
 
 100. Check the path from a wind-qualified card to the road comparison. Count how often mapped routes would erase the wind advantage for the exact destination before setup, how often the tests disagree and how many routes lack usable evidence. Compare that subset with the alternatives that remain visible. Preserve the driver's authority over actual road distance.
 
+101. Investigate the missing road matches on two-day trips. Separate repeated origins, destinations and entrance gaps. Check whether the apparent gain still survives the wider match, retaining cases with no connection. Identify where verifying a real entrance would most improve a decision. Leave stored coordinates, route assumptions and frozen studies intact.
+
+## 2027-01-01 UTC · Stage 144 · When the shortest estimate is too long
+
+The December 31 preview highlighted a wind pick 89 km away directly, with a 101 km limit and a shortest mapped drive of 112 km. The [home screen](operations.md#check-the-road-distance) now flags that conflict before opening the comparison. A separate starting camp showed why an alternative needs its own road check. The leader fit all four estimates there and the runner-up exceeded every limit. The user still supplies the actual distance.
+
+The [paired replay](card_roads.md) compared the app and Python on 1,920 starts. Five-day coverage was incomplete for one of 33 possible moves. Two-day coverage was incomplete for 21 of 48. [Python exercise](learning.md#144-would-another-drive-fit).
+
+A duplicate function name briefly broke an intermediate local build even though its forecast and file checks passed. Rebuilt immediately after fixing it. With Node available, the builder now compiles the combined public script before replacing either file. A deliberately broken isolated build preserved both prior files and left a failed render receipt. Existing receipts remain unchanged.
+
 ## 2027-01-01 UTC · Stage 143 · Where did the drive appear?
 
 In the December 31 12 UTC outlook the top five-day score was 108 km away from one starting camp. The second camp passed the wind tests but raised a road warning. The third was paid. The [cards](operations.md#why-can-the-first-wind-pick-differ-from-the-suggested-drive) now explain that difference beside the fee, with one shared note when all three are too far. Saved decisions take priority. The wind scores, map filters and travel rules are unchanged.

@@ -3844,3 +3844,35 @@ visibility(5)
 Expect **25 of 33**, **33 of 33** and **33 of 33**. The three lines follow the same possible moves. Reading the last line alone hides the eight drives that became visible when we narrowed the map. The check uses gains and losses separately because equal totals can hide different camps.
 
 Now try `visibility(2, "general")`. The last line stops one short. Inspect `peer` and `hidden` for that row. Would you count the match if the card showed a different entrance with the same forecast? [See the comparison](pick_fit.md).
+
+## 144. Would another drive fit?
+
+A less windy destination can require more driving than the gain justifies. Suppose we check another camp. Which searches could actually tell us whether that would help?
+
+Run this from the project root with the [road counts](summary/card_roads_tests.csv). Hold the date span, view, entrance radius and surface policy fixed. Each row counts a starting camp and forecast once, even when two alternatives fit.
+
+```python
+import csv
+from pathlib import Path
+
+with Path("research/summary/card_roads_tests.csv").open(encoding="utf8") as f:
+    rows = list(csv.DictReader(f))
+
+def alternatives(days, scenario):
+    row = next(r for r in rows if int(r["days"]) == days
+               and r["view"] == "near" and r["scenario"] == scenario)
+    paired = int(row["paired"])
+    over = int(row["lead_over"])
+    other = int(row["other_fits"])
+    assert 0 <= other <= over <= paired
+    if over == 0:
+        return "No over-limit leader to compare"
+    return f"{other} of {over} had another drive that fit"
+
+print(alternatives(5, "broad_1"))
+print(alternatives(5, "local_1"))
+```
+
+Both settings use the same seven comparable searches and a 1 km radius around each pin. With unpaved roads allowed throughout, all seven leading drives fit. With those roads allowed only near the camps, three leading drives go over the limit. The two answers are **no opportunity** and **0 of 3**. Dividing either result by seven would answer a different question.
+
+Try `alternatives(7, "broad_3")`. Why is one opportunity too little to decide whether changing camps is generally worthwhile? [Read the paired comparison](card_roads.md).
