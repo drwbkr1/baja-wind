@@ -1,0 +1,4 @@
+rule,minute,offered,paired,last_hour,last_matched,both,earlier_only,later_only,neither,earlier_by_six,later_by_six,earlier_station_hours,later_station_hours,shared_station_hours
+auto,40,392,341,51,48,322,3,5,11,105,124,162,163,139
+auto,45,40,36,4,0,0,0,0,36,0,0,0,0,0
+reference,40,432,377,55,50,350,3,5,19,117,136,162,163,139

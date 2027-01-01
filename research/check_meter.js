@@ -99,7 +99,10 @@ async function check(browser,width){
   assert.match(await p.innerText('#meterStart'),/:35/);
   assert.equal(await p.inputValue('#meterLength'),'600');
   await p.selectOption('#meterLength','1800');
-  assert.match(await p.innerText('#meterStart'),/:15 .*try next hour/);
+  assert.match(await p.innerText('#meterStart'),/:15 .*full 30 minutes/);
+  assert(await p.isVisible('#meterNext'));
+  assert.match(await p.innerText('#meterNextStart'),/Start .*:15/);
+  assert.match(await p.innerText('#meterNextTarget'),/Read .*:45/);
   assert(await fit());
   await p.selectOption('#logCamp','');
   assert(await p.isVisible('#meterChoose'));
@@ -112,8 +115,53 @@ async function check(browser,width){
     window.meterClock=t;
     dispatchEvent(new Event('pageshow'));
   },ms);
+  // Device time is Tokyo. Both times must use the camp clock, even on the
+  // dates when one hour repeats or vanishes in northern Baja.
+  for(const minute of [40,45]){
+    await p.selectOption('#meterMark',String(minute));
+    for(const length of [1,2,5,10,15,30]){
+      await p.selectOption('#meterLength',String(length*60));
+      const from=Date.UTC(2026,11,31,23,minute-length);
+      await at(from-1);
+      assert.match(await p.innerText('#meterStart'),/^Start at /);
+      for(const ms of [from,from+59999]){
+        await at(ms);
+        assert.equal(await p.innerText('#meterStart'),'Start now and read after '+length+
+          (length===1?' minute.':' minutes.'));
+        assert(!await p.isVisible('#meterNext'));
+      }
+      await at(from+60000);
+      assert.equal(await p.innerText('#meterCondition'),'If already running');
+      assert(await p.isVisible('#meterNext'));
+      assert.equal(await p.innerText('#meterNextStart'),'Start · 4:'+(minute-length)+' PM GMT-8');
+      assert.equal(await p.innerText('#meterNextTarget'),'Read · 4:'+minute+' PM GMT-8');
+      assert.match(await p.innerText('#meterNextDay'),/Dec 31, 2026 local .*2027-01-01 00:/);
+      assert(await fit());
+      await at(Date.UTC(2026,11,31,23,minute,59,999));
+      assert(await p.isVisible('#meterNext'));
+      await at(Date.UTC(2026,11,31,23,minute+1));
+      assert(!await p.isVisible('#meterNext'));
+      assert.equal(await p.innerText('#meterCondition'),'');
+      assert.equal(await p.innerText('#meterTarget'),'Aim for · 4:'+minute+' PM GMT-8');
+    }
+  }
+  await p.selectOption('#meterLength','600');
+  await at(Date.UTC(2027,0,1,7,38));
+  assert.match(await p.innerText('#meterNextDay'),/Jan 1, 2027 local .*2027-01-01 08:45 UTC/);
+  assert.match(await p.innerText('#meterNextStart'),/12:35 AM GMT-8/);
+  await p.selectOption('#meterLength','300');
+  assert(!await p.isVisible('#meterNext'));
+  await p.selectOption('#meterMark','40');
+  assert(await p.isVisible('#meterNext'));
+  await p.selectOption('#meterLength','600');
+  await p.selectOption('#meterMark','45');
+  await at(Date.UTC(2026,2,8,9,38));
+  assert.match(await p.innerText('#meterTarget'),/1:45 AM GMT-8/);
+  assert.match(await p.innerText('#meterNextStart'),/3:35 AM GMT-7/);
   await at(Date.UTC(2026,10,1,8,45,59));
   assert.match(await p.innerText('#meterTarget'),/Target minute now .*1:45 AM GMT-7/);
+  assert.match(await p.innerText('#meterNextTarget'),/1:45 AM GMT-8/);
+  assert.match(await p.innerText('#meterNextDay'),/2026-11-01 09:45 UTC/);
   await at(Date.UTC(2026,10,1,8,46));
   assert.match(await p.innerText('#meterTarget'),/Aim for .*1:45 AM GMT-8/);
   await at(Date.UTC(2026,11,31,23,59));
@@ -122,6 +170,9 @@ async function check(browser,width){
   assert.equal(await p.inputValue('#meterMark'),'');
   await p.selectOption('#meterMark','45');
   assert.match(await p.innerText('#meterTarget'),/5:45 PM GMT-7/);
+  await at(Date.UTC(2027,0,1,6,38));
+  assert.match(await p.innerText('#meterNextStart'),/12:35 AM GMT-7/);
+  assert.match(await p.innerText('#meterNextDay'),/Jan 1, 2027 local .*2027-01-01 07:45 UTC/);
   await tick(20);
   assert.equal((await rows()).length,0);
   await start();

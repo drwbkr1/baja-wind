@@ -76,6 +76,25 @@ test('the suggested meter minute changes only after the target minute ends',()=>
     }
   }
 });
+test('the last feasible start keeps the full duration and the running target',()=>{
+  for(const minute of [40,45])for(const seconds of [60,120,300,600,900,1800]){
+    const end=Date.UTC(2026,11,31,23,minute),from=end-seconds*1000;
+    for(const delta of [-1,0,1,59999,60000,60001,seconds*1000+59999,seconds*1000+60000]){
+      const ms=from+delta,{slot,phase,next}=Log.meterSchedule(ms,seconds,minute);
+      assert.deepEqual(slot,Log.meterTarget(ms,seconds,minute));
+      const fresh=next||slot;
+      assert.equal(fresh.end,ms+seconds*1000<end+60000?end:end+H);
+      assert.equal(fresh.from,fresh.end-seconds*1000);
+      assert.equal(phase,ms<slot.from?'early':ms+seconds*1000<slot.end+60000?'start':'late');
+      assert.equal(!!next,phase==='late');
+      assert(!fresh.now);
+    }
+  }
+  assert.equal(Log.meterSchedule(Infinity,600),null);
+  assert.equal(Log.meterSchedule(t,0),null);
+  assert.equal(Log.meterSchedule(t,600,41),null);
+  assert.deepEqual(Log.meterSchedule(t,600),Log.meterSchedule(t,600,45));
+});
 test('private pins use the closest saved station, including ties and aging offline',()=>{
   const distance=require('./planner.js').distance;
   const pin={lat:26,lon:-111,precision:'pin'};

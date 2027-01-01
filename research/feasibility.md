@@ -90,6 +90,8 @@ The [camp coverage replay](camp_stations.md) found a station passing the coastal
 
 The [meter timing replay](meter_camps.md) found matches at four starting camps within 10 km and 13 within 50 km over five December days. The 403 possible matches at 50 km used 186 distinct station-hours. Only 140 comparisons could have been made within six hours of the reading. Use actual receipt times for any operational model and group shared reports when estimating uncertainty. Exact minute agreement cannot establish comparable averaging periods or exposure at the van.
 
+In the [late-start replay](meter_start.md), 350 of 377 paired opportunities had a station match in both hours, three in the earlier hour only and five in the later hour only. Another 55 choices fell in the last local hour and could not be paired. The schedules shared 139 distinct matched station-hours. Preserve missed windows when collecting field data. A later reading can be compared to a forecast valid then, but it cannot stand in for the missed hour.
+
 ## Observations we could actually retrieve
 
 **January 1 follow-up.** The [daily download replay](station_pairs.md) checked 13 routes on 14 dates. At 25 km, the new layer gave 16 opportunities with two station groups reporting within six hours. The latest observations never fell within five minutes of each other. Looking back within those same six hours gave 14 matches, all from two routes. No route had two separate groups within 10 km of the respective pins. A future field comparison needs a simultaneous measurement at the camp left behind and a check on local exposure at each end.

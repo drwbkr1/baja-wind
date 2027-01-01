@@ -23,6 +23,15 @@ const WindLog=(W=>{
     const end=start+minute*60000+(now>=start+(minute+1)*60000?hour:0);
     return {from:end-seconds*1000,end,now:now>=end};
   }
+  // The target is a printed minute. Starting at :30:20 still permits
+  // ten full minutes by :40:20. Keep the first target for a running meter.
+  function meterSchedule(now,seconds,minute=45){
+    const slot=meterTarget(now,seconds,minute);
+    if(!slot)return null;
+    const phase=now<slot.from?'early':now<slot.from+60000?'start':'late';
+    const next=phase==='late'?meterTarget(slot.end+60000,seconds,minute):null;
+    return {slot,phase,next};
+  }
   // Use only the saved station layer. A private pin never needs a position
   // lookup outside this file. Never switch networks as an offline file ages.
   function stationAtPin(site,stations,asof,now,distance){
@@ -332,7 +341,7 @@ const WindLog=(W=>{
     }
     return {read,add,remove,retry,unsaved,preview,restore,isPending:id=>pending.has(id)};
   }
-  return {feelings,shelter,reasons,missing,prefix,valid,capture,spotId,book,parseBackups,validMeter,meterTiming,meterMph,meterTarget,meterWindow,meterReference,meterGuide};
+  return {feelings,shelter,reasons,missing,prefix,valid,capture,spotId,book,parseBackups,validMeter,meterTiming,meterMph,meterTarget,meterSchedule,meterWindow,meterReference,meterGuide};
 })(typeof module!=='undefined'?require('./wind.js'):Wind);
 if(typeof module!=='undefined')module.exports=WindLog;
 const WindCheckIn=typeof document==='undefined'?null:(()=>{
@@ -353,6 +362,26 @@ const WindCheckIn=typeof document==='undefined'?null:(()=>{
   const mark=$('meterMark');
   let wake;
   const timeAt=(t,state)=>stampAt(t,state).split(' · ')[1];
+  function showSchedule(now,state,minute){
+    const seconds=Number($('meterLength').value);
+    const plan=WindLog.meterSchedule(now,seconds,minute);
+    if(!plan)return;
+    const {slot,phase,next}=plan;
+    const duration=seconds===60?'1 minute':seconds/60+' minutes';
+    const day=t=>Wind.local(t,state).date+' local · '+new Date(t).toISOString().slice(0,16).replace('T',' ')+' UTC';
+    // The live region should announce changes only, including after sleep.
+    const set=(id,text)=>{if($(id).textContent!==text)$(id).textContent=text};
+    set('meterCondition',next?'If already running':'');
+    set('meterTarget',(slot.now?'Target minute now':'Aim for')+' · '+timeAt(slot.end,state));
+    const start=timeAt(slot.from,state);
+    set('meterStart',phase==='start'?'Start now and read after '+duration+'.':
+      next?'Started at '+start+'? Wait the full '+duration+'.':'Start at '+start+' for '+duration+'.');
+    set('meterDay',day(slot.end));
+    set('meterNextStart',next?'Start · '+timeAt(next.from,state):'');
+    set('meterNextTarget',next?'Read · '+timeAt(next.end,state):'');
+    set('meterNextDay',next?day(next.end):'');
+    $('meterNext').hidden=!next;
+  }
   function clockGuide(){
     clearTimeout(wake);
     if(!dialog.open||form.hidden||document.hidden||(!reading&&!guide.open))return;
@@ -411,14 +440,7 @@ const WindCheckIn=typeof document==='undefined'?null:(()=>{
         clockGuide();
         mark.focus();
       }:null;
-      const slot=WindLog.meterTarget(now,Number($('meterLength').value),minute);
-      if(!slot)return;
-      const target=(slot.now?'Target minute now':'Aim for')+' · '+timeAt(slot.end,site.state);
-      if($('meterTarget').textContent!==target)$('meterTarget').textContent=target;
-      const utc=new Date(slot.end).toISOString();
-      $('meterDay').textContent=Wind.local(slot.end,site.state).date+' local · '+utc.slice(0,16).replace('T',' ')+' UTC';
-      $('meterStart').textContent='Average from '+timeAt(slot.from,site.state)+'.'+
-        (now>=slot.from?' If the meter was off then, try next hour.':'');
+      showSchedule(now,site.state,minute);
     }
     wake=setTimeout(clockGuide,60000-now%60000+20);
   }

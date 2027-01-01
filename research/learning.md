@@ -4748,3 +4748,30 @@ for field in ("matched", "matched_camps", "matched_station_hours", "by_six"):
 The chosen station's minute added 30 camp matches and two camps. The number of distinct matched station-hours stayed at 186. Only 12 of the extra matches reached the archive within six hours. The `by_six` column measures delivery delay from the planned reading, not the gap between the two measurement times.
 
 Try 10 km. Which differences survive? The [timing study](meter_camps.md) explains why collecting a few well-documented readings at the van would answer a different question.
+
+## 175. What does a net gain hide?
+
+Suppose we wait an hour to take a meter reading. More station matches overall could still mean losing a match at your camp. Compare the two hours for the same plans using [the public counts](summary/meter_start.csv). Run this from the repository root.
+
+```python
+import csv
+
+rule = "reference"
+with open("research/summary/meter_start.csv", encoding="utf8") as f:
+    rows = [r for r in csv.DictReader(f) if r["rule"] == rule]
+
+def total(column):
+    return sum(int(r[column]) for r in rows)
+
+lost = total("earlier_only")
+gained = total("later_only")
+before = total("both") + lost
+after = total("both") + gained
+assert before + gained + total("neither") == total("paired")
+print(before, after, "net change", after - before)
+print(lost + gained, "plans changed out of", total("paired"))
+```
+
+You should get 353 matches before and 355 after. The net gain is two, but eight plans changed. Three lost a match and five gained one. The 55 plans in the final local hour stay outside the comparison because we did not study the next hour.
+
+Change `"reference"` to `"auto"`. The table now has two rows to sum, one per target minute. What changes and what stays the same? The [late-start study](meter_start.md) explains why a later report cannot recover a missed reading.

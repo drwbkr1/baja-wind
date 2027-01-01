@@ -11,7 +11,11 @@ async function check(browser,width){
   const errors=[];
   p.on('request',r=>{if(/^https?:/.test(r.url()))errors.push('Network request')});
   p.on('pageerror',e=>errors.push(e.message));
+  // Start on the scenario clock before the atlas records a file receipt.
+  // Otherwise crossing the real file time can supersede the simulated run.
+  await p.addInitScript(()=>{Date.now=()=>Date.parse('2026-12-29T10:00Z')});
   await p.goto(pathToFileURL(resolve(__dirname,'../data/sites/index.html')).href);
+  await p.evaluate(()=>Pins.ready());
   const key='baja.wind.plans.v1';
   const saved=()=>p.evaluate(key=>localStorage.getItem(key),key);
   const fit=async()=>assert(await p.locator('html,#tripDialog,#tripContent,.drive-check,#driveResult,#remainingTable,#gainChange,.gain-hours,.gain-hours table,.outing-update,.outing-update :is(label,select,table,td,th)')
@@ -47,7 +51,7 @@ async function check(browser,width){
     const plan=Planner.issue([a,b],opening,options,start);
     if(plan.kind!=='move'||!Planner.valid(plan))throw Error('Need an eligible pair in BC');
     Date.now=()=>now;
-    Object.assign(forecast,issue(72,mode==='warning'));
+    forecast=issue(72,mode==='warning');
     localStorage.setItem(key,JSON.stringify([{plan,checked:plan.init}]));
     refreshScores();
     window.dispatchEvent(new StorageEvent('storage',{key}));
@@ -209,6 +213,8 @@ async function check(browser,width){
   await p.click('#closeTrip');
   await setup('warning');
   await p.click('#tripButton');
+  assert(await p.evaluate(()=>forecast!==fileForecast&&
+    Object.values(forecast.data)[1].speed.every(x=>x===25*1.609344)));
   await p.click('#beforeDrive');
   assert.match(await p.innerText('#driveResult'),/Review the wind warning/);
   assert.equal(await p.locator('.outing-update').count(),0);

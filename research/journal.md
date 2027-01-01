@@ -256,6 +256,14 @@
 
 131. Test how much lead time a camper needs to start a complete meter average. Check the late-start and local-hour boundaries in the guide for different averaging lengths. Keep the actual tap time, intended interval and forecast hour separate. Before any field analysis, verify device timestamps and how a manual reading corresponds to the device export.
 
+132. Revisit the decision a camper actually sees when returning to the atlas on travel day. Check whether the first screen makes a saved move, its weather warning and the effect of late setup clear alongside new wind picks. Test a fresh forecast and an offline reopening with a missed update. Keep the original decision intact. For future meter work, verify the device export and field clock before comparing readings.
+
+## 2027-01-01 UTC · Stage 175 · Starting a complete meter average
+
+The offline guide now distinguishes a running meter from a fresh start after the start minute passes. It shows the next full interval at camp and the UTC reading time. The suggested duration stays separate from the actual meter entry. The [late-start replay](meter_start.md) found 350 of 377 plans had a potential station match in both hours. Waiting lost three and gained five. Shared observations and different valid times limit what we can infer. [Count the changes in Python](learning.md#175-what-does-a-net-gain-hide).
+
+Checks covered both state clocks, all six averaging periods, station switches, repeated and skipped hours, midnight, actual tap times and offline recovery. Scores, dates and decisions matched the prior build in 384 trip scenarios. A departure test crossed the real file receipt, then turned back its clock and lost its simulated wind warning. The test now sets its clock before opening the atlas, uses a separate forecast and checks that the simulated high winds reach the trip screen. The warning passed at four widths. The live alert rules and stored plans are unchanged.
+
 ## 2027-01-01 UTC · Stage 174 · Planning a meter comparison at camp
 
 The [five-day replay](meter_camps.md) counted 1,280 possible readings from the 32 starting camps. At 50 km, using the other station when available raised matches from 265 to 373 with the usual Auto timing. Explicitly using the selected network's minute raised that to 403. Only 140 of those reports arrived within six hours. The 30 additional matches reused station-hours. All qualifying stations were SMN.
