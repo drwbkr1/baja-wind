@@ -4331,3 +4331,35 @@ print("Moves blocked by another test too", other)
 ```
 
 Five of the eight moves also failed another test. Taking all eight would have lost time. Taking only the three that passed the other checks would have gained time overall. To measure the effect of **blocking** those three moves per start, divide their total hours by 40 and change the signs. Why does the high end become the low end? Try `blocked("tuesday", 5)` and compare with [the study](better_days.md).
+
+## 160. Was setup time the deciding factor?
+
+The forecast gives two better days out of four. That falls one day short of the planner’s majority requirement. Would changing this one rule make the drive qualify? Try it with the [public summary](summary/stay_time.csv) from the repository root.
+
+```python
+from pathlib import Path
+import csv
+
+with Path("research/summary/stay_time.csv").open(encoding="utf8") as stream:
+    stays = list(csv.DictReader(stream))
+
+def four_days(first=0):
+    result = {}
+    for r in stays:
+        if int(r["days"]) != 4 or int(r["first"]) != first:
+            continue
+        tied = int(r["tie"])
+        other = int(r["tie_other"])
+        late = int(r["tie_setup"])
+        remaining = tied - other - late
+        assert remaining == int(r["tie_clear"])
+        result[int(r["setup"])] = remaining
+    return result
+
+counts = four_days()
+print("Enough hours after noon setup", counts[12])
+print("Enough hours after 3 PM setup", counts[15])
+print("Lost to the later setup", counts[12] - counts[15])
+```
+
+Of 90 leading alternatives with two better days, 78 failed another check. All 12 remaining drives had enough hours at noon. By 3 PM only nine did. Each row uses the same starting choices, so adding the rows would count the same comparison repeatedly. Try `four_days(1)` to keep just the earliest forecast per starting camp and local start date. Does the size of the drop change? The [study](stay_time.md) explains the road estimates and the remaining uncertainty.

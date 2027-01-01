@@ -226,6 +226,14 @@
 
 116. Find out how often a single failed check explains a stay in real camp forecasts. Start with four-day comparisons in which two days are better, distinguish an otherwise viable drive from a destination with a separate road or weather problem, and keep saved decisions stable. Seek independent camp measurements before changing the majority rule.
 
+117. Check how a forecast shift changes the hours a person could actually use. Compare staying, moving and losing the first morning to setup against measured wind in the existing autumn station data. Distinguish a better full day from a better afternoon and test whether a local time baseline explains the difference. Keep the winter results sealed.
+
+## 2027-01-01 UTC · Stage 160 · Put setup time beside the reasons to stay
+
+The [stay explanation](operations.md#why-stay-here) now shows every failed check and the forecast hours left after four different setup times in both the home view and a new trip preview. A small Daytime gain now has a separate label from an excessive drive distance. No saved plan or live threshold changed.
+
+The [forecast replay](stay_time.md) matched 3,840 searches. Only 12 of 90 four-day stays with two better days at the leading alternative failed solely on the majority test at noon. Three of those 12 fell short on hours with 3 PM setup. [Reproduce the comparison in Python](learning.md#160-was-setup-time-the-deciding-factor).
+
 ## 2027-01-01 UTC · Stage 159 · Test the extra day requirement
 
 [Better days](better_days.md) replays the actual planner at station pairs. Seven recovered runs matched the earlier forecast hours, speeds, directions and model points. Python and the atlas agreed on 320 choices before evaluation. With Monday forecasts and four days, the majority check alone stopped two hits and one loss. The average effect changed sign when one pair was omitted. The current rule stays in place.

@@ -70,7 +70,7 @@ const ShortStay=((P,W)=>{
     if(full.reason||full.low<n||full.by<last||full.high!==balance.high-balance.stay)return null;
     return {start:p.dates[wait],first,last,km:road?.km,rows};
   }
-  return {compare};
+  return {compare,matches};
 })(typeof module!=='undefined'?require('./planner.js'):Planner,
    typeof module!=='undefined'?require('./wind.js'):Wind);
 if(typeof module!=='undefined')module.exports=ShortStay;

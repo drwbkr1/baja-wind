@@ -94,7 +94,8 @@ const tripPlanner=(()=>{
   };
   const stayTitle=alt=>({
     'already-comfortable':'calm on average',destination:'low score away',
-    daytime:alt.gain>0?'too far for the gain':'no Daytime gain',
+    daytime:alt.gain<=0?'no Daytime gain':alt.gain<15?'small Daytime gain':
+      alt.backtrack&&alt.gain<20?'backtracking costs too much':'too far for the gain',
     general:alt.generalGain>0?'small General gain':'no General gain',
     hours:'too few extra hours',consistency:'uneven gains','worse-day':'a worse day away'
   })[alt.misses[0]];
@@ -123,7 +124,32 @@ const tripPlanner=(()=>{
     };
     return misses.map(k=>explanations[k]);
   }
-  function stayPanel(p,facts){
+  function stayHours(p){
+    const check=StayTime.compare(sites,outlook,p,layers);
+    if(!check)return '';
+    const {required:n,gains,latest,limit,map}=check;
+    const hours=h=>h===0?'0 h':(h>0?'+':'−')+Math.abs(h)+' h';
+    const timing=gains[0]<=0?'Even at 9 AM, moving adds no comfortable hours.':
+      latest===null?'Even at 9 AM, the gain falls short of +'+n+' h.':
+      latest===17?'The gain stays at or above +'+n+' h even at 5 PM.':
+      'After '+(latest===12?'noon':clock(latest))+', the gain falls below +'+n+' h.';
+    const distance=limit>0&&latest!==null?({
+      over:'All four map estimates exceed the '+limit+' km the Daytime gain supports.',
+      mixed:'Only some map estimates fit the '+limit+' km the Daytime gain supports.',
+      within:'All four map estimates fit the '+limit+' km the Daytime gain supports. Check access.',
+      missing:'The Daytime gain supports up to '+limit+' km. Road estimates are incomplete.'
+    })[map]:'';
+    return '<div class="stay-hours"><strong>Comfortable hours vs. staying</strong>'+
+      '<div>Set up at the other camp on '+short(check.start)+'</div><dl>'+
+      [9,12,15,17].map(hour=>{
+        const gain=gains[hour-9];
+        return '<div'+(gain>=n?' class="enough"':'')+'><dt>'+(hour===12?'Noon':clock(hour))+
+          '</dt><dd>'+hours(gain)+'</dd></div>';
+      }).join('')+'</dl><div class="stay-timing">'+timing+
+      (latest!==null?' The planner still favors staying.':'')+'</div>'+
+      (distance?'<div class="stay-distance">'+distance+'</div>':'')+'</div>';
+  }
+  function stayPanel(p,facts,dialog=false){
     const hours=facts.hours;
     const time=hours===0?'Same comfortable hours':Math.abs(hours)+(hours>0?' more':' fewer')+
       ' comfortable hour'+(Math.abs(hours)===1?'':'s');
@@ -135,16 +161,24 @@ const tripPlanner=(()=>{
       if(n===-facts.threshold&&v<n)return '&lt;−'+(-n);
       return n>0?'+'+n:n<0?'−'+(-n):'0';
     };
-    return '<div>'+heading+'<div>Forecast · '+time+' before travel</div>'+
-      '<ul>'+stayLines(p,facts).map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul></div>'+
-      '<div>Daytime change by date · rounded points'+
-      '<div class="stay-days">'+facts.days.map(d=>{
+    const count=facts.misses.length;
+    const title=count===1?'One check fell short':count+' checks fell short';
+    const best=p.alternatives[0];
+    const gainNote=best.gain<=0||!facts.misses.includes('daytime')?'':
+      best.gain<15?' Even a short drive needs at least 15 points.':
+      best.backtrack&&best.gain<20?' Backtracking raises the minimum to 20 before distance.':
+      ' The direct distance puts this drive over the limit.';
+    return '<div class="stay-reasons">'+heading+'<div>Forecast · '+time+' before travel</div>'+
+      '<strong>'+title+'</strong><ul>'+stayLines(p,facts).map((t,i)=>
+        '<li>'+esc(t+(facts.misses[i]==='daytime'?gainNote:''))+'</li>').join('')+'</ul></div>'+
+      '<div class="stay-breakdown">Daytime change by date · rounded points'+
+      '<div class="stay-dates'+(dialog?'':' stay-days')+'">'+facts.days.map(d=>{
         const label=d.result==='win'?'Gain of at least '+facts.threshold:
           d.result==='loss'?'Loss over '+facts.threshold:'Below the gain target';
         const date=short(d.date).replace(/ (\d+)$/,'<span> $1</span>');
         return '<div data-result="'+d.result+'"><span>'+date+'</span><b>'+change(d.gain)+
           '</b><span class="stay-label">'+label+'</span></div>';
-      }).join('')+'</div></div>';
+      }).join('')+'</div>'+stayHours(p)+'</div>';
   }
   function explainStay(p){
     const button=$('whyStay'),box=$('stayWhy'),facts=Planner.stayFacts(p);
@@ -1334,6 +1368,8 @@ const tripPlanner=(()=>{
       (checked&&!move?'<small>Drive to '+esc(best.name)+'</small>':'')+
       (p.options.wait?'<p class="wait-note">'+beforeTrip(p)+' · '+esc(p.home.name)+'</p>':'')+
       (why?'<p class="trip-reason">'+esc(why)+'</p>':'')+notice+
+      (facts&&!archived&&!saved&&!invalidDistance?'<details class="stay-detail">'+
+        '<summary>Why stay? · Wind and setup</summary><div>'+stayPanel(p,facts,true)+'</div></details>':'')+
       (hours?hourComparison(p,warning,hours):'')+
       (warning?'<p class="road-caution">'+roadCaution(warning)+(saved?'':endMaps(p,warning.ends))+'</p>':'')+
       (hours&&move&&!saved&&!archived?shorterStays(p,hours):'');

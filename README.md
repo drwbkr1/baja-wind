@@ -6,6 +6,8 @@ The offline atlas compares Daytime and General comfort, accounts for driving and
 
 [Plan a stay](research/operations.md#stable-relocation-plans) · [Check a forecast](research/operations.md#checking-a-saved-forecast) · [Explore the evidence](research/feasibility.md) · [Learn with Python](research/learning.md)
 
+**Stage 160 · [How much would setup time change a stay?](research/stay_time.md)** Tap **Why?** beside a stay recommendation or expand **Why stay?** in a new trip preview. See every check the leading alternative missed and the forecast hours gained or lost at four setup times. [Python exercise](research/learning.md#160-was-setup-time-the-deciding-factor)
+
 **Stage 159 · [Should most days be better?](research/better_days.md)** In **Menu → Wind research → Station trips → Better days**, test the effect of requiring three better days out of four. In five historical weeks, this check alone stopped two worthwhile moves and one losing move by the station measure. Omitting one station pair reversed the result. [Python exercise](research/learning.md#159-which-moves-did-the-rule-actually-stop)
 
 **Stage 158 · [Would you still drive for three days?](research/short_stay.md)** Open **Leaving early?** in a move preview to check shorter stays at the same destination. Six of 38 five-day trips passed at three days and fell short at four. [Python exercise](research/learning.md#158-which-trips-changed-at-four-days)
