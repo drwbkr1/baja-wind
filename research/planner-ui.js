@@ -1180,12 +1180,10 @@ const tripPlanner=(()=>{
       (rows[0].late?' The first two rows show different setup times for the same day. Use just one.':'')+
       '</small></div>';
   }
-  // Sum usable hours through each local evening. A range always runs from
-  // late setup to early setup. No full travel day is promised by default.
-  function hourComparison(p,warning){
-    const result=Planner.hourBalance(p);
-    if(!result)return '';
-    const {rows,low,high,stay,earlyLead,lateLead}=result;
+  // The summary covers on-time setup. Keep late outcomes in the expanded comparison.
+  function hourComparison(p,warning,result){
+    const {all,low,high,stay,cutoff}=result;
+    const {rows,earlyLead,lateLead}=all;
     const range=(a,b)=>a===b?String(a):a+'–'+b;
     const delta=n=>n>0?'+'+n:n<0?'−'+(-n):'0';
     const gain=(a,b)=>a===b?delta(a):delta(a)+' to '+delta(b);
@@ -1199,12 +1197,13 @@ const tripPlanner=(()=>{
       earlyLead===lateLead?'From '+short(earlyLead)+', moving is ahead at every day’s end.':
       'Moving stays ahead from '+short(earlyLead)+' with early setup or '+short(lateLead)+' with late setup.';
     const note=p.options.arrival?'Setup by '+clock(p.options.arrival.hour)+' local time.':
-      low===high?'Setup time makes no difference here.':'The low end assumes setup at 5 PM and the high end at 9 AM.';
-    const title=p.options.wait?'From the drive on '+short(leaveDay(p)):'After setup';
+      all.low===high?'Setup time makes no difference here.':'The low end assumes setup at 5 PM and the high end at 9 AM.';
+    const title=cutoff?'By '+clock(cutoff):p.options.wait?'From the drive on '+short(leaveDay(p)):'After setup';
     const outdoors=outdoorTable(Planner.outdoorTime(p));
     return '<details class="hour-balance'+(warning?' long-drive':p.kind==='move'?'':' missed')+'"><summary>'+
       '<strong>'+(p.version?'Original · ':'')+line+'</strong><span>'+title+' · Stay '+stay+' h · Move '+range(low,high)+' h</span></summary>'+
-      outdoors+
+      (cutoff?'<strong class="all-setups">All setup times · 9 AM to 5 PM</strong>'+
+        '<small>Includes late arrivals. Gain over staying ranges from '+delta(all.low-stay)+' to '+delta(b)+' h.</small>':'')+outdoors+
       '<div class="hour-totals">'+
       '<p>'+lead+'</p><table aria-label="Comfortable hours accumulated by each evening">'+
       '<thead><tr><th scope="col">Through</th><th scope="col">Stay</th><th scope="col">Move</th><th scope="col">Gain</th></tr></thead><tbody>'+
@@ -1228,15 +1227,18 @@ const tripPlanner=(()=>{
         'No match on a different forecast point. You can watch this camp for worsening wind.'):
       facts?stayLines(p,facts)[0]:!move?reasons[best.misses[0]]:'';
     const checked=move||p.options.road||p.options.arrival;
+    const hours=checked&&!invalidDistance?SetupRange.compare(p):null;
+    const late=hours?.cutoff?'At '+clock(cutoff+1)+' the gain drops to '+hours.later+' h. You need '+Planner.remaining(p)+' h.':
+      'Later setup leaves fewer than '+Planner.remaining(p)+' extra comfortable hours.';
     const notice=archived||invalidDistance||!cutoff?'':'<div class="setup-notice"><strong>'+
       (saved?'Original setup cutoff · ':'Set up by ')+clock(cutoff)+' on '+short(leaveDay(p))+
-      '</strong><small>Later setup leaves fewer than '+Planner.remaining(p)+' extra comfortable hours.</small></div>';
+      '</strong><small>'+late+'</small></div>';
     return '<div class="trip-row'+(over?' road-long':'')+'"><h3 tabindex="-1">'+esc(invalidDistance?'Check the distance':headline)+'</h3><small>'+
       (move?esc(feeNotice(best)):'')+span(p)+'</small></div>'+
       (checked&&!move?'<small>Drive to '+esc(best.name)+'</small>':'')+
       (p.options.wait?'<p class="wait-note">'+beforeTrip(p)+' · '+esc(p.home.name)+'</p>':'')+
       (why?'<p class="trip-reason">'+esc(why)+'</p>':'')+notice+
-      (checked&&!invalidDistance?hourComparison(p,warning):'')+
+      (hours?hourComparison(p,warning,hours):'')+
       (warning?'<p class="road-caution">'+roadCaution(warning)+(saved?'':endMaps(p,warning.ends))+'</p>':'');
   }
   function comparisonDetails(p,invalidDistance=false,archived=false){
@@ -1582,8 +1584,10 @@ const tripPlanner=(()=>{
     const cutoffs=!by&&(r.originalSetupBy||r.setupBy)?row('Set up by',
       r.originalSetupBy?clock(r.originalSetupBy):a.high-a.stay<r.required?'Falls short':'5 PM or later',
       r.setupBy?clock(r.setupBy):shortfall?'Falls short':'5 PM or later'):'';
-    const timing=by?'Setup by '+clock(by)+' at the destination.':r.first[1]===17?'No full daytime hours left at the destination today.':
-      'Setup time unknown. Range assumes '+clock(r.first[1])+' to 5 PM at the destination.';
+    const timing=by?'Setup by '+clock(by)+' at the destination.'+
+      (a.low!==a.high?' Saved range covers all setup times from '+clock(r.first[1])+' to 5 PM.':''):
+      r.first[1]===17?'No full daytime hours left at the destination today.':
+      'Setup time unknown. Ranges include all setup times from '+clock(r.first[1])+' to 5 PM at the destination.';
     const score=s=>Wind.num(s.daytime)+' Daytime · '+Wind.num(s.general)+' General';
     const setup=h=>h?clock(h)+(h===17?' or later':''):'Unknown';
     const distance=km=>km?km+' km':'Direct only';
@@ -2015,7 +2019,7 @@ const tripPlanner=(()=>{
       (shared&&choices.length>2?'<p>'+esc(choices[0].name)+' and '+esc(shared.name)+' share a wind forecast. Check access to each camp separately.</p>':'')+
       (headline?'<p class="road-headline">'+headline+(maps.broadFits?' Check which roads you can use.':'')+'</p>':'')+
       '<p><strong>Gain over staying</strong> · A move needs +'+days+' comfortable hours after setup.</p>'+
-      '<small>'+(ranged?'Low end at 5 PM setup, high end at 9 AM local. ':'')+
+      '<small>'+(ranged?'Ranges include late arrivals. Low end at 5 PM setup, high end at 9 AM local. ':'')+
       (anyMap?'Map tests use a 1 km pin radius. Fits and Over compare distance only.':'Choose a camp to check its drive.')+'</small>'+rows+
       (anyMap?'<small>The left column limits unpaved rural roads to within 15 km of either camp. '+
         (adjusted?'Totals include straight lines to the road and round up. ':'Some tests can skip the approaches. ')+

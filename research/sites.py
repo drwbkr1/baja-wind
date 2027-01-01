@@ -186,6 +186,7 @@ def render(folder,refresh,run):
     template = template.replace("/* MAP_INPUT */", Path(__file__).with_name("map-input.js").read_text(encoding="utf-8"))
     template = template.replace("/* PICK_FIT */", Path(__file__).with_name("pick_fit.js").read_text(encoding="utf-8"))
     template = template.replace("/* SHARED_HOURS */", Path(__file__).with_name("shared_hours.js").read_text(encoding="utf-8"))
+    template = template.replace("/* SETUP_RANGE */", Path(__file__).with_name("setup_range.js").read_text(encoding="utf-8"))
     template = template.replace("/* DRIVE_CHANGES */", Path(__file__).with_name("drive_changes.js").read_text(encoding="utf-8"))
     template = template.replace("/* PLANNER_UI */", Path(__file__).with_name("planner-ui.js").read_text(encoding="utf-8"))
     template = template.replace("/* WIND_LOG */", Path(__file__).with_name("wind_log.js").read_text(encoding="utf-8"))

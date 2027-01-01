@@ -733,6 +733,10 @@ Saving keeps the displayed comparison, including the alternative scores and only
 
 When a drive qualifies on wind, select the comfortable hours line to compare **Stay** and **Move**. The comparison starts on the travel date. Both choices spend any earlier dates at your current camp.
 
+If the move needs early setup and you haven't chosen a time, the headline counts only times **through the cutoff**. For example, **Moving adds 2–7 comfortable hours** with **By 2 PM** means at least two extra hours if you're ready then. The notice shows what happens one hour later. Enter your first full hour free at the destination to test that time.
+
+Open **All setup times** by expanding the hours line. The details include late arrivals, so their low end can fall below the minimum or favor staying. **Original** always describes the saved forecast. Use **Check before leaving** to test updated conditions without changing it. [Example and checks](setup_range.md).
+
 **Stretches** shows when you could spend time outside at each camp. Read across one date at a time. The eight bars run from 9 AM to 5 PM in each camp's local time. Teal hours reach 80 and gray hours fall below 80. Dashes mark time lost to travel or hours already underway or past during a departure check. The times above the bars show the longest uninterrupted run, with the earlier one winning a tie. Each heading counts dates with at least two consecutive hours at 80 or higher. The [two-hour example](stretches.md) leaves all scores and decision rules unchanged.
 
 **2h starts** lists every whole-hour start when both forecast hours score at least 80. If the stretch runs from 9 AM to 1 PM, **9–11 AM** means you can start at 9, 10 or 11 and finish by 1. Separate lines show separate stretches. **None** means two consecutive hours are unavailable. Wind can still vary within an hour, as the [station comparison](two_hours.md) illustrates.

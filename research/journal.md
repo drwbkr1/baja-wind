@@ -212,6 +212,12 @@
 
 109. Check how the relocation preview communicates the gain when setup time is unknown. A two-day example showed a range starting at one extra hour beside a deadline requiring at least two. Test whether users can distinguish the range of all possible outcomes from gains at times that actually justify moving. Check both saved and new comparisons against the full travel calculation, including setup changes and day boundaries. Keep the policy and winter tests fixed.
 
+110. Check whether the map and the planner give a consistent explanation when a high-scoring nearby pick still favors staying. Separate shared forecast points, drive distance, setup time and too few better days. Use offline mobile layouts, compare with the saved plan and keep the winter protocol fixed.
+
+## 2027-01-01 UTC · Stage 153 · Gains by the setup deadline
+
+The [move preview](operations.md#what-is-left-after-the-drive) and saved original now separate on-time gains from all setup outcomes. The cutoff notice shows what one hour of delay costs. The [replay](setup_range.md) checked every whole setup time for 118 proposals. Sixteen two-day proposals and three seven-day proposals included times that fell short. The wind rules and saved decisions are unchanged. [Python exercise](learning.md#153-how-late-can-you-set-up).
+
 ## 2027-01-01 UTC · Stage 152 · Restore a wind log
 
 The [restore preview](operations.md#restore-wind-check-ins) accepts full and unsaved wind check-in exports, identifies overlap and conflicts, and adds only missing reports after confirmation. An interrupted restore can resume from the same files. Earlier entries retain their original clock, forecast match and optional fields. The action leaves pin verification and travel decisions alone.

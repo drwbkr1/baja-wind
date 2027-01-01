@@ -4114,3 +4114,34 @@ recent = inspect(rows[-1])
 In the last example, 14 of 56 entries are already present. Restoring 42 leaves 56. The overlapping file adds no new IDs. The 28 first impressions contain no meter readings. All 28 measurements came later in their hour.
 
 Try `inspect(rows[2])`. The number of impressions is unchanged from the latest example, but the number of measurements drops to zero. That version could record private pins and had no meter field. Missing measurements tell you nothing about how calm it was.
+
+## 153. How late can you set up?
+
+Imagine staying would give you one comfortable hour in two days. At the other camp, six hours qualify on the drive date and two on the next date. Would you move if you could start spending time outside at 2 PM? What about 3 PM?
+
+Use the first full hour you have free. The list holds start times, so 14 represents 2 to 3 PM. Run this in ordinary Python.
+
+```python
+first_day = [9, 10, 11, 12, 13, 14]
+second_day = 2
+stay = 1
+minimum = 2
+
+def extra_hours(setup):
+    usable = [hour for hour in first_day if hour >= setup]
+    return len(usable) + second_day - stay
+
+gains = {hour: extra_hours(hour) for hour in range(9, 18)}
+on_time = [hour for hour, gain in gains.items() if gain >= minimum]
+print(gains)
+if on_time:
+    last = max(on_time)
+    print("Last setup hour", last)
+    print("Extra hours if on time", gains[last], "to", gains[9])
+else:
+    print("Stay for this comparison")
+```
+
+At 2 PM, one hour remains on the first day. Add two tomorrow and subtract the hour you would have had by staying. The gain is two, exactly enough. At 3 PM, the gain is one. The [atlas](setup_range.md) shows 2–7 hours in the headline and 1–7 when you include late arrivals.
+
+Try changing `stay` to 2. Which hour becomes the deadline? Then remove 12 from the list. Why do noon and 1 PM give the same result? This exercise assumes the other wind and distance tests already passed.
