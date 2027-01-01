@@ -1,0 +1,11 @@
+sample,step,pairs,stations,groups,shared_point,disjoint
+all,all,24,25,20,5,7
+all,recurring,15,20,16,3,6
+all,coverage,13,16,12,3,4
+all,siting,1,2,1,1,0
+all,different_group,0,0,0,0,0
+recent,all,14,18,14,3,5
+recent,recurring,9,13,10,2,3
+recent,coverage,9,13,10,2,3
+recent,siting,1,2,1,1,0
+recent,different_group,0,0,0,0,0

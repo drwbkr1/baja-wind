@@ -6,6 +6,8 @@ The offline atlas compares Daytime and General comfort, accounts for driving and
 
 [Plan a stay](research/operations.md#stable-relocation-plans) · [Check a forecast](research/operations.md#checking-a-saved-forecast) · [Explore the evidence](research/feasibility.md) · [Learn with Python](research/learning.md)
 
+**Stage 171 · [Can nearby stations tell us which beach will be calmer?](research/short_pairs.md)** In a camp’s **Wind** tab, open **Nearest station** to see why a report may describe different conditions. The study found nine nearby pairs with recurring overlap in the recent layer. Only the two La Paz stations passed both the timing and coastal checks, and they use the same forecast point. [Recreate the counts in Python](research/learning.md#171-where-did-the-nearby-pairs-go).
+
 **Stage 170 · [Can a nearby station stand in?](research/outing_transfer.md)** In two December weeks, pooling two regional stations estimated outing risk better than using the nearest alone. Even the closest pair was 76.6 km apart. In **Menu → Wind research → Outing times**, open **Can a nearby station stand in?** to explore individual stations. [Compare false alarms in Python](research/learning.md#170-which-mistakes-are-we-willing-to-make).
 
 **Stage 169 · [Is waiting worth it?](research/shared_margin.md)** In **Menu → Wind research → Outing times**, try switching **Ready by** from 9 AM to noon. Waiting for the calmest three hours helped at noon and cost outings in the morning in the two main weeks. [Open the offline comparison](research/margin_view.html) from a local checkout or [compare choices in Python](research/learning.md#169-why-can-the-net-change-be-a-range).

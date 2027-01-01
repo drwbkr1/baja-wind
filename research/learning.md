@@ -4653,3 +4653,25 @@ for source in ("no_flag", "nearest", "region", "local"):
 The regional pair raised five false alarms and missed nine failures. The same station’s earlier record raised twelve false alarms and missed two. Both total fourteen known mistakes. Five regional warnings have an unknown outcome. We can’t count those as false alarms.
 
 Change `ready` to `12`. Which source catches the most failures without increasing false alarms over the regional pair? Now try `false_alarms + 2 * misses` in place of the sum. Why can your preferred source change even if every probability stays the same?
+
+## 171. Where did the nearby pairs go?
+
+The [station review](short_pairs.md) has a row for every pair within 50 km. Each test answers a separate question. To count a pair only once when it drops out, apply each test to the remaining rows.
+
+```python
+import csv
+
+with open("research/summary/short_pairs_overlap.csv", encoding="utf8") as f:
+    pairs = list(csv.DictReader(f))
+
+kept = [r for r in pairs if r["recent"] == "1"]
+print("In the January layer", len(kept))
+for step in ("recurring", "coverage", "siting", "different_group"):
+    before = len(kept)
+    kept = [r for r in kept if r[step] == "1"]
+    print(step, "removed", before - len(kept), "remaining", len(kept))
+```
+
+The sequence is 14 → 9 → 9 → 1 → 0. The first test asks whether the pair supplied enough matching reports in at least 12 of 16 three-day windows. The second tests the two records individually. The last two check coastal siting and geographic separation.
+
+Try starting with `kept = pairs` to include stations outside the January layer. Why does this add more pairs with overlapping hours but leave the final result unchanged? Look for La Paz in the [table](summary/short_pairs_overlap.csv). Compare `windows` with `target_windows`. Two reports can be close together in time while both are early for the forecast.

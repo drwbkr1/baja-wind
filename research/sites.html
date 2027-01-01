@@ -98,8 +98,12 @@ svg.plot{cursor:crosshair;height:auto;fill:#4c6664;font-size:12px;margin-top:4px
 .grid-info{margin:0 0 10px}
 .station-info{font-size:13px;color:#345751;background:#edf4f1;border:1px solid #d4e3dc;border-radius:10px;
  margin:10px 0;padding:10px 12px;line-height:1.45;overflow-wrap:anywhere}
-.station-info button{padding:5px 8px;font-size:12px;font-weight:650;background:#fffefa;color:#075e58}
-.station-info small{display:block;font-size:12px;margin-top:5px}
+.station-info button{padding:8px 12px;min-height:42px;font-size:13px;font-weight:650;background:#fffefa;color:#075e58}
+.station-info .siting{margin:9px 0;padding-left:10px;border-left:3px solid #a54b18;color:#733d1d}
+.station-info .station-links{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.station-info .station-links button:last-child:not(:first-child){background:transparent;border:0;text-decoration:underline}
+.station-info .timestamps{margin-top:8px;display:grid;grid-template-columns:auto 1fr;gap:3px 10px;font-size:12px;font-variant-numeric:tabular-nums}
+.station-info .timestamps[hidden]{display:none}
 .station-age{font-weight:650}
 .station-age.old{color:#874519}
 #stationDate{font-size:13px;color:#526765}
@@ -2831,9 +2835,23 @@ $('offlineLog').onclick=()=>{
  checkClock();
  if(home&&home===camp)WindCheckIn.open();
 };
+function stationCaution(key){
+ const flags=stations[key]?.siting;
+ if(!Array.isArray(flags))return '';
+ if(key==='SN_FELIPE_SEMAR'&&flags.includes('offshore'))return 'Station location uncertain. The coastal maps and station listings disagree.';
+ if(flags.includes('offshore'))return 'The station pin falls on water in the shoreline map. Its exact setting is uncertain.';
+ if(flags.includes('island'))return 'This station is on an island. Mainland beaches can have different shelter.';
+ if(flags.includes('inland'))return 'This station is more than 10 km inland. Winds at the beach can differ.';
+ if(flags.includes('water_edge'))return 'This station sits near the mapped waterline. The terrain map may miss local shelter.';
+ if(flags.includes('elevation'))return 'The listed elevation is outside the 0–100 m range used to compare coastal sites.';
+ if(flags.includes('mismatch'))return 'The station and terrain map differ in elevation by over 25 m. Local exposure is uncertain.';
+ return '';
+}
 function stationTitle(key,now){
  const station=stations[key],r=StationTime.read(station,asof,now);
- return station.name+' · '+key+' · Report '+r.label+(r.state==='archived'?' · Archived':'');
+ const caution=stationCaution(key);
+ return station.name+' · '+key+' · Report '+r.label+(r.state==='archived'?' · Archived':'')+
+   (caution?' · '+caution:'');
 }
 function ageText(r){
  return esc(r.label)+(r.state==='archived'?' <span class="archived">Archived</span>':'');
@@ -2856,7 +2874,7 @@ function stationAge(now=Date.now()){
   if(stations[key])title.textContent=stationTitle(key,now);
  }
 }
-function stationInfo(box,open){
+function stationInfo(box,open,timesOpen){
  const site=detailSite,s=stations[site.nearest_recent];
  if(!s)return;
  const section=document.createElement('details');
@@ -2868,12 +2886,26 @@ function stationInfo(box,open){
  const comparable=cell&&s.point&&s.init===forecast?.init&&outlook.init===Date.parse(s.init);
  const point=!comparable?'Model point comparison unavailable':
    cell===s.point.join(',')?'Same IFS point as this camp':'Different IFS point from this camp';
+ const caution=stationCaution(site.nearest_recent);
+ const show=Places.starred()?'Turn off Starred only and show station':'Show on map';
  section.innerHTML='<summary>Nearest station · '+esc(s.name)+' · '+site.station_km+' km</summary>'+
-   esc(s.agency==='IEM'?'Airport via IEM':s.agency)+' · Last report '+stationTag(site.nearest_recent,Date.now())+' · '+point+
-   '<p>Exposure can differ from camp. Reports do not change the scores.</p><button type="button">Show on map</button>'+
-   (times.report===undefined?'':'<small>Report '+stamp(times.report)+' · Received '+stamp(times.receipt)+' · Layer checked '+stamp(times.checked)+'</small>');
+   esc(s.agency==='IEM'?'Airport via IEM':s.agency)+' · Last report '+stationTag(site.nearest_recent,Date.now())+
+   '<br>'+point+
+   (caution?'<p class="siting">'+esc(caution)+'</p>':'<p>Local shelter can change the wind at camp.</p>')+
+   '<p>Station reports don’t change your scores.</p><div class="station-links"><button type="button">'+show+'</button>'+
+   (times.report===undefined?'</div>':'<button type="button" aria-controls="stationTimes" aria-expanded="false">Report times</button></div>'+
+    '<div class="timestamps" hidden id="stationTimes"><b>Reported</b><span>'+stamp(times.report)+'</span><b>Received</b><span>'+
+    stamp(times.receipt)+'</span><b>Layer checked</b><span>'+stamp(times.checked)+'</span></div>');
+ const clock=section.querySelector('[aria-controls="stationTimes"]');
+ if(clock)clock.onclick=()=>{
+  const stamps=section.querySelector('.timestamps');
+  stamps.hidden=!stamps.hidden;
+  clock.setAttribute('aria-expanded',String(!stamps.hidden));
+ };
+ if(open&&timesOpen&&clock)clock.click();
  section.querySelector('button').onclick=()=>{
   $('siteDialog').close();
+  if(Places.starred())Places.stars(false);
   stationFocus=site;
   const [x,y]=xy(s),[a,b]=xy(site);
   cx=(a+x)/2;cy=(b+y)/2;
@@ -2887,6 +2919,7 @@ function stationInfo(box,open){
 function displayWind(focusUtc){
  if(!detailSite)return;
  const stationOpen=$('wind').querySelector('.station-info')?.open;
+ const timesOpen=$('stationTimes')?.hidden===false;
  if($('fromHere')){
   $('fromHere').hidden=outlook.warning;
   $('fromHere').textContent='Plan from here';
@@ -2899,7 +2932,7 @@ function displayWind(focusUtc){
  },focusUtc,layers.upwind?.[detailSite.id],layers.upwindPair?.[detailSite.id],earlier);
  const period=pickLength>1&&stayFor(detailSite.id);
  if(period)showStay(period);
- stationInfo($('wind'),stationOpen);
+ stationInfo($('wind'),stationOpen,timesOpen);
  if(outlook.warning&&outlook.bySite[detailSite.id]){
   const note=document.createElement('div');note.className='wind-warning';
   note.textContent=outlook.message+' · Saved outlook only. Check the dates before using it.';

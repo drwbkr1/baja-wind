@@ -1,9 +1,11 @@
 """Read-only atlas context from one completed station collection snapshot."""
 from contextlib import closing
+import csv
 from datetime import datetime, timedelta
 import gzip
 from hashlib import sha256
 import json
+from pathlib import Path
 import sqlite3
 import sys
 import zlib
@@ -13,6 +15,30 @@ from collect import require, stamp
 
 BAD_DATA = (ValueError, TypeError, KeyError, IndexError, AttributeError, OverflowError,
             sqlite3.Error, OSError, EOFError, zlib.error)
+
+# Match the full catalog checked by station_screen, including ID, name and position.
+CATALOG = "f8f46050d34a652c2044c88dbc2a08aecbc7e1df487c71b9d1434d7c6cc3c675"
+GUIDE = "f762d4d4ac564b99fd343f0e88873abbeff35cb2e6b09e4cdec125859579008f"
+SITES = Path(__file__).with_name("summary")/"short_pairs_sites.csv"
+
+
+def coastal_notes(panel):
+    """Attach a geography caution only. Historical reporting rates never control the atlas."""
+    if sha256(json.dumps(panel,sort_keys=True).encode()).hexdigest()!=CATALOG:
+        return {}
+    try:
+        text = SITES.read_text(encoding="utf8")
+        if sha256(text.encode()).hexdigest()!=GUIDE:
+            return {}
+        notes = {}
+        for row in csv.DictReader(text.splitlines()):
+            k = row["station"]
+            if k in notes or panel[k]["agency"]!=row["agency"]:
+                return {}
+            notes[k] = row["geography"].split("|")
+        return notes
+    except (OSError,UnicodeError,csv.Error,KeyError):
+        return {}
 
 
 def last_speed(db, key, station, checked):
@@ -85,6 +111,7 @@ def snapshot(db, init, now):
         print("Station forecast points unavailable for this issue.", file=sys.stderr)
         cells = {}
     selected = {}
+    notes = coastal_notes(panel)
     for k, s in panel.items():
         if k in blocked or report["stations"][k]["status"] != "recent":
             continue
@@ -93,6 +120,8 @@ def snapshot(db, init, now):
         if not speed:
             continue
         selected[k] = {**s, **speed}
+        if k in notes:
+            selected[k]["siting"] = notes[k]
         if k in cells:
             selected[k].update(point=cells[k], init=init)
     return end, selected

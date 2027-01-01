@@ -248,6 +248,14 @@
 
 127. Check what evidence exists at distances below 76.6 km. Start with the catalog and location histories. Count distinct instruments, shared forecast cells and adequate overlapping coverage without reading reserved outcomes. Keep the Ensenada location test and winter protocol intact. Give the camper a clear indication of what a nearby station can actually tell them.
 
+128. Investigate the Santa Rosalía surface mismatch before considering the pair for future research. Preserve the location and elevation screens. Compare nearby terrain, shoreline and the documented station position to establish whether the discrepancy is sensitive to grid placement. Keep station measurements, the Ensenada test and winter outcomes out of that check. Seek dated siting and reporting evidence for both records.
+
+## 2027-01-01 UTC · Stage 171 · Station context at short distances
+
+The [close-pair audit](short_pairs.md) recovered 24 pairs within 50 km, of which 14 appeared in the January 1 layer. Nine of those 14 had recurring overlap and five retained it at the exact target minute. Only La Paz passed both the individual and coastal checks with recurring overlap on the main clock. Its two IDs belonged to one geographic group.
+
+**Nearest station** now explains geographic cautions, keeps UTC details under **Report times** and offers to exit **Starred only** when showing a station. This fixes a zoom to an invisible marker. The collector, station coordinates, forecast scores and move rules stay unchanged. [Follow the exclusions in Python](learning.md#171-where-did-the-nearby-pairs-go).
+
 ## 2027-01-01 UTC · Stage 170 · Can a nearby station stand in?
 
 The [station transfer study](outing_transfer.md) estimated the risk of exceeding the sustained wind limit on the same three-hour outings. Pooling the two regional neighbors beat taking the closest station in both weeks. A match on upwind terrain and water beat reversed bearings but still trailed pooling. Using local reports at noon helped on both error and known mistakes. In the morning, the local and pooled estimates each led to 14 known mistakes at the trial threshold. None of these sites tested transfer over less than 76.6 km.
