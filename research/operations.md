@@ -409,6 +409,14 @@ These are provisional preferences. Scores use unrounded values and give each dat
 
 For example, a camp 80 km away must improve Daytime by at least 19 points, or 24 if it involves backtracking. Backtracking means more than 0.1° of latitude opposite the selected travel direction. **Either way** removes that penalty. Rank passing camps by mean Daytime after subtracting distance and direction penalties. Ties at the nearest whole point favor free, then nearer camps, then stable IDs. Road distances can be much longer, especially between coasts. Check travel time, access, overnight permission and fees independently.
 
+### Wind research
+
+Open **Menu → Wind research** to explore [the autumn station comparison](daily_transfer.md) offline. Choose a region to see predictions made using only training stations at the other end of Baja. Switch the forecast run to compare the same dates from two starts. **Correct choices** counts days when a method picked the calmer of two stations. **Extra wind at chosen station** also accounts for how much windier a wrong choice was. **Hourly speed error** uses individual stations, including one without a nearby partner.
+
+Select a row for the model inputs, gains and losses against the original forecast. On a phone, tap **Details** beneath the row. **Leave out one training station** shows how often the answer changed. Close the panel to return to the atlas. The comparison is separate from the map, preferences and saved decisions.
+
+The build embeds the reviewed public page in the atlas. A missing or changed page hides the menu item and leaves the forecast available. You can also open [the standalone file](transfer_view.html) in a browser from a local checkout.
+
 ### Did the previous forecast agree?
 
 When the current forecast favors a move, open **Review & save**. Look below the road and setup fields for the comparison with the previous forecast. If both runs support this drive, the summary gives the shorter one-way limit and, when timing matters, the earlier setup deadline. Expand it for each run’s limits, extra comfortable hours and Daytime gain. The lower table separates model start and retrieval times in UTC.

@@ -206,6 +206,14 @@
 
 106. Can an unmeasured location benefit from information learned elsewhere? Compare the [daily station rankings](daily_order.md) with wind corrections trained entirely in the opposite sector on the October data. Test simple speed and clock baselines before adding direction, terrain and water exposure. Retain the reversed-bearing control, check feature ranges and report changes by pair and week. Separate this exploratory transfer test from the local offset, the winter benchmark and any live recommendation.
 
+107. Audit the field wind check-in as a path to evidence at actual camps. Can we distinguish a sheltered parking spot from an open measurement, preserve the forecast available before the reading and recover a record after a connection or storage failure? Exercise the workflow with synthetic readings in isolated profiles. Keep subjective comfort, measured speed and verified location status separate. Keep the study optional and the observations private.
+
+## 2027-01-01 UTC · Stage 150 · Wind corrections across regions
+
+The [opposite-region experiment](daily_transfer.md) found that speed and time lowered hourly error but preserved the entire daily order. Adding terrain and ocean to wind direction repaired one choice and lost another in 96 Tuesday comparisons. Omitting one training station changed 11 of 25 northern decisions. This evidence leaves the existing regional forecast and relocation rules in place.
+
+[Menu → Wind research](operations.md#wind-research) lets you compare the two runs, regions and nine methods offline. [Python exercise](learning.md#150-why-did-every-choice-stay-the-same). Checked the six profiles, station reports, forecast clocks, 86,400 predictions by a second calculation, and saved decisions and filters across four screen widths. The winter studies remain sealed.
+
 ## 2027-01-01 UTC · Stage 149 · Agreement and daily wind
 
 The two-day preview displayed a shared distance limit that could look like a suggested drive. [Review & save](operations.md#did-the-previous-forecast-agree) now labels it as a wind-based drive limit and explains the risk of shared model error next to the comparison. No change to alerts, distances or ranking.

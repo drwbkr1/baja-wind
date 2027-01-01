@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 910 536" role="img" aria-labelledby="t d">
+<title id="t">Which corrections picked the calmer station?</title>
+<desc id="d">Speed and time reduced hourly errors but kept all the same choices. Terrain and ocean combined fixed two choices and lost four compared with the original forecast.</desc>
+<rect width="910" height="536" fill="#f6f8f3" rx="12"/><g font-family="Arial, sans-serif">
+<text x="27" y="37" font-size="28" font-weight="700" text-anchor="start" fill="#173f42">When smaller wind errors leave the choice unchanged</text>
+<text x="27" y="70" font-size="17" font-weight="400" text-anchor="start" fill="#4c676a">Tuesday forecast   /   Five autumn weeks   /   Each correction trained in the opposite region</text>
+<text x="27" y="115" font-size="16" font-weight="700" text-anchor="start" fill="#173f42">Method</text>
+<text x="308" y="115" font-size="16" font-weight="700" text-anchor="end" fill="#173f42">Hourly error</text>
+<text x="435" y="115" font-size="16" font-weight="700" text-anchor="end" fill="#933f25">Lost</text>
+<text x="588" y="115" font-size="16" font-weight="700" text-anchor="start" fill="#086455">Fixed</text>
+<text x="878" y="115" font-size="16" font-weight="700" text-anchor="end" fill="#173f42">Correct out of 96</text>
+<path d="M27 126H878 M514 132V448" stroke="#a7bdb6"/>
+<text x="27" y="153" font-size="17" font-weight="700" text-anchor="start" fill="#173f42">Original IFS</text>
+<text x="308" y="153" font-size="17" font-weight="700" text-anchor="end" fill="#173f42">2.89 mph</text>
+<text x="839" y="153" font-size="18" font-weight="700" text-anchor="middle" fill="#173f42">58</text>
+<text x="27" y="188" font-size="17" font-weight="400" text-anchor="start" fill="#173f42">Fixed correction</text>
+<text x="308" y="188" font-size="17" font-weight="400" text-anchor="end" fill="#173f42">3.06 mph</text>
+<text x="505" y="188" font-size="16" font-weight="700" text-anchor="end" fill="#a14425">0</text>
+<text x="523" y="188" font-size="16" font-weight="700" text-anchor="start" fill="#086455">0</text>
+<text x="839" y="188" font-size="18" font-weight="400" text-anchor="middle" fill="#173f42">58</text>
+<text x="27" y="223" font-size="17" font-weight="400" text-anchor="start" fill="#173f42">Speed</text>
+<text x="308" y="223" font-size="17" font-weight="400" text-anchor="end" fill="#173f42">2.57 mph</text>
+<text x="505" y="223" font-size="16" font-weight="700" text-anchor="end" fill="#a14425">0</text>
+<text x="523" y="223" font-size="16" font-weight="700" text-anchor="start" fill="#086455">0</text>
+<text x="839" y="223" font-size="18" font-weight="400" text-anchor="middle" fill="#173f42">58</text>
+<text x="27" y="258" font-size="17" font-weight="700" text-anchor="start" fill="#173f42">Speed and time</text>
+<text x="308" y="258" font-size="17" font-weight="700" text-anchor="end" fill="#173f42">2.54 mph</text>
+<text x="505" y="258" font-size="16" font-weight="700" text-anchor="end" fill="#a14425">0</text>
+<text x="523" y="258" font-size="16" font-weight="700" text-anchor="start" fill="#086455">0</text>
+<text x="839" y="258" font-size="18" font-weight="700" text-anchor="middle" fill="#173f42">58</text>
+<text x="27" y="293" font-size="17" font-weight="400" text-anchor="start" fill="#173f42">Wind direction</text>
+<text x="308" y="293" font-size="17" font-weight="400" text-anchor="end" fill="#173f42">2.69 mph</text>
+<rect x="470.00" y="278" width="44.00" height="19" fill="#a14425"/>
+<text x="461" y="293" font-size="16" font-weight="700" text-anchor="end" fill="#a14425">4</text>
+<rect x="514.00" y="278" width="22.00" height="19" fill="#086455"/>
+<text x="545" y="293" font-size="16" font-weight="700" text-anchor="start" fill="#086455">2</text>
+<text x="839" y="293" font-size="18" font-weight="400" text-anchor="middle" fill="#173f42">56</text>
+<text x="27" y="328" font-size="17" font-weight="400" text-anchor="start" fill="#173f42">Terrain</text>
+<text x="308" y="328" font-size="17" font-weight="400" text-anchor="end" fill="#173f42">2.68 mph</text>
+<rect x="481.00" y="313" width="33.00" height="19" fill="#a14425"/>
+<text x="472" y="328" font-size="16" font-weight="700" text-anchor="end" fill="#a14425">3</text>
+<rect x="514.00" y="313" width="33.00" height="19" fill="#086455"/>
+<text x="556" y="328" font-size="16" font-weight="700" text-anchor="start" fill="#086455">3</text>
+<text x="839" y="328" font-size="18" font-weight="400" text-anchor="middle" fill="#173f42">58</text>
+<text x="27" y="363" font-size="17" font-weight="400" text-anchor="start" fill="#173f42">Ocean</text>
+<text x="308" y="363" font-size="17" font-weight="400" text-anchor="end" fill="#173f42">2.70 mph</text>
+<rect x="470.00" y="348" width="44.00" height="19" fill="#a14425"/>
+<text x="461" y="363" font-size="16" font-weight="700" text-anchor="end" fill="#a14425">4</text>
+<rect x="514.00" y="348" width="22.00" height="19" fill="#086455"/>
+<text x="545" y="363" font-size="16" font-weight="700" text-anchor="start" fill="#086455">2</text>
+<text x="839" y="363" font-size="18" font-weight="400" text-anchor="middle" fill="#173f42">56</text>
+<text x="27" y="398" font-size="17" font-weight="700" text-anchor="start" fill="#173f42">Terrain and ocean</text>
+<text x="308" y="398" font-size="17" font-weight="700" text-anchor="end" fill="#173f42">2.69 mph</text>
+<rect x="470.00" y="383" width="44.00" height="19" fill="#a14425"/>
+<text x="461" y="398" font-size="16" font-weight="700" text-anchor="end" fill="#a14425">4</text>
+<rect x="514.00" y="383" width="22.00" height="19" fill="#086455"/>
+<text x="545" y="398" font-size="16" font-weight="700" text-anchor="start" fill="#086455">2</text>
+<text x="839" y="398" font-size="18" font-weight="700" text-anchor="middle" fill="#173f42">56</text>
+<text x="27" y="433" font-size="17" font-weight="400" text-anchor="start" fill="#173f42">Opposite bearing</text>
+<text x="308" y="433" font-size="17" font-weight="400" text-anchor="end" fill="#173f42">2.81 mph</text>
+<rect x="382.00" y="418" width="132.00" height="19" fill="#a14425"/>
+<text x="373" y="433" font-size="16" font-weight="700" text-anchor="end" fill="#a14425">12</text>
+<rect x="514.00" y="418" width="121.00" height="19" fill="#086455"/>
+<text x="644" y="433" font-size="16" font-weight="700" text-anchor="start" fill="#086455">11</text>
+<text x="839" y="433" font-size="18" font-weight="400" text-anchor="middle" fill="#173f42">57</text>
+<text x="27" y="480" font-size="16" font-weight="700" text-anchor="start" fill="#173f42">Lost and fixed count daily choices that changed compared with the original IFS forecast.</text>
+<text x="27" y="510" font-size="16" font-weight="400" text-anchor="start" fill="#4c676a">Hourly error uses 1,180 complete station hours. Each daily choice compares two stations.</text>
+</g></svg>

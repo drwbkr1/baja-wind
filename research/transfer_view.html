@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Which station was calmer? · Baja Wind</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;color:#183e40;background:#f7f7ef}
+main{max-width:1060px;padding:26px clamp(14px,3vw,34px);margin:auto}
+header{border-bottom:1px solid #ccd9d2;padding-bottom:16px}
+h1,h2,h3,p{margin:0}
+h1{font:clamp(27px,4.8vw,40px)/1.1 Georgia,serif;margin:8px 0}
+.kicker{font-size:12px;font-weight:700;letter-spacing:1.35px;text-transform:uppercase;color:#186958}
+p{max-width:76ch}
+.filters{display:grid;grid-template-columns:1fr 1fr 1.45fr;gap:12px;padding:16px 0}
+label{font-size:13px;font-weight:650}
+select,button{font:inherit;color:inherit}
+select{display:block;width:100%;min-height:44px;background:#fff;border:1px solid #8faea4;border-radius:7px;font-size:16px;padding:6px;margin-top:4px}
+:focus-visible{outline:3px solid #9a5410;outline-offset:2px}
+.grid{display:grid;grid-template-columns:1.25fr 1fr;gap:18px;align-items:start}
+section,aside{padding:17px;border-radius:13px;background:white;border:1px solid #d1ded8;min-width:0}
+h2{font:23px/1.2 Georgia,serif}
+.note,footer,details p{font-size:13px;color:#476261;line-height:1.5}
+.note{margin-top:5px}
+#bars{margin:14px -7px 7px;display:grid;gap:2px}
+#shortcut{display:none}
+button{display:grid;grid-template-columns:156px 1fr 63px;align-items:center;gap:8px;border:1px solid transparent;
+ border-radius:7px;background:white;padding:6px;text-align:left;min-height:43px;cursor:pointer;font-size:14px}
+button:hover{background:#f1f6f2}
+button[aria-pressed=true]{background:#e2f3ea;border-color:#317f6b;color:#0a5646;font-weight:700}
+.track{display:block;background:#e2ebe6;border-radius:3px;overflow:hidden}
+.fill{display:block;height:13px;background:#61808a}
+button[aria-pressed=true] .fill{background:#106452}
+.value{text-align:right;font-weight:650;font-variant-numeric:tabular-nums}
+aside{background:#fcfff9}
+aside h2{margin:7px 0}
+#headline{font:28px/1.15 Georgia,serif;margin:13px 0 6px;color:#135e51}
+#contrast{color:#74401e;background:#fff2df;border-radius:7px;padding:10px;margin:14px 0;font-size:14px}
+#effect{font-size:14px;margin-top:10px}
+h3{font-size:16px;line-height:1.35}
+details{border-top:1px solid #cbdcd3;margin-top:16px}
+summary{padding:12px 0;cursor:pointer;color:#11584f;font-weight:650}
+details p+p{margin-top:7px}
+details table{font-size:13px;width:100%;margin:9px 0;border-collapse:collapse;font-variant-numeric:tabular-nums}
+caption{text-align:left;font-weight:700}
+th,td{padding:5px 1px;text-align:right;border-bottom:1px solid #d6e0d8}
+th:first-child{text-align:left}
+tbody th{font-weight:450}
+tbody tr:first-child th{font-weight:700}
+footer{padding-top:12px}
+@media(max-width:880px){button{grid-template-columns:132px 1fr 58px;font-size:13px}}
+@media(max-width:730px){
+ #shortcut{display:flex;align-items:center;gap:6px;justify-content:space-between;padding:0 7px;font-size:13px}
+ #shortcut a{color:#0b5a50;font-weight:bold;display:inline-block;padding:12px 3px}
+ .grid{grid-template-columns:100%;gap:12px}
+ section,aside{padding:14px}
+ .filters{grid-template-columns:1fr 1fr;gap:8px}
+ .filters label:last-child{grid-column:1/-1}
+ button{grid-template-columns:minmax(108px,1.4fr) 1fr 52px;gap:5px;min-height:44px}
+ main{padding-top:14px}
+}
+@media(max-width:380px){
+ main{padding:12px 9px}select{font-size:15px;padding:4px}
+ button{grid-template-columns:112px 1fr 50px;font-size:12px}
+}
+</style>
+<main>
+<header>
+ <div class="kicker">Baja Wind &nbsp; / &nbsp; Autumn 2026</div>
+ <h1>Which station was calmer?</h1>
+ <p>We trained each correction on the opposite end of Baja. Compare its choices with the original forecast on the same days. These results don’t change your camp scores.</p>
+</header>
+<div class="filters">
+ <label>Test region<select id="region"><option value="all">Both regions</option><option value="north">North</option><option value="south">South</option></select></label>
+ <label>Forecast run<select id="run"><option value="tuesday">Tuesday</option><option value="monday">Monday</option></select></label>
+ <label>Measure<select id="measure"><option value="hit">Correct choices</option><option value="excess">Extra wind at chosen station</option><option value="mae">Hourly speed error</option></select></label>
+</div>
+<div class="grid">
+ <section aria-labelledby="heading">
+  <h2 id="heading"></h2>
+  <p id="scale" class="note"></p>
+  <div id="bars"></div>
+  <div id="shortcut"><span></span><a href="#readout">Details ↓</a></div>
+  <p class="note">Select a row to see how it works. Every bar starts at zero.</p>
+ </section>
+ <aside>
+  <div id="readout" tabindex="-1" aria-live="polite" aria-atomic="true">
+   <div class="kicker">Selected method</div>
+   <h2 id="model"></h2>
+   <p id="features"></p>
+   <p id="headline"></p>
+   <p id="effect"></p>
+   <p id="contrast"></p>
+  </div>
+  <h3>What did we compare?</h3>
+  <p class="note" id="coverage"></p>
+  <details id="sensitivity"><summary>Leave out one training station</summary>
+   <p>We refit the selected method without one station at a time. “Changed” counts choices that differed from training on all three. Test locations stayed fixed.</p>
+   <div id="omit"></div>
+  </details>
+ </aside>
+</div>
+<details><summary>How to read this experiment</summary>
+ <p>Each choice compares mean wind speeds at two stations from 9 AM to 5 PM local time on one day. The calmer station has the lower measured speed. Extra wind is zero for a correct choice. Otherwise it’s the measured difference in mph, split equally for a predicted tie. Hourly speed error averages absolute errors across complete station hours.</p>
+ <p>We used four October training weeks and five later weeks in November and December 2026. The forecasts began at midnight UTC on Monday and Tuesday. Both predict the same Tuesday through Saturday dates. The daily comparisons require at least six hours with four or more matching ten-minute readings per hour. Hourly errors require all six readings at a station.</p>
+ <p>We used ridge regression to estimate how much to add to the forecast. Training data came from three stations in the other region. The combined view pools two separate tests. The northern region has one station pair, the southern region has three pairs that share stations. The northern hourly totals also include one station with no nearby partner.</p>
+ <p>These historical comparisons reuse weather and stations. They cannot establish wind at an unmeasured campsite, gust comfort or the value of driving.</p>
+</details>
+<footer>Modified ECMWF IFS via Open-Meteo, CC BY 4.0 · SMN wind reports via CONAGUA · GSHHG 2.3.7, Wessel and Smith. Produced using Copernicus WorldDEM-90 © DLR e.V. 2010–2014 and © Airbus Defence and Space GmbH 2014–2018, provided under COPERNICUS by the European Union and ESA. All rights reserved.</footer>
+</main>
+<script>
+'use strict';
+const results=/*RESULTS*/{"tuesday":{"all":{"total":100,"n":96,"hours":1180,"methods":{"raw":{"hit":58,"fixed":0,"lost":0,"mae":2.889295,"excess":1.456788,"adverse":23},"constant":{"hit":58,"fixed":0,"lost":0,"mae":3.060062,"excess":1.456788,"adverse":23},"speed":{"hit":58,"fixed":0,"lost":0,"mae":2.573203,"excess":1.456788,"adverse":23},"clock":{"hit":58,"fixed":0,"lost":0,"mae":2.537363,"excess":1.456788,"adverse":23},"direction":{"hit":56,"fixed":2,"lost":4,"mae":2.687875,"excess":1.415172,"adverse":23},"hill":{"hit":58,"fixed":3,"lost":3,"mae":2.680903,"excess":1.399538,"adverse":22},"sea":{"hit":56,"fixed":2,"lost":4,"mae":2.702275,"excess":1.415172,"adverse":23},"both":{"hit":56,"fixed":2,"lost":4,"mae":2.685365,"excess":1.471759,"adverse":24},"reverse":{"hit":57,"fixed":11,"lost":12,"mae":2.812871,"excess":1.089624,"adverse":22}}},"north":{"total":25,"n":25,"hours":600,"methods":{"raw":{"hit":15,"fixed":0,"lost":0,"mae":2.40705,"excess":0.752957,"adverse":4,"drop":[[15,0],[15,0],[15,0]]},"constant":{"hit":15,"fixed":0,"lost":0,"mae":2.949553,"excess":0.752957,"adverse":4,"drop":[[15,0],[15,0],[15,0]]},"speed":{"hit":15,"fixed":0,"lost":0,"mae":2.382352,"excess":0.752957,"adverse":4,"drop":[[15,0],[15,0],[15,0]]},"clock":{"hit":15,"fixed":0,"lost":0,"mae":2.344973,"excess":0.752957,"adverse":4,"drop":[[15,0],[15,0],[15,0]]},"direction":{"hit":13,"fixed":0,"lost":2,"mae":2.546294,"excess":0.894837,"adverse":5,"drop":[[11,2],[13,0],[15,2]]},"hill":{"hit":14,"fixed":0,"lost":1,"mae":2.533494,"excess":1.01559,"adverse":5,"drop":[[15,7],[13,3],[13,1]]},"sea":{"hit":13,"fixed":0,"lost":2,"mae":2.593078,"excess":0.894837,"adverse":5,"drop":[[12,1],[14,1],[15,2]]},"both":{"hit":13,"fixed":0,"lost":2,"mae":2.567933,"excess":1.11213,"adverse":6,"drop":[[14,11],[14,3],[13,2]]},"reverse":{"hit":12,"fixed":0,"lost":3,"mae":2.600948,"excess":1.15747,"adverse":6,"drop":[[13,3],[13,1],[16,4]]}}},"south":{"total":75,"n":71,"hours":580,"methods":{"raw":{"hit":43,"fixed":0,"lost":0,"mae":3.388169,"excess":1.704616,"adverse":19,"drop":[[43,0],[43,0],[43,0]]},"constant":{"hit":43,"fixed":0,"lost":0,"mae":3.174382,"excess":1.704616,"adverse":19,"drop":[[43,0],[43,0],[43,0]]},"speed":{"hit":43,"fixed":0,"lost":0,"mae":2.770634,"excess":1.704616,"adverse":19,"drop":[[43,0],[43,0],[43,0]]},"clock":{"hit":43,"fixed":0,"lost":0,"mae":2.736388,"excess":1.704616,"adverse":19,"drop":[[43,0],[43,0],[43,0]]},"direction":{"hit":43,"fixed":2,"lost":2,"mae":2.83434,"excess":1.598388,"adverse":18,"drop":[[43,0],[42,5],[45,6]]},"hill":{"hit":44,"fixed":3,"lost":2,"mae":2.833396,"excess":1.534731,"adverse":17,"drop":[[39,5],[51,7],[47,3]]},"sea":{"hit":43,"fixed":2,"lost":2,"mae":2.815238,"excess":1.598388,"adverse":18,"drop":[[38,5],[43,6],[45,6]]},"both":{"hit":43,"fixed":2,"lost":2,"mae":2.806845,"excess":1.598388,"adverse":18,"drop":[[37,6],[49,8],[45,6]]},"reverse":{"hit":45,"fixed":11,"lost":9,"mae":3.032103,"excess":1.065735,"adverse":16,"drop":[[42,3],[41,10],[38,9]]}}}},"monday":{"all":{"total":100,"n":96,"hours":1180,"methods":{"raw":{"hit":61,"fixed":0,"lost":0,"mae":2.960342,"excess":1.299776,"adverse":19},"constant":{"hit":61,"fixed":0,"lost":0,"mae":3.004828,"excess":1.299776,"adverse":19},"speed":{"hit":61,"fixed":0,"lost":0,"mae":2.574048,"excess":1.299776,"adverse":19},"clock":{"hit":61,"fixed":0,"lost":0,"mae":2.51513,"excess":1.299776,"adverse":19},"direction":{"hit":59,"fixed":2,"lost":4,"mae":2.670225,"excess":1.331692,"adverse":20},"hill":{"hit":58,"fixed":3,"lost":6,"mae":2.661295,"excess":1.371824,"adverse":21},"sea":{"hit":60,"fixed":2,"lost":3,"mae":2.686269,"excess":1.302729,"adverse":20},"both":{"hit":60,"fixed":4,"lost":5,"mae":2.657414,"excess":1.235979,"adverse":20},"reverse":{"hit":56,"fixed":10,"lost":15,"mae":2.7082,"excess":0.988137,"adverse":21}}},"north":{"total":25,"n":25,"hours":600,"methods":{"raw":{"hit":18,"fixed":0,"lost":0,"mae":2.399484,"excess":0.327815,"adverse":1,"drop":[[18,0],[18,0],[18,0]]},"constant":{"hit":18,"fixed":0,"lost":0,"mae":2.716315,"excess":0.327815,"adverse":1,"drop":[[18,0],[18,0],[18,0]]},"speed":{"hit":18,"fixed":0,"lost":0,"mae":2.341719,"excess":0.327815,"adverse":1,"drop":[[18,0],[18,0],[18,0]]},"clock":{"hit":18,"fixed":0,"lost":0,"mae":2.295189,"excess":0.327815,"adverse":1,"drop":[[18,0],[18,0],[18,0]]},"direction":{"hit":16,"fixed":0,"lost":2,"mae":2.525218,"excess":0.468711,"adverse":2,"drop":[[14,2],[17,1],[18,2]]},"hill":{"hit":14,"fixed":0,"lost":4,"mae":2.519235,"excess":0.798296,"adverse":4,"drop":[[9,9],[16,4],[14,0]]},"sea":{"hit":16,"fixed":0,"lost":2,"mae":2.581944,"excess":0.519912,"adverse":3,"drop":[[13,3],[16,2],[17,1]]},"both":{"hit":14,"fixed":0,"lost":4,"mae":2.559007,"excess":0.849497,"adverse":5,"drop":[[7,11],[17,5],[14,2]]},"reverse":{"hit":14,"fixed":0,"lost":4,"mae":2.58925,"excess":0.761698,"adverse":4,"drop":[[17,3],[15,1],[18,4]]}}},"south":{"total":75,"n":71,"hours":580,"methods":{"raw":{"hit":43,"fixed":0,"lost":0,"mae":3.540541,"excess":1.642016,"adverse":18,"drop":[[43,0],[43,0],[43,0]]},"constant":{"hit":43,"fixed":0,"lost":0,"mae":3.30329,"excess":1.642016,"adverse":18,"drop":[[43,0],[43,0],[43,0]]},"speed":{"hit":43,"fixed":0,"lost":0,"mae":2.814389,"excess":1.642016,"adverse":18,"drop":[[43,0],[43,0],[43,0]]},"clock":{"hit":43,"fixed":0,"lost":0,"mae":2.742654,"excess":1.642016,"adverse":18,"drop":[[43,0],[43,0],[43,0]]},"direction":{"hit":43,"fixed":2,"lost":2,"mae":2.820232,"excess":1.635558,"adverse":18,"drop":[[42,1],[43,2],[43,6]]},"hill":{"hit":44,"fixed":3,"lost":2,"mae":2.808254,"excess":1.573771,"adverse":17,"drop":[[42,2],[48,4],[36,8]]},"sea":{"hit":44,"fixed":2,"lost":1,"mae":2.794191,"excess":1.578369,"adverse":17,"drop":[[44,6],[46,6],[43,7]]},"both":{"hit":46,"fixed":4,"lost":1,"mae":2.759215,"excess":1.372064,"adverse":15,"drop":[[43,7],[45,1],[28,18]]},"reverse":{"hit":42,"fixed":10,"lost":11,"mae":2.831252,"excess":1.067869,"adverse":17,"drop":[[41,1],[38,16],[41,15]]}}}}}/*END*/;
+const methods={
+ raw:['Original IFS','Compare the unadjusted regional forecasts. No training data are needed.'],
+ constant:['Fixed correction','Add the same average wind error from the training stations to every hourly forecast.'],
+ speed:['Speed','Use forecast speed to estimate the correction.'],
+ clock:['Speed and time','Add local hour and the number of days since the forecast began.'],
+ direction:['Wind direction','Include speed, time and the eastward and northward components of the forecast wind.'],
+ hill:['Terrain','Start with wind direction, speed and time. Add the angle of the rising ground upwind, out to 5 km.'],
+ sea:['Ocean','Start with wind direction, speed and time. Add the share of upwind samples over ocean, out to 10 km.'],
+ both:['Terrain and ocean','Use both upwind measures along with speed, time and direction. Each measure is relative to the station’s other bearings and weighted by wind speed.'],
+ reverse:['Opposite bearing','A control experiment. Look for terrain and ocean in the opposite direction while keeping the wind vector unchanged.']
+};
+const donors={north:['Cabo Pulmo','La Paz','Todos Santos'],south:['Playas de Rosarito','San Quintín','San Felipe']};
+const $=id=>document.getElementById(id);
+let selected='both';
+function draw(){
+ const region=$('region').value,metric=$('measure').value,issue=$('run').value;
+ const data=results[issue][region],all=data.methods,rec=all[selected];
+ const hits=metric==='hit',hourly=metric==='mae';
+ const title=$('measure').selectedOptions[0].textContent;
+ $('heading').textContent=title;
+ const limit=hits?data.n:Math.ceil(Math.max(...Object.values(all).map(r=>r[metric])));
+ $('scale').textContent=hits?'Higher is better · '+data.n+' comparisons':
+  'Lower is better · 0–'+limit+' mph · '+(hourly?data.hours+' hours':data.n+' comparisons');
+ const bars=$('bars');
+ for(const [id,[label]] of Object.entries(methods)){
+  let button=$('bar-'+id);
+  if(!button){
+   button=document.createElement('button');
+   button.id='bar-'+id;
+   button.innerHTML='<span></span><span class="track"><span class="fill"></span></span><span class="value"></span>';
+   button.firstChild.textContent=label;
+   button.addEventListener('click',()=>{selected=id;draw()});
+   bars.append(button);
+  }
+  const value=all[id][metric];
+  button.setAttribute('aria-pressed',String(id===selected));
+  button.setAttribute('aria-label',label+', '+(hits?value+' correct out of '+data.n:value.toFixed(2)+' mph'));
+  button.querySelector('.fill').style.width=100*value/limit+'%';
+  button.lastChild.textContent=hits?value+' / '+data.n:value.toFixed(2);
+ }
+ $('model').textContent=methods[selected][0];
+ $('shortcut').firstChild.textContent=selected==='raw'?'Original forecast':rec.fixed+' fixed · '+rec.lost+' lost vs IFS';
+ $('bar-'+selected).after($('shortcut'));
+ $('features').textContent=methods[selected][1];
+ $('headline').textContent=hits?rec.hit+' of '+data.n+' correct':rec[metric].toFixed(2)+' mph';
+ $('effect').textContent=selected==='raw'?'This is the baseline for the other rows.':
+  'Original IFS · '+(hits?all.raw.hit+' correct':all.raw[metric].toFixed(2)+' mph')+
+  '. This method fixed '+rec.fixed+' choices and lost '+rec.lost+' compared with IFS.';
+ $('contrast').textContent=rec.adverse+' of '+data.n+' times, this method picked a station that was at least 2 mph windier.';
+ $('coverage').textContent=data.n+' of '+data.total+' daily comparisons had enough reports. '+
+   (region==='all'?'One pair in the north and three in the south.':region==='north'?'One northern pair. Training used southern stations.':'Three southern pairs. Training used northern stations.')+
+   ' Hourly errors use '+data.hours+' complete station hours.';
+ $('sensitivity').hidden=selected==='raw';
+ $('omit').replaceChildren();
+ for(const s of region==='all'?['north','south']:[region]){
+  const part=results[issue][s],table=document.createElement('table');
+  table.innerHTML='<caption></caption><thead><tr><th scope="col">Omitted</th><th scope="col">Correct</th><th scope="col">Changed</th></tr></thead><tbody></tbody>';
+  table.caption.textContent=s==='north'?'Testing in the north':'Testing in the south';
+  const values=part.methods[selected];
+  ['None',...donors[s]].forEach((name,i)=>{
+   const [hit,changed]=i?values.drop[i-1]:[values.hit,0];
+   const tr=table.tBodies[0].insertRow(),th=document.createElement('th');
+   th.scope='row';th.textContent=name;tr.append(th);
+   tr.insertCell().textContent=hit+' / '+part.n;tr.insertCell().textContent=changed;
+  });
+  $('omit').append(table);
+ }
+}
+for(const id of ['region','run','measure'])$(id).addEventListener('change',draw);
+$('shortcut').lastChild.onclick=e=>{
+ e.preventDefault();
+ $('readout').focus();
+ $('readout').scrollIntoView({block:'start'});
+};
+if(parent!==window)document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&!e.defaultPrevented)parent.postMessage('close-wind-research','*');
+});
+draw();
+</script>
+</html>

@@ -6,6 +6,8 @@ The offline atlas compares Daytime and General comfort, accounts for driving and
 
 [Plan a stay](research/operations.md#stable-relocation-plans) · [Check a forecast](research/operations.md#checking-a-saved-forecast) · [Explore the evidence](research/feasibility.md) · [Learn with Python](research/learning.md)
 
+**Stage 150 · [Can a wind correction travel across Baja?](research/daily_transfer.md)** A model trained in the other region cut hourly error from 2.89 to 2.54 mph and left every daily station choice unchanged. Adding direction, terrain and ocean picked the calmer station 56 times out of 96, compared with 58 for the original forecast. Try **Menu → Wind research** in the atlas or [compare the models in Python](research/learning.md#150-why-did-every-choice-stay-the-same).
+
 **Stage 149 · [When two forecasts agree](research/daily_order.md)** Across 25 dates and four station pairs, both runs picked the same station in 79 comparisons with enough reports. The chosen station was calmer 51 times. The [drive preview](research/operations.md#did-the-previous-forecast-agree) explains the shared distance limit and why the model can still miss local wind. [Compare the choices in Python](research/learning.md#149-when-is-the-newer-forecast-right).
 
 **Stage 148 · [Which camp changed?](research/operations.md#why-a-saved-move-falls-short)** When a saved drive falls short, open **Daily gains** to compare both camps before and after the update. [Five of 14 five-day moves](research/drive_changes.md) kept enough comfortable hours but missed another wind requirement. [Try the warning comparison in Python](research/learning.md#148-would-an-earlier-warning-have-helped).

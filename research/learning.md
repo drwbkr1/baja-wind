@@ -4017,3 +4017,37 @@ compare("switch")
 Across all 96 comparisons, the error in the wind difference fell from **4.15 to 4.10 mph**. Correct choices fell from **61 to 58**. When the forecast switched, Tuesday fixed seven choices and lost ten. Try `compare("agree")`. Why do the first two rows have identical hit rates but different errors?
 
 The October correction used readings at the same instruments. Look at [the four station pairs](daily_order.md#what-did-the-local-correction-learn). Which pair changes your conclusion about the value of that correction when compared with always picking the station that was calmer in October?
+
+## 150. Why did every choice stay the same?
+
+**Five minutes · Python standard library.** Imagine two stations with forecast speeds of 8 and 12 mph. Multiply both by 0.5 and add 3 mph. You now have 7 and 9 mph. The gap shrank from four to two, and the same station is calmer. Predict what happens to the daily choice if the amount you add varies by hour but is the same at both stations.
+
+From the repository root, compare [hourly speed errors](summary/transfer_hours.csv) with [daily choices](summary/daily_transfer.csv). Each model trained on the opposite end of Baja. The original forecast needs no training.
+
+```python
+import csv
+from pathlib import Path
+
+def read(name):
+    with (Path("research/summary") / f"{name}.csv").open(encoding="utf8") as f:
+        return list(csv.DictReader(f))
+
+def compare(run):
+    hours = {r["method"]: float(r["mae"]) for r in read("transfer_hours")
+             if r["issue"] == run and r["sector"] == "all"}
+    rows = {r["method"]: r for r in read("daily_transfer")
+            if r["issue"] == run and r["view"] == "all" and r["rule"] == "main"}
+    print("method      mph error    right   fixed   lost")
+    for method in ("raw", "clock", "direction", "both", "reverse"):
+        r = rows[method]
+        fixed, lost = int(r["fix_raw"]), int(r["lose_raw"])
+        assert int(r["hit"]) == int(rows["raw"]["hit"]) + fixed - lost
+        print(f"{method:10} {hours[method]:10.3f} {r['hit']:>8} {fixed:7} {lost:6}")
+    return rows
+
+tuesday = compare("tuesday")
+```
+
+The speed and time model (`clock`) cut hourly error by 0.352 mph. It fixed zero choices and lost zero. Now compare direction with terrain and ocean added (`both`). They both scored 56, but did they always pick the same station? Look at `tuesday["both"]["fix_direction"]` and `tuesday["both"]["lose_direction"]`. Each is one.
+
+Try `compare("monday")` for an earlier forecast of exactly the same dates. Open [Wind research](operations.md#wind-research), choose **Extra wind at chosen station** and compare the last two rows. How could fewer correct choices still mean less extra wind? [Study and explanation](daily_transfer.md#smaller-errors-unchanged-decisions).

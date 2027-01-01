@@ -3,6 +3,7 @@ import argparse
 import csv
 import gzip
 import hashlib
+from html import escape
 import json
 import re
 import shutil
@@ -142,6 +143,16 @@ def check_script(template):
         raise ScriptError("Atlas JavaScript check failed"+where+". No atlas files replaced.")
 
 
+def research_page(path):
+    """Embed only the reviewed, public comparison. A missing page never blocks a forecast."""
+    try:
+        article = path.read_text(encoding="utf8")
+    except (OSError,UnicodeError):
+        return ""
+    expected = "ade61426d2202475846b3cbeb0561d51a735ba507276b03e0bed19fc96013556"
+    return escape(article,quote=True) if hashlib.sha256(article.encode()).hexdigest()==expected else ""
+
+
 def render(folder,refresh,run):
     rows = read_sites(folder/"campsites.csv")
     targets, points, run.version = request_points(rows)
@@ -164,6 +175,7 @@ def render(folder,refresh,run):
         features.append(dict(type="Feature", id=r["id"], properties=r,
                              geometry=dict(type="Point", coordinates=list(reversed(loc)))))
     template = Path(__file__).with_name("sites.html").read_text(encoding="utf-8")
+    template = template.replace("__RESEARCH_PAGE__",research_page(Path(__file__).with_name("transfer_view.html")))
     template = template.replace("/* WIND_MODULE */", Path(__file__).with_name("wind.js").read_text(encoding="utf-8"))
     template = template.replace("/* STATION_TIME */", Path(__file__).with_name("station_time.js").read_text(encoding="utf-8"))
     template = template.replace("/* PLANNER_MODULE */", Path(__file__).with_name("planner.js").read_text(encoding="utf-8"))
